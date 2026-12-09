@@ -14,6 +14,8 @@ dependencies:
     sdk: flutter
   material_ui: ^1.13.0
   intl: any
+  archive: ^4.7.1
+  crypto: ^3.0.8
 
 dev_dependencies:
   flutter_test:
@@ -23,3 +25,17 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   generate: true
+
+  # Fichiers officiels du Complexe du Roi Fahd, copiés sans modification
+  # (voir third_party/MANIFEST.json et docs/sources.md).
+  assets:
+    - assets/quran/hafs/
+    - assets/quran/warsh/
+
+  fonts:
+    - family: KFGQPC Hafs
+      fonts:
+        - asset: assets/fonts/kfgqpc-hafs-3.0.ttf
+    - family: KFGQPC Warsh
+      fonts:
+        - asset: assets/fonts/kfgqpc-warsh-3.0.ttf

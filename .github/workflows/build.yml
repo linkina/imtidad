@@ -35,6 +35,13 @@ jobs:
       - run: dart format --output=none --set-exit-if-changed lib test
       - run: flutter analyze
       - run: flutter test
+      - name: Rapport de comparaison avec Tanzil
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapports-texte
+          path: build/reports/
+          if-no-files-found: ignore
 
   apk:
     name: APK de test

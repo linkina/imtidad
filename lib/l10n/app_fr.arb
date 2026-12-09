@@ -1,11 +1,42 @@
 {
   "@@locale": "fr",
   "appTitle": "Imtidad",
-  "@appTitle": {"description": "Nom de l'application"},
+  "@appTitle": {
+    "description": "Nom de l'application"
+  },
   "homeWelcome": "Bienvenue",
-  "@homeWelcome": {"description": "Message d'accueil de l'écran principal"},
+  "@homeWelcome": {
+    "description": "Message d'accueil de l'écran principal"
+  },
   "homeSubtitle": "Coran, Hifz et Adhkar",
-  "@homeSubtitle": {"description": "Sous-titre sous le nom de l'application"},
+  "@homeSubtitle": {
+    "description": "Sous-titre sous le nom de l'application"
+  },
   "comingSoon": "Les onglets Wird, Hifz, Adhkar et Siyam arrivent bientôt.",
-  "@comingSoon": {"description": "Texte provisoire de l'étape 1"}
+  "@comingSoon": {
+    "description": "Texte provisoire de l'étape 1"
+  },
+  "riwayaHafs": "Hafs",
+  "riwayaWarsh": "Warsh",
+  "readQuranTitle": "Coran (vérification du texte)",
+  "readQuranHint": "Texte officiel du Complexe du Roi Fahd, affiché avec sa police officielle.",
+  "loading": "Chargement…",
+  "loadError": "Impossible de lire le texte officiel.",
+  "versesCount": "{count} versets",
+  "@versesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pageLabel": "Page {page}",
+  "@pageLabel": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "sourcesTitle": "Sources"
 }

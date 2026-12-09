@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
 import '../app/theme.dart';
+import '../quran/quran_repository.dart';
+import '../quran/sura_list_screen.dart';
 
 /// Écran d'accueil provisoire de l'étape 1.
 class HomeScreen extends StatelessWidget {
@@ -37,6 +39,31 @@ class HomeScreen extends StatelessWidget {
               ),
               const SizedBox(height: 24),
               Text(l10n.comingSoon, textAlign: TextAlign.center),
+              const SizedBox(height: 32),
+              Text(
+                l10n.readQuranTitle,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 4),
+              Text(l10n.readQuranHint, textAlign: TextAlign.center),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 12,
+                children: [
+                  for (final (riwaya, label) in [
+                    (Riwaya.hafs, l10n.riwayaHafs),
+                    (Riwaya.warsh, l10n.riwayaWarsh),
+                  ])
+                    FilledButton(
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => SuraListScreen(riwaya: riwaya),
+                        ),
+                      ),
+                      child: Text(label),
+                    ),
+                ],
+              ),
             ],
           ),
         ),

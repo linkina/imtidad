@@ -3,5 +3,14 @@
   "appTitle": "Imtidad",
   "homeWelcome": "Welcome",
   "homeSubtitle": "Quran, Hifz and Adhkar",
-  "comingSoon": "The Wird, Hifz, Adhkar and Siyam tabs are coming soon."
+  "comingSoon": "The Wird, Hifz, Adhkar and Siyam tabs are coming soon.",
+  "riwayaHafs": "Hafs",
+  "riwayaWarsh": "Warsh",
+  "readQuranTitle": "Quran (text check)",
+  "readQuranHint": "Official text from the King Fahd Complex, shown in its official font.",
+  "loading": "Loading…",
+  "loadError": "Unable to read the official text.",
+  "versesCount": "{count} verses",
+  "pageLabel": "Page {page}",
+  "sourcesTitle": "Sources"
 }

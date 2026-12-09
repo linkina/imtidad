@@ -3,5 +3,14 @@
   "appTitle": "امتداد",
   "homeWelcome": "مرحبًا",
   "homeSubtitle": "القرآن، الحفظ والأذكار",
-  "comingSoon": "أقسام الورد والحفظ والأذكار والصيام قادمة قريبًا."
+  "comingSoon": "أقسام الورد والحفظ والأذكار والصيام قادمة قريبًا.",
+  "riwayaHafs": "حفص",
+  "riwayaWarsh": "ورش",
+  "readQuranTitle": "المصحف (مراجعة النص)",
+  "readQuranHint": "النص الرسمي من مجمع الملك فهد، معروض بخطه الرسمي.",
+  "loading": "جارٍ التحميل…",
+  "loadError": "تعذّرت قراءة النص الرسمي.",
+  "versesCount": "{count} آية",
+  "pageLabel": "صفحة {page}",
+  "sourcesTitle": "المصادر"
 }
