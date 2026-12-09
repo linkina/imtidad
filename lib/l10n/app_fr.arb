@@ -1,0 +1,11 @@
+{
+  "@@locale": "fr",
+  "appTitle": "Imtidad",
+  "@appTitle": {"description": "Nom de l'application"},
+  "homeWelcome": "Bienvenue",
+  "@homeWelcome": {"description": "Message d'accueil de l'écran principal"},
+  "homeSubtitle": "Coran, Hifz et Adhkar",
+  "@homeSubtitle": {"description": "Sous-titre sous le nom de l'application"},
+  "comingSoon": "Les onglets Wird, Hifz, Adhkar et Siyam arrivent bientôt.",
+  "@comingSoon": {"description": "Texte provisoire de l'étape 1"}
+}
