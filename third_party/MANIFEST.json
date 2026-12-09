@@ -1,0 +1,79 @@
+{
+  "generated_by": "tool/quran_import/fetch.py",
+  "sources": [
+    {
+      "id": "kfgqpc-hafs",
+      "publisher": "Complexe du Roi Fahd pour l'impression du Coran (KFGQPC)",
+      "url": "https://qurancomplex.gov.sa/files/fonts/hafs-3.0.zip",
+      "page": "https://qurancomplex.gov.sa/fonts",
+      "version": "3.0",
+      "downloaded_at": "2026-12-09T07:58:28+00:00",
+      "sha256": "db6329e457b912e012160ec1eaa5cf15bd2116f47ea0f466a6c8951ea5f95c29",
+      "sha256_published_by_source": true,
+      "size": 847170,
+      "files": [
+        {
+          "path": "third_party/kfgqpc/hafs-3.0/hafs-3.0/KFGQPC Hafs V30.docx",
+          "sha256": "6e54d8811c82d586fadc1558fede6170954508ec2456db52fe545646d6515676",
+          "size": 707890
+        },
+        {
+          "path": "third_party/kfgqpc/hafs-3.0/hafs-3.0/KFGQPC Hafs V30.ttf",
+          "sha256": "c9dd7e71a454565b13d89e5e6f2663a918acb0a20a23eea31eccb32a3aeec47a",
+          "size": 301356
+        }
+      ],
+      "dest": "third_party/kfgqpc/hafs-3.0.zip"
+    },
+    {
+      "id": "kfgqpc-warsh",
+      "publisher": "Complexe du Roi Fahd pour l'impression du Coran (KFGQPC)",
+      "url": "https://qurancomplex.gov.sa/files/fonts/warsh-3.0.zip",
+      "page": "https://qurancomplex.gov.sa/fonts",
+      "version": "3.0",
+      "downloaded_at": "2026-12-09T07:58:28+00:00",
+      "sha256": "e5d46d18336b16eb8d8e3a2585ed5cb7fe9c91b9149a43d7b319069c43fb0777",
+      "sha256_published_by_source": true,
+      "size": 1099793,
+      "files": [
+        {
+          "path": "third_party/kfgqpc/warsh-3.0/warsh-3.0/KFGQPC Warsh V30.docx",
+          "sha256": "7c790bf5daca2b2092ecab10e692b1f1406180f72e0423051cccdc017ec16754",
+          "size": 986838
+        },
+        {
+          "path": "third_party/kfgqpc/warsh-3.0/warsh-3.0/KFGQPC Warsh V30.ttf",
+          "sha256": "3bbbc5322c3f6d7db55747500d81ee3717431c56f830cf141afde957c6410675",
+          "size": 251240
+        }
+      ],
+      "dest": "third_party/kfgqpc/warsh-3.0.zip"
+    },
+    {
+      "id": "tanzil-uthmani",
+      "publisher": "Tanzil Project (tanzil.net), CC BY 3.0 — fichier de contrôle pour les tests uniquement",
+      "url": "https://tanzil.net/pub/download/index.php?quranType=uthmani&outType=txt-2&agree=true",
+      "page": "https://tanzil.net/download/",
+      "version": null,
+      "downloaded_at": "2026-12-09T07:58:28+00:00",
+      "sha256": "bf4f57b968d03f4131c070b1e285da9be0e0a108a21c910e872801ca273312c8",
+      "sha256_published_by_source": false,
+      "size": 1370878,
+      "files": [],
+      "dest": "test/fixtures/tanzil/quran-uthmani.txt"
+    },
+    {
+      "id": "tanzil-metadata",
+      "publisher": "Tanzil Project (tanzil.net) — métadonnées (nombre de versets par sourate)",
+      "url": "https://tanzil.net/res/text/metadata/quran-data.xml",
+      "page": "https://tanzil.net/docs/Quran_Metadata",
+      "version": null,
+      "downloaded_at": "2026-12-09T07:58:28+00:00",
+      "sha256": "8867c1d88191472adec9db694b3cd9f135b1a2ef580574d32cf888dcb22c5c7a",
+      "sha256_published_by_source": false,
+      "size": 77234,
+      "files": [],
+      "dest": "test/fixtures/tanzil/quran-data.xml"
+    }
+  ]
+}
