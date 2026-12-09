@@ -40,6 +40,21 @@
       "page": "https://tanzil.net/docs/Quran_Metadata",
       "url": "https://tanzil.net/res/text/metadata/quran-data.xml",
       "dest": "test/fixtures/tanzil/quran-data.xml"
+    },
+    {
+      "id": "fm6-maghribi-font",
+      "publisher": "Fondation Mohammed VI pour l'édition du Saint Coran (al-mushaf.com) — police maghrébine, en évaluation",
+      "page": "https://www.al-mushaf.com/",
+      "url": "https://www.al-mushaf.com/assets/fonts/AALMAGHRIBI_v4.9.6.otf",
+      "version": "4.9.6",
+      "dest": "third_party/fm6/AALMAGHRIBI_v4.9.6.otf"
+    },
+    {
+      "id": "fm6-user-guide",
+      "publisher": "Fondation Mohammed VI pour l'édition du Saint Coran (al-mushaf.com) — guide de l'app, pour lire les conditions d'usage",
+      "page": "https://www.al-mushaf.com/",
+      "url": "https://www.al-mushaf.com/assets/docs/user_guide_v0.pdf",
+      "dest": "third_party/fm6/user_guide_v0.pdf"
     }
   ]
 }
