@@ -33,7 +33,7 @@ jobs:
         id: mode
         run: |
           mode="${{ github.event.inputs.mode }}"
-          if [ -z "$mode" ]; then mode="$(head -n1 tool/quran_import/REQUEST 2>/dev/null || echo fetch)"; fi
+          if [ -z "$mode" ]; then mode="$(awk 'NR==1{print $1}' tool/quran_import/REQUEST 2>/dev/null)"; mode="${mode:-fetch}"; fi
           echo "mode=$mode" >> "$GITHUB_OUTPUT"
       - name: Repérer les liens
         if: steps.mode.outputs.mode == 'discover'
