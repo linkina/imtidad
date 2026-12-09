@@ -5,13 +5,14 @@ Pour chaque source :
 - si l'empreinte SHA-256 publiée par l'éditeur est connue (« sha256 »), le
   fichier doit lui correspondre exactement, sinon l'import échoue ;
 - le fichier est enregistré tel quel (« dest ») et, pour une archive zip,
-  son contenu est extrait tel quel (« extract_to ») ;
+  les fichiers utiles sont copiés tels quels dans l'app (« install ») ;
 - chaque fichier enregistré est noté dans le manifeste avec son empreinte.
 
 Aucun texte n'est lu, converti ou réécrit par ce script.
 """
 import datetime
 import hashlib
+import io
 import json
 import pathlib
 import sys
@@ -63,36 +64,23 @@ def main(sources_path: str) -> None:
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_bytes(data)
             entry["dest"] = src["dest"]
-        if "extract_to" in src:
-            out = ROOT / src["extract_to"]
-            out.mkdir(parents=True, exist_ok=True)
-            tmp = ROOT / ".import-tmp.zip"
-            tmp.write_bytes(data)
-            with zipfile.ZipFile(tmp) as z:
-                for info in z.infolist():
-                    if info.is_dir():
-                        continue
-                    name = info.filename
-                    # Noms de fichiers arabes encodés en cp437 dans certains zip.
-                    if not info.flag_bits & 0x800:
-                        try:
-                            name = name.encode("cp437").decode("utf-8")
-                        except UnicodeError:
-                            pass
-                    target = (out / name).resolve()
-                    if out.resolve() not in target.parents:
-                        sys.exit(f"ERREUR : chemin suspect dans l'archive : {name}")
-                    content = z.read(info)
-                    target.parent.mkdir(parents=True, exist_ok=True)
-                    target.write_bytes(content)
+        if "install" in src:
+            # Copie octet pour octet de certains fichiers de l'archive vers
+            # l'app (police, texte). Le nom change, jamais le contenu.
+            with zipfile.ZipFile(io.BytesIO(data)) as z:
+                for member, dest_rel in src["install"].items():
+                    content = z.read(member)
+                    dest = ROOT / dest_rel
+                    dest.parent.mkdir(parents=True, exist_ok=True)
+                    dest.write_bytes(content)
                     entry["files"].append(
                         {
-                            "path": str(target.relative_to(ROOT)),
+                            "member": member,
+                            "path": dest_rel,
                             "sha256": sha256(content),
                             "size": len(content),
                         }
                     )
-            tmp.unlink()
         manifest["sources"].append(entry)
         print(f"OK {src['id']} {digest}")
     manifest_path.parent.mkdir(parents=True, exist_ok=True)

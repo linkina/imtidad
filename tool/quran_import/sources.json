@@ -9,7 +9,10 @@
       "version": "3.0",
       "sha256": "DB6329E457B912E012160EC1EAA5CF15BD2116F47EA0F466A6C8951EA5F95C29",
       "dest": "third_party/kfgqpc/hafs-3.0.zip",
-      "extract_to": "third_party/kfgqpc/hafs-3.0"
+      "install": {
+        "hafs-3.0/KFGQPC Hafs V30.docx": "assets/quran/hafs/kfgqpc-hafs-3.0.docx",
+        "hafs-3.0/KFGQPC Hafs V30.ttf": "assets/fonts/kfgqpc-hafs-3.0.ttf"
+      }
     },
     {
       "id": "kfgqpc-warsh",
@@ -19,7 +22,10 @@
       "version": "3.0",
       "sha256": "E5D46D18336B16EB8D8E3A2585ED5CB7FE9C91B9149A43D7B319069C43FB0777",
       "dest": "third_party/kfgqpc/warsh-3.0.zip",
-      "extract_to": "third_party/kfgqpc/warsh-3.0"
+      "install": {
+        "warsh-3.0/KFGQPC Warsh V30.docx": "assets/quran/warsh/kfgqpc-warsh-3.0.docx",
+        "warsh-3.0/KFGQPC Warsh V30.ttf": "assets/fonts/kfgqpc-warsh-3.0.ttf"
+      }
     },
     {
       "id": "tanzil-uthmani",
