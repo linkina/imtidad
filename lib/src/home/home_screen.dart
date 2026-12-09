@@ -2,7 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
 import '../app/theme.dart';
+import '../firebase/review_sync.dart';
 import '../quran/quran_repository.dart';
+import '../review/admin_screen.dart';
 import '../quran/sura_list_screen.dart';
 
 /// Écran d'accueil provisoire de l'étape 1.
@@ -20,6 +22,23 @@ class HomeScreen extends StatelessWidget {
           textDirection: TextDirection.rtl,
           style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
         ),
+        actions: [
+          if (ReviewSync.instance != null)
+            FutureBuilder<bool>(
+              future: ReviewSync.instance!.isAdmin(),
+              builder: (context, snap) => snap.data == true
+                  ? IconButton(
+                      icon: const Icon(Icons.admin_panel_settings),
+                      tooltip: l10n.adminTitle,
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const AdminScreen(),
+                        ),
+                      ),
+                    )
+                  : const SizedBox.shrink(),
+            ),
+        ],
       ),
       body: Center(
         child: Padding(
@@ -64,6 +83,14 @@ class HomeScreen extends StatelessWidget {
                     ),
                 ],
               ),
+              if (ReviewSync.instance != null) ...[
+                const SizedBox(height: 32),
+                SelectableText(
+                  l10n.testerId(ReviewSync.instance!.uid),
+                  style: Theme.of(context).textTheme.bodySmall,
+                  textAlign: TextAlign.center,
+                ),
+              ],
             ],
           ),
         ),

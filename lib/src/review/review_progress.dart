@@ -21,6 +21,16 @@ class ReviewProgress extends ChangeNotifier {
   static Future<ReviewProgress> open() async =>
       ReviewProgress(await SharedPreferences.getInstance());
 
+  static const _nameKey = 'review.testerName';
+
+  /// Prénom du testeur, demandé à la première validation.
+  String? get testerName => _prefs.getString(_nameKey);
+
+  Future<void> setTesterName(String name) async {
+    await _prefs.setString(_nameKey, name.trim());
+    notifyListeners();
+  }
+
   String _validatedKey(Riwaya r) => 'review.${r.name}.validated';
   String _positionKey(Riwaya r) => 'review.${r.name}.position';
 

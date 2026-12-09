@@ -19,5 +19,15 @@
   "resumeReview": "متابعة من {sura}:{verse}",
   "positionSaved": "تم حفظ الموضع: الآية {verse}",
   "tapVerseHint": "المس آية لتسجيل الموضع الذي وصلت إليه.",
-  "reviewProgress": "تمت مراجعة {count} من 114 سورة"
+  "reviewProgress": "تمت مراجعة {count} من 114 سورة",
+  "testerNameTitle": "اسمك",
+  "testerNameHint": "ليعرف الفريق من راجع",
+  "ok": "تأكيد",
+  "cancel": "إلغاء",
+  "adminTitle": "متابعة المراجعات",
+  "adminTesters": "{count} مراجعين",
+  "adminSuraValidatedBy": "راجعها {count}",
+  "adminNoData": "لا توجد مراجعات بعد.",
+  "testerId": "معرّف المراجع: {id}",
+  "adminTesterLine": "{validated} سورة مراجعة · الموضع {position}"
 }

@@ -69,5 +69,46 @@
         "type": "int"
       }
     }
+  },
+  "testerNameTitle": "Votre prénom",
+  "testerNameHint": "Pour que l'équipe sache qui a vérifié",
+  "ok": "Valider",
+  "cancel": "Annuler",
+  "adminTitle": "Suivi des vérifications",
+  "adminTesters": "{count} testeurs",
+  "@adminTesters": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminSuraValidatedBy": "Validée par {count}",
+  "@adminSuraValidatedBy": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminNoData": "Aucune vérification pour l'instant.",
+  "testerId": "Identifiant testeur : {id}",
+  "@testerId": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "adminTesterLine": "{validated} sourates validées · position {position}",
+  "@adminTesterLine": {
+    "placeholders": {
+      "validated": {
+        "type": "int"
+      },
+      "position": {
+        "type": "String"
+      }
+    }
   }
 }

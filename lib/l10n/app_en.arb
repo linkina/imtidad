@@ -19,5 +19,15 @@
   "resumeReview": "Resume at {sura}:{verse}",
   "positionSaved": "Position saved: verse {verse}",
   "tapVerseHint": "Tap a verse to note where you stopped.",
-  "reviewProgress": "{count} of 114 suras validated"
+  "reviewProgress": "{count} of 114 suras validated",
+  "testerNameTitle": "Your first name",
+  "testerNameHint": "So the team knows who checked",
+  "ok": "OK",
+  "cancel": "Cancel",
+  "adminTitle": "Review tracking",
+  "adminTesters": "{count} testers",
+  "adminSuraValidatedBy": "Validated by {count}",
+  "adminNoData": "No reviews yet.",
+  "testerId": "Tester ID: {id}",
+  "adminTesterLine": "{validated} suras validated · position {position}"
 }

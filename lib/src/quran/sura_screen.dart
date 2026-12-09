@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
 import '../review/review_progress.dart';
+import '../review/tester_name_dialog.dart';
 import 'kfgqpc_document.dart';
 import 'quran_repository.dart';
 
@@ -81,6 +82,7 @@ class _SuraScreenState extends State<SuraScreen> {
                   InkWell(
                     key: _keys.putIfAbsent(v.number, GlobalKey.new),
                     onTap: () async {
+                      if (!await ensureTesterName(context)) return;
                       await reviewProgress.setPosition(
                         riwaya,
                         sura.number,
@@ -125,6 +127,7 @@ class _SuraScreenState extends State<SuraScreen> {
                         icon: const Icon(Icons.check),
                         label: Text(l10n.validateSura),
                         onPressed: () async {
+                          if (!await ensureTesterName(context)) return;
                           await reviewProgress.setValidated(
                             riwaya,
                             sura.number,
