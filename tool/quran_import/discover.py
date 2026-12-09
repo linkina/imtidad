@@ -12,13 +12,12 @@ import urllib.parse
 import urllib.request
 
 PAGES = [
-    "https://qurancomplex.gov.sa/en/techquran/dev/",
-    "https://qurancomplex.gov.sa/techquran/dev/",
-    "https://qurancomplex.gov.sa/en/?p=2127",
-    "https://fonts.qurancomplex.gov.sa/",
-    "https://fonts.qurancomplex.gov.sa/wp02/en/?p=1239",
+    "https://qurancomplex.gov.sa/fonts",
+    "https://qurancomplex.gov.sa/mushaf-computer-publishing",
+    "https://qurancomplex.gov.sa/mushaf-desktop-publishing",
     "https://tanzil.net/download/",
-    "https://tanzil.net/docs/download",
+    "https://tanzil.net/docs/Quran_Metadata",
+    "https://tanzil.net/docs/Text_License",
 ]
 UA = "Mozilla/5.0 (X11; Linux x86_64) imtidad-import/1.0"
 
