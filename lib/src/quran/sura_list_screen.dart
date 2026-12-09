@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
+import '../review/review_progress.dart';
 import 'kfgqpc_document.dart';
 import 'quran_repository.dart';
 import 'sura_screen.dart';
@@ -36,31 +37,85 @@ class SuraListScreen extends StatelessWidget {
               ),
             );
           }
-          return ListView.separated(
-            itemCount: quran.suras.length,
-            separatorBuilder: (_, _) => const Divider(height: 1),
-            itemBuilder: (context, i) {
-              final sura = quran.suras[i];
-              return ListTile(
-                leading: CircleAvatar(child: Text('${sura.number}')),
-                title: Text(
-                  sura.headers.first,
-                  textDirection: TextDirection.rtl,
-                  style: TextStyle(fontFamily: riwaya.fontFamily, fontSize: 22),
-                ),
-                subtitle: Text(
-                  '${l10n.versesCount(sura.verses.length)} · '
-                  '${l10n.pageLabel(sura.verses.first.page)}',
-                ),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => SuraScreen(riwaya: riwaya, sura: sura),
-                  ),
-                ),
+          return ListenableBuilder(
+            listenable: reviewProgress,
+            builder: (context, _) {
+              final validated = reviewProgress.validated(riwaya);
+              final position = reviewProgress.position(riwaya);
+              return ListView.separated(
+                itemCount: quran.suras.length + 1,
+                separatorBuilder: (_, _) => const Divider(height: 1),
+                itemBuilder: (context, i) {
+                  if (i == 0) {
+                    return Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          LinearProgressIndicator(
+                            value: validated.length / quran.suras.length,
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            l10n.reviewProgress(validated.length),
+                            textAlign: TextAlign.center,
+                          ),
+                          if (position != null) ...[
+                            const SizedBox(height: 8),
+                            FilledButton.icon(
+                              icon: const Icon(Icons.play_arrow),
+                              label: Text(
+                                l10n.resumeReview(
+                                  position.sura,
+                                  position.verse,
+                                ),
+                              ),
+                              onPressed: () => _open(
+                                context,
+                                quran.suras[position.sura - 1],
+                                position.verse,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    );
+                  }
+                  final sura = quran.suras[i - 1];
+                  final done = validated.contains(sura.number);
+                  return ListTile(
+                    leading: CircleAvatar(child: Text('${sura.number}')),
+                    title: Text(
+                      sura.headers.first,
+                      textDirection: TextDirection.rtl,
+                      style: TextStyle(
+                        fontFamily: riwaya.fontFamily,
+                        fontSize: 22,
+                      ),
+                    ),
+                    subtitle: Text(
+                      '${l10n.versesCount(sura.verses.length)} · '
+                      '${l10n.pageLabel(sura.verses.first.page)}',
+                    ),
+                    trailing: done
+                        ? const Icon(Icons.check_circle, color: Colors.green)
+                        : null,
+                    onTap: () => _open(context, sura, null),
+                  );
+                },
               );
             },
           );
         },
+      ),
+    );
+  }
+
+  void _open(BuildContext context, Sura sura, int? verse) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            SuraScreen(riwaya: riwaya, sura: sura, initialVerse: verse),
       ),
     );
   }

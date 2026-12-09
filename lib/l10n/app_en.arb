@@ -12,5 +12,12 @@
   "loadError": "Unable to read the official text.",
   "versesCount": "{count} verses",
   "pageLabel": "Page {page}",
-  "sourcesTitle": "Sources"
+  "sourcesTitle": "Sources",
+  "validateSura": "I validate this sura",
+  "suraValidated": "Sura validated",
+  "undoValidation": "Undo validation",
+  "resumeReview": "Resume at {sura}:{verse}",
+  "positionSaved": "Position saved: verse {verse}",
+  "tapVerseHint": "Tap a verse to note where you stopped.",
+  "reviewProgress": "{count} of 114 suras validated"
 }

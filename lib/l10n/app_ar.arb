@@ -12,5 +12,12 @@
   "loadError": "تعذّرت قراءة النص الرسمي.",
   "versesCount": "{count} آية",
   "pageLabel": "صفحة {page}",
-  "sourcesTitle": "المصادر"
+  "sourcesTitle": "المصادر",
+  "validateSura": "أؤكد مراجعة هذه السورة",
+  "suraValidated": "تمت مراجعة السورة",
+  "undoValidation": "إلغاء التأكيد",
+  "resumeReview": "متابعة من {sura}:{verse}",
+  "positionSaved": "تم حفظ الموضع: الآية {verse}",
+  "tapVerseHint": "المس آية لتسجيل الموضع الذي وصلت إليه.",
+  "reviewProgress": "تمت مراجعة {count} من 114 سورة"
 }

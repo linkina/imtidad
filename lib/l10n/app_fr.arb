@@ -38,5 +38,36 @@
       }
     }
   },
-  "sourcesTitle": "Sources"
+  "sourcesTitle": "Sources",
+  "validateSura": "Je valide cette sourate",
+  "suraValidated": "Sourate validée",
+  "undoValidation": "Annuler la validation",
+  "resumeReview": "Reprendre à {sura}:{verse}",
+  "@resumeReview": {
+    "placeholders": {
+      "sura": {
+        "type": "int"
+      },
+      "verse": {
+        "type": "int"
+      }
+    }
+  },
+  "positionSaved": "Position enregistrée : verset {verse}",
+  "@positionSaved": {
+    "placeholders": {
+      "verse": {
+        "type": "int"
+      }
+    }
+  },
+  "tapVerseHint": "Touchez un verset pour noter où vous êtes arrivé.",
+  "reviewProgress": "{count} sourates validées sur 114",
+  "@reviewProgress": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

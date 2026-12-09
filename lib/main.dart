@@ -1,7 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'src/app/imtidad_app.dart';
+import 'src/review/review_progress.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  reviewProgress = await ReviewProgress.open();
   runApp(const ImtidadApp());
 }
