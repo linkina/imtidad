@@ -1,0 +1,884 @@
+[
+ {
+  "page": "https://qurancomplex.gov.sa/fonts",
+  "status": 200,
+  "final_url": "https://qurancomplex.gov.sa/fonts",
+  "links": [
+   {
+    "href": "https://qurancomplex.gov.sa/fonts#main",
+    "text": "تخطي إلى المحتوى"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/",
+    "text": "مجمع الملك فهد لطباعة المصحف الشريف"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/#about",
+    "text": "المجمع"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/#publications",
+    "text": "الإصدارات"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/fonts",
+    "text": "الخطوط الحاسوبية"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/#apps",
+    "text": "المواقع والتطبيقات"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/#tech-services",
+    "text": "تقنيات خدمة القرآن الكريم"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/#media",
+    "text": "المركز الإعلامي"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/#about",
+    "text": "المجمع"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/#publications",
+    "text": "الإصدارات"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/fonts",
+    "text": "الخطوط الحاسوبية"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/#apps",
+    "text": "المواقع والتطبيقات"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/#tech-services",
+    "text": "تقنيات خدمة القرآن الكريم"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/#media",
+    "text": "المركز الإعلامي"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/",
+    "text": "الرئيسية"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/files/fonts/naskh-regular-2.0.ttf",
+    "text": "تحميل الخط خط النسخ – الخط العادي"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/fonts/naskh-regular",
+    "text": "المزيد خط النسخ – الخط العادي"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/files/fonts/naskh-bold-2.0.ttf",
+    "text": "تحميل الخط خط النسخ – الخط السميك"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/fonts/naskh-bold",
+    "text": "المزيد خط النسخ – الخط السميك"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/files/fonts/kufic-1.4.ttf",
+    "text": "تحميل الخط الخط الكوفي – الخط العادي"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/fonts/kufic",
+    "text": "المزيد الخط الكوفي – الخط العادي"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/files/fonts/kufic-extended-1.4.ttf",
+    "text": "تحميل الخط الخط الكوفي – الخط الموسع"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/fonts/kufic-extended",
+    "text": "المزيد الخط الكوفي – الخط الموسع"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/files/fonts/kingdom-regular-0.03.ttf",
+    "text": "تحميل الخط خط المملكة – الخط العادي"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/fonts/kingdom-regular",
+    "text": "المزيد خط المملكة – الخط العادي"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/files/fonts/kingdom-bold-0.03.ttf",
+    "text": "تحميل الخط خط المملكة – الخط السميك"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/fonts/kingdom-bold",
+    "text": "المزيد خط المملكة – الخط السميك"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/files/fonts/kingdom-extra-bold-0.03.ttf",
+    "text": "تحميل الخط خط المملكة – الخط الأكثر سماكة"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/fonts/kingdom-extra-bold",
+    "text": "المزيد خط المملكة – الخط الأكثر سماكة"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/files/fonts/kingdom-heavy-0.03.ttf",
+    "text": "تحميل الخط خط المملكة – الخط الثقيل"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/fonts/kingdom-heavy",
+    "text": "المزيد خط المملكة – الخط الثقيل"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/files/fonts/kingdom-heading-0.03.ttf",
+    "text": "تحميل الخط خط المملكة – خط العناوين"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/fonts/kingdom-heading",
+    "text": "المزيد خط المملكة – خط العناوين"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/files/fonts/screens-and-smart-devices-light-0.01.ttf",
+    "text": "تحميل الخط خط الشاشات والأجهزة الذكية – الخط الرفيع"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/fonts/screens-and-smart-devices-light",
+    "text": "المزيد خط الشاشات والأجهزة الذكية – الخط الرفيع"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/files/fonts/screens-and-smart-devices-regular-0.01.ttf",
+    "text": "تحميل الخط خط الشاشات والأجهزة الذكية – الخط العادي"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/fonts/screens-and-smart-devices-regular",
+    "text": "المزيد خط الشاشات والأجهزة الذكية – الخط العادي"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/files/fonts/screens-and-smart-devices-bold-0.01.ttf",
+    "text": "تحميل الخط خط الشاشات والأجهزة الذكية – الخط السميك"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/fonts/screens-and-smart-devices-bold",
+    "text": "المزيد خط الشاشات والأجهزة الذكية – الخط السميك"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/files/fonts/screens-and-smart-devices-extra-bold-0.01.ttf",
+    "text": "تحميل الخط خط الشاشات والأجهزة الذكية – الخط الأكثر سماكة"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/fonts/screens-and-smart-devices-extra-bold",
+    "text": "المزيد خط الشاشات والأجهزة الذكية – الخط الأكثر سماكة"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/files/fonts/naskh-dotted-0.02.otf",
+    "text": "تحميل الخط خط النسخ المنقط – الخط العادي"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/fonts/naskh-dotted",
+    "text": "المزيد خط النسخ المنقط – الخط العادي"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/files/fonts/naskh-outlined-0.01.otf",
+    "text": "تحميل الخط خط النسخ المفرغ – الخط العادي"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/fonts/naskh-outlined",
+    "text": "المزيد خط النسخ المفرغ – الخط العادي"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/files/fonts/sindhi-regular-1.0.ttf",
+    "text": "تحميل الخط الخط السندي – الخط العادي"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/fonts/sindhi-regular",
+    "text": "المزيد الخط السندي – الخط العادي"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/files/fonts/sindhi-bold-1.0.ttf",
+    "text": "تحميل الخط الخط السندي – الخط السميك"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/fonts/sindhi-bold",
+    "text": "المزيد الخط السندي – الخط السميك"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/files/fonts/decorative-1.0.ttf",
+    "text": "تحميل الخط الخط المزخرف – الخط العادي"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/fonts/decorative",
+    "text": "المزيد الخط المزخرف – الخط العادي"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/files/fonts/decorative-outlined-1.0.ttf",
+    "text": "تحميل الخط الخط المزخرف – المفرغ"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/fonts/decorative-outlined",
+    "text": "المزيد الخط المزخرف – المفرغ"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/files/fonts/decorative-filled-1.0.ttf",
+    "text": "تحميل الخط الخط المزخرف – المعبأ"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/fonts/decorative-filled",
+    "text": "المزيد الخط المزخرف – المعبأ"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/files/fonts/jalil-dotted-0.1.ttf",
+    "text": "تحميل الخط الخط الجليل – المنقط"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/fonts/jalil-dotted",
+    "text": "المزيد الخط الجليل – المنقط"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/files/fonts/jalil-undotted-0.1.ttf",
+    "text": "تحميل الخط الخط الجليل – الغير منقط"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/fonts/jalil-undotted",
+    "text": "المزيد الخط الجليل – الغير منقط"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/#about",
+    "text": "المجمع"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/#publications",
+    "text": "الإصدارات"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/fonts",
+    "text": "الخطوط الحاسوبية"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/#apps",
+    "text": "المواقع والتطبيقات"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/#tech-services",
+    "text": "تقنيات خدمة القرآن الكريم"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/#media",
+    "text": "المركز الإعلامي"
+   },
+   {
+    "href": "https://www.moia.gov.sa/",
+    "text": "وزارة الشؤون الإسلامية والدعوة والإرشاد (يفتح في نافذة جديدة)"
+   },
+   {
+    "href": "https://www.my.gov.sa/",
+    "text": "المنصة الوطنية الموحدة للخدمات الحكومية (يفتح في نافذة جديدة)"
+   },
+   {
+    "href": "https://dga.gov.sa/",
+    "text": "هيئة الحكومة الرقمية (يفتح في نافذة جديدة)"
+   },
+   {
+    "href": "https://open.data.gov.sa/",
+    "text": "منصة البيانات المفتوحة (يفتح في نافذة جديدة)"
+   },
+   {
+    "href": "https://portal.etimad.sa",
+    "text": "منصة إعتماد (يفتح في نافذة جديدة)"
+   },
+   {
+    "href": "https://maps.google.com/maps?q=%D9%85%D8%AC%D9%85%D8%B9%20%D8%A7%D9%84%D9%85%D9%84%D9%83%20%D9%81%D9%87%D8%AF%20%D9%84%D8%B7%D8%A8%D8%A7%D8%B9%D8%A9%20%D8%A7%D9%84%D9%85%D8%B5%D8%AD%D9%81%20%D8%A7%D9%84%D8%B4%D8%B1%D9%8A%D9%81",
+    "text": "العنوان : المملكة العربية السعودية، المدينة المنورة – طريق تبوك (يفتح في نافذة جديدة)"
+   },
+   {
+    "href": "tel:+966148615600",
+    "text": "+966 14 861 5600"
+   },
+   {
+    "href": "tel:+966148615700",
+    "text": "+966 14 861 5700"
+   },
+   {
+    "href": "mailto:info@qurancomplex.gov.sa",
+    "text": "البريد الإلكتروني : info@qurancomplex.gov.sa"
+   },
+   {
+    "href": "https://x.com/qurancomplex",
+    "text": "X (يفتح في نافذة جديدة)"
+   },
+   {
+    "href": "https://www.youtube.com/user/qurancomplex",
+    "text": "YouTube (يفتح في نافذة جديدة)"
+   },
+   {
+    "href": "https://www.instagram.com/qurancomplex",
+    "text": "Instagram (يفتح في نافذة جديدة)"
+   },
+   {
+    "href": "https://www.snapchat.com/add/qurancomplex",
+    "text": "Snapchat (يفتح في نافذة جديدة)"
+   },
+   {
+    "href": "https://www.facebook.com/qurancomplex.gov.sa/",
+    "text": "Facebook (يفتح في نافذة جديدة)"
+   }
+  ]
+ },
+ {
+  "page": "https://qurancomplex.gov.sa/mushaf-computer-publishing",
+  "status": 200,
+  "final_url": "https://qurancomplex.gov.sa/mushaf-computer-publishing",
+  "links": [
+   {
+    "href": "https://qurancomplex.gov.sa/mushaf-computer-publishing#main",
+    "text": "تخطي إلى المحتوى"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/",
+    "text": "مجمع الملك فهد لطباعة المصحف الشريف"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/#about",
+    "text": "المجمع"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/#publications",
+    "text": "الإصدارات"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/fonts",
+    "text": "الخطوط الحاسوبية"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/#apps",
+    "text": "المواقع والتطبيقات"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/#tech-services",
+    "text": "تقنيات خدمة القرآن الكريم"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/#media",
+    "text": "المركز الإعلامي"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/#about",
+    "text": "المجمع"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/#publications",
+    "text": "الإصدارات"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/fonts",
+    "text": "الخطوط الحاسوبية"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/#apps",
+    "text": "المواقع والتطبيقات"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/#tech-services",
+    "text": "تقنيات خدمة القرآن الكريم"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/#media",
+    "text": "المركز الإعلامي"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/",
+    "text": "الرئيسية"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/files/mushaf-computer-publishing-guide-illustrator.pdf",
+    "text": "دليل استخدام التطبيق مع برنامج إليستريتور (يفتح في نافذة جديدة)"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/files/mushaf-computer-publishing-guide-photoshop.pdf",
+    "text": "دليل استخدام التطبيق مع برنامج فوتوشوب (يفتح في نافذة جديدة)"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/files/downloads/Mushaf-Publisher-3.16.zip",
+    "text": "تحميل"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/#about",
+    "text": "المجمع"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/#publications",
+    "text": "الإصدارات"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/fonts",
+    "text": "الخطوط الحاسوبية"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/#apps",
+    "text": "المواقع والتطبيقات"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/#tech-services",
+    "text": "تقنيات خدمة القرآن الكريم"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/#media",
+    "text": "المركز الإعلامي"
+   },
+   {
+    "href": "https://www.moia.gov.sa/",
+    "text": "وزارة الشؤون الإسلامية والدعوة والإرشاد (يفتح في نافذة جديدة)"
+   },
+   {
+    "href": "https://www.my.gov.sa/",
+    "text": "المنصة الوطنية الموحدة للخدمات الحكومية (يفتح في نافذة جديدة)"
+   },
+   {
+    "href": "https://dga.gov.sa/",
+    "text": "هيئة الحكومة الرقمية (يفتح في نافذة جديدة)"
+   },
+   {
+    "href": "https://open.data.gov.sa/",
+    "text": "منصة البيانات المفتوحة (يفتح في نافذة جديدة)"
+   },
+   {
+    "href": "https://portal.etimad.sa",
+    "text": "منصة إعتماد (يفتح في نافذة جديدة)"
+   },
+   {
+    "href": "https://maps.google.com/maps?q=%D9%85%D8%AC%D9%85%D8%B9%20%D8%A7%D9%84%D9%85%D9%84%D9%83%20%D9%81%D9%87%D8%AF%20%D9%84%D8%B7%D8%A8%D8%A7%D8%B9%D8%A9%20%D8%A7%D9%84%D9%85%D8%B5%D8%AD%D9%81%20%D8%A7%D9%84%D8%B4%D8%B1%D9%8A%D9%81",
+    "text": "العنوان : المملكة العربية السعودية، المدينة المنورة – طريق تبوك (يفتح في نافذة جديدة)"
+   },
+   {
+    "href": "tel:+966148615600",
+    "text": "+966 14 861 5600"
+   },
+   {
+    "href": "tel:+966148615700",
+    "text": "+966 14 861 5700"
+   },
+   {
+    "href": "mailto:info@qurancomplex.gov.sa",
+    "text": "البريد الإلكتروني : info@qurancomplex.gov.sa"
+   },
+   {
+    "href": "https://x.com/qurancomplex",
+    "text": "X (يفتح في نافذة جديدة)"
+   },
+   {
+    "href": "https://www.youtube.com/user/qurancomplex",
+    "text": "YouTube (يفتح في نافذة جديدة)"
+   },
+   {
+    "href": "https://www.instagram.com/qurancomplex",
+    "text": "Instagram (يفتح في نافذة جديدة)"
+   },
+   {
+    "href": "https://www.snapchat.com/add/qurancomplex",
+    "text": "Snapchat (يفتح في نافذة جديدة)"
+   },
+   {
+    "href": "https://www.facebook.com/qurancomplex.gov.sa/",
+    "text": "Facebook (يفتح في نافذة جديدة)"
+   }
+  ]
+ },
+ {
+  "page": "https://qurancomplex.gov.sa/mushaf-desktop-publishing",
+  "status": 200,
+  "final_url": "https://qurancomplex.gov.sa/mushaf-desktop-publishing",
+  "links": [
+   {
+    "href": "https://qurancomplex.gov.sa/mushaf-desktop-publishing#main",
+    "text": "تخطي إلى المحتوى"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/",
+    "text": "مجمع الملك فهد لطباعة المصحف الشريف"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/#about",
+    "text": "المجمع"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/#publications",
+    "text": "الإصدارات"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/fonts",
+    "text": "الخطوط الحاسوبية"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/#apps",
+    "text": "المواقع والتطبيقات"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/#tech-services",
+    "text": "تقنيات خدمة القرآن الكريم"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/#media",
+    "text": "المركز الإعلامي"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/#about",
+    "text": "المجمع"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/#publications",
+    "text": "الإصدارات"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/fonts",
+    "text": "الخطوط الحاسوبية"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/#apps",
+    "text": "المواقع والتطبيقات"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/#tech-services",
+    "text": "تقنيات خدمة القرآن الكريم"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/#media",
+    "text": "المركز الإعلامي"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/",
+    "text": "الرئيسية"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/files/downloads/NashrMaktabi.zip",
+    "text": "تحميل التطبيق"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/#about",
+    "text": "المجمع"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/#publications",
+    "text": "الإصدارات"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/fonts",
+    "text": "الخطوط الحاسوبية"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/#apps",
+    "text": "المواقع والتطبيقات"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/#tech-services",
+    "text": "تقنيات خدمة القرآن الكريم"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/#media",
+    "text": "المركز الإعلامي"
+   },
+   {
+    "href": "https://www.moia.gov.sa/",
+    "text": "وزارة الشؤون الإسلامية والدعوة والإرشاد (يفتح في نافذة جديدة)"
+   },
+   {
+    "href": "https://www.my.gov.sa/",
+    "text": "المنصة الوطنية الموحدة للخدمات الحكومية (يفتح في نافذة جديدة)"
+   },
+   {
+    "href": "https://dga.gov.sa/",
+    "text": "هيئة الحكومة الرقمية (يفتح في نافذة جديدة)"
+   },
+   {
+    "href": "https://open.data.gov.sa/",
+    "text": "منصة البيانات المفتوحة (يفتح في نافذة جديدة)"
+   },
+   {
+    "href": "https://portal.etimad.sa",
+    "text": "منصة إعتماد (يفتح في نافذة جديدة)"
+   },
+   {
+    "href": "https://maps.google.com/maps?q=%D9%85%D8%AC%D9%85%D8%B9%20%D8%A7%D9%84%D9%85%D9%84%D9%83%20%D9%81%D9%87%D8%AF%20%D9%84%D8%B7%D8%A8%D8%A7%D8%B9%D8%A9%20%D8%A7%D9%84%D9%85%D8%B5%D8%AD%D9%81%20%D8%A7%D9%84%D8%B4%D8%B1%D9%8A%D9%81",
+    "text": "العنوان : المملكة العربية السعودية، المدينة المنورة – طريق تبوك (يفتح في نافذة جديدة)"
+   },
+   {
+    "href": "tel:+966148615600",
+    "text": "+966 14 861 5600"
+   },
+   {
+    "href": "tel:+966148615700",
+    "text": "+966 14 861 5700"
+   },
+   {
+    "href": "mailto:info@qurancomplex.gov.sa",
+    "text": "البريد الإلكتروني : info@qurancomplex.gov.sa"
+   },
+   {
+    "href": "https://x.com/qurancomplex",
+    "text": "X (يفتح في نافذة جديدة)"
+   },
+   {
+    "href": "https://www.youtube.com/user/qurancomplex",
+    "text": "YouTube (يفتح في نافذة جديدة)"
+   },
+   {
+    "href": "https://www.instagram.com/qurancomplex",
+    "text": "Instagram (يفتح في نافذة جديدة)"
+   },
+   {
+    "href": "https://www.snapchat.com/add/qurancomplex",
+    "text": "Snapchat (يفتح في نافذة جديدة)"
+   },
+   {
+    "href": "https://www.facebook.com/qurancomplex.gov.sa/",
+    "text": "Facebook (يفتح في نافذة جديدة)"
+   }
+  ]
+ },
+ {
+  "page": "https://tanzil.net/download/",
+  "status": 200,
+  "final_url": "https://tanzil.net/download/",
+  "links": [
+   {
+    "href": "https://tanzil.net/",
+    "text": "TANZIL"
+   },
+   {
+    "href": "https://tanzil.net/download/",
+    "text": "Quran Text"
+   },
+   {
+    "href": "https://tanzil.net/trans/",
+    "text": "Translations"
+   },
+   {
+    "href": "https://tanzil.net/spread/",
+    "text": "Spread"
+   },
+   {
+    "href": "https://tanzil.net/docs/",
+    "text": "Documents"
+   },
+   {
+    "href": "https://tanzil.net/updates/",
+    "text": "here"
+   },
+   {
+    "href": "http://tanzil.net/",
+    "text": "tanzil.net"
+   },
+   {
+    "href": "https://tanzil.net/docs/Pause_marks",
+    "text": "pause marks"
+   },
+   {
+    "href": "https://tanzil.net/docs/Me_quran",
+    "text": "me_quran"
+   },
+   {
+    "href": "https://tanzil.net/docs/Quran_Text_Types",
+    "text": "?"
+   },
+   {
+    "href": "https://tanzil.net/docs/Text_License",
+    "text": "Terms of Use"
+   },
+   {
+    "href": "http://groups.google.com/group/tanzil-text",
+    "text": "mailing list"
+   },
+   {
+    "href": "http://tanzil.net/",
+    "text": "Tanzil"
+   },
+   {
+    "href": "https://tanzil.net/docs/Text_License",
+    "text": "Terms of Use"
+   },
+   {
+    "href": "https://tanzil.net/docs/Quran_Metadata",
+    "text": "Quran Metadata"
+   },
+   {
+    "href": "https://tanzil.net/trans/",
+    "text": "Quran Translations"
+   },
+   {
+    "href": "http://tanzil.net/",
+    "text": "Tanzil"
+   }
+  ]
+ },
+ {
+  "page": "https://tanzil.net/docs/Quran_Metadata",
+  "status": 200,
+  "final_url": "https://tanzil.net/docs/Quran_Metadata",
+  "links": [
+   {
+    "href": "https://tanzil.net/docs/Quran_Metadata#dokuwiki__content",
+    "text": "skip to content"
+   },
+   {
+    "href": "https://tanzil.net/docs/home",
+    "text": "Tanzil"
+   },
+   {
+    "href": "https://tanzil.net/docs/home",
+    "text": "Home"
+   },
+   {
+    "href": "https://tanzil.net/docs/tanzil_project",
+    "text": "Project Info"
+   },
+   {
+    "href": "https://tanzil.net/docs/faq",
+    "text": "FAQ"
+   },
+   {
+    "href": "https://tanzil.net/docs/news",
+    "text": "News"
+   },
+   {
+    "href": "https://tanzil.net/docs/resources",
+    "text": "Resources"
+   },
+   {
+    "href": "https://tanzil.net/docs/credits",
+    "text": "Credits"
+   },
+   {
+    "href": "https://tanzil.net/docs/contribution",
+    "text": "Contribution"
+   },
+   {
+    "href": "https://tanzil.net/docs/all_pages",
+    "text": "All Pages"
+   },
+   {
+    "href": "http://tanzil.net/",
+    "text": "Quran Navigator"
+   },
+   {
+    "href": "http://tanzil.net/download/",
+    "text": "Quran Text"
+   },
+   {
+    "href": "http://tanzil.net/trans/",
+    "text": "Translations"
+   },
+   {
+    "href": "https://tanzil.net/docs/Quran_Metadata#data_items",
+    "text": "Data Items"
+   },
+   {
+    "href": "https://tanzil.net/docs/Quran_Metadata#download",
+    "text": "Download"
+   },
+   {
+    "href": "https://tanzil.net/docs/Quran_Metadata#sample_usage",
+    "text": "Sample Usage"
+   },
+   {
+    "href": "https://tanzil.net/docs/revelation_order",
+    "text": "revelation order"
+   },
+   {
+    "href": "https://tanzil.net/docs/medina_mushaf",
+    "text": "Medina Mushaf"
+   },
+   {
+    "href": "https://tanzil.net/docs/metadata_updates",
+    "text": "changes log"
+   },
+   {
+    "href": "http://tanzil.net/res/text/metadata/quran-data.xml",
+    "text": "quran-data.xml"
+   },
+   {
+    "href": "http://tanzil.net/res/text/metadata/quran-data.js",
+    "text": "quran-data.js"
+   },
+   {
+    "href": "http://tanzil.net/pub/sample/show-code.php?file=show-sura.php",
+    "text": "show-sura.php"
+   },
+   {
+    "href": "http://tanzil.net/pub/sample/show-sura.php",
+    "text": "output"
+   },
+   {
+    "href": "http://tanzil.net/pub/sample/show-code.php?file=show-trans.php",
+    "text": "show-trans.php"
+   },
+   {
+    "href": "http://tanzil.net/trans/",
+    "text": "this page"
+   },
+   {
+    "href": "http://tanzil.net/",
+    "text": "Tanzil"
+   }
+  ]
+ },
+ {
+  "page": "https://tanzil.net/docs/Text_License",
+  "status": 200,
+  "final_url": "https://tanzil.net/docs/Text_License",
+  "links": [
+   {
+    "href": "https://tanzil.net/docs/Text_License#dokuwiki__content",
+    "text": "skip to content"
+   },
+   {
+    "href": "https://tanzil.net/docs/home",
+    "text": "Tanzil"
+   },
+   {
+    "href": "https://tanzil.net/docs/home",
+    "text": "Home"
+   },
+   {
+    "href": "https://tanzil.net/docs/tanzil_project",
+    "text": "Project Info"
+   },
+   {
+    "href": "https://tanzil.net/docs/faq",
+    "text": "FAQ"
+   },
+   {
+    "href": "https://tanzil.net/docs/news",
+    "text": "News"
+   },
+   {
+    "href": "https://tanzil.net/docs/resources",
+    "text": "Resources"
+   },
+   {
+    "href": "https://tanzil.net/docs/credits",
+    "text": "Credits"
+   },
+   {
+    "href": "https://tanzil.net/docs/contribution",
+    "text": "Contribution"
+   },
+   {
+    "href": "https://tanzil.net/docs/all_pages",
+    "text": "All Pages"
+   },
+   {
+    "href": "http://tanzil.net/",
+    "text": "Quran Navigator"
+   },
+   {
+    "href": "http://tanzil.net/download/",
+    "text": "Quran Text"
+   },
+   {
+    "href": "http://tanzil.net/trans/",
+    "text": "Translations"
+   },
+   {
+    "href": "http://tanzil.net/",
+    "text": "Tanzil"
+   }
+  ]
+ }
+]
