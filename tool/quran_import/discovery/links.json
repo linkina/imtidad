@@ -1,0 +1,403 @@
+[
+ {
+  "page": "https://qurancomplex.gov.sa/en/techquran/dev/",
+  "error": "<HTTPError 404: 'Not Found'>"
+ },
+ {
+  "page": "https://qurancomplex.gov.sa/techquran/dev/",
+  "error": "<HTTPError 404: 'Not Found'>"
+ },
+ {
+  "page": "https://qurancomplex.gov.sa/en/?p=2127",
+  "error": "<HTTPError 404: 'Not Found'>"
+ },
+ {
+  "page": "https://fonts.qurancomplex.gov.sa/",
+  "status": 200,
+  "final_url": "https://qurancomplex.gov.sa/",
+  "links": [
+   {
+    "href": "https://qurancomplex.gov.sa/#main",
+    "text": "تخطي إلى المحتوى"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/",
+    "text": "مجمع الملك فهد لطباعة المصحف الشريف"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/#about",
+    "text": "المجمع"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/#publications",
+    "text": "الإصدارات"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/fonts",
+    "text": "الخطوط الحاسوبية"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/#apps",
+    "text": "المواقع والتطبيقات"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/#tech-services",
+    "text": "تقنيات خدمة القرآن الكريم"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/#media",
+    "text": "المركز الإعلامي"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/#about",
+    "text": "المجمع"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/#publications",
+    "text": "الإصدارات"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/fonts",
+    "text": "الخطوط الحاسوبية"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/#apps",
+    "text": "المواقع والتطبيقات"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/#tech-services",
+    "text": "تقنيات خدمة القرآن الكريم"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/#media",
+    "text": "المركز الإعلامي"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/#publications",
+    "text": "تصفح الإصدارات"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/general-supervisor-message",
+    "text": "كلمة المشرف العام على المجمع"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/mushaf-braille",
+    "text": "مصحف المدينة النبوية بطريقة النقط البارز (Braille)"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/fonts",
+    "text": "القراءات العشر"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/fonts",
+    "text": "خط النسخ"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/fonts",
+    "text": "خطوط المملكة"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/fonts",
+    "text": "الخط الكوفي"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/fonts",
+    "text": "خط الشاشات والأجهزة الذكية"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/fonts",
+    "text": "خطوط المدرجات"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/mushaf-printing",
+    "text": "مصحف المدينة النبوية لأعمال الطباعة"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/mushaf-desktop-publishing",
+    "text": "مصحف المدينة النبوية للنشر المكتبي"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/fonts",
+    "text": "مجموعة الخطوط الحاسوبية"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/mushaf-computer-publishing",
+    "text": "مصحف المدينة النبوية للنشر الحاسوبي"
+   },
+   {
+    "href": "https://www.youtube.com/playlist?list=PL5yk4nUwSQItYt7cz09HBYzbvgIX4tg-g",
+    "text": "معاني (يفتح في نافذة جديدة)"
+   },
+   {
+    "href": "https://www.youtube.com/playlist?list=PL5yk4nUwSQItcLCLusuv4_BwTnGES7MZn",
+    "text": "موضوعي (يفتح في نافذة جديدة)"
+   },
+   {
+    "href": "https://apps.apple.com/app/id1616321992",
+    "text": "حفص · App Store (يفتح في نافذة جديدة)"
+   },
+   {
+    "href": "https://play.google.com/store/apps/details?id=sa.QuranComplex.QuranHafs",
+    "text": "حفص · Google Play (يفتح في نافذة جديدة)"
+   },
+   {
+    "href": "https://apps.apple.com/app/id1603047183",
+    "text": "ورش · App Store (يفتح في نافذة جديدة)"
+   },
+   {
+    "href": "https://play.google.com/store/apps/details?id=sa.QuranComplex.QuranWarsh",
+    "text": "ورش · Google Play (يفتح في نافذة جديدة)"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/files/prayer-calendar-1448-makkah.pdf",
+    "text": "مكة المكرمة (يفتح في نافذة جديدة)"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/files/prayer-calendar-1448-madinah.pdf",
+    "text": "المدينة المنورة (يفتح في نافذة جديدة)"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/files/prayer-calendar-1448-riyadh.pdf",
+    "text": "الرياض (يفتح في نافذة جديدة)"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/files/prayer-calendar-1448-dammam.pdf",
+    "text": "الدمام (يفتح في نافذة جديدة)"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/#about",
+    "text": "المجمع"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/#publications",
+    "text": "الإصدارات"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/fonts",
+    "text": "الخطوط الحاسوبية"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/#apps",
+    "text": "المواقع والتطبيقات"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/#tech-services",
+    "text": "تقنيات خدمة القرآن الكريم"
+   },
+   {
+    "href": "https://qurancomplex.gov.sa/#media",
+    "text": "المركز الإعلامي"
+   },
+   {
+    "href": "https://www.moia.gov.sa/",
+    "text": "وزارة الشؤون الإسلامية والدعوة والإرشاد (يفتح في نافذة جديدة)"
+   },
+   {
+    "href": "https://www.my.gov.sa/",
+    "text": "المنصة الوطنية الموحدة للخدمات الحكومية (يفتح في نافذة جديدة)"
+   },
+   {
+    "href": "https://dga.gov.sa/",
+    "text": "هيئة الحكومة الرقمية (يفتح في نافذة جديدة)"
+   },
+   {
+    "href": "https://open.data.gov.sa/",
+    "text": "منصة البيانات المفتوحة (يفتح في نافذة جديدة)"
+   },
+   {
+    "href": "https://portal.etimad.sa",
+    "text": "منصة إعتماد (يفتح في نافذة جديدة)"
+   },
+   {
+    "href": "https://maps.google.com/maps?q=%D9%85%D8%AC%D9%85%D8%B9%20%D8%A7%D9%84%D9%85%D9%84%D9%83%20%D9%81%D9%87%D8%AF%20%D9%84%D8%B7%D8%A8%D8%A7%D8%B9%D8%A9%20%D8%A7%D9%84%D9%85%D8%B5%D8%AD%D9%81%20%D8%A7%D9%84%D8%B4%D8%B1%D9%8A%D9%81",
+    "text": "العنوان : المملكة العربية السعودية، المدينة المنورة – طريق تبوك (يفتح في نافذة جديدة)"
+   },
+   {
+    "href": "tel:+966148615600",
+    "text": "+966 14 861 5600"
+   },
+   {
+    "href": "tel:+966148615700",
+    "text": "+966 14 861 5700"
+   },
+   {
+    "href": "mailto:info@qurancomplex.gov.sa",
+    "text": "البريد الإلكتروني : info@qurancomplex.gov.sa"
+   },
+   {
+    "href": "https://x.com/qurancomplex",
+    "text": "X (يفتح في نافذة جديدة)"
+   },
+   {
+    "href": "https://www.youtube.com/user/qurancomplex",
+    "text": "YouTube (يفتح في نافذة جديدة)"
+   },
+   {
+    "href": "https://www.instagram.com/qurancomplex",
+    "text": "Instagram (يفتح في نافذة جديدة)"
+   },
+   {
+    "href": "https://www.snapchat.com/add/qurancomplex",
+    "text": "Snapchat (يفتح في نافذة جديدة)"
+   },
+   {
+    "href": "https://www.facebook.com/qurancomplex.gov.sa/",
+    "text": "Facebook (يفتح في نافذة جديدة)"
+   }
+  ]
+ },
+ {
+  "page": "https://fonts.qurancomplex.gov.sa/wp02/en/?p=1239",
+  "error": "<HTTPError 404: 'Not Found'>"
+ },
+ {
+  "page": "https://tanzil.net/download/",
+  "status": 200,
+  "final_url": "https://tanzil.net/download/",
+  "links": [
+   {
+    "href": "https://tanzil.net/",
+    "text": "TANZIL"
+   },
+   {
+    "href": "https://tanzil.net/download/",
+    "text": "Quran Text"
+   },
+   {
+    "href": "https://tanzil.net/trans/",
+    "text": "Translations"
+   },
+   {
+    "href": "https://tanzil.net/spread/",
+    "text": "Spread"
+   },
+   {
+    "href": "https://tanzil.net/docs/",
+    "text": "Documents"
+   },
+   {
+    "href": "https://tanzil.net/updates/",
+    "text": "here"
+   },
+   {
+    "href": "http://tanzil.net/",
+    "text": "tanzil.net"
+   },
+   {
+    "href": "https://tanzil.net/docs/Pause_marks",
+    "text": "pause marks"
+   },
+   {
+    "href": "https://tanzil.net/docs/Me_quran",
+    "text": "me_quran"
+   },
+   {
+    "href": "https://tanzil.net/docs/Quran_Text_Types",
+    "text": "?"
+   },
+   {
+    "href": "https://tanzil.net/docs/Text_License",
+    "text": "Terms of Use"
+   },
+   {
+    "href": "http://groups.google.com/group/tanzil-text",
+    "text": "mailing list"
+   },
+   {
+    "href": "http://tanzil.net/",
+    "text": "Tanzil"
+   },
+   {
+    "href": "https://tanzil.net/docs/Text_License",
+    "text": "Terms of Use"
+   },
+   {
+    "href": "https://tanzil.net/docs/Quran_Metadata",
+    "text": "Quran Metadata"
+   },
+   {
+    "href": "https://tanzil.net/trans/",
+    "text": "Quran Translations"
+   },
+   {
+    "href": "http://tanzil.net/",
+    "text": "Tanzil"
+   }
+  ]
+ },
+ {
+  "page": "https://tanzil.net/docs/download",
+  "status": 200,
+  "final_url": "https://tanzil.net/docs/download",
+  "links": [
+   {
+    "href": "https://tanzil.net/docs/download#dokuwiki__content",
+    "text": "skip to content"
+   },
+   {
+    "href": "https://tanzil.net/docs/home",
+    "text": "Tanzil"
+   },
+   {
+    "href": "https://tanzil.net/docs/home",
+    "text": "Home"
+   },
+   {
+    "href": "https://tanzil.net/docs/tanzil_project",
+    "text": "Project Info"
+   },
+   {
+    "href": "https://tanzil.net/docs/faq",
+    "text": "FAQ"
+   },
+   {
+    "href": "https://tanzil.net/docs/news",
+    "text": "News"
+   },
+   {
+    "href": "https://tanzil.net/docs/resources",
+    "text": "Resources"
+   },
+   {
+    "href": "https://tanzil.net/docs/credits",
+    "text": "Credits"
+   },
+   {
+    "href": "https://tanzil.net/docs/contribution",
+    "text": "Contribution"
+   },
+   {
+    "href": "https://tanzil.net/docs/all_pages",
+    "text": "All Pages"
+   },
+   {
+    "href": "http://tanzil.net/",
+    "text": "Quran Navigator"
+   },
+   {
+    "href": "http://tanzil.net/download/",
+    "text": "Quran Text"
+   },
+   {
+    "href": "http://tanzil.net/trans/",
+    "text": "Translations"
+   },
+   {
+    "href": "http://tanzil.net/download/",
+    "text": "Download Page."
+   },
+   {
+    "href": "https://tanzil.net/docs/quran_text_types",
+    "text": "several types"
+   },
+   {
+    "href": "http://tanzil.net/",
+    "text": "Tanzil Quran-Navigator"
+   },
+   {
+    "href": "http://tanzil.net/",
+    "text": "Tanzil"
+   }
+  ]
+ }
+]
