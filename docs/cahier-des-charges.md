@@ -250,6 +250,13 @@ Proposition en cours : vert émeraude profond (#0B5D4B) et or (#C9A227), or clai
 
 L'app sort d'abord sur Android seulement. Elle est développée en Flutter, pour que le même code serve à l'iPhone si l'abonnement Apple est pris plus tard. En attendant, une version web simplifiée pourra être proposée aux utilisateurs d'iPhone. Le code vit dans ce dépôt GitHub, et les fichiers à envoyer au Play Store sont fabriqués automatiquement par GitHub Actions.
 
+**Une seule base de code et une seule base de données**
+
+- Le même code Flutter produit l'app Android et la web app (Flutter Web) : une modification du code s'applique aux deux. Le code doit donc rester compatible web dès le départ (pas de dépendance réservée à Android sans solution web équivalente).
+- Publication en deux endroits, automatisée par GitHub Actions : Play Store pour Android, Firebase Hosting pour la web app.
+- Données utilisateur dans Firebase (Firestore) : avec le même compte Google, la progression est la même sur mobile et sur web. Chaque version garde une copie locale pour le hors ligne, synchronisée dès que possible.
+- Limites connues de la web app : notifications moins fiables (surtout sur iPhone), pas de widget, tasmi3 à tester dans le navigateur.
+
 **Briques techniques**
 
 - Flutter (framework gratuit et open source).
