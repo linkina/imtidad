@@ -65,5 +65,6 @@ des polices interdisent de les modifier et de les vendre. Aucune licence
 ## Mettre à jour les fichiers
 
 Modifier `tool/quran_import/sources.json` (adresse, version, empreinte
-publiée) sur une branche : le workflow « Import du texte officiel »
+publiée) sur une branche, puis écrire `fetch` suivi d'un numéro dans
+`tool/quran_import/REQUEST` : le workflow « Import du texte officiel »
 télécharge les fichiers, vérifie l'empreinte et les ajoute à la branche.

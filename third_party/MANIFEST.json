@@ -78,32 +78,6 @@
       "size": 77234,
       "files": [],
       "dest": "test/fixtures/tanzil/quran-data.xml"
-    },
-    {
-      "id": "fm6-maghribi-font",
-      "publisher": "Fondation Mohammed VI pour l'édition du Saint Coran (al-mushaf.com) — police maghrébine, en évaluation",
-      "url": "https://www.al-mushaf.com/assets/fonts/AALMAGHRIBI_v4.9.6.otf",
-      "page": "https://www.al-mushaf.com/",
-      "version": "4.9.6",
-      "downloaded_at": "2026-12-09T08:46:09+00:00",
-      "sha256": "04ae5de10b80193e79a7c31d1fa38f115b60486eb1317569abc6a321802c3f00",
-      "sha256_published_by_source": false,
-      "size": 414352,
-      "files": [],
-      "dest": "third_party/fm6/AALMAGHRIBI_v4.9.6.otf"
-    },
-    {
-      "id": "fm6-user-guide",
-      "publisher": "Fondation Mohammed VI pour l'édition du Saint Coran (al-mushaf.com) — guide de l'app, pour lire les conditions d'usage",
-      "url": "https://www.al-mushaf.com/assets/docs/user_guide_v0.pdf",
-      "page": "https://www.al-mushaf.com/",
-      "version": null,
-      "downloaded_at": "2026-12-09T08:46:09+00:00",
-      "sha256": "ff4f3180fe5b3344786b3499e470fea15ba7c0a73d4b5e18bb2026c57d3bfde0",
-      "sha256_published_by_source": false,
-      "size": 5325356,
-      "files": [],
-      "dest": "third_party/fm6/user_guide_v0.pdf"
     }
   ]
 }

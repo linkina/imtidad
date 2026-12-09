@@ -13,8 +13,9 @@ on:
         default: fetch
   push:
     branches-ignore: [main]
+    # Un import n'est lancé que sur demande explicite : modifier le fichier
+    # REQUEST (première ligne : discover ou fetch).
     paths:
-      - "tool/quran_import/sources.json"
       - "tool/quran_import/REQUEST"
 
 permissions:
