@@ -7,6 +7,8 @@ import 'src/review/review_progress.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   reviewProgress = await ReviewProgress.open();
-  await ReviewSync.start(reviewProgress);
+  // Pas plus de quelques secondes d'attente si le réseau manque.
+  await ReviewSync.start(reviewProgress)
+      .timeout(const Duration(seconds: 8), onTimeout: () {});
   runApp(const ImtidadApp());
 }
