@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "14681798231",
+    "project_id": "imtidad-e7f1e",
+    "storage_bucket": "imtidad-e7f1e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:14681798231:android:4c01dbfb143b4628e49512",
+        "android_client_info": {
+          "package_name": "com.imtidad.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDIK-27ClDKEJhbe6KelTsX7Rmnd1_uUAI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

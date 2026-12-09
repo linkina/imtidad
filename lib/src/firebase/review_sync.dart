@@ -16,14 +16,12 @@ class ReviewSync {
   final FirebaseAuth _auth;
   final FirebaseFirestore _db;
 
-  /// null si Firebase n'est pas configuré ou injoignable.
+  /// null si Firebase est injoignable (pas de réseau au démarrage…).
   static ReviewSync? instance;
 
   static Future<void> start(ReviewProgress progress) async {
-    final options = imtidadFirebaseOptions;
-    if (options == null) return;
     try {
-      await Firebase.initializeApp(options: options);
+      await Firebase.initializeApp(options: imtidadFirebaseOptions);
       final auth = FirebaseAuth.instance;
       if (auth.currentUser == null) await auth.signInAnonymously();
       final sync = ReviewSync._(auth, FirebaseFirestore.instance);
