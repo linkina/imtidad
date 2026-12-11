@@ -1,9 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
-import '../app/settings.dart';
-import '../app/theme.dart';
-import '../quran/sura_list_screen.dart';
+import '../reader/mushaf_reader_screen.dart';
 
 /// Accueil provisoire : la prochaine prière et le résumé du jour arrivent
 /// avec le lot « Accueil + prières ».
@@ -20,7 +18,7 @@ class HomeTab extends StatelessWidget {
         Text(
           l10n.homeWelcome,
           style: theme.textTheme.headlineMedium?.copyWith(
-            color: ImtidadColors.emerald,
+            color: theme.colorScheme.primary,
           ),
         ),
         Text(l10n.homeSubtitle, style: theme.textTheme.titleMedium),
@@ -37,11 +35,7 @@ class HomeTab extends StatelessWidget {
             title: Text(l10n.fullQuran),
             subtitle: Text(l10n.readQuranHint),
             trailing: const Icon(Icons.chevron_right),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => SuraListScreen(riwaya: appSettings.riwaya),
-              ),
-            ),
+            onTap: () => openQuranReader(context),
           ),
         ),
       ],

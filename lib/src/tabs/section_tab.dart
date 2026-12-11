@@ -1,9 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
-import '../app/settings.dart';
-import '../app/theme.dart';
-import '../quran/sura_list_screen.dart';
 
 /// Onglet provisoire (Wird, Hifz, Adhkar, Siyam). Chaque onglet se termine
 /// par sa propre section de défis, comme prévu au cahier des charges.
@@ -33,7 +30,7 @@ class SectionTab extends StatelessWidget {
         Text(
           title,
           style: theme.textTheme.headlineSmall?.copyWith(
-            color: ImtidadColors.emerald,
+            color: theme.colorScheme.primary,
           ),
         ),
         const SizedBox(height: 12),
@@ -43,19 +40,6 @@ class SectionTab extends StatelessWidget {
             child: Text(l10n.sectionSoon),
           ),
         ),
-        if (kind == SectionKind.wird)
-          Card(
-            child: ListTile(
-              leading: const Icon(Icons.auto_stories),
-              title: Text(l10n.fullQuran),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => SuraListScreen(riwaya: appSettings.riwaya),
-                ),
-              ),
-            ),
-          ),
         const SizedBox(height: 24),
         Text(challenges, style: theme.textTheme.titleMedium),
         const SizedBox(height: 8),

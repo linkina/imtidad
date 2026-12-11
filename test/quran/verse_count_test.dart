@@ -7,7 +7,7 @@ import 'test_support.dart';
 /// source indépendante, pour Hafs (numérotation koufie).
 List<int> tanzilHafsCounts() {
   final xml = String.fromCharCodes(
-    readBytes('test/fixtures/tanzil/quran-data.xml'),
+    readBytes('assets/quran/tanzil/quran-data.xml'),
   );
   final suras = RegExp(r'<sura index="(\d+)" ayas="(\d+)"').allMatches(xml);
   return [for (final m in suras) int.parse(m.group(2)!)];

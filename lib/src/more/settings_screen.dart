@@ -58,6 +58,47 @@ class SettingsScreen extends StatelessWidget {
                 onSelectionChanged: (s) => appSettings.setHijriAdjust(s.first),
               ),
             ),
+            const Divider(),
+            ListTile(
+              title: Text(
+                l10n.nightMode,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: SegmentedButton<ThemeMode>(
+                segments: [
+                  ButtonSegment(
+                    value: ThemeMode.system,
+                    label: Text(l10n.themeSystem),
+                  ),
+                  ButtonSegment(
+                    value: ThemeMode.light,
+                    label: Text(l10n.themeLight),
+                  ),
+                  ButtonSegment(
+                    value: ThemeMode.dark,
+                    label: Text(l10n.themeDark),
+                  ),
+                ],
+                selected: {appSettings.themeMode},
+                onSelectionChanged: (s) => appSettings.setThemeMode(s.first),
+              ),
+            ),
+            ListTile(
+              title: Text(
+                l10n.textSize,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+            ),
+            Slider(
+              min: 0.8,
+              max: 2,
+              divisions: 12,
+              value: appSettings.quranScale,
+              onChanged: appSettings.setQuranScale,
+            ),
           ],
         ),
       ),

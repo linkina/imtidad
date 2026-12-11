@@ -4,6 +4,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:imtidad/src/app/imtidad_app.dart';
 import 'package:imtidad/src/app/settings.dart';
+import 'package:imtidad/src/reader/bookmarks.dart';
+import 'package:imtidad/src/wird/wird_store.dart';
+import 'package:sembast/sembast_memory.dart';
 
 Future<void> _start(WidgetTester tester, {Locale? locale}) async {
   await tester.pumpWidget(ImtidadApp(locale: locale));
@@ -17,6 +20,9 @@ void main() {
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     appSettings = await AppSettings.open();
+    final db = await newDatabaseFactoryMemory().openDatabase('test.db');
+    bookmarkStore = await BookmarkStore.open(db);
+    wirdStore = await WirdStore.open(db);
   });
 
   testWidgets('arabe : interface de droite à gauche', (tester) async {
