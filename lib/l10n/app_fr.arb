@@ -570,5 +570,108 @@
         "type": "String"
       }
     }
+  },
+  "fastRamadan": "Ramadan",
+  "fastQada": "Rattrapage (qada)",
+  "fastBid": "Ayyam al-bid",
+  "fastMondayThursday": "Lundi ou jeudi",
+  "fastVoluntary": "Jeûne volontaire",
+  "siyamTodayKind": "Aujourd'hui : {kind}",
+  "siyamFastedToday": "J'ai jeûné aujourd'hui",
+  "siyamFastedDone": "Jeûne noté : {kind}",
+  "siyamMarkAs": "Noter comme jeûné ({kind})",
+  "siyamMarkQada": "Noter comme rattrapage (qada)",
+  "siyamUnmark": "Retirer ce jeûne",
+  "siyamFuture": "Un jour à venir ne peut pas encore être noté.",
+  "siyamFasted": "Jeûné",
+  "siyamSuggested": "Jour conseillé",
+  "siyamFastsThisMonth": "{count} jours jeûnés",
+  "siyamStatMonth": "Jeûnés ce mois-ci",
+  "siyamStatTotal": "Depuis le début",
+  "siyamStatStreak": "Série lundi/jeudi",
+  "siyamStatRamadan": "Jours de Ramadan",
+  "siyamQadaTitle": "Jours à rattraper (qada)",
+  "siyamQadaDone": "{count} déjà rattrapés",
+  "siyamReminders": "Rappels de jeûne",
+  "siyamRemindMT": "Lundi et jeudi",
+  "siyamRemindBid": "Ayyam al-bid (13, 14 et 15)",
+  "siyamRemindEve": "La veille",
+  "siyamRemindSuhoor": "Avant le Fajr",
+  "siyamRemindBoth": "Les deux",
+  "siyamRemindNeedCity": "Choisis ta ville pour recevoir les rappels.",
+  "fastEveTitle": "Demain : {kind}",
+  "fastSuhoorTitle": "Aujourd'hui : {kind}",
+  "fastEveBody": "Pense à l'intention de jeûner et à ton réveil pour le suhour.",
+  "fastSuhoorBody": "Le Fajr approche : c'est le moment du suhour.",
+  "challengeFastDays": "{done} / {total} jours",
+  "homeFasting": "Jeûne : {month} jours ce mois-ci · qada restant : {qada}",
+  "@siyamTodayKind": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "@siyamFastedDone": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "@siyamMarkAs": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "@siyamFastsThisMonth": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@siyamQadaDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@fastEveTitle": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "@fastSuhoorTitle": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "@challengeFastDays": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "@homeFasting": {
+    "placeholders": {
+      "month": {
+        "type": "int"
+      },
+      "qada": {
+        "type": "int"
+      }
+    }
   }
 }

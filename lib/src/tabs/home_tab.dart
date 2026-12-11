@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
 import '../challenges/challenges_screen.dart';
+import '../siyam/siyam_store.dart';
+import '../siyam/siyam_tab.dart';
 import '../app/hijri_date.dart';
 import '../app/settings.dart';
 import '../app/theme.dart';
@@ -99,6 +101,31 @@ class _HomeTabState extends State<HomeTab> {
             if (city == null) const _NoCityCard() else _PrayerCard(now: now),
             const SizedBox(height: 8),
             _StatsCard(now: now),
+            const SizedBox(height: 8),
+            ListenableBuilder(
+              listenable: siyamStore,
+              builder: (context, _) => Card(
+                child: ListTile(
+                  leading: const Icon(
+                    Icons.nightlight_outlined,
+                    color: SectionColors.siyam,
+                  ),
+                  title: Text(
+                    l10n.homeFasting(
+                      siyamStore.fastsInMonth(now.year, now.month),
+                      siyamStore.qadaRemaining,
+                    ),
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) =>
+                          Scaffold(appBar: AppBar(), body: const SiyamTab()),
+                    ),
+                  ),
+                ),
+              ),
+            ),
             const SizedBox(height: 12),
             HomeChallenges(now: now),
             const SizedBox(height: 8),
@@ -154,7 +181,7 @@ class _PrayerCard extends StatelessWidget {
     final today = compute(todayIn(city, now));
     final (next, at) = nextPrayer(city, now, compute);
     return Card(
-      color: ImtidadColors.emerald,
+      color: SectionColors.prayers,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -352,16 +379,19 @@ class _StatsCardState extends State<_StatsCard> {
                   Icons.format_list_numbered,
                   l10n.statVerses,
                   '${t.verses}',
+                  color: SectionColors.wird,
                 ),
                 StatTile(
                   Icons.menu_book,
                   l10n.statPages,
                   formatAmount(t.pages),
+                  color: SectionColors.wird,
                 ),
                 StatTile(
                   Icons.timer_outlined,
                   l10n.statTime,
                   formatDuration(l10n, Duration(seconds: t.seconds)),
+                  color: SectionColors.wird,
                 ),
                 StatTile(
                   Icons.star_outline,
@@ -369,6 +399,7 @@ class _StatsCardState extends State<_StatsCard> {
                   NumberFormat.compact(
                     locale: Localizations.localeOf(context).languageCode,
                   ).format(t.hasanat),
+                  color: SectionColors.wird,
                 ),
               ],
             ),
@@ -424,11 +455,18 @@ class _DayDot extends StatelessWidget {
 
 /// Tuile encadrée : icône dorée, valeur, libellé.
 class StatTile extends StatelessWidget {
-  const StatTile(this.icon, this.label, this.value, {super.key});
+  const StatTile(
+    this.icon,
+    this.label,
+    this.value, {
+    super.key,
+    this.color = ImtidadColors.gold,
+  });
 
   final IconData icon;
   final String label;
   final String value;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
@@ -442,7 +480,7 @@ class StatTile extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(icon, color: ImtidadColors.gold),
+          Icon(icon, color: color),
           const SizedBox(width: 8),
           Expanded(
             child: Column(
@@ -497,19 +535,43 @@ class _Shortcuts extends StatelessWidget {
       );
     }
 
-    final items = <(IconData, String, VoidCallback?)>[
-      (Icons.auto_stories, l10n.fullQuran, () => openQuranReader(context)),
+    final items = <(IconData, String, VoidCallback?, Color)>[
+      (
+        Icons.auto_stories,
+        l10n.fullQuran,
+        () => openQuranReader(context),
+        SectionColors.coran,
+      ),
       (
         Icons.track_changes,
         l10n.wirdContinue,
-        () => push(
-          MushafReaderScreen(riwaya: appSettings.riwaya, mode: ReaderMode.wird),
-        ),
+        () => openWird(context),
+        SectionColors.wird,
       ),
-      (Icons.bookmarks_outlined, l10n.bookmarks, bookmarks),
-      (Icons.explore_outlined, l10n.qibla, () => push(const QiblaScreen())),
-      (Icons.radio_button_checked, '${l10n.tabAdhkar} · ${l10n.onbSoon}', null),
-      (Icons.nightlight_outlined, '${l10n.tabSiyam} · ${l10n.onbSoon}', null),
+      (
+        Icons.bookmarks_outlined,
+        l10n.bookmarks,
+        bookmarks,
+        SectionColors.coran,
+      ),
+      (
+        Icons.explore_outlined,
+        l10n.qibla,
+        () => push(const QiblaScreen()),
+        SectionColors.prayers,
+      ),
+      (
+        Icons.radio_button_checked,
+        '${l10n.tabAdhkar} · ${l10n.onbSoon}',
+        null,
+        SectionColors.adhkar,
+      ),
+      (
+        Icons.nightlight_outlined,
+        l10n.tabSiyam,
+        () => push(Scaffold(appBar: AppBar(), body: const SiyamTab())),
+        SectionColors.siyam,
+      ),
     ];
     return GridView.count(
       crossAxisCount: 3,
@@ -519,7 +581,7 @@ class _Shortcuts extends StatelessWidget {
       mainAxisSpacing: 8,
       crossAxisSpacing: 8,
       children: [
-        for (final (icon, label, onTap) in items)
+        for (final (icon, label, onTap, color) in items)
           Card(
             margin: EdgeInsets.zero,
             child: InkWell(
@@ -532,7 +594,7 @@ class _Shortcuts extends StatelessWidget {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(icon, color: ImtidadColors.gold, size: 30),
+                      Icon(icon, color: color, size: 30),
                       const SizedBox(height: 6),
                       Text(
                         label,

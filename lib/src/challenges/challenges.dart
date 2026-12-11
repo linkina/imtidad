@@ -1,5 +1,6 @@
 import '../quran/kfgqpc_document.dart';
 import '../quran/quran_repository.dart';
+import '../siyam/siyam_store.dart';
 import '../wird/wird_store.dart';
 
 /// Onglet auquel appartient un défi.
@@ -16,16 +17,21 @@ enum ChallengeId {
   salawat(ChallengeTab.adhkar),
   kursi(ChallengeTab.adhkar),
   dhulHijja(ChallengeTab.adhkar),
-  shawwal(ChallengeTab.siyam),
-  arafa(ChallengeTab.siyam),
-  ashura(ChallengeTab.siyam);
+  shawwal(ChallengeTab.siyam, fasting: true),
+  arafa(ChallengeTab.siyam, fasting: true),
+  ashura(ChallengeTab.siyam, fasting: true);
 
-  const ChallengeId(this.tab, {this.sura});
+  const ChallengeId(this.tab, {this.sura, this.fasting = false});
 
   final ChallengeTab tab;
+
+  /// Défi de lecture : sourate à lire.
   final int? sura;
 
-  bool get active => sura != null;
+  /// Défi de jeûne : suivi dans l'onglet Siyam.
+  final bool fasting;
+
+  bool get active => sura != null || fasting;
 }
 
 /// Heure à partir de laquelle commence « le soir » (jeudi soir pour
@@ -87,8 +93,43 @@ ChallengeProgress challengeProgress(
   return ChallengeProgress(read.length, sura.verses.length);
 }
 
+/// Le défi de jeûne [id] est-il en cours à [now] (dates hégiriennes avec
+/// le décalage des réglages) ?
+bool fastingChallengeOpen(ChallengeId id, DateTime now, int hijriAdjust) {
+  final h = hijriOf(now, hijriAdjust);
+  return switch (id) {
+    // Les 6 jours se jeûnent après le jour de l'Aïd.
+    ChallengeId.shawwal => h.hMonth == 10 && h.hDay >= 2,
+    // La veille et le jour de Arafa.
+    ChallengeId.arafa => h.hMonth == 12 && (h.hDay == 8 || h.hDay == 9),
+    // De la veille du 9 au 10 Muharram.
+    ChallengeId.ashura => h.hMonth == 1 && h.hDay >= 8 && h.hDay <= 10,
+    _ => false,
+  };
+}
+
+/// Jours jeûnés pour un défi de jeûne, sur le nombre de jours visés.
+ChallengeProgress fastingChallengeProgress(
+  ChallengeId id,
+  SiyamStore store,
+  DateTime now,
+  int hijriAdjust,
+) {
+  final h = hijriOf(now, hijriAdjust);
+  int count(int month, int from, int to) =>
+      store.fastsInHijri(h.hYear, month, hijriAdjust, fromDay: from, toDay: to);
+  return switch (id) {
+    ChallengeId.shawwal => ChallengeProgress(count(10, 2, 30).clamp(0, 6), 6),
+    ChallengeId.arafa => ChallengeProgress(count(12, 9, 9), 1),
+    ChallengeId.ashura => ChallengeProgress(count(1, 9, 10), 2),
+    _ => const ChallengeProgress(0, 0),
+  };
+}
+
 /// Défis à afficher sur l'Accueil, le plus important d'abord.
-List<ChallengeId> currentChallenges(DateTime now) => [
+List<ChallengeId> currentChallenges(DateTime now, {int hijriAdjust = 0}) => [
   for (final id in ChallengeId.values)
-    if (challengeDays(id, now) != null) id,
+    if (challengeDays(id, now) != null ||
+        (id.fasting && fastingChallengeOpen(id, now, hijriAdjust)))
+      id,
 ];

@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:imtidad/src/siyam/siyam_store.dart';
 import 'package:imtidad/src/app/imtidad_app.dart';
 import 'package:imtidad/src/app/settings.dart';
 import 'package:imtidad/src/prayer/prayer_settings.dart';
@@ -25,6 +26,7 @@ void main() {
     final db = await newDatabaseFactoryMemory().openDatabase('test.db');
     bookmarkStore = await BookmarkStore.open(db);
     wirdStore = await WirdStore.open(db);
+    siyamStore = await SiyamStore.open(db);
   });
 
   testWidgets('arabe : interface de droite à gauche', (tester) async {
@@ -66,8 +68,8 @@ void main() {
     await tester.tap(find.text('Warsh'));
     await tester.pumpAndSettle();
     expect(appSettings.riwaya.name, 'warsh');
-    await tester.tap(find.text('Siyam'));
+    await tester.tap(find.text('Siyam').last);
     await tester.pumpAndSettle();
-    expect(find.text('Défis du jeûne'), findsOneWidget);
+    expect(find.text("J'ai jeûné aujourd'hui"), findsOneWidget);
   });
 }

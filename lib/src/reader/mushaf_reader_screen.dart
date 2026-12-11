@@ -710,12 +710,11 @@ class ChallengeFinishBar extends StatelessWidget {
                       ),
                       style: FilledButton.styleFrom(
                         minimumSize: const Size(0, 52),
-                        backgroundColor: ImtidadColors.gold,
-                        foregroundColor: Colors.black87,
-                        disabledBackgroundColor: ImtidadColors.gold.withValues(
-                          alpha: 0.35,
-                        ),
-                        disabledForegroundColor: Colors.black54,
+                        backgroundColor: ImtidadColors.deepGold,
+                        foregroundColor: Colors.white,
+                        disabledBackgroundColor: ImtidadColors.deepGold
+                            .withValues(alpha: 0.5),
+                        disabledForegroundColor: Colors.white70,
                         textStyle: const TextStyle(
                           fontSize: 17,
                           fontWeight: FontWeight.w600,

@@ -336,8 +336,8 @@ class _VerseReaderScreenState extends State<VerseReaderScreen> {
                         onPressed: () => _finish(text),
                         style: FilledButton.styleFrom(
                           minimumSize: const Size(0, 52),
-                          backgroundColor: ImtidadColors.gold,
-                          foregroundColor: Colors.black87,
+                          backgroundColor: ImtidadColors.deepGold,
+                          foregroundColor: Colors.white,
                           textStyle: const TextStyle(
                             fontSize: 17,
                             fontWeight: FontWeight.w600,

@@ -11,6 +11,10 @@ class PrayerNotifications {
   PrayerNotifications._();
 
   static final _plugin = FlutterLocalNotificationsPlugin();
+
+  /// Partagé avec les autres rappels (jeûne…), qui utilisent d'autres
+  /// numéros de notification.
+  static FlutterLocalNotificationsPlugin get plugin => _plugin;
   static bool _ready = false;
 
   static bool get supported =>
@@ -25,6 +29,8 @@ class PrayerNotifications {
     );
     _ready = true;
   }
+
+  static AndroidFlutterLocalNotificationsPlugin? get android => _android;
 
   static AndroidFlutterLocalNotificationsPlugin? get _android => _plugin
       .resolvePlatformSpecificImplementation<
@@ -48,7 +54,10 @@ class PrayerNotifications {
   ) async {
     if (!supported) return;
     await init();
-    await _plugin.cancelAll();
+    // Seulement les notifications de prière (numéros 0 à 69).
+    for (var id = 0; id < 70; id++) {
+      await _plugin.cancel(id: id);
+    }
     final city = settings.city;
     if (city == null) return;
     final exact = await _android?.canScheduleExactNotifications() ?? false;

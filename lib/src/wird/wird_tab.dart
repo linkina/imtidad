@@ -5,6 +5,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../challenges/challenges.dart';
 import '../challenges/challenges_screen.dart';
 import '../app/settings.dart';
+import '../app/theme.dart';
 import '../quran/quran_repository.dart';
 import '../reader/go_to_sheet.dart';
 import '../reader/bookmarks_screen.dart';
@@ -46,7 +47,7 @@ class WirdTab extends StatelessWidget {
             Text(
               l10n.tabWird,
               style: theme.textTheme.headlineSmall?.copyWith(
-                color: theme.colorScheme.primary,
+                color: SectionColors.wird,
               ),
             ),
             const SizedBox(height: 12),
@@ -160,21 +161,25 @@ class WirdTab extends StatelessWidget {
                   Icons.star_outline,
                   l10n.statHasanatToday,
                   compact.format(wirdStore.today.hasanat),
+                  color: SectionColors.wird,
                 ),
                 StatTile(
                   Icons.stars_outlined,
                   l10n.statHasanatTotal,
                   compact.format(wirdStore.totalHasanat),
+                  color: SectionColors.wird,
                 ),
                 StatTile(
                   Icons.workspace_premium_outlined,
                   l10n.statKhatmas,
                   '${wirdStore.khatmas(riwaya)}',
+                  color: SectionColors.wird,
                 ),
                 StatTile(
                   Icons.format_list_numbered,
                   l10n.statVersesTotal,
                   '${wirdStore.totals(StatsPeriod.all).verses}',
+                  color: SectionColors.wird,
                 ),
               ],
             ),

@@ -138,8 +138,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       height: 52,
                       child: FilledButton(
                         style: FilledButton.styleFrom(
-                          backgroundColor: ImtidadColors.gold,
-                          foregroundColor: _C.background,
+                          backgroundColor: ImtidadColors.deepGold,
+                          foregroundColor: Colors.white,
                           textStyle: const TextStyle(
                             fontSize: 17,
                             fontWeight: FontWeight.w600,
@@ -576,8 +576,8 @@ class _CityStep extends StatelessWidget {
           data: Theme.of(context).copyWith(
             filledButtonTheme: FilledButtonThemeData(
               style: FilledButton.styleFrom(
-                backgroundColor: ImtidadColors.gold,
-                foregroundColor: _C.background,
+                backgroundColor: ImtidadColors.deepGold,
+                foregroundColor: Colors.white,
               ),
             ),
           ),
