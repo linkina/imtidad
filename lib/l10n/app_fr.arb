@@ -689,5 +689,31 @@
         "type": "String"
       }
     }
+  },
+  "nextPrayerLine": "Prochaine prière : {name} {time}",
+  "wirdTodayTitle": "Mon wird du jour",
+  "quickAccess": "Accès rapide",
+  "myStats": "Mes statistiques",
+  "streakLabel": "Série",
+  "streakDays": "{count, plural, one{{count} jour} other{{count} jours}}",
+  "quickWird": "Mon wird",
+  "quickBookmarksSub": "Et versets aimés",
+  "quickQiblaSub": "Direction de la Kaaba",
+  "@nextPrayerLine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "@streakDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

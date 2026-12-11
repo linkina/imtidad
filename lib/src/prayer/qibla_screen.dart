@@ -207,14 +207,14 @@ class _DialPainter extends CustomPainter {
     final a = bearing * math.pi / 180;
     final dir = Offset(math.sin(a), -math.cos(a));
     final arrow = Paint()
-      ..color = aligned ? ImtidadColors.gold : ImtidadColors.emerald
+      ..color = aligned ? ImtidadColors.gold : StyleColors.accentDark
       ..strokeWidth = 8
       ..strokeCap = StrokeCap.round;
     canvas.drawLine(c, c + dir * (r - 30), arrow);
     canvas.drawCircle(
       c + dir * (r - 30),
       14,
-      Paint()..color = aligned ? ImtidadColors.gold : ImtidadColors.emerald,
+      Paint()..color = aligned ? ImtidadColors.gold : StyleColors.accentDark,
     );
     canvas.drawCircle(c, 8, Paint()..color = color);
   }

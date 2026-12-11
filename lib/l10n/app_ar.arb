@@ -296,5 +296,14 @@
   "challengeFastDays": "{done} / {total} أيام",
   "homeFasting": "الصيام: {month} أيام هذا الشهر · القضاء المتبقي: {qada}",
   "sessionHasanat": "حسنات الجلسة: {value}",
-  "verseHasanatLabel": "{value} حسنة"
+  "verseHasanatLabel": "{value} حسنة",
+  "nextPrayerLine": "الصلاة القادمة: {name} {time}",
+  "wirdTodayTitle": "وردي اليوم",
+  "quickAccess": "الوصول السريع",
+  "myStats": "إحصائياتي",
+  "streakLabel": "الاستمرارية",
+  "streakDays": "{count, plural, zero{{count} يوم} one{يوم واحد} two{يومان} few{{count} أيام} other{{count} يومًا}}",
+  "quickWird": "وردي",
+  "quickBookmarksSub": "والآيات المفضلة",
+  "quickQiblaSub": "اتجاه الكعبة"
 }

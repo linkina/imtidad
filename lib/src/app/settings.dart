@@ -51,6 +51,7 @@ class AppSettings extends ChangeNotifier {
   /// Mode clair, sombre (mode nuit) ou celui du téléphone.
   ThemeMode get themeMode => ThemeMode.values.firstWhere(
     (m) => m.name == _prefs.getString(_themeKey),
+    // Suit le réglage du téléphone par défaut (choix de Sarah).
     orElse: () => ThemeMode.system,
   );
 

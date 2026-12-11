@@ -115,17 +115,11 @@ class _MainShellState extends State<MainShell> {
           destinations: [
             NavigationDestination(
               icon: const Icon(Icons.home_outlined),
-              selectedIcon: const Icon(
-                Icons.home,
-                color: ImtidadColors.emerald,
-              ),
+              selectedIcon: const Icon(Icons.home),
               label: l10n.tabHome,
             ),
             NavigationDestination(
-              icon: const Icon(
-                Icons.menu_book_outlined,
-                color: SectionColors.wird,
-              ),
+              icon: const Icon(Icons.menu_book_outlined),
               selectedIcon: const Icon(
                 Icons.menu_book,
                 color: SectionColors.wird,
@@ -133,10 +127,7 @@ class _MainShellState extends State<MainShell> {
               label: l10n.tabWird,
             ),
             NavigationDestination(
-              icon: const Icon(
-                Icons.psychology_outlined,
-                color: SectionColors.hifz,
-              ),
+              icon: const Icon(Icons.psychology_outlined),
               selectedIcon: const Icon(
                 Icons.psychology,
                 color: SectionColors.hifz,
@@ -144,10 +135,7 @@ class _MainShellState extends State<MainShell> {
               label: l10n.tabHifz,
             ),
             NavigationDestination(
-              icon: const Icon(
-                Icons.radio_button_unchecked,
-                color: SectionColors.adhkar,
-              ),
+              icon: const Icon(Icons.radio_button_unchecked),
               selectedIcon: const Icon(
                 Icons.radio_button_checked,
                 color: SectionColors.adhkar,
@@ -155,10 +143,7 @@ class _MainShellState extends State<MainShell> {
               label: l10n.tabAdhkar,
             ),
             NavigationDestination(
-              icon: const Icon(
-                Icons.nightlight_outlined,
-                color: SectionColors.siyam,
-              ),
+              icon: const Icon(Icons.nightlight_outlined),
               selectedIcon: const Icon(
                 Icons.nightlight,
                 color: SectionColors.siyam,

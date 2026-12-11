@@ -296,5 +296,14 @@
   "challengeFastDays": "{done} / {total} days",
   "homeFasting": "Fasting: {month} days this month · qada left: {qada}",
   "sessionHasanat": "Hasanat this session: {value}",
-  "verseHasanatLabel": "{value} hasanat"
+  "verseHasanatLabel": "{value} hasanat",
+  "nextPrayerLine": "Next prayer: {name} {time}",
+  "wirdTodayTitle": "Today's wird",
+  "quickAccess": "Quick access",
+  "myStats": "My statistics",
+  "streakLabel": "Streak",
+  "streakDays": "{count, plural, one{{count} day} other{{count} days}}",
+  "quickWird": "My wird",
+  "quickBookmarksSub": "And liked verses",
+  "quickQiblaSub": "Direction of the Kaaba"
 }

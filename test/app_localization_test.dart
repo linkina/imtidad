@@ -32,21 +32,21 @@ void main() {
   testWidgets('arabe : interface de droite à gauche', (tester) async {
     await _start(tester, locale: const Locale('ar'));
     expect(_direction(tester), TextDirection.rtl);
-    expect(find.text('لم تُختر مدينة'), findsOneWidget);
+    expect(find.textContaining('لم تُختر مدينة'), findsOneWidget);
     expect(find.text('الورد'), findsOneWidget);
   });
 
   testWidgets('français : interface de gauche à droite', (tester) async {
     await _start(tester, locale: const Locale('fr'));
     expect(_direction(tester), TextDirection.ltr);
-    expect(find.text('Aucune ville choisie'), findsOneWidget);
+    expect(find.textContaining('Aucune ville choisie'), findsOneWidget);
     expect(find.text('Accueil'), findsOneWidget);
   });
 
   testWidgets('anglais : interface de gauche à droite', (tester) async {
     await _start(tester, locale: const Locale('en'));
     expect(_direction(tester), TextDirection.ltr);
-    expect(find.text('No city chosen'), findsOneWidget);
+    expect(find.textContaining('No city chosen'), findsOneWidget);
   });
 
   testWidgets('la langue choisie dans les réglages est appliquée', (

@@ -435,7 +435,7 @@ class _WirdBanner extends StatelessWidget {
     return ListenableBuilder(
       listenable: wirdStore,
       builder: (context, _) => Material(
-        color: Theme.of(context).colorScheme.secondaryContainer,
+        color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.15),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
           child: Row(
