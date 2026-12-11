@@ -448,7 +448,7 @@ class _WirdBanner extends StatelessWidget {
               Expanded(
                 child: Text(
                   l10n.wirdToday(
-                    formatAmount(wirdStore.todayAmount),
+                    formatRead(wirdStore.todayAmount, wirdStore.unit),
                     formatAmount(wirdStore.amount),
                     unitLabel(l10n, wirdStore.unit),
                   ),
@@ -609,6 +609,11 @@ String formatAmount(double x) {
   if (r == r.roundToDouble()) return r.toInt().toString();
   return r.toStringAsFixed(2).replaceFirst(RegExp(r'0$'), '');
 }
+
+/// Quantité lue : les pages sont comptées en pages entières, sans virgule
+/// (choix de Sarah) ; les autres unités gardent les décimales.
+String formatRead(double x, WirdUnit unit) =>
+    unit == WirdUnit.pages ? '${(x + 1e-9).floor()}' : formatAmount(x);
 
 String unitLabel(AppLocalizations l10n, WirdUnit unit) => switch (unit) {
   WirdUnit.pages => l10n.unitPages,

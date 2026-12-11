@@ -308,5 +308,9 @@
   "quickQiblaSub": "اتجاه الكعبة",
   "wirdStoppedAt": "توقفت عند",
   "wirdStartAt": "ابدأ من",
-  "wirdVerseN": "الآية {n}"
+  "wirdVerseN": "الآية {n}",
+  "wirdGoalToday": "هدف اليوم: {goal} {unit}",
+  "wirdGoalPercent": "{percent}٪ من الهدف",
+  "wirdGoalReached": "تم بلوغ الهدف",
+  "wirdReadToday": "المقروء اليوم: {amount}"
 }

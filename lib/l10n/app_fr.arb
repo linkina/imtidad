@@ -253,7 +253,7 @@
   "unitHizb": "hizb",
   "unitJuz": "juz'",
   "unitVerses": "versets",
-  "wirdStreak": "Série : {count} jours",
+  "wirdStreak": "Série : {count, plural, one{{count} jour} other{{count} jours}}",
   "@wirdStreak": {
     "placeholders": {
       "count": {
@@ -729,6 +729,34 @@
     "placeholders": {
       "n": {
         "type": "int"
+      }
+    }
+  },
+  "wirdGoalToday": "Objectif du jour : {goal} {unit}",
+  "wirdGoalPercent": "{percent} % de l'objectif",
+  "wirdGoalReached": "Objectif atteint",
+  "wirdReadToday": "Lu aujourd'hui : {amount}",
+  "@wirdGoalToday": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "@wirdGoalPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "@wirdReadToday": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
       }
     }
   }

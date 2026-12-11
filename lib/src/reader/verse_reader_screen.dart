@@ -196,7 +196,7 @@ class _VerseReaderScreenState extends State<VerseReaderScreen> {
     final p = _challengeProgress(text);
     if (p != null) return l10n.challengeVerses(p.read, p.total);
     return l10n.wirdToday(
-      formatAmount(wirdStore.todayAmount),
+      formatRead(wirdStore.todayAmount, wirdStore.unit),
       formatAmount(wirdStore.amount),
       unitLabel(l10n, wirdStore.unit),
     );

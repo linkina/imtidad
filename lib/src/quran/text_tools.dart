@@ -61,7 +61,11 @@ String compactCount(int n, [String? locale]) {
     return locale == 'en' ? trimmed : trimmed.replaceAll('.', ',');
   }
 
+  // Les marques LRM gardent « k » et « M » à droite du nombre, même dans
+  // une phrase arabe (de droite à gauche). Espace insécable avant le suffixe.
   if (n < 1000) return '$n';
-  if (n < 1000000) return '${fmt(n / 1000, n < 100000 ? 1 : 0)} k';
-  return '${fmt(n / 1000000, n < 100000000 ? 2 : 0)} M';
+  if (n < 1000000) {
+    return '\u200E${fmt(n / 1000, n < 100000 ? 1 : 0)}\u00A0k\u200E';
+  }
+  return '\u200E${fmt(n / 1000000, n < 100000000 ? 2 : 0)}\u00A0M\u200E';
 }

@@ -291,7 +291,14 @@ class _WirdHero extends StatelessWidget {
   const _WirdHero();
 
   @override
-  Widget build(BuildContext context) {
+  // Écoute elle-même le wird : un widget const n'est pas reconstruit par
+  // l'Accueil, et la position ou les chiffres restaient anciens.
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([wirdStore, appSettings]),
+    builder: (context, _) => _build(context),
+  );
+
+  Widget _build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final ratio = wirdStore.todayRatio;
@@ -323,7 +330,10 @@ class _WirdHero extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
-          const _WirdPosition(),
+          _WirdPosition(
+            riwaya: appSettings.riwaya,
+            pos: wirdStore.position(appSettings.riwaya),
+          ),
           const SizedBox(height: 12),
           ClipRRect(
             borderRadius: BorderRadius.circular(4),
@@ -336,7 +346,9 @@ class _WirdHero extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            '${(ratio * 100).round()} %',
+            ratio >= 1
+                ? l10n.wirdGoalReached
+                : l10n.wirdGoalPercent((ratio * 100).floor()),
             style: const TextStyle(color: Colors.white70, fontSize: 12),
           ),
           const SizedBox(height: 12),
@@ -363,18 +375,19 @@ class _WirdHero extends StatelessWidget {
 /// Endroit du Coran où la lecture du wird s'est arrêtée : titre officiel
 /// de la sourate (tel qu'il figure dans le document du Complexe) et verset.
 class _WirdPosition extends StatelessWidget {
-  const _WirdPosition();
+  const _WirdPosition({required this.riwaya, required this.pos});
+
+  final Riwaya riwaya;
+  final int pos;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final riwaya = appSettings.riwaya;
     return FutureBuilder(
       future: quranRepository.load(riwaya),
       builder: (context, snapshot) {
         final text = snapshot.data;
         if (text == null) return const SizedBox(height: 40);
-        final pos = wirdStore.position(riwaya);
         final verse = text.allVerses[pos.clamp(0, text.allVerses.length - 1)];
         final sura = text.suras[verse.sura - 1];
         return Row(
@@ -519,7 +532,14 @@ class _StatsCardState extends State<_StatsCard> {
   StatsPeriod _period = StatsPeriod.today;
 
   @override
-  Widget build(BuildContext context) {
+  // Écoute elle-même le wird : un widget const n'est pas reconstruit par
+  // l'Accueil, et la position ou les chiffres restaient anciens.
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([wirdStore, appSettings]),
+    builder: (context, _) => _build(context),
+  );
+
+  Widget _build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final t = wirdStore.totals(_period);
@@ -568,7 +588,7 @@ class _StatsCardState extends State<_StatsCard> {
             StatTile(
               Icons.menu_book,
               l10n.statPages,
-              formatAmount(t.pages),
+              formatRead(t.pages, WirdUnit.pages),
               color: SectionColors.coran,
             ),
             StatTile(

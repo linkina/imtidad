@@ -49,43 +49,7 @@ class WirdTab extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 12),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Row(
-                  children: [
-                    _Ring(value: wirdStore.todayRatio),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            l10n.wirdToday(
-                              formatAmount(wirdStore.todayAmount),
-                              formatAmount(wirdStore.amount),
-                              unitLabel(l10n, wirdStore.unit),
-                            ),
-                            style: theme.textTheme.titleMedium,
-                          ),
-                          const SizedBox(height: 4),
-                          Text(l10n.wirdStreak(wirdStore.streak)),
-                          const SizedBox(height: 4),
-                          TextButton.icon(
-                            style: TextButton.styleFrom(
-                              padding: EdgeInsets.zero,
-                            ),
-                            icon: const Icon(Icons.tune, size: 18),
-                            label: Text(l10n.wirdChangeGoal),
-                            onPressed: () => _editGoal(context),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+            _GoalCard(onEditGoal: () => _editGoal(context)),
             const SizedBox(height: 8),
             SegmentedButton<bool>(
               segments: [
@@ -275,38 +239,6 @@ const goalOptions = <WirdUnit, List<double>>{
   WirdUnit.verses: [5, 10, 20, 50, 100],
 };
 
-class _Ring extends StatelessWidget {
-  const _Ring({required this.value});
-
-  final double value;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return SizedBox(
-      width: 88,
-      height: 88,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          CircularProgressIndicator(
-            value: value,
-            strokeWidth: 9,
-            backgroundColor: theme.colorScheme.surfaceContainerHighest,
-            color: value >= 1 ? theme.colorScheme.secondary : null,
-          ),
-          Center(
-            child: Text(
-              '${(value * 100).round()} %',
-              style: theme.textTheme.titleMedium,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 /// Saisie manuelle « j'ai lu de… à… » (par exemple sur un mushaf papier).
 Future<void> showManualEntry(BuildContext context, Riwaya riwaya) async {
   final l10n = AppLocalizations.of(context);
@@ -387,4 +319,89 @@ Future<void> openLikedVerses(BuildContext context) async {
       ),
     ),
   );
+}
+
+/// Objectif du jour : barre qui se remplit (comme celle de la khatma),
+/// pourcentage de l'objectif et quantité lue aujourd'hui.
+class _GoalCard extends StatelessWidget {
+  const _GoalCard({required this.onEditGoal});
+
+  final VoidCallback onEditGoal;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final unit = wirdStore.unit;
+    final ratio = wirdStore.todayRatio;
+    final read = StringBuffer(
+      '${formatRead(wirdStore.todayAmount, unit)} ${unitLabel(l10n, unit)}',
+    );
+    if (unit != WirdUnit.verses) {
+      read.write(' · ${wirdStore.today.verses} ${l10n.unitVerses}');
+    }
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.flag_outlined, color: SectionColors.wird),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    l10n.wirdGoalToday(
+                      formatAmount(wirdStore.amount),
+                      unitLabel(l10n, unit),
+                    ),
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: LinearProgressIndicator(
+                value: ratio,
+                minHeight: 14,
+                color: SectionColors.wird,
+                backgroundColor: SectionColors.wird.withValues(alpha: 0.18),
+              ),
+            ),
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                Expanded(child: Text(l10n.wirdReadToday(read.toString()))),
+                Text(
+                  ratio >= 1
+                      ? l10n.wirdGoalReached
+                      : l10n.wirdGoalPercent((ratio * 100).floor()),
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: SectionColors.wird,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(child: Text(l10n.wirdStreak(wirdStore.streak))),
+                TextButton.icon(
+                  icon: const Icon(Icons.tune, size: 18),
+                  label: Text(l10n.wirdChangeGoal),
+                  onPressed: onEditGoal,
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
