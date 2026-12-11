@@ -1,0 +1,57 @@
+"""Construit assets/geo/cities.json à partir de GeoNames (CC BY 4.0).
+
+Source : https://download.geonames.org/export/dump/cities15000.zip
+(villes de plus de 15 000 habitants). On garde toutes les villes du Maroc
+et, ailleurs, celles de plus de 100 000 habitants.
+
+Chaque ville : [nom, nom arabe (ou ""), pays, latitude, longitude, fuseau].
+Le nom arabe est le premier nom alternatif écrit en lettres arabes.
+"""
+import csv
+import hashlib
+import io
+import json
+import pathlib
+import sys
+import urllib.request
+import zipfile
+
+URL = "https://download.geonames.org/export/dump/cities15000.zip"
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+OUT = ROOT / "assets/geo/cities.json"
+
+
+def arabic(names: str) -> str:
+    for n in names.split(","):
+        if n and all("؀" <= c <= "ۿ" or c == " " for c in n):
+            return n
+    return ""
+
+
+def main() -> None:
+    req = urllib.request.Request(URL, headers={"User-Agent": "imtidad-import/1.0"})
+    data = urllib.request.urlopen(req, timeout=120).read()
+    z = zipfile.ZipFile(io.BytesIO(data))
+    rows = z.read("cities15000.txt").decode("utf-8")
+    cities = []
+    csv.field_size_limit(sys.maxsize)
+    for r in csv.reader(io.StringIO(rows), delimiter="\t", quoting=csv.QUOTE_NONE):
+        name, alt, lat, lon, cc, pop, tz = r[1], r[3], r[4], r[5], r[8], r[14], r[17]
+        if cc != "MA" and int(pop or 0) < 100000:
+            continue
+        cities.append([name, arabic(alt), cc, round(float(lat), 4), round(float(lon), 4), tz, int(pop or 0)])
+    cities.sort(key=lambda c: -c[6])
+    out = {
+        "source": URL,
+        "license": "GeoNames, CC BY 4.0 (https://www.geonames.org)",
+        "sha256": hashlib.sha256(data).hexdigest(),
+        "fields": ["name", "name_ar", "country", "lat", "lon", "timezone"],
+        "cities": [c[:6] for c in cities],
+    }
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print(f"{len(cities)} villes")
+
+
+if __name__ == "__main__":
+    main()
