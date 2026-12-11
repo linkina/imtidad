@@ -94,3 +94,15 @@ for url in CHECK:
     except Exception as e:  # noqa: BLE001
         checks.append({'url': url, 'error': str(e)})
 (out / 'checks.json').write_text(json.dumps(checks, indent=1), encoding='utf-8')
+
+# Liste publique des récitations de Quran.com (chemins des fichiers).
+for i, url in enumerate([
+    'https://api.quran.com/api/v4/resources/recitations',
+    'https://api.quran.com/api/v4/recitations/6/by_ayah/2:255',
+    'https://api.quran.com/api/v4/recitations/12/by_ayah/2:255',
+]):
+    try:
+        body, _ = get(url)
+        (out / f'quran_com_{i}.json').write_bytes(body)
+    except Exception as e:  # noqa: BLE001
+        (out / f'quran_com_{i}.json').write_text(json.dumps({'error': str(e)}))

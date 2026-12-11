@@ -5,6 +5,7 @@ import '../app/theme.dart';
 import '../quran/kfgqpc_document.dart';
 import '../quran/quran_repository.dart';
 import '../quran/sura_names.dart';
+import 'audio_downloads.dart';
 import 'recitation.dart';
 import 'recitation_player.dart';
 
@@ -240,6 +241,11 @@ class _ListenSheetState extends State<_ListenSheet> {
                 },
               ),
             ),
+            if (AudioDownloads.supported)
+              _OfflineTile(
+                reciter: _reciter,
+                sura: widget.text.suras[sura - 1],
+              ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
               child: Text(
@@ -251,6 +257,71 @@ class _ListenSheetState extends State<_ListenSheet> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Téléchargement de la sourate pour écouter hors ligne.
+class _OfflineTile extends StatelessWidget {
+  const _OfflineTile({required this.reciter, required this.sura});
+
+  final Reciter reciter;
+  final Sura sura;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final dl = AudioDownloads.instance;
+    return ListenableBuilder(
+      listenable: dl,
+      builder: (context, _) => FutureBuilder(
+        future: Future.wait([dl.hasSura(reciter, sura), dl.usedBytes()]),
+        builder: (context, snap) {
+          final has = snap.data?[0] == true;
+          final bytes = (snap.data?[1] as int?) ?? 0;
+          final busy = dl.downloading == '${reciter.id}:${sura.number}';
+          final used = l10n.audioUsed(
+            (bytes / (1024 * 1024)).toStringAsFixed(1),
+          );
+          return ListTile(
+            leading: Icon(
+              has ? Icons.offline_pin : Icons.download_outlined,
+              color: has ? SectionColors.wird : null,
+            ),
+            title: Text(has ? l10n.audioOffline : l10n.audioDownloadSura),
+            subtitle: busy
+                ? LinearProgressIndicator(value: dl.progress)
+                : Text(used),
+            trailing: busy
+                ? null
+                : has
+                ? IconButton(
+                    tooltip: l10n.audioDelete,
+                    icon: const Icon(Icons.delete_outline),
+                    onPressed: () => dl.deleteSura(reciter, sura),
+                  )
+                : IconButton(
+                    tooltip: l10n.audioDownloadSura,
+                    icon: const Icon(Icons.download),
+                    onPressed: dl.downloading != null
+                        ? null
+                        : () async {
+                            try {
+                              await dl.downloadSura(reciter, sura);
+                            } catch (_) {
+                              if (context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(l10n.audioDownloadError),
+                                  ),
+                                );
+                              }
+                            }
+                          },
+                  ),
+          );
+        },
       ),
     );
   }

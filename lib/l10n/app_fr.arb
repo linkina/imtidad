@@ -1180,5 +1180,18 @@
         "type": "String"
       }
     }
-  }
+  },
+  "audioDownloadSura": "Télécharger la sourate (hors ligne)",
+  "audioOffline": "Sourate disponible hors ligne",
+  "audioDelete": "Supprimer",
+  "audioUsed": "Audio téléchargé : {mb} Mo",
+  "@audioUsed": {
+    "placeholders": {
+      "mb": {
+        "type": "String"
+      }
+    }
+  },
+  "audioDownloadError": "Téléchargement impossible. Vérifie la connexion.",
+  "aboutAudio": "Récitations Hafs : Quran Foundation (quran.foundation), avec ses conditions pour les développeurs. Récitateurs : Mahmoud Khalil Al-Husary, Mishary Rashid Alafasy."
 }

@@ -1,0 +1,111 @@
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+import 'package:path_provider/path_provider.dart';
+
+import '../quran/kfgqpc_document.dart';
+import 'recitation.dart';
+
+/// Récitations téléchargées à la demande, sourate par sourate, dans le
+/// stockage privé de l'app (jamais partagées ni réutilisées ailleurs).
+class AudioDownloads extends ChangeNotifier {
+  AudioDownloads._();
+
+  static final instance = AudioDownloads._();
+
+  static bool get supported => !kIsWeb;
+
+  Directory? _root;
+
+  /// Sourate en cours de téléchargement et avancement (0 à 1).
+  String? downloading;
+  double progress = 0;
+
+  Future<Directory> _dir() async => _root ??= Directory(
+    '${(await getApplicationSupportDirectory()).path}/audio',
+  );
+
+  String _name(int sura, int verse) =>
+      '${sura.toString().padLeft(3, '0')}${verse.toString().padLeft(3, '0')}'
+      '.mp3';
+
+  Future<File> fileFor(Reciter r, int sura, int verse) async =>
+      File('${(await _dir()).path}/${r.id}/${_name(sura, verse)}');
+
+  /// Fichier local du verset s'il a été téléchargé.
+  Future<File?> localFile(Reciter r, int sura, int verse) async {
+    if (!supported) return null;
+    final f = await fileFor(r, sura, verse);
+    return await f.exists() ? f : null;
+  }
+
+  Future<bool> hasSura(Reciter r, Sura sura) async {
+    if (!supported) return false;
+    for (final v in sura.verses) {
+      if (!await (await fileFor(r, sura.number, v.number)).exists()) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  /// Télécharge tous les versets de [sura] qui manquent.
+  Future<void> downloadSura(Reciter r, Sura sura) async {
+    if (!supported || downloading != null) return;
+    downloading = '${r.id}:${sura.number}';
+    progress = 0;
+    notifyListeners();
+    final client = HttpClient();
+    try {
+      var done = 0;
+      for (final v in sura.verses) {
+        final f = await fileFor(r, sura.number, v.number);
+        if (!await f.exists()) {
+          await f.parent.create(recursive: true);
+          final req = await client.getUrl(r.verseUrl(sura.number, v.number));
+          final res = await req.close();
+          if (res.statusCode != 200) {
+            throw HttpException('HTTP ${res.statusCode}');
+          }
+          final tmp = File('${f.path}.part');
+          await res.pipe(tmp.openWrite());
+          await tmp.rename(f.path);
+        }
+        done++;
+        progress = done / sura.verses.length;
+        notifyListeners();
+      }
+    } finally {
+      client.close();
+      downloading = null;
+      notifyListeners();
+    }
+  }
+
+  Future<void> deleteSura(Reciter r, Sura sura) async {
+    for (final v in sura.verses) {
+      final f = await fileFor(r, sura.number, v.number);
+      if (await f.exists()) await f.delete();
+    }
+    notifyListeners();
+  }
+
+  /// Place utilisée par tous les fichiers téléchargés, en octets.
+  Future<int> usedBytes() async {
+    if (!supported) return 0;
+    final d = await _dir();
+    if (!await d.exists()) return 0;
+    var n = 0;
+    await for (final e in d.list(recursive: true)) {
+      if (e is File) n += await e.length();
+    }
+    return n;
+  }
+
+  Future<void> deleteAll() async {
+    if (!supported) return;
+    final d = await _dir();
+    if (await d.exists()) await d.delete(recursive: true);
+    notifyListeners();
+  }
+}

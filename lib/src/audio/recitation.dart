@@ -9,6 +9,7 @@ class Reciter {
     required this.riwaya,
     required this.urlPattern,
     required this.credit,
+    this.approved = true,
   });
 
   final String id;
@@ -23,6 +24,10 @@ class Reciter {
   /// Mention de la source et de la licence, affichée dans l'app.
   final String credit;
 
+  /// Licence ou autorisation écrite obtenue. Sinon, la récitation est
+  /// prête dans le code mais n'est pas proposée.
+  final bool approved;
+
   Uri verseUrl(int sura, int verse) => Uri.parse(
     urlPattern
         .replaceAll('{sss}', sura.toString().padLeft(3, '0'))
@@ -30,12 +35,57 @@ class Reciter {
   );
 }
 
-/// Récitations proposées. Une source n'est ajoutée qu'avec une licence ou
-/// une autorisation écrite pour l'usage dans l'app.
-const List<Reciter> reciters = [];
+const _qfCredit =
+    'Récitation diffusée par Quran Foundation (quran.foundation), '
+    'avec ses conditions pour les développeurs.';
+
+/// Récitations. Une source n'est proposée qu'avec une licence ou une
+/// autorisation écrite pour l'usage dans l'app ([Reciter.approved]).
+const List<Reciter> reciters = [
+  // Hafs : Quran Foundation (crédit de QF et du récitateur obligatoire).
+  Reciter(
+    id: 'qf-husary',
+    nameAr: 'محمود خليل الحصري',
+    nameLatin: 'Mahmoud Khalil Al-Husary',
+    riwaya: Riwaya.hafs,
+    urlPattern: 'https://verses.quran.foundation/Husary/mp3/{sss}{vvv}.mp3',
+    credit: '$_qfCredit Récitateur : Mahmoud Khalil Al-Husary.',
+  ),
+  Reciter(
+    id: 'qf-alafasy',
+    nameAr: 'مشاري راشد العفاسي',
+    nameLatin: 'Mishary Rashid Alafasy',
+    riwaya: Riwaya.hafs,
+    urlPattern: 'https://verses.quran.foundation/Alafasy/mp3/{sss}{vvv}.mp3',
+    credit: '$_qfCredit Récitateur : Mishary Rashid Alafasy.',
+  ),
+  // Warsh : prêts, en attente d'une autorisation écrite.
+  Reciter(
+    id: 'warsh-dosary',
+    nameAr: 'إبراهيم الدوسري',
+    nameLatin: 'Ibrahim Al-Dosary',
+    riwaya: Riwaya.warsh,
+    urlPattern:
+        'https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/'
+        '{sss}{vvv}.mp3',
+    credit: 'Récitateur : Ibrahim Al-Dosary (riwaya Warsh).',
+    approved: false,
+  ),
+  Reciter(
+    id: 'warsh-jazairi',
+    nameAr: 'ياسين الجزائري',
+    nameLatin: 'Yassin Al-Jazairi',
+    riwaya: Riwaya.warsh,
+    urlPattern:
+        'https://everyayah.com/data/warsh/warsh_yassin_al_jazaery_64kbps/'
+        '{sss}{vvv}.mp3',
+    credit: 'Récitateur : Yassin Al-Jazairi (riwaya Warsh).',
+    approved: false,
+  ),
+];
 
 List<Reciter> recitersFor(Riwaya riwaya) =>
-    reciters.where((r) => r.riwaya == riwaya).toList();
+    reciters.where((r) => r.riwaya == riwaya && r.approved).toList();
 
 /// Réglages d'une écoute : plage de versets, répétitions, pause, vitesse.
 class PlaybackPlan {

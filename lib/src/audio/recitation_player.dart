@@ -5,6 +5,7 @@ import 'package:just_audio/just_audio.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 
 import '../quran/kfgqpc_document.dart';
+import 'audio_downloads.dart';
 import 'recitation.dart';
 
 /// Lecteur des récitations : suit le verset en cours pour le surligner.
@@ -57,9 +58,14 @@ class RecitationPlayer extends ChangeNotifier {
     final items = <int?>[];
     for (final i in plan.sequence) {
       final v = text.allVerses[i];
+      final local = await AudioDownloads.instance.localFile(
+        reciter,
+        v.sura,
+        v.number,
+      );
       sources.add(
         AudioSource.uri(
-          reciter.verseUrl(v.sura, v.number),
+          local?.uri ?? reciter.verseUrl(v.sura, v.number),
           tag: MediaItem(
             id: '${reciter.id}:$i',
             title: title?.call(i) ?? '${v.sura}:${v.number}',

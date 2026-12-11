@@ -485,5 +485,11 @@
   "tasmi3PlayMine": "Play my recitation",
   "tasmi3ShowText": "Show the text to check",
   "tasmi3WordsFound": "Words recognized: {found} / {total}",
-  "tasmi3SpeechError": "Recognition error: {error}"
+  "tasmi3SpeechError": "Recognition error: {error}",
+  "audioDownloadSura": "Download the surah (offline)",
+  "audioOffline": "Surah available offline",
+  "audioDelete": "Delete",
+  "audioUsed": "Downloaded audio: {mb} MB",
+  "audioDownloadError": "Download failed. Check your connection.",
+  "aboutAudio": "Hafs recitations: Quran Foundation (quran.foundation), under its developer terms. Reciters: Mahmoud Khalil Al-Husary, Mishary Rashid Alafasy."
 }
