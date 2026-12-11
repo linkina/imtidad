@@ -5,6 +5,7 @@ import '../app/hijri_date.dart';
 import '../app/settings.dart';
 import '../app/theme.dart';
 import '../quran/quran_repository.dart';
+import 'moroccan_pattern.dart';
 
 /// En-tête commun : « امتداد » en or, date hégirienne et choix de riwaya
 /// (حفص / ورش), toujours accessibles en haut de l'écran.
@@ -17,6 +18,7 @@ PreferredSizeWidget buildTopBar(
   return AppBar(
     toolbarHeight: 64,
     centerTitle: false,
+    flexibleSpace: const MoroccanBanner(),
     title: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
