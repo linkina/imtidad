@@ -201,8 +201,9 @@ class WirdStore extends ChangeNotifier {
     return t;
   }
 
-  /// Affichage du wird : page du mushaf ou verset par verset.
-  bool get versePerVerse => _state['display'] == 'verse';
+  /// Affichage du wird et des défis : verset par verset (par défaut) ou
+  /// page du mushaf.
+  bool get versePerVerse => _state['display'] != 'page';
 
   Future<void> setVersePerVerse(bool v) async {
     _state['display'] = v ? 'verse' : 'page';

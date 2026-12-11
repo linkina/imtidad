@@ -102,7 +102,7 @@
   "manualFrom": "I read from:",
   "manualTo": "to:",
   "wirdKhatma": "Current khatma: {percent}% · completed khatmas: {count}",
-  "hasanatLine": "Estimated hasanat: {today} today, {total} in total",
+  "hasanatLine": "Hasanat: {today} today, {total} in total",
   "hasanatNote": "10 per letter read. For motivation only: the reward belongs to Allah.",
   "reviewSuras": "Surah review (testers)",
   "onbSkip": "Skip",
@@ -195,7 +195,7 @@
   "qiblaAligned": "You are facing the qibla.",
   "qiblaNoSensor": "No compass on this device: the arrow shows the qibla relative to north.",
   "todaySummary": "Today",
-  "hasanatTodayShort": "Estimated hasanat today: {n}",
+  "hasanatTodayShort": "Hasanat today: {n}",
   "setupCityTitle": "Your city",
   "setupCityBody": "For prayer times and the qibla. Your location is only used on your phone.",
   "setupCityChosen": "Chosen city: {city}",
@@ -222,7 +222,7 @@
   "statVerses": "Verses read",
   "statPages": "Pages read",
   "statTime": "Reading time",
-  "statHasanat": "Estimated hasanat",
+  "statHasanat": "Hasanat",
   "challengesTitle": "Challenges",
   "challengesNow": "Current challenges",
   "challengesAll": "All challenges",
@@ -255,5 +255,10 @@
   "challengeArafa": "Fast of Arafa",
   "challengeArafaWhen": "9 Dhul-Hijja",
   "challengeAshura": "Fast of Ashura",
-  "challengeAshuraWhen": "9 and 10 Muharram"
+  "challengeAshuraWhen": "9 and 10 Muharram",
+  "wirdKhatmaCurrent": "Current khatma: {percent} %",
+  "statHasanatToday": "Hasanat today",
+  "statHasanatTotal": "Total hasanat",
+  "statKhatmas": "Completed khatmas",
+  "statVersesTotal": "Total verses read"
 }

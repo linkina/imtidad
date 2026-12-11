@@ -31,6 +31,13 @@ void main() {
     expect(store.position(Riwaya.hafs), text.firstIndexOnPage(3));
   });
 
+  test('verset par verset est l\'affichage par défaut', () async {
+    final (store, _) = await open();
+    expect(store.versePerVerse, isTrue);
+    await store.setVersePerVerse(false);
+    expect(store.versePerVerse, isFalse);
+  });
+
   test('objectif, série de jours et khatma', () async {
     final (store, setNow) = await open();
     await store.setGoal(WirdUnit.pages, 1);

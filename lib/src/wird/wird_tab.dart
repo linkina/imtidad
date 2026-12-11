@@ -1,3 +1,4 @@
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
@@ -9,6 +10,7 @@ import '../reader/go_to_sheet.dart';
 import '../reader/bookmarks_screen.dart';
 import '../reader/mushaf_reader_screen.dart';
 import '../reader/verse_reader_screen.dart';
+import '../tabs/home_tab.dart';
 import 'wird_store.dart';
 
 /// Onglet Wird : objectif du jour, reprise, lecture libre, saisie manuelle,
@@ -35,6 +37,9 @@ class WirdTab extends StatelessWidget {
         final riwaya = appSettings.riwaya;
         final pos = wirdStore.position(riwaya);
         final khatma = pos / riwaya.expectedVerses;
+        final compact = NumberFormat.compact(
+          locale: Localizations.localeOf(context).languageCode,
+        );
         return ListView(
           padding: const EdgeInsets.all(16),
           children: [
@@ -133,10 +138,7 @@ class WirdTab extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      l10n.wirdKhatma(
-                        (khatma * 100).toStringAsFixed(1),
-                        wirdStore.khatmas(riwaya),
-                      ),
+                      l10n.wirdKhatmaCurrent((khatma * 100).toStringAsFixed(1)),
                     ),
                     const SizedBox(height: 8),
                     LinearProgressIndicator(value: khatma),
@@ -144,24 +146,51 @@ class WirdTab extends StatelessWidget {
                 ),
               ),
             ),
+            const SizedBox(height: 4),
+            GridView.count(
+              crossAxisCount: 2,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              childAspectRatio: 1.9,
+              mainAxisSpacing: 8,
+              crossAxisSpacing: 8,
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              children: [
+                StatTile(
+                  Icons.star_outline,
+                  l10n.statHasanatToday,
+                  compact.format(wirdStore.today.hasanat),
+                ),
+                StatTile(
+                  Icons.stars_outlined,
+                  l10n.statHasanatTotal,
+                  compact.format(wirdStore.totalHasanat),
+                ),
+                StatTile(
+                  Icons.workspace_premium_outlined,
+                  l10n.statKhatmas,
+                  '${wirdStore.khatmas(riwaya)}',
+                ),
+                StatTile(
+                  Icons.format_list_numbered,
+                  l10n.statVersesTotal,
+                  '${wirdStore.totals(StatsPeriod.all).verses}',
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Text(
+              l10n.hasanatNote,
+              style: theme.textTheme.bodySmall,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 8),
             Card(
               child: ListTile(
                 leading: const Icon(Icons.favorite_border),
                 title: Text(l10n.likedVerses),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => openLikedVerses(context),
-              ),
-            ),
-            Card(
-              child: ListTile(
-                leading: const Icon(Icons.star_outline),
-                title: Text(
-                  l10n.hasanatLine(
-                    wirdStore.today.hasanat,
-                    wirdStore.totalHasanat,
-                  ),
-                ),
-                subtitle: Text(l10n.hasanatNote),
               ),
             ),
             const SizedBox(height: 24),

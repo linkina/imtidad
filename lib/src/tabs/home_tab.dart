@@ -348,18 +348,22 @@ class _StatsCardState extends State<_StatsCard> {
               mainAxisSpacing: 8,
               crossAxisSpacing: 8,
               children: [
-                _Tile(
+                StatTile(
                   Icons.format_list_numbered,
                   l10n.statVerses,
                   '${t.verses}',
                 ),
-                _Tile(Icons.menu_book, l10n.statPages, formatAmount(t.pages)),
-                _Tile(
+                StatTile(
+                  Icons.menu_book,
+                  l10n.statPages,
+                  formatAmount(t.pages),
+                ),
+                StatTile(
                   Icons.timer_outlined,
                   l10n.statTime,
                   formatDuration(l10n, Duration(seconds: t.seconds)),
                 ),
-                _Tile(
+                StatTile(
                   Icons.star_outline,
                   l10n.statHasanat,
                   NumberFormat.compact(
@@ -418,8 +422,9 @@ class _DayDot extends StatelessWidget {
   }
 }
 
-class _Tile extends StatelessWidget {
-  const _Tile(this.icon, this.label, this.value);
+/// Tuile encadrée : icône dorée, valeur, libellé.
+class StatTile extends StatelessWidget {
+  const StatTile(this.icon, this.label, this.value, {super.key});
 
   final IconData icon;
   final String label;

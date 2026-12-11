@@ -272,7 +272,7 @@
       }
     }
   },
-  "hasanatLine": "Hasanat estimées : {today} aujourd'hui, {total} au total",
+  "hasanatLine": "Hasanat : {today} aujourd'hui, {total} au total",
   "@hasanatLine": {
     "placeholders": {
       "today": {
@@ -420,7 +420,7 @@
   "qiblaAligned": "Tu es face à la qibla.",
   "qiblaNoSensor": "Pas de boussole sur cet appareil : la flèche indique la qibla par rapport au nord.",
   "todaySummary": "Aujourd'hui",
-  "hasanatTodayShort": "Hasanat estimées aujourd'hui : {n}",
+  "hasanatTodayShort": "Hasanat aujourd'hui : {n}",
   "@hasanatTodayShort": {
     "placeholders": {
       "n": {
@@ -515,7 +515,7 @@
   "statVerses": "Versets lus",
   "statPages": "Pages lues",
   "statTime": "Temps de lecture",
-  "statHasanat": "Hasanat estimées",
+  "statHasanat": "Hasanat",
   "challengesTitle": "Défis",
   "challengesNow": "Défis du moment",
   "challengesAll": "Tous les défis",
@@ -556,6 +556,18 @@
       },
       "total": {
         "type": "int"
+      }
+    }
+  },
+  "wirdKhatmaCurrent": "Khatma en cours : {percent} %",
+  "statHasanatToday": "Hasanat aujourd'hui",
+  "statHasanatTotal": "Hasanat au total",
+  "statKhatmas": "Khatmas terminées",
+  "statVersesTotal": "Versets lus au total",
+  "@wirdKhatmaCurrent": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
       }
     }
   }

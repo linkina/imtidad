@@ -102,7 +102,7 @@
   "manualFrom": "قرأت من:",
   "manualTo": "إلى:",
   "wirdKhatma": "الختمة الحالية: {percent}٪ · الختمات المكتملة: {count}",
-  "hasanatLine": "الحسنات التقديرية: {today} اليوم، {total} إجمالًا",
+  "hasanatLine": "الحسنات: {today} اليوم، {total} إجمالًا",
   "hasanatNote": "عشر حسنات لكل حرف. للتحفيز فقط، والأجر عند الله.",
   "reviewSuras": "مراجعة السور (المختبرون)",
   "onbSkip": "تخطي",
@@ -195,7 +195,7 @@
   "qiblaAligned": "أنت مستقبل القبلة.",
   "qiblaNoSensor": "لا توجد بوصلة في هذا الجهاز: السهم يشير إلى القبلة بالنسبة إلى الشمال.",
   "todaySummary": "اليوم",
-  "hasanatTodayShort": "الحسنات التقديرية اليوم: {n}",
+  "hasanatTodayShort": "الحسنات اليوم: {n}",
   "setupCityTitle": "مدينتك",
   "setupCityBody": "لمواقيت الصلاة والقبلة. يُستخدم موقعك على هاتفك فقط.",
   "setupCityChosen": "المدينة المختارة: {city}",
@@ -222,7 +222,7 @@
   "statVerses": "الآيات المقروءة",
   "statPages": "الصفحات المقروءة",
   "statTime": "مدة القراءة",
-  "statHasanat": "الحسنات التقديرية",
+  "statHasanat": "الحسنات",
   "challengesTitle": "التحديات",
   "challengesNow": "تحديات الآن",
   "challengesAll": "كل التحديات",
@@ -255,5 +255,10 @@
   "challengeArafa": "صيام عرفة",
   "challengeArafaWhen": "9 ذو الحجة",
   "challengeAshura": "صيام عاشوراء",
-  "challengeAshuraWhen": "9 و10 محرم"
+  "challengeAshuraWhen": "9 و10 محرم",
+  "wirdKhatmaCurrent": "الختمة الحالية: {percent} %",
+  "statHasanatToday": "حسنات اليوم",
+  "statHasanatTotal": "مجموع الحسنات",
+  "statKhatmas": "الختمات المكتملة",
+  "statVersesTotal": "مجموع الآيات المقروءة"
 }

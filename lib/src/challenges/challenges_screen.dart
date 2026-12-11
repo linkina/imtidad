@@ -6,6 +6,7 @@ import '../app/theme.dart';
 import '../quran/kfgqpc_document.dart';
 import '../quran/quran_repository.dart';
 import '../reader/mushaf_reader_screen.dart';
+import '../reader/verse_reader_screen.dart';
 import '../wird/wird_store.dart';
 import 'challenges.dart';
 
@@ -53,12 +54,17 @@ Future<void> openChallenge(BuildContext context, ChallengeId id) async {
   final sura = text.suras[id.sura! - 1];
   await Navigator.of(context).push(
     MaterialPageRoute<void>(
-      builder: (_) => MushafReaderScreen(
-        riwaya: riwaya,
-        mode: ReaderMode.challenge,
-        challenge: id,
-        initialVerseIndex: text.indexOf(sura.number, sura.verses.first.number),
-      ),
+      builder: (_) => wirdStore.versePerVerse
+          ? VerseReaderScreen(riwaya: riwaya, challenge: id)
+          : MushafReaderScreen(
+              riwaya: riwaya,
+              mode: ReaderMode.challenge,
+              challenge: id,
+              initialVerseIndex: text.indexOf(
+                sura.number,
+                sura.verses.first.number,
+              ),
+            ),
     ),
   );
 }
