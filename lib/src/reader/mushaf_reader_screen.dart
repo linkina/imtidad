@@ -16,6 +16,7 @@ import 'go_to_sheet.dart';
 import 'reading_timer.dart';
 import 'search_screen.dart';
 import 'verse_reader_screen.dart';
+import '../quran/sura_names.dart';
 
 /// wird : avance la position du wird. free : lecture libre, non comptée.
 /// challenge : lecture comptée pour un défi, sans déplacer le wird.
@@ -185,7 +186,9 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            ListTile(title: Text(l10n.verseRef(v.sura, v.number))),
+            ListTile(
+              title: Text(l10n.verseRef(suraName(v.sura), v.sura, v.number)),
+            ),
             ListTile(
               leading: Icon(
                 marked ? Icons.bookmark_remove : Icons.bookmark_add,

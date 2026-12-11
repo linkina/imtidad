@@ -16,7 +16,7 @@
   "validateSura": "أؤكد مراجعة هذه السورة",
   "suraValidated": "تمت مراجعة السورة",
   "undoValidation": "إلغاء التأكيد",
-  "resumeReview": "متابعة من {sura}:{verse}",
+  "resumeReview": "متابعة من {name} ({sura}:{verse})",
   "positionSaved": "تم حفظ الموضع: الآية {verse}",
   "tapVerseHint": "المس آية لتسجيل الموضع الذي وصلت إليه.",
   "reviewProgress": "تمت مراجعة {count} من 114 سورة",
@@ -60,7 +60,7 @@
   "readerChooseMode": "كيف تريد أن تقرأ؟",
   "readerModeWird": "متابعة وردي",
   "readerModeFree": "قراءة حرة",
-  "verseRef": "سورة {sura}، آية {verse}",
+  "verseRef": "سورة {name} ({sura})، آية {verse}",
   "verseNumber": "آية {verse}",
   "bookmarkAdd": "إضافة علامة",
   "bookmarkRemove": "حذف العلامة",
@@ -305,5 +305,8 @@
   "streakDays": "{count, plural, zero{{count} يوم} one{يوم واحد} two{يومان} few{{count} أيام} other{{count} يومًا}}",
   "quickWird": "وردي",
   "quickBookmarksSub": "والآيات المفضلة",
-  "quickQiblaSub": "اتجاه الكعبة"
+  "quickQiblaSub": "اتجاه الكعبة",
+  "wirdStoppedAt": "توقفت عند",
+  "wirdStartAt": "ابدأ من",
+  "wirdVerseN": "الآية {n}"
 }

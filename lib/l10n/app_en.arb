@@ -16,7 +16,7 @@
   "validateSura": "I validate this sura",
   "suraValidated": "Sura validated",
   "undoValidation": "Undo validation",
-  "resumeReview": "Resume at {sura}:{verse}",
+  "resumeReview": "Resume at {name} ({sura}:{verse})",
   "positionSaved": "Position saved: verse {verse}",
   "tapVerseHint": "Tap a verse to note where you stopped.",
   "reviewProgress": "{count} of 114 suras validated",
@@ -60,7 +60,7 @@
   "readerChooseMode": "How do you want to read?",
   "readerModeWird": "Continue my wird",
   "readerModeFree": "Free reading",
-  "verseRef": "Surah {sura}, verse {verse}",
+  "verseRef": "Surah {name} ({sura}), verse {verse}",
   "verseNumber": "Verse {verse}",
   "bookmarkAdd": "Add a bookmark",
   "bookmarkRemove": "Remove the bookmark",
@@ -305,5 +305,8 @@
   "streakDays": "{count, plural, one{{count} day} other{{count} days}}",
   "quickWird": "My wird",
   "quickBookmarksSub": "And liked verses",
-  "quickQiblaSub": "Direction of the Kaaba"
+  "quickQiblaSub": "Direction of the Kaaba",
+  "wirdStoppedAt": "Stopped at",
+  "wirdStartAt": "Start at",
+  "wirdVerseN": "verse {n}"
 }

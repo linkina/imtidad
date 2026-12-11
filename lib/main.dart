@@ -10,11 +10,13 @@ import 'src/storage/local_db.dart';
 import 'src/siyam/siyam_store.dart';
 import 'src/wird/wird_store.dart';
 import 'src/review/review_progress.dart';
+import 'src/quran/sura_names.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   tzdata.initializeTimeZones();
   appSettings = await AppSettings.open();
+  await SuraNames.load();
   prayerSettings = await PrayerSettings.open();
   reviewProgress = await ReviewProgress.open();
   final db = await openLocalDb();

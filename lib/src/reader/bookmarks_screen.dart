@@ -4,6 +4,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../quran/kfgqpc_document.dart';
 import '../quran/quran_repository.dart';
 import 'bookmarks.dart';
+import '../quran/sura_names.dart';
 
 /// Liste des marque-pages (ou des versets aimés avec [liked]) ;
 /// renvoie l'index du verset choisi.
@@ -57,7 +58,7 @@ class BookmarksScreen extends StatelessWidget {
                   style: TextStyle(fontFamily: riwaya.fontFamily, fontSize: 20),
                 ),
                 subtitle: Text(
-                  '${l10n.verseRef(v.sura, v.number)} · '
+                  '${l10n.verseRef(suraName(v.sura), v.sura, v.number)} · '
                   '${l10n.pageLabel(v.page)}',
                 ),
                 trailing: IconButton(

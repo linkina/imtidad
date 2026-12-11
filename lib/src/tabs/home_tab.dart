@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' hide TextDirection;
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
@@ -323,14 +323,7 @@ class _WirdHero extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
-          Text(
-            l10n.wirdLine(
-              formatAmount(wirdStore.todayAmount),
-              formatAmount(wirdStore.amount),
-              unitLabel(l10n, wirdStore.unit),
-            ),
-            style: const TextStyle(color: Colors.white),
-          ),
+          const _WirdPosition(),
           const SizedBox(height: 12),
           ClipRRect(
             borderRadius: BorderRadius.circular(4),
@@ -363,6 +356,53 @@ class _WirdHero extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Endroit du Coran où la lecture du wird s'est arrêtée : titre officiel
+/// de la sourate (tel qu'il figure dans le document du Complexe) et verset.
+class _WirdPosition extends StatelessWidget {
+  const _WirdPosition();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final riwaya = appSettings.riwaya;
+    return FutureBuilder(
+      future: quranRepository.load(riwaya),
+      builder: (context, snapshot) {
+        final text = snapshot.data;
+        if (text == null) return const SizedBox(height: 40);
+        final pos = wirdStore.position(riwaya);
+        final verse = text.allVerses[pos.clamp(0, text.allVerses.length - 1)];
+        final sura = text.suras[verse.sura - 1];
+        return Row(
+          children: [
+            Text(
+              '${pos == 0 ? l10n.wirdStartAt : l10n.wirdStoppedAt} : ',
+              style: const TextStyle(color: Colors.white),
+            ),
+            Flexible(
+              child: Text(
+                sura.headers.isNotEmpty ? sura.headers.first : '${sura.number}',
+                textDirection: TextDirection.rtl,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontFamily: riwaya.fontFamily,
+                  fontSize: 20,
+                  color: Colors.white,
+                  height: 1.6,
+                ),
+              ),
+            ),
+            Text(
+              ' · ${l10n.wirdVerseN(verse.number)}',
+              style: const TextStyle(color: Colors.white),
+            ),
+          ],
+        );
+      },
     );
   }
 }

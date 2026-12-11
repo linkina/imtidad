@@ -42,9 +42,12 @@
   "validateSura": "Je valide cette sourate",
   "suraValidated": "Sourate validée",
   "undoValidation": "Annuler la validation",
-  "resumeReview": "Reprendre à {sura}:{verse}",
+  "resumeReview": "Reprendre à {name} ({sura}:{verse})",
   "@resumeReview": {
     "placeholders": {
+      "name": {
+        "type": "String"
+      },
       "sura": {
         "type": "int"
       },
@@ -155,9 +158,12 @@
   "readerChooseMode": "Comment veux-tu lire ?",
   "readerModeWird": "Continuer mon wird",
   "readerModeFree": "Lecture libre",
-  "verseRef": "Sourate {sura}, verset {verse}",
+  "verseRef": "Sourate {name} ({sura}), verset {verse}",
   "@verseRef": {
     "placeholders": {
+      "name": {
+        "type": "String"
+      },
       "sura": {
         "type": "int"
       },
@@ -712,6 +718,16 @@
   "@streakDays": {
     "placeholders": {
       "count": {
+        "type": "int"
+      }
+    }
+  },
+  "wirdStoppedAt": "Arrêtée à",
+  "wirdStartAt": "Commencer à",
+  "wirdVerseN": "verset {n}",
+  "@wirdVerseN": {
+    "placeholders": {
+      "n": {
         "type": "int"
       }
     }

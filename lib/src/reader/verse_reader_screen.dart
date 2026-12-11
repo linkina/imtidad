@@ -360,52 +360,49 @@ class _VerseReaderScreenState extends State<VerseReaderScreen> {
               top: false,
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                child: Row(
-                  children: [
-                    // « Précédent » côté début de lecture (droite en arabe).
-                    OutlinedButton(
-                      onPressed: _index > _first ? _previous : null,
-                      style: OutlinedButton.styleFrom(
-                        minimumSize: const Size(64, 52),
+                // Comme dans un mushaf, quelle que soit la langue : le verset
+                // suivant est à gauche (flèche vers la gauche), le précédent
+                // à droite (flèche vers la droite).
+                child: Directionality(
+                  textDirection: TextDirection.rtl,
+                  child: Row(
+                    children: [
+                      OutlinedButton(
+                        onPressed: _index > _first ? _previous : null,
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(64, 52),
+                        ),
+                        child: const Icon(Icons.east),
                       ),
-                      child: Icon(
-                        Directionality.of(context) == TextDirection.rtl
-                            ? Icons.arrow_forward
-                            : Icons.arrow_back,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: FilledButton(
-                        onPressed: () => _finish(text),
-                        style: FilledButton.styleFrom(
-                          minimumSize: const Size(0, 52),
-                          backgroundColor: ImtidadColors.deepGold,
-                          foregroundColor: Colors.white,
-                          textStyle: const TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w600,
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: FilledButton(
+                          onPressed: () => _finish(text),
+                          style: FilledButton.styleFrom(
+                            minimumSize: const Size(0, 52),
+                            backgroundColor: ImtidadColors.deepGold,
+                            foregroundColor: Colors.white,
+                            textStyle: const TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          child: Text(
+                            _wird ? l10n.imDone : l10n.challengeFinishSura,
+                            textAlign: TextAlign.center,
                           ),
                         ),
-                        child: Text(
-                          _wird ? l10n.imDone : l10n.challengeFinishSura,
-                          textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(width: 12),
+                      FilledButton(
+                        onPressed: () => _next(text),
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size(64, 52),
                         ),
+                        child: const Icon(Icons.west),
                       ),
-                    ),
-                    const SizedBox(width: 12),
-                    FilledButton(
-                      onPressed: () => _next(text),
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size(64, 52),
-                      ),
-                      child: Icon(
-                        Directionality.of(context) == TextDirection.rtl
-                            ? Icons.arrow_back
-                            : Icons.arrow_forward,
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),

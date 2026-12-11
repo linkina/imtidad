@@ -5,6 +5,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../quran/divisions.dart';
 import '../quran/kfgqpc_document.dart';
 import '../quran/quran_repository.dart';
+import '../quran/sura_names.dart';
 
 /// Aller à une sourate, un juz', un hizb, une page ou un verset.
 /// Renvoie l'index global du verset choisi.
@@ -104,7 +105,7 @@ class _GoToSheet extends StatelessWidget {
         return ListTile(
           title: Text(label(i + 1)),
           subtitle: Text(
-            '${l10n.verseRef(v.sura, v.number)} · ${l10n.pageLabel(v.page)}',
+            '${l10n.verseRef(suraName(v.sura), v.sura, v.number)} · ${l10n.pageLabel(v.page)}',
           ),
           onTap: () => Navigator.pop(context, starts[i]),
         );
