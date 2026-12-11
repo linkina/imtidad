@@ -491,5 +491,5 @@
   "audioDelete": "Delete",
   "audioUsed": "Downloaded audio: {mb} MB",
   "audioDownloadError": "Download failed. Check your connection.",
-  "aboutAudio": "Hafs recitations: Quran Foundation (quran.foundation), under its developer terms. Reciters: Mahmoud Khalil Al-Husary, Mishary Rashid Alafasy."
+  "aboutAudio": "Hafs recitations: Quran Foundation (quran.foundation), under its developer terms. Reciter: Mishary Rashid Alafasy."
 }

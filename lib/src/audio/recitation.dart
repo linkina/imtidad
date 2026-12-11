@@ -44,14 +44,6 @@ const _qfCredit =
 const List<Reciter> reciters = [
   // Hafs : Quran Foundation (crédit de QF et du récitateur obligatoire).
   Reciter(
-    id: 'qf-husary',
-    nameAr: 'محمود خليل الحصري',
-    nameLatin: 'Mahmoud Khalil Al-Husary',
-    riwaya: Riwaya.hafs,
-    urlPattern: 'https://verses.quran.foundation/Husary/mp3/{sss}{vvv}.mp3',
-    credit: '$_qfCredit Récitateur : Mahmoud Khalil Al-Husary.',
-  ),
-  Reciter(
     id: 'qf-alafasy',
     nameAr: 'مشاري راشد العفاسي',
     nameLatin: 'Mishary Rashid Alafasy',
