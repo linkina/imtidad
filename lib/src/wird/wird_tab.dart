@@ -1,10 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
+import '../challenges/challenges.dart';
+import '../challenges/challenges_screen.dart';
 import '../app/settings.dart';
 import '../quran/quran_repository.dart';
 import '../reader/go_to_sheet.dart';
+import '../reader/bookmarks_screen.dart';
 import '../reader/mushaf_reader_screen.dart';
+import '../reader/verse_reader_screen.dart';
 import 'wird_store.dart';
 
 /// Onglet Wird : objectif du jour, reprise, lecture libre, saisie manuelle,
@@ -79,10 +83,27 @@ class WirdTab extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 8),
+            SegmentedButton<bool>(
+              segments: [
+                ButtonSegment(
+                  value: false,
+                  icon: const Icon(Icons.menu_book),
+                  label: Text(l10n.displayPage),
+                ),
+                ButtonSegment(
+                  value: true,
+                  icon: const Icon(Icons.view_carousel_outlined),
+                  label: Text(l10n.displayVerse),
+                ),
+              ],
+              selected: {wirdStore.versePerVerse},
+              onSelectionChanged: (s) => wirdStore.setVersePerVerse(s.first),
+            ),
+            const SizedBox(height: 8),
             FilledButton.icon(
               icon: const Icon(Icons.play_arrow),
               label: Text(l10n.wirdContinue),
-              onPressed: () => _open(context, ReaderMode.wird),
+              onPressed: () => openWird(context),
             ),
             const SizedBox(height: 8),
             Row(
@@ -125,6 +146,14 @@ class WirdTab extends StatelessWidget {
             ),
             Card(
               child: ListTile(
+                leading: const Icon(Icons.favorite_border),
+                title: Text(l10n.likedVerses),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => openLikedVerses(context),
+              ),
+            ),
+            Card(
+              child: ListTile(
                 leading: const Icon(Icons.star_outline),
                 title: Text(
                   l10n.hasanatLine(
@@ -138,12 +167,7 @@ class WirdTab extends StatelessWidget {
             const SizedBox(height: 24),
             Text(l10n.challengesWird, style: theme.textTheme.titleMedium),
             const SizedBox(height: 8),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Text(l10n.challengesSoon),
-              ),
-            ),
+            const ChallengesLink(tab: ChallengeTab.wird),
           ],
         );
       },
@@ -309,4 +333,26 @@ Future<void> showManualEntry(BuildContext context, Riwaya riwaya) async {
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(l10n.wirdSaved)));
   }
+}
+
+/// Liste des versets aimés ; un appui ouvre le verset dans le Coran.
+Future<void> openLikedVerses(BuildContext context) async {
+  final riwaya = appSettings.riwaya;
+  final text = await quranRepository.load(riwaya);
+  if (!context.mounted) return;
+  final index = await Navigator.of(context).push<int>(
+    MaterialPageRoute(
+      builder: (_) => BookmarksScreen(riwaya: riwaya, text: text, liked: true),
+    ),
+  );
+  if (index == null || !context.mounted) return;
+  await Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => MushafReaderScreen(
+        riwaya: riwaya,
+        mode: ReaderMode.free,
+        initialVerseIndex: index,
+      ),
+    ),
+  );
 }

@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
+import '../challenges/challenges.dart';
+import '../challenges/challenges_screen.dart';
 
 /// Onglet provisoire (Wird, Hifz, Adhkar, Siyam). Chaque onglet se termine
 /// par sa propre section de défis, comme prévu au cahier des charges.
@@ -43,12 +45,7 @@ class SectionTab extends StatelessWidget {
         const SizedBox(height: 24),
         Text(challenges, style: theme.textTheme.titleMedium),
         const SizedBox(height: 8),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Text(l10n.challengesSoon),
-          ),
-        ),
+        ChallengesLink(tab: ChallengeTab.values.byName(kind.name)),
       ],
     );
   }

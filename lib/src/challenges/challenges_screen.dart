@@ -1,0 +1,371 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../l10n/gen/app_localizations.dart';
+import '../app/settings.dart';
+import '../app/theme.dart';
+import '../quran/kfgqpc_document.dart';
+import '../quran/quran_repository.dart';
+import '../reader/mushaf_reader_screen.dart';
+import '../wird/wird_store.dart';
+import 'challenges.dart';
+
+String challengeName(AppLocalizations l10n, ChallengeId id) => switch (id) {
+  ChallengeId.kahf => l10n.challengeKahf,
+  ChallengeId.mulk => l10n.challengeMulk,
+  ChallengeId.ramadanKhatma => l10n.challengeRamadanKhatma,
+  ChallengeId.hifzWeek => l10n.challengeHifzWeek,
+  ChallengeId.hifzDay => l10n.challengeHifzDay,
+  ChallengeId.salawat => l10n.challengeSalawat,
+  ChallengeId.kursi => l10n.challengeKursi,
+  ChallengeId.dhulHijja => l10n.challengeDhulHijja,
+  ChallengeId.shawwal => l10n.challengeShawwal,
+  ChallengeId.arafa => l10n.challengeArafa,
+  ChallengeId.ashura => l10n.challengeAshura,
+};
+
+String challengeWhen(AppLocalizations l10n, ChallengeId id) => switch (id) {
+  ChallengeId.kahf => l10n.challengeKahfWhen,
+  ChallengeId.mulk => l10n.challengeMulkWhen,
+  ChallengeId.ramadanKhatma => l10n.challengeRamadanKhatmaWhen,
+  ChallengeId.hifzWeek => l10n.challengeHifzWeekWhen,
+  ChallengeId.hifzDay => l10n.challengeHifzDayWhen,
+  ChallengeId.salawat => l10n.challengeSalawatWhen,
+  ChallengeId.kursi => l10n.challengeKursiWhen,
+  ChallengeId.dhulHijja => l10n.challengeDhulHijjaWhen,
+  ChallengeId.shawwal => l10n.challengeShawwalWhen,
+  ChallengeId.arafa => l10n.challengeArafaWhen,
+  ChallengeId.ashura => l10n.challengeAshuraWhen,
+};
+
+String tabTitle(AppLocalizations l10n, ChallengeTab tab) => switch (tab) {
+  ChallengeTab.wird => l10n.challengesWird,
+  ChallengeTab.hifz => l10n.challengesHifz,
+  ChallengeTab.adhkar => l10n.challengesAdhkar,
+  ChallengeTab.siyam => l10n.challengesSiyam,
+};
+
+/// Ouvre le mushaf au début de la sourate du défi. La lecture est comptée
+/// dans les statistiques sans déplacer la position du wird.
+Future<void> openChallenge(BuildContext context, ChallengeId id) async {
+  final riwaya = appSettings.riwaya;
+  final text = await quranRepository.load(riwaya);
+  if (!context.mounted) return;
+  final sura = text.suras[id.sura! - 1];
+  await Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => MushafReaderScreen(
+        riwaya: riwaya,
+        mode: ReaderMode.challenge,
+        challenge: id,
+        initialVerseIndex: text.indexOf(sura.number, sura.verses.first.number),
+      ),
+    ),
+  );
+}
+
+void openAllChallenges(BuildContext context, {ChallengeTab? tab}) {
+  Navigator.of(
+    context,
+  ).push(MaterialPageRoute<void>(builder: (_) => ChallengesScreen(tab: tab)));
+}
+
+/// Charge le texte de la riwaya choisie et reconstruit à chaque lecture.
+class _WithText extends StatelessWidget {
+  const _WithText({required this.builder});
+
+  final Widget Function(BuildContext context, QuranText? text) builder;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: Listenable.merge([appSettings, wirdStore]),
+      builder: (context, _) => FutureBuilder<QuranText>(
+        future: quranRepository.load(appSettings.riwaya),
+        builder: (context, snap) => builder(context, snap.data),
+      ),
+    );
+  }
+}
+
+/// Défis du moment sur l'Accueil, puis lien vers « Tous les défis ».
+class HomeChallenges extends StatelessWidget {
+  const HomeChallenges({super.key, required this.now});
+
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final current = currentChallenges(now);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                current.isEmpty ? l10n.challengesTitle : l10n.challengesNow,
+                style: theme.textTheme.titleMedium,
+              ),
+            ),
+            TextButton(
+              onPressed: () => openAllChallenges(context),
+              child: Text(l10n.challengesAll),
+            ),
+          ],
+        ),
+        if (current.isNotEmpty)
+          SizedBox(
+            height: 150,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: current.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 12),
+              itemBuilder: (context, i) => _ChallengeCard(
+                id: current[i],
+                now: now,
+                width: current.length == 1
+                    ? MediaQuery.sizeOf(context).width - 32
+                    : 260,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _ChallengeCard extends StatelessWidget {
+  const _ChallengeCard({
+    required this.id,
+    required this.now,
+    required this.width,
+  });
+
+  final ChallengeId id;
+  final DateTime now;
+  final double width;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return _WithText(
+      builder: (context, text) {
+        final progress = text == null
+            ? null
+            : challengeProgress(
+                id,
+                wirdStore,
+                appSettings.riwaya,
+                text,
+                challengeDays(id, now) ?? const [],
+              );
+        return SizedBox(
+          width: width,
+          child: Material(
+            borderRadius: BorderRadius.circular(16),
+            clipBehavior: Clip.antiAlias,
+            child: Ink(
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [ImtidadColors.emerald, Color(0xFF06372C)],
+                ),
+              ),
+              child: InkWell(
+                onTap: () => openChallenge(context, id),
+                child: Stack(
+                  children: [
+                    PositionedDirectional(
+                      end: -10,
+                      top: -10,
+                      child: Icon(
+                        id == ChallengeId.mulk
+                            ? Icons.nightlight_round
+                            : Icons.auto_awesome,
+                        size: 90,
+                        color: ImtidadColors.gold.withValues(alpha: 0.18),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            challengeName(l10n, id),
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          Text(
+                            challengeWhen(l10n, id),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: ImtidadColors.lightGold,
+                            ),
+                          ),
+                          const Spacer(),
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(4),
+                            child: LinearProgressIndicator(
+                              minHeight: 6,
+                              value: progress?.ratio ?? 0,
+                              color: ImtidadColors.gold,
+                              backgroundColor: Colors.white24,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  progress == null
+                                      ? ''
+                                      : progress.done
+                                      ? l10n.challengeComplete
+                                      : l10n.challengeVerses(
+                                          progress.read,
+                                          progress.total,
+                                        ),
+                                  style: const TextStyle(color: Colors.white),
+                                ),
+                              ),
+                              if (progress?.done ?? false)
+                                const Icon(
+                                  Icons.check_circle,
+                                  color: ImtidadColors.gold,
+                                )
+                              else
+                                Text(
+                                  l10n.challengeRead,
+                                  style: const TextStyle(
+                                    color: ImtidadColors.lightGold,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Lien « Voir les défis » en bas des onglets Wird, Hifz, Adhkar, Siyam.
+class ChallengesLink extends StatelessWidget {
+  const ChallengesLink({super.key, required this.tab});
+
+  final ChallengeTab tab;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Card(
+      child: ListTile(
+        leading: const Icon(Icons.emoji_events_outlined),
+        title: Text(l10n.challengesOfTab),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => openAllChallenges(context, tab: tab),
+      ),
+    );
+  }
+}
+
+/// Tous les défis, groupés par onglet (ou ceux d'un seul onglet).
+class ChallengesScreen extends StatelessWidget {
+  const ChallengesScreen({super.key, this.tab});
+
+  final ChallengeTab? tab;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final now = DateTime.now();
+    final tabs = tab == null ? ChallengeTab.values : [tab!];
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(tab == null ? l10n.challengesAll : tabTitle(l10n, tab!)),
+      ),
+      body: _WithText(
+        builder: (context, text) => ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            for (final t in tabs) ...[
+              if (tab == null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(4, 12, 4, 4),
+                  child: Text(
+                    tabTitle(l10n, t),
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: theme.colorScheme.primary,
+                    ),
+                  ),
+                ),
+              for (final id in ChallengeId.values)
+                if (id.tab == t) _tile(context, l10n, id, now, text),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _tile(
+    BuildContext context,
+    AppLocalizations l10n,
+    ChallengeId id,
+    DateTime now,
+    QuranText? text,
+  ) {
+    final days = challengeDays(id, now);
+    String status;
+    Widget? trailing;
+    if (!id.active) {
+      status = l10n.challengeSoon;
+    } else if (days == null) {
+      status = l10n.challengeNotNow;
+    } else if (text == null) {
+      status = '';
+    } else {
+      final p = challengeProgress(
+        id,
+        wirdStore,
+        appSettings.riwaya,
+        text,
+        days,
+      );
+      status = p.done
+          ? l10n.challengeComplete
+          : l10n.challengeVerses(p.read, p.total);
+      trailing = p.done
+          ? const Icon(Icons.check_circle, color: ImtidadColors.gold)
+          : SizedBox(width: 48, child: LinearProgressIndicator(value: p.ratio));
+    }
+    return Card(
+      child: ListTile(
+        enabled: id.active,
+        leading: Icon(
+          id.active ? Icons.emoji_events : Icons.emoji_events_outlined,
+          color: id.active ? ImtidadColors.gold : null,
+        ),
+        title: Text(challengeName(l10n, id)),
+        subtitle: Text('${challengeWhen(l10n, id)} · $status'),
+        trailing: trailing,
+        onTap: id.active ? () => openChallenge(context, id) : null,
+      ),
+    );
+  }
+}
