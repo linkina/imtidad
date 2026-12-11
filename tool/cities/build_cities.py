@@ -23,11 +23,33 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / "assets/geo/cities.json"
 
 
-def arabic(names: str) -> str:
-    for n in names.split(","):
-        if n and all("؀" <= c <= "ۿ" or c == " " for c in n):
-            return n
-    return ""
+ALT_URL = "https://download.geonames.org/export/dump/alternatenames/{}.zip"
+ARABIC_COUNTRIES = "MA DZ TN LY EG MR SD SA AE QA KW BH OM YE JO SY LB IQ PS".split()
+
+
+def download(url: str) -> bytes:
+    req = urllib.request.Request(url, headers={"User-Agent": "imtidad-import/1.0"})
+    return urllib.request.urlopen(req, timeout=120).read()
+
+
+def arabic_names() -> dict:
+    """geonameid -> nom arabe (préféré, sinon le premier ni historique ni familier)."""
+    best = {}
+    for cc in ARABIC_COUNTRIES:
+        z = zipfile.ZipFile(io.BytesIO(download(ALT_URL.format(cc))))
+        text = z.read(f"{cc}.txt").decode("utf-8")
+        for line in text.splitlines():
+            f = line.split("\t")
+            if len(f) < 8 or f[2] != "ar":
+                continue
+            gid, name = f[1], f[3]
+            preferred, colloquial, historic = f[4] == "1", f[6] == "1", f[7] == "1"
+            if colloquial or historic:
+                continue
+            old = best.get(gid)
+            if old is None or (preferred and not old[0]):
+                best[gid] = (preferred, name)
+    return {k: v[1] for k, v in best.items()}
 
 
 def main() -> None:
