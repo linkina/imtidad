@@ -19,16 +19,22 @@ class Bookmark {
   String get key => '${riwaya.name}:$sura:$verse';
 }
 
-/// Marque-pages, gardés dans la base locale.
+/// Marque-pages (ou versets aimés), gardés dans la base locale.
 class BookmarkStore extends ChangeNotifier {
-  BookmarkStore._(this._db, this._items);
+  BookmarkStore._(this._db, this._items, this._store);
 
   final Database _db;
   final List<Bookmark> _items;
-  static final _store = stringMapStoreFactory.store('bookmarks');
+  final StoreRef<String, Map<String, Object?>> _store;
 
-  static Future<BookmarkStore> open(Database db) async {
-    final records = await _store.find(db);
+  /// [name] : « bookmarks » pour les marque-pages, « liked » pour les
+  /// versets aimés.
+  static Future<BookmarkStore> open(
+    Database db, {
+    String name = 'bookmarks',
+  }) async {
+    final store = stringMapStoreFactory.store(name);
+    final records = await store.find(db);
     final items = <Bookmark>[];
     for (final r in records) {
       final riwaya = Riwaya.values.where((x) => x.name == r.value['riwaya']);
@@ -45,7 +51,7 @@ class BookmarkStore extends ChangeNotifier {
       );
     }
     items.sort((a, b) => b.createdAt.compareTo(a.createdAt));
-    return BookmarkStore._(db, items);
+    return BookmarkStore._(db, items, store);
   }
 
   /// Marque-pages de [riwaya], du plus récent au plus ancien.
@@ -84,3 +90,6 @@ class BookmarkStore extends ChangeNotifier {
 }
 
 late BookmarkStore bookmarkStore;
+
+/// Versets aimés (cœur).
+late BookmarkStore likedStore;

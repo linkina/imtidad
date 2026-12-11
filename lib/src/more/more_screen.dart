@@ -5,6 +5,7 @@ import '../app/settings.dart';
 import '../firebase/review_sync.dart';
 import '../quran/sura_list_screen.dart';
 import '../reader/mushaf_reader_screen.dart';
+import '../wird/wird_tab.dart';
 import '../review/admin_screen.dart';
 import '../onboarding/onboarding_screen.dart';
 import 'about_screen.dart';
@@ -36,6 +37,11 @@ class MoreScreen extends StatelessWidget {
             leading: const Icon(Icons.auto_stories),
             title: Text(l10n.fullQuran),
             onTap: () => openQuranReader(context),
+          ),
+          ListTile(
+            leading: const Icon(Icons.favorite_border),
+            title: Text(l10n.likedVerses),
+            onTap: () => openLikedVerses(context),
           ),
           ListTile(
             leading: const Icon(Icons.fact_check_outlined),

@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
+import '../challenges/challenges_screen.dart';
 import '../app/hijri_date.dart';
 import '../app/settings.dart';
 import '../app/theme.dart';
@@ -16,6 +17,7 @@ import '../prayer/qibla_screen.dart';
 import '../quran/quran_repository.dart';
 import '../reader/bookmarks_screen.dart';
 import '../reader/mushaf_reader_screen.dart';
+import '../reader/verse_reader_screen.dart';
 import '../wird/wird_store.dart';
 
 /// Accueil : dates, ville, prochaine prière, heures du jour, résumé du jour
@@ -96,7 +98,9 @@ class _HomeTabState extends State<HomeTab> {
             const SizedBox(height: 8),
             if (city == null) const _NoCityCard() else _PrayerCard(now: now),
             const SizedBox(height: 8),
-            _SummaryCard(),
+            _StatsCard(now: now),
+            const SizedBox(height: 12),
+            HomeChallenges(now: now),
             const SizedBox(height: 8),
             const _Shortcuts(),
           ],
@@ -238,55 +242,224 @@ class _PrayerCard extends StatelessWidget {
   }
 }
 
-class _SummaryCard extends StatelessWidget {
+/// Statistiques de lecture : semaine, période, tuiles.
+class _StatsCard extends StatefulWidget {
+  const _StatsCard({required this.now});
+
+  final DateTime now;
+
+  @override
+  State<_StatsCard> createState() => _StatsCardState();
+}
+
+class _StatsCardState extends State<_StatsCard> {
+  StatsPeriod _period = StatsPeriod.today;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final loc = MaterialLocalizations.of(context);
+    final now = widget.now;
+    final today = DateTime(now.year, now.month, now.day);
+    // Semaine en cours, à partir du premier jour de la semaine local.
+    final first = loc.firstDayOfWeekIndex; // 0 = dimanche
+    final offset = (today.weekday % 7 - first + 7) % 7;
+    final start = today.subtract(Duration(days: offset));
+    final t = wirdStore.totals(_period);
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
-        child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            SizedBox(
-              width: 56,
-              height: 56,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  CircularProgressIndicator(
-                    value: wirdStore.todayRatio,
-                    strokeWidth: 6,
-                    backgroundColor: theme.colorScheme.surfaceContainerHighest,
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                for (var i = 0; i < 7; i++)
+                  _DayDot(
+                    label: loc.narrowWeekdays[(first + i) % 7],
+                    done: wirdStore.reachedOn(start.add(Duration(days: i))),
+                    today: start.add(Duration(days: i)) == today,
                   ),
-                  Center(
-                    child: Text('${(wirdStore.todayRatio * 100).round()}%'),
-                  ),
-                ],
-              ),
+              ],
             ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(l10n.todaySummary, style: theme.textTheme.titleMedium),
-                  Text(
+            const SizedBox(height: 8),
+            Text(
+              l10n.wirdStreak(wirdStore.streak),
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodySmall,
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
                     l10n.wirdLine(
                       formatAmount(wirdStore.todayAmount),
                       formatAmount(wirdStore.amount),
                       unitLabel(l10n, wirdStore.unit),
                     ),
+                    style: theme.textTheme.titleSmall,
                   ),
-                  Text(
-                    l10n.hasanatTodayShort(wirdStore.today.hasanat),
-                    style: theme.textTheme.bodySmall,
-                  ),
-                ],
-              ),
+                ),
+                FilledButton.tonal(
+                  onPressed: () => openWird(context),
+                  child: Text(l10n.read),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            LinearProgressIndicator(
+              value: wirdStore.todayRatio,
+              minHeight: 8,
+              borderRadius: BorderRadius.circular(4),
+            ),
+            const SizedBox(height: 16),
+            SegmentedButton<StatsPeriod>(
+              showSelectedIcon: false,
+              segments: [
+                ButtonSegment(
+                  value: StatsPeriod.today,
+                  label: Text(l10n.periodToday),
+                ),
+                ButtonSegment(
+                  value: StatsPeriod.week,
+                  label: Text(l10n.periodWeek),
+                ),
+                ButtonSegment(
+                  value: StatsPeriod.month,
+                  label: Text(l10n.periodMonth),
+                ),
+                ButtonSegment(
+                  value: StatsPeriod.all,
+                  label: Text(l10n.periodAll),
+                ),
+              ],
+              selected: {_period},
+              onSelectionChanged: (s) => setState(() => _period = s.first),
+            ),
+            const SizedBox(height: 12),
+            GridView.count(
+              crossAxisCount: 2,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              childAspectRatio: 1.9,
+              mainAxisSpacing: 8,
+              crossAxisSpacing: 8,
+              children: [
+                _Tile(
+                  Icons.format_list_numbered,
+                  l10n.statVerses,
+                  '${t.verses}',
+                ),
+                _Tile(Icons.menu_book, l10n.statPages, formatAmount(t.pages)),
+                _Tile(
+                  Icons.timer_outlined,
+                  l10n.statTime,
+                  formatDuration(l10n, Duration(seconds: t.seconds)),
+                ),
+                _Tile(
+                  Icons.star_outline,
+                  l10n.statHasanat,
+                  NumberFormat.compact(
+                    locale: Localizations.localeOf(context).languageCode,
+                  ).format(t.hasanat),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Text(
+              l10n.hasanatNote,
+              style: theme.textTheme.bodySmall,
+              textAlign: TextAlign.center,
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// « 2 h 05 » ou « 12 min ».
+String formatDuration(AppLocalizations l10n, Duration d) {
+  final h = d.inHours, m = d.inMinutes % 60;
+  return h > 0
+      ? l10n.durationHM(h, m.toString().padLeft(2, '0'))
+      : l10n.durationM(m);
+}
+
+class _DayDot extends StatelessWidget {
+  const _DayDot({required this.label, required this.done, required this.today});
+
+  final String label;
+  final bool done;
+  final bool today;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      width: 34,
+      height: 34,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: done ? ImtidadColors.emerald : null,
+        border: Border.all(
+          color: today ? ImtidadColors.gold : theme.colorScheme.outlineVariant,
+          width: today ? 2.5 : 1,
+        ),
+      ),
+      child: done
+          ? const Icon(Icons.check, size: 18, color: Colors.white)
+          : Text(label, style: theme.textTheme.labelMedium),
+    );
+  }
+}
+
+class _Tile extends StatelessWidget {
+  const _Tile(this.icon, this.label, this.value);
+
+  final IconData icon;
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: theme.colorScheme.outlineVariant),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, color: ImtidadColors.gold),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  value,
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                Text(
+                  label,
+                  style: theme.textTheme.bodySmall,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

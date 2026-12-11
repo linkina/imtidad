@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../app/settings.dart';
 import '../app/theme.dart';
+import '../challenges/challenges.dart';
 import '../quran/divisions.dart';
 import '../quran/kfgqpc_document.dart';
 import '../quran/quran_repository.dart';
@@ -12,9 +13,13 @@ import '../wird/wird_store.dart';
 import 'bookmarks.dart';
 import 'bookmarks_screen.dart';
 import 'go_to_sheet.dart';
+import 'reading_timer.dart';
 import 'search_screen.dart';
+import 'verse_reader_screen.dart';
 
-enum ReaderMode { wird, free }
+/// wird : avance la position du wird. free : lecture libre, non comptée.
+/// challenge : lecture comptée pour un défi, sans déplacer le wird.
+enum ReaderMode { wird, free, challenge }
 
 /// Demande le mode (continuer mon wird ou lecture libre), puis ouvre le
 /// Coran complet dans la riwaya choisie en haut de l'écran.
@@ -43,6 +48,7 @@ Future<void> openQuranReader(BuildContext context) async {
     ),
   );
   if (mode == null || !context.mounted) return;
+  if (mode == ReaderMode.wird) return openWird(context);
   await Navigator.of(context).push(
     MaterialPageRoute<void>(
       builder: (_) =>
@@ -58,6 +64,7 @@ class MushafReaderScreen extends StatefulWidget {
     required this.riwaya,
     required this.mode,
     this.initialVerseIndex,
+    this.challenge,
   });
 
   final Riwaya riwaya;
@@ -66,6 +73,9 @@ class MushafReaderScreen extends StatefulWidget {
   /// Verset à afficher à l'ouverture. Par défaut : position du wird, ou
   /// dernière page de lecture libre.
   final int? initialVerseIndex;
+
+  /// Défi en cours (mode challenge).
+  final ChallengeId? challenge;
 
   @override
   State<MushafReaderScreen> createState() => _MushafReaderScreenState();
@@ -82,6 +92,7 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
   int _page = 1;
 
   bool get _wird => widget.mode == ReaderMode.wird;
+  bool get _counted => widget.mode != ReaderMode.free;
 
   void _init(QuranText text) {
     if (_controller != null) return;
@@ -104,10 +115,15 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
     final newPage = index + 1;
     final old = _page;
     setState(() => _page = newPage);
-    if (_wird && newPage == old + 1) {
+    if (_counted && newPage == old + 1) {
       // Page tournée vers l'avant : la page quittée compte comme lue.
-      await wirdStore.recordRead(widget.riwaya, text, _pageIndexes(text, old));
-    } else if (!_wird) {
+      await wirdStore.recordRead(
+        widget.riwaya,
+        text,
+        _pageIndexes(text, old),
+        advance: _wird,
+      );
+    } else if (widget.mode == ReaderMode.free) {
       await appSettings.setLastFreePage(widget.riwaya, newPage);
     }
   }
@@ -126,6 +142,7 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
     final l10n = AppLocalizations.of(context);
     final v = text.allVerses[index];
     final marked = bookmarkStore.contains(widget.riwaya, v.sura, v.number);
+    final liked = likedStore.contains(widget.riwaya, v.sura, v.number);
     final action = await showModalBottomSheet<String>(
       context: context,
       builder: (context) => SafeArea(
@@ -140,7 +157,12 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
               title: Text(marked ? l10n.bookmarkRemove : l10n.bookmarkAdd),
               onTap: () => Navigator.pop(context, 'bookmark'),
             ),
-            if (_wird)
+            ListTile(
+              leading: Icon(liked ? Icons.favorite : Icons.favorite_border),
+              title: Text(liked ? l10n.unlike : l10n.like),
+              onTap: () => Navigator.pop(context, 'like'),
+            ),
+            if (_counted)
               ListTile(
                 leading: const Icon(Icons.done_all),
                 title: Text(l10n.readUpToHere),
@@ -153,11 +175,13 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
     if (!mounted) return;
     if (action == 'bookmark') {
       await bookmarkStore.toggle(widget.riwaya, v.sura, v.number);
+    } else if (action == 'like') {
+      await likedStore.toggle(widget.riwaya, v.sura, v.number);
     } else if (action == 'read') {
       final first = text.firstIndexOnPage(v.page);
       await wirdStore.recordRead(widget.riwaya, text, [
         for (var i = first; i <= index; i++) i,
-      ]);
+      ], advance: _wird);
       if (mounted) {
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(l10n.wirdSaved)));
@@ -314,33 +338,41 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
           ),
         ],
       ),
-      body: Column(
-        children: [
-          if (_wird) _WirdBanner(riwaya: widget.riwaya),
-          Expanded(
-            // Le mushaf se lit de droite à gauche : la page suivante est à
-            // gauche, quelle que soit la langue de l'app.
-            child: Directionality(
-              textDirection: TextDirection.rtl,
-              // Glisser aussi à la souris (version web sur ordinateur).
-              child: ScrollConfiguration(
-                behavior: ScrollConfiguration.of(context)
-                    .copyWith(dragDevices: PointerDeviceKind.values.toSet()),
-                child: PageView.builder(
-                  controller: _controller,
-                  itemCount: text.pageCount,
-                  onPageChanged: (i) => _onPageChanged(text, i),
-                  itemBuilder: (context, i) => _MushafPage(
-                    riwaya: widget.riwaya,
-                    text: text,
-                    page: i + 1,
-                    onVerseTap: (index) => _verseActions(text, index),
+      body: ReadingTimeTracker(
+        child: Column(
+          children: [
+            if (_wird) _WirdBanner(riwaya: widget.riwaya),
+            if (widget.challenge case final challenge?)
+              _ChallengeBanner(
+                riwaya: widget.riwaya,
+                text: text,
+                challenge: challenge,
+              ),
+            Expanded(
+              // Le mushaf se lit de droite à gauche : la page suivante est à
+              // gauche, quelle que soit la langue de l'app.
+              child: Directionality(
+                textDirection: TextDirection.rtl,
+                // Glisser aussi à la souris (version web sur ordinateur).
+                child: ScrollConfiguration(
+                  behavior: ScrollConfiguration.of(context)
+                      .copyWith(dragDevices: PointerDeviceKind.values.toSet()),
+                  child: PageView.builder(
+                    controller: _controller,
+                    itemCount: text.pageCount,
+                    onPageChanged: (i) => _onPageChanged(text, i),
+                    itemBuilder: (context, i) => _MushafPage(
+                      riwaya: widget.riwaya,
+                      text: text,
+                      page: i + 1,
+                      onVerseTap: (index) => _verseActions(text, index),
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -532,3 +564,74 @@ String unitLabel(AppLocalizations l10n, WirdUnit unit) => switch (unit) {
   WirdUnit.juz => l10n.unitJuz,
   WirdUnit.verses => l10n.unitVerses,
 };
+
+/// Bandeau du mode défi : versets de la sourate lus, et bouton pour noter
+/// toute la sourate comme lue (sans déplacer la position du wird).
+class _ChallengeBanner extends StatelessWidget {
+  const _ChallengeBanner({
+    required this.riwaya,
+    required this.text,
+    required this.challenge,
+  });
+
+  final Riwaya riwaya;
+  final QuranText text;
+  final ChallengeId challenge;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final s = text.suras[challenge.sura! - 1];
+    final first = text.indexOf(s.number, s.verses.first.number);
+    final indexes = [for (var i = 0; i < s.verses.length; i++) first + i];
+    return ListenableBuilder(
+      listenable: wirdStore,
+      builder: (context, _) {
+        final now = DateTime.now();
+        final days =
+            challengeDays(challenge, now) ??
+            [DateTime(now.year, now.month, now.day)];
+        final read = challengeProgress(
+          challenge,
+          wirdStore,
+          riwaya,
+          text,
+          days,
+        ).read;
+        return Material(
+          color: Theme.of(context).colorScheme.secondaryContainer,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            child: Row(
+              children: [
+                const Icon(Icons.emoji_events_outlined, size: 18),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(l10n.challengeVerses(read, s.verses.length)),
+                ),
+                TextButton(
+                  onPressed: read >= s.verses.length
+                      ? null
+                      : () async {
+                          await wirdStore.recordRead(
+                            riwaya,
+                            text,
+                            indexes,
+                            advance: false,
+                          );
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text(l10n.challengeDone)),
+                            );
+                          }
+                        },
+                  child: Text(l10n.challengeFinishSura),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}

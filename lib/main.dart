@@ -18,6 +18,7 @@ Future<void> main() async {
   reviewProgress = await ReviewProgress.open();
   final db = await openLocalDb();
   bookmarkStore = await BookmarkStore.open(db);
+  likedStore = await BookmarkStore.open(db, name: 'liked');
   wirdStore = await WirdStore.open(db);
   // Pas plus de quelques secondes d'attente si le réseau manque.
   await ReviewSync.start(reviewProgress)

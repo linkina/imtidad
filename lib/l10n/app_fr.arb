@@ -452,5 +452,111 @@
         "type": "String"
       }
     }
+  },
+  "like": "J'aime ce verset",
+  "unlike": "Retirer des versets aimés",
+  "likedVerses": "Versets aimés",
+  "likedEmpty": "Aucun verset aimé. Touche le cœur d'un verset pour le garder ici.",
+  "displayPage": "Page",
+  "displayVerse": "Verset par verset",
+  "imDone": "J'ai fini",
+  "sessionDone": "Lecture enregistrée",
+  "sessionVerses": "Versets lus : {count}",
+  "@sessionVerses": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionTime": "Temps : {time}",
+  "@sessionTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "verseOf": "Verset {n} / {total}",
+  "@verseOf": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "versesLeftInHizb": "{count} versets restants dans le hizb {hizb}",
+  "@versesLeftInHizb": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "hizb": {
+        "type": "int"
+      }
+    }
+  },
+  "versesLeftInSura": "{count} versets restants dans la sourate",
+  "@versesLeftInSura": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "read": "Lire",
+  "periodToday": "Aujourd'hui",
+  "periodWeek": "Semaine",
+  "periodMonth": "Mois",
+  "periodAll": "Tout",
+  "statVerses": "Versets lus",
+  "statPages": "Pages lues",
+  "statTime": "Temps de lecture",
+  "statHasanat": "Hasanat estimées",
+  "challengesTitle": "Défis",
+  "challengesNow": "Défis du moment",
+  "challengesAll": "Tous les défis",
+  "challengesOfTab": "Voir les défis",
+  "challengeVerses": "{read} / {total} versets",
+  "challengeFinishSura": "J'ai lu toute la sourate",
+  "challengeDone": "Défi réussi !",
+  "challengeComplete": "Réussi",
+  "challengeNotNow": "Pas en ce moment",
+  "challengeSoon": "Bientôt",
+  "challengeRead": "Lire",
+  "challengeKahf": "Sourate Al-Kahf",
+  "challengeKahfWhen": "Du jeudi soir au vendredi soir",
+  "challengeMulk": "Sourate Al-Mulk avant de dormir",
+  "challengeMulkWhen": "Chaque soir",
+  "challengeRamadanKhatma": "Khatma pendant Ramadan",
+  "challengeRamadanKhatmaWhen": "Ramadan",
+  "challengeHifzWeek": "Mémoriser 5 nouveaux versets",
+  "challengeHifzWeekWhen": "Chaque semaine",
+  "challengeHifzDay": "Réciter 2 pages sans faute",
+  "challengeHifzDayWhen": "Chaque jour",
+  "challengeSalawat": "Salawat sur le Prophète ﷺ‎ × 100",
+  "challengeSalawatWhen": "Le vendredi",
+  "challengeKursi": "Ayat al-Kursi après chaque prière",
+  "challengeKursiWhen": "Chaque jour",
+  "challengeDhulHijja": "Dhikr renforcé",
+  "challengeDhulHijjaWhen": "10 premiers jours de Dhul-Hijja",
+  "challengeShawwal": "6 jours de Shawwal",
+  "challengeShawwalWhen": "Mois de Shawwal",
+  "challengeArafa": "Jeûne de Arafa",
+  "challengeArafaWhen": "9 Dhul-Hijja",
+  "challengeAshura": "Jeûne de Achoura",
+  "challengeAshuraWhen": "9 et 10 Muharram",
+  "@challengeVerses": {
+    "placeholders": {
+      "read": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
   }
 }

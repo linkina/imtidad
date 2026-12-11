@@ -8,6 +8,16 @@ import '../quran/text_tools.dart';
 /// Unité de l'objectif quotidien.
 enum WirdUnit { pages, hizb, juz, verses }
 
+/// Période des statistiques.
+enum StatsPeriod { today, week, month, all }
+
+class WirdTotals {
+  int verses = 0;
+  double pages = 0;
+  int seconds = 0;
+  int hasanat = 0;
+}
+
 /// Lecture d'une journée.
 class WirdDay {
   WirdDay({
@@ -16,6 +26,7 @@ class WirdDay {
     this.pages = 0,
     this.juz = 0,
     this.hasanat = 0,
+    this.seconds = 0,
   }) : read = read ?? {for (final r in Riwaya.values) r: <int>{}};
 
   /// Versets lus (index globaux) par riwaya.
@@ -31,6 +42,9 @@ class WirdDay {
   /// Estimation (10 par lettre), affichée comme motivation seulement.
   int hasanat;
 
+  /// Temps de lecture, en secondes.
+  int seconds;
+
   double amountIn(WirdUnit unit) => switch (unit) {
     WirdUnit.pages => pages,
     WirdUnit.hizb => juz * 2,
@@ -44,6 +58,7 @@ class WirdDay {
     'pages': pages,
     'juz': juz,
     'hasanat': hasanat,
+    'seconds': seconds,
   };
 
   static WirdDay fromMap(Map<String, Object?> m) => WirdDay(
@@ -55,6 +70,7 @@ class WirdDay {
     pages: (m['pages'] as num?)?.toDouble() ?? 0,
     juz: (m['juz'] as num?)?.toDouble() ?? 0,
     hasanat: (m['hasanat'] as int?) ?? 0,
+    seconds: (m['seconds'] as int?) ?? 0,
   );
 }
 
@@ -148,6 +164,50 @@ class WirdStore extends ChangeNotifier {
   }
 
   int get totalHasanat => _days.values.fold(0, (n, d) => n + d.hasanat);
+
+  /// Ajoute du temps de lecture à aujourd'hui.
+  Future<void> addReadingTime(Duration d) async {
+    if (d.inSeconds <= 0) return;
+    final key = dayKey(_clock());
+    final day = _days.putIfAbsent(key, WirdDay.new);
+    day.seconds += d.inSeconds;
+    await _dayStore.record(key).put(_db, day.toMap());
+    notifyListeners();
+  }
+
+  /// Objectif atteint le jour [d] ?
+  bool reachedOn(DateTime d) => _reached(day(d));
+
+  /// Totaux sur une période.
+  WirdTotals totals(StatsPeriod period) {
+    final now = _clock();
+    final today = DateTime(now.year, now.month, now.day);
+    bool inPeriod(DateTime d) => switch (period) {
+      StatsPeriod.today => d == today,
+      StatsPeriod.week =>
+        !d.isAfter(today) && d.isAfter(today.subtract(const Duration(days: 7))),
+      StatsPeriod.month => d.year == today.year && d.month == today.month,
+      StatsPeriod.all => true,
+    };
+    final t = WirdTotals();
+    _days.forEach((key, d) {
+      final parts = key.split('-').map(int.parse).toList();
+      if (!inPeriod(DateTime(parts[0], parts[1], parts[2]))) return;
+      t.verses += d.verses;
+      t.pages += d.pages;
+      t.seconds += d.seconds;
+      t.hasanat += d.hasanat;
+    });
+    return t;
+  }
+
+  /// Affichage du wird : page du mushaf ou verset par verset.
+  bool get versePerVerse => _state['display'] == 'verse';
+
+  Future<void> setVersePerVerse(bool v) async {
+    _state['display'] = v ? 'verse' : 'page';
+    await _saveState();
+  }
 
   final _lettersTotal = <Riwaya, int>{};
 
