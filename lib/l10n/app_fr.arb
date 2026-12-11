@@ -110,5 +110,46 @@
         "type": "String"
       }
     }
+  },
+  "tabHome": "Accueil",
+  "tabWird": "Wird",
+  "tabHifz": "Hifz",
+  "tabAdhkar": "Adhkar",
+  "tabSiyam": "Siyam",
+  "more": "Plus",
+  "challengesWird": "Défis du wird",
+  "challengesHifz": "Défis du hifz",
+  "challengesAdhkar": "Défis des adhkar",
+  "challengesSiyam": "Défis du jeûne",
+  "challengesSoon": "Les défis apparaîtront ici au bon moment.",
+  "sectionSoon": "Cette section arrive dans un prochain lot.",
+  "fullQuran": "Coran complet",
+  "myProgress": "Mon avancement",
+  "settings": "Réglages",
+  "reportError": "Signaler une erreur",
+  "aboutSources": "À propos et sources",
+  "language": "Langue",
+  "languageSystem": "Langue du téléphone",
+  "hijriAdjust": "Ajustement de la date hégirienne",
+  "hijriAdjustHelp": "Si la date affichée diffère d'un jour de celle annoncée dans votre pays.",
+  "days": "{count} j",
+  "@days": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "riwaya": "Riwaya",
+  "aboutText": "Imtidad aide à garder un lien quotidien avec le Coran. Le texte du Coran vient uniquement des fichiers officiels du Complexe du Roi Fahd pour l'impression du Coran (Médine), en Hafs et en Warsh, affichés avec leurs polices officielles et sans aucune modification.",
+  "aboutTanzil": "Le texte Hafs est vérifié automatiquement par comparaison avec le texte de Tanzil (tanzil.net, licence CC BY 3.0).",
+  "reportErrorText": "Un bouton « signaler une erreur » sera ajouté sur chaque verset et chaque dhikr avec le Coran complet.",
+  "version": "Version {version}",
+  "@version": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
   }
 }

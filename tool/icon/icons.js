@@ -11,4 +11,10 @@ for(const [k,[l,a]] of Object.entries(d)){
  await shot('fg',a,`${R}mipmap-${k}/ic_launcher_foreground.png`);
 }
 await shot('square',512,ROOT+'/docs/store/icone-512.png');
+// Version web
+await shot('full',192,ROOT+'/web/icons/Icon-192.png');
+await shot('full',512,ROOT+'/web/icons/Icon-512.png');
+await shot('square',192,ROOT+'/web/icons/Icon-maskable-192.png');
+await shot('square',512,ROOT+'/web/icons/Icon-maskable-512.png');
+await shot('full',64,ROOT+'/web/favicon.png');
 await b.close();})();

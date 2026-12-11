@@ -114,3 +114,35 @@ jobs:
       - name: Supprimer la clé
         if: always()
         run: rm -f android/app/upload-keystore.jks android/key.properties
+
+  web:
+    name: Version web
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      # Ressources web embarquées (pas de CDN) : l'app web marche hors ligne
+      # une fois chargée.
+      - run: flutter build web --release --no-web-resources-cdn
+      - uses: actions/upload-artifact@v4
+        with:
+          name: imtidad-web-${{ github.run_number }}
+          path: build/web
+          retention-days: 14
+      - name: Publier sur Firebase Hosting (main uniquement)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && env.FIREBASE_SERVICE_ACCOUNT != ''
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: imtidad-e7f1e
+          channelId: live

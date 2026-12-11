@@ -1,0 +1,56 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../l10n/gen/app_localizations.dart';
+import '../app/hijri_date.dart';
+import '../app/settings.dart';
+import '../app/theme.dart';
+import '../quran/quran_repository.dart';
+
+/// En-tête commun : « امتداد » en or, date hégirienne et choix de riwaya
+/// (حفص / ورش), toujours accessibles en haut de l'écran.
+PreferredSizeWidget buildTopBar(
+  BuildContext context, {
+  List<Widget> actions = const [],
+}) {
+  final l10n = AppLocalizations.of(context);
+  final lang = Localizations.localeOf(context).languageCode;
+  return AppBar(
+    toolbarHeight: 64,
+    title: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Text(
+          'امتداد',
+          textDirection: TextDirection.rtl,
+          style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+        ),
+        Text(
+          hijriDateLabel(DateTime.now(), lang, appSettings.hijriAdjust),
+          style: const TextStyle(fontSize: 12, color: ImtidadColors.lightGold),
+        ),
+      ],
+    ),
+    actions: [
+      ...actions,
+      Padding(
+        padding: const EdgeInsetsDirectional.only(end: 8),
+        child: SegmentedButton<Riwaya>(
+          showSelectedIcon: false,
+          style: SegmentedButton.styleFrom(
+            foregroundColor: ImtidadColors.lightGold,
+            selectedForegroundColor: ImtidadColors.emerald,
+            selectedBackgroundColor: ImtidadColors.lightGold,
+            side: const BorderSide(color: ImtidadColors.lightGold),
+            visualDensity: VisualDensity.compact,
+          ),
+          segments: [
+            ButtonSegment(value: Riwaya.hafs, label: Text(l10n.riwayaHafs)),
+            ButtonSegment(value: Riwaya.warsh, label: Text(l10n.riwayaWarsh)),
+          ],
+          selected: {appSettings.riwaya},
+          onSelectionChanged: (s) => appSettings.setRiwaya(s.first),
+        ),
+      ),
+    ],
+  );
+}

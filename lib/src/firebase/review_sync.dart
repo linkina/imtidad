@@ -20,6 +20,9 @@ class ReviewSync {
   static ReviewSync? instance;
 
   static Future<void> start(ReviewProgress progress) async {
+    // Version web : il faudra enregistrer une app web dans Firebase.
+    // En attendant, le suivi reste local dans le navigateur.
+    if (kIsWeb) return;
     try {
       await Firebase.initializeApp(options: imtidadFirebaseOptions);
       final auth = FirebaseAuth.instance;

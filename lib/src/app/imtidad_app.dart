@@ -1,7 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
-import '../home/home_screen.dart';
+import '../shell/main_shell.dart';
+import 'settings.dart';
 import 'theme.dart';
 
 /// Langues du lancement : arabe, français, anglais.
@@ -12,16 +13,24 @@ const supportedAppLocales = [Locale('ar'), Locale('fr'), Locale('en')];
 class ImtidadApp extends StatelessWidget {
   const ImtidadApp({super.key, this.locale});
 
-  /// Langue forcée (tests, futur réglage). Par défaut : langue du téléphone.
+  /// Langue forcée (tests). Sinon : réglage de l'app, puis langue du téléphone.
   final Locale? locale;
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: appSettings,
+      builder: (context, _) => _build(context),
+    );
+  }
+
+  Widget _build(BuildContext context) {
+    final chosen = appSettings.localeCode;
     return MaterialApp(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       debugShowCheckedModeBanner: false,
       theme: buildLightTheme(),
-      locale: locale,
+      locale: locale ?? (chosen == null ? null : Locale(chosen)),
       supportedLocales: supportedAppLocales,
       localizationsDelegates: const [
         AppLocalizations.delegate,
@@ -36,7 +45,7 @@ class ImtidadApp extends StatelessWidget {
         }
         return const Locale('en');
       },
-      home: const HomeScreen(),
+      home: const MainShell(),
     );
   }
 }
