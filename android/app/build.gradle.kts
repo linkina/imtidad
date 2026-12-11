@@ -46,6 +46,16 @@ android {
     }
 
     signingConfigs {
+        // Clé fixe pour les APK de test, versionnée dans le dépôt : sans elle,
+        // chaque machine de build crée sa propre clé de debug et Android
+        // refuse d'installer la nouvelle version par-dessus l'ancienne.
+        // Elle ne sert jamais pour le Play Store (clé « release » ci-dessous).
+        getByName("debug") {
+            storeFile = file("test-signing/imtidad-test.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
         if (hasReleaseKey) {
             create("release") {
                 keyAlias = keystoreProperties["keyAlias"] as String
