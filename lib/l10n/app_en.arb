@@ -411,5 +411,17 @@
   "streakReminder": "Streak at risk",
   "streakReminderSub": "In the evening at {time}, if today's goal isn't reached",
   "streakReminderTitle": "Your streak is at risk",
-  "streakReminderBody": "A little wird left to keep your streak today."
+  "streakReminderBody": "A little wird left to keep your streak today.",
+  "notificationsTitle": "Notifications",
+  "notificationsAllow": "Allow notifications",
+  "notificationsCalm": "Quiet mode",
+  "notificationsCalmSub": "Limits reminders each day (prayers don't count)",
+  "notificationsCalmMax": "At most {count} reminders a day",
+  "notificationsStreakSub": "Only if today's goal isn't reached",
+  "kahfReminder": "Surah Al-Kahf on Friday",
+  "kahfReminderTitle": "Friday: Surah Al-Kahf",
+  "kahfReminderBody": "Time to read Al-Kahf.",
+  "mulkReminder": "Surah Al-Mulk before sleeping",
+  "mulkReminderTitle": "Before sleeping: Al-Mulk",
+  "mulkReminderBody": "Read Surah Al-Mulk before sleeping."
 }

@@ -1014,5 +1014,24 @@
     }
   },
   "streakReminderTitle": "Ta série est en danger",
-  "streakReminderBody": "Il te reste un peu de wird pour garder ta série aujourd'hui."
+  "streakReminderBody": "Il te reste un peu de wird pour garder ta série aujourd'hui.",
+  "notificationsTitle": "Notifications",
+  "notificationsAllow": "Autoriser les notifications",
+  "notificationsCalm": "Mode calme",
+  "notificationsCalmSub": "Limite les rappels chaque jour (les prières ne comptent pas)",
+  "notificationsCalmMax": "Rappels par jour au plus : {count}",
+  "@notificationsCalmMax": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationsStreakSub": "Seulement si l'objectif du jour n'est pas atteint",
+  "kahfReminder": "Sourate Al-Kahf, le vendredi",
+  "kahfReminderTitle": "Vendredi : sourate Al-Kahf",
+  "kahfReminderBody": "C'est le moment de lire Al-Kahf.",
+  "mulkReminder": "Sourate Al-Mulk, avant de dormir",
+  "mulkReminderTitle": "Avant de dormir : Al-Mulk",
+  "mulkReminderBody": "Lis la sourate Al-Mulk avant de dormir."
 }

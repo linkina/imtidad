@@ -411,5 +411,17 @@
   "streakReminder": "السلسلة في خطر",
   "streakReminderSub": "مساءً على الساعة {time} إذا لم يتحقق هدف اليوم",
   "streakReminderTitle": "سلسلتك في خطر",
-  "streakReminderBody": "بقي قليل من وردك لتحافظ على سلسلتك اليوم."
+  "streakReminderBody": "بقي قليل من وردك لتحافظ على سلسلتك اليوم.",
+  "notificationsTitle": "الإشعارات",
+  "notificationsAllow": "السماح بالإشعارات",
+  "notificationsCalm": "الوضع الهادئ",
+  "notificationsCalmSub": "يحدّ من التذكيرات كل يوم (دون الصلوات)",
+  "notificationsCalmMax": "{count} تذكيرات في اليوم على الأكثر",
+  "notificationsStreakSub": "فقط إذا لم يتحقق هدف اليوم",
+  "kahfReminder": "سورة الكهف يوم الجمعة",
+  "kahfReminderTitle": "الجمعة: سورة الكهف",
+  "kahfReminderBody": "حان وقت قراءة سورة الكهف.",
+  "mulkReminder": "سورة الملك قبل النوم",
+  "mulkReminderTitle": "قبل النوم: سورة الملك",
+  "mulkReminderBody": "اقرأ سورة الملك قبل النوم."
 }

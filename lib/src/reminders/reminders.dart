@@ -1,0 +1,227 @@
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:timezone/timezone.dart' as tz;
+
+import '../app/settings.dart';
+import '../hifz/hifz_store.dart';
+import '../prayer/prayer_notifications.dart';
+import '../prayer/prayer_settings.dart';
+import '../siyam/siyam_notifications.dart';
+import '../siyam/siyam_store.dart';
+import '../wird/wird_notifications.dart';
+import '../wird/wird_store.dart';
+
+/// Sortes de rappels, de la plus importante à la moins importante : en mode
+/// calme, ce sont les premières qui restent.
+enum ReminderKind { fasting, hifz, wird, streak, kahf, mulk }
+
+/// Un rappel à programmer.
+class PlannedReminder {
+  const PlannedReminder(this.kind, this.time, this.title, this.body);
+
+  final ReminderKind kind;
+  final tz.TZDateTime time;
+  final String title;
+  final String body;
+
+  @override
+  bool operator ==(Object other) =>
+      other is PlannedReminder &&
+      other.kind == kind &&
+      other.time == time &&
+      other.title == title &&
+      other.body == body;
+
+  @override
+  int get hashCode => Object.hash(kind, time, title, body);
+}
+
+/// Textes des rappels, dans la langue de l'app.
+class ReminderTexts {
+  const ReminderTexts({
+    required this.fastTitle,
+    required this.fastBody,
+    required this.hifzTitle,
+    required this.hifzBody,
+    required this.wirdTitle,
+    required this.wirdBody,
+    required this.streakTitle,
+    required this.streakBody,
+    required this.kahfTitle,
+    required this.kahfBody,
+    required this.mulkTitle,
+    required this.mulkBody,
+  });
+
+  final String Function(FastReminder r) fastTitle;
+  final String Function(FastReminder r) fastBody;
+  final String hifzTitle, hifzBody;
+  final String wirdTitle, wirdBody;
+  final String streakTitle, streakBody;
+  final String kahfTitle, kahfBody;
+  final String mulkTitle, mulkBody;
+}
+
+/// Nombre de jours programmés d'avance : les rappels continuent même si
+/// l'app n'est pas ouverte pendant deux semaines.
+const reminderDays = 14;
+
+/// Heures quotidiennes à [minutes] sur [days] jours, à partir de
+/// maintenant ; [onDay] filtre les jours.
+List<tz.TZDateTime> dailyTimes(
+  tz.Location location,
+  int minutes,
+  DateTime now, {
+  int days = reminderDays,
+  bool Function(tz.TZDateTime day)? onDay,
+}) {
+  final n = tz.TZDateTime.from(now, location);
+  return [
+    for (var d = 0; d <= days; d++)
+      tz.TZDateTime(
+        location,
+        n.year,
+        n.month,
+        n.day + d,
+        minutes ~/ 60,
+        minutes % 60,
+      ),
+  ].where((t) => t.isAfter(n) && (onDay?.call(t) ?? true)).toList();
+}
+
+/// Tous les rappels (hors prières) des prochains jours. En mode calme, on
+/// garde au plus [AppSettings.calmMax] rappels par jour, les plus
+/// importants d'abord.
+List<PlannedReminder> planReminders({
+  required AppSettings app,
+  required PrayerSettings prayers,
+  required WirdStore wird,
+  required HifzStore hifz,
+  required SiyamStore siyam,
+  required ReminderTexts texts,
+  required DateTime now,
+}) {
+  final city = prayers.city;
+  final location = city == null ? tz.local : tz.getLocation(city.timezone);
+  final out = <PlannedReminder>[
+    for (final r in planFastReminders(
+      siyam,
+      prayers,
+      app.hijriAdjust,
+      now,
+      days: reminderDays,
+    ))
+      PlannedReminder(
+        ReminderKind.fasting,
+        r.time,
+        texts.fastTitle(r),
+        texts.fastBody(r),
+      ),
+    if (hifz.reminder)
+      for (final t in dailyTimes(location, hifz.reminderMinutes, now))
+        PlannedReminder(ReminderKind.hifz, t, texts.hifzTitle, texts.hifzBody),
+    if (wird.remind)
+      for (final t in dailyTimes(location, wird.remindMinutes, now))
+        PlannedReminder(ReminderKind.wird, t, texts.wirdTitle, texts.wirdBody),
+    for (final t in streakReminderTimes(
+      wird,
+      location,
+      now,
+      days: reminderDays,
+    ))
+      PlannedReminder(
+        ReminderKind.streak,
+        t,
+        texts.streakTitle,
+        texts.streakBody,
+      ),
+    if (app.remindKahf)
+      for (final t in dailyTimes(
+        location,
+        app.kahfMinutes,
+        now,
+        onDay: (d) => d.weekday == DateTime.friday,
+      ))
+        PlannedReminder(ReminderKind.kahf, t, texts.kahfTitle, texts.kahfBody),
+    if (app.remindMulk)
+      for (final t in dailyTimes(location, app.mulkMinutes, now))
+        PlannedReminder(ReminderKind.mulk, t, texts.mulkTitle, texts.mulkBody),
+  ];
+  if (app.calm) {
+    final byDay = <String, List<PlannedReminder>>{};
+    for (final r in out) {
+      byDay
+          .putIfAbsent('${r.time.year}-${r.time.month}-${r.time.day}', () => [])
+          .add(r);
+    }
+    out
+      ..clear()
+      ..addAll([
+        for (final day in byDay.values)
+          ...(day..sort((a, b) => a.kind.index.compareTo(b.kind.index))).take(
+            app.calmMax,
+          ),
+      ]);
+  }
+  out.sort((a, b) => a.time.compareTo(b.time));
+  return out;
+}
+
+/// Programme les rappels sur le téléphone (numéros 1000 à 1199).
+abstract final class Reminders {
+  static const _first = 1000;
+  static const _max = 200;
+
+  static List<PlannedReminder>? _last;
+
+  static String _channel(ReminderKind k) => switch (k) {
+    ReminderKind.fasting => 'fasting',
+    ReminderKind.hifz => 'hifz',
+    _ => 'wird',
+  };
+
+  static String _channelName(ReminderKind k) => switch (k) {
+    ReminderKind.fasting => 'Jeûne',
+    ReminderKind.hifz => 'Hifz',
+    _ => 'Wird',
+  };
+
+  /// Ne touche aux notifications que si la liste a changé.
+  static Future<void> apply(List<PlannedReminder> plan) async {
+    if (!PrayerNotifications.supported) return;
+    final last = _last;
+    if (last != null &&
+        last.length == plan.length &&
+        Iterable.generate(plan.length).every((i) => last[i] == plan[i])) {
+      return;
+    }
+    _last = plan;
+    await PrayerNotifications.init();
+    final plugin = PrayerNotifications.plugin;
+    for (var i = 0; i < _max; i++) {
+      await plugin.cancel(id: _first + i);
+    }
+    final exact =
+        await PrayerNotifications.android?.canScheduleExactNotifications() ??
+        false;
+    for (var i = 0; i < plan.length && i < _max; i++) {
+      final r = plan[i];
+      await plugin.zonedSchedule(
+        id: _first + i,
+        scheduledDate: r.time,
+        notificationDetails: NotificationDetails(
+          android: AndroidNotificationDetails(
+            _channel(r.kind),
+            _channelName(r.kind),
+            importance: Importance.high,
+            priority: Priority.high,
+          ),
+        ),
+        androidScheduleMode: exact && r.kind == ReminderKind.fasting
+            ? AndroidScheduleMode.exactAllowWhileIdle
+            : AndroidScheduleMode.inexactAllowWhileIdle,
+        title: r.title,
+        body: r.body,
+      );
+    }
+  }
+}
