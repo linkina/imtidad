@@ -8,6 +8,7 @@ import '../reader/mushaf_reader_screen.dart';
 import '../wird/wird_tab.dart';
 import '../review/admin_screen.dart';
 import '../onboarding/onboarding_screen.dart';
+import '../progress/progress_screen.dart';
 import 'about_screen.dart';
 import 'settings_screen.dart';
 
@@ -30,8 +31,7 @@ class MoreScreen extends StatelessWidget {
           ListTile(
             leading: const Icon(Icons.insights),
             title: Text(l10n.myProgress),
-            subtitle: Text(l10n.sectionSoon),
-            enabled: false,
+            onTap: () => open(const ProgressScreen()),
           ),
           ListTile(
             leading: const Icon(Icons.auto_stories),

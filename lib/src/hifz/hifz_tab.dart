@@ -89,7 +89,7 @@ class _HifzTabState extends State<HifzTab> {
                 const SizedBox(height: 8),
                 _Stats(riwaya: riwaya, text: text),
                 const SizedBox(height: 8),
-                _JuzGrid(riwaya: riwaya, text: text),
+                HifzJuzGrid(riwaya: riwaya, text: text),
                 _HifzCalendar(
                   month: _month,
                   onMonth: (m) => setState(() => _month = m),
@@ -391,8 +391,8 @@ class _Stats extends StatelessWidget {
 }
 
 /// Grille des 30 juz' (Hafs : limites officielles ; Warsh : pas encore).
-class _JuzGrid extends StatelessWidget {
-  const _JuzGrid({required this.riwaya, required this.text});
+class HifzJuzGrid extends StatelessWidget {
+  const HifzJuzGrid({super.key, required this.riwaya, required this.text});
 
   final Riwaya riwaya;
   final QuranText text;

@@ -476,6 +476,11 @@ class HifzStore extends ChangeNotifier {
 
   HifzDay? day(DateTime d) => _days[dayKey(d)];
 
+  /// Tous les jours enregistrés (pour « Mon avancement »).
+  Map<DateTime, HifzDay> get history => {
+    for (final e in _days.entries) DateTime.parse(e.key): e.value,
+  };
+
   HifzActivity activityOn(DateTime d) => day(d)?.activity ?? HifzActivity.none;
 
   /// Jours de hifz (apprentissage ou révision) à la suite jusqu'à

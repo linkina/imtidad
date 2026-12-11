@@ -4,6 +4,8 @@ import '../../l10n/gen/app_localizations.dart';
 import '../app/settings.dart';
 import '../app/theme.dart';
 import '../hifz/hifz_notifications.dart';
+import '../wird/wird_notifications.dart';
+import '../wird/wird_store.dart';
 import '../hifz/hifz_store.dart';
 import '../hifz/hifz_tab.dart';
 import '../more/more_screen.dart';
@@ -37,6 +39,7 @@ class _MainShellState extends State<MainShell> {
     siyamStore.addListener(_rescheduleFasting);
     appSettings.addListener(_rescheduleFasting);
     hifzStore.addListener(_rescheduleHifz);
+    wirdStore.addListener(_rescheduleWird);
     WidgetsBinding.instance.addPostFrameCallback((_) => _reschedule());
   }
 
@@ -46,6 +49,7 @@ class _MainShellState extends State<MainShell> {
     siyamStore.removeListener(_rescheduleFasting);
     appSettings.removeListener(_rescheduleFasting);
     hifzStore.removeListener(_rescheduleHifz);
+    wirdStore.removeListener(_rescheduleWird);
     super.dispose();
   }
 
@@ -66,6 +70,41 @@ class _MainShellState extends State<MainShell> {
     await _rescheduleFasting();
     _hifzReminder = null;
     await _rescheduleHifz();
+    _wirdReminder = null;
+    await _rescheduleWird();
+  }
+
+  /// Réglages des rappels du wird déjà programmés, avec l'objectif du jour
+  /// (le rappel « série en danger » du jour tombe une fois l'objectif
+  /// atteint).
+  Object? _wirdReminder;
+
+  Future<void> _rescheduleWird() async {
+    if (!mounted || !PrayerNotifications.supported) return;
+    final now = DateTime.now();
+    final current = (
+      wirdStore.remind,
+      wirdStore.remindMinutes,
+      wirdStore.remindStreak,
+      wirdStore.streakMinutes,
+      wirdStore.reachedOn(now),
+      now.day,
+    );
+    if (current == _wirdReminder) return;
+    _wirdReminder = current;
+    final l10n = AppLocalizations.of(context);
+    try {
+      await WirdNotifications.reschedule(
+        wirdStore,
+        prayerSettings,
+        dailyTitle: l10n.wirdReminderTitle,
+        dailyBody: l10n.wirdReminderBody,
+        streakTitle: l10n.streakReminderTitle,
+        streakBody: l10n.streakReminderBody,
+      );
+    } catch (_) {
+      // Pas de rappel plutôt qu'un plantage.
+    }
   }
 
   /// Réglage du rappel de hifz déjà programmé (pour ne reprogrammer que

@@ -140,6 +140,33 @@ class WirdStore extends ChangeNotifier {
 
   WirdDay? day(DateTime d) => _days[dayKey(d)];
 
+  /// Tous les jours enregistrés (pour « Mon avancement »).
+  Map<DateTime, WirdDay> get history => {
+    for (final e in _days.entries) DateTime.parse(e.key): e.value,
+  };
+
+  // ---- Rappels ----
+
+  bool get remind => _state['remind'] == true;
+  int get remindMinutes => (_state['remindMinutes'] as int?) ?? 8 * 60;
+
+  /// Rappel du soir si l'objectif du jour n'est pas atteint.
+  bool get remindStreak => _state['remindStreak'] == true;
+  int get streakMinutes => (_state['streakMinutes'] as int?) ?? 21 * 60;
+
+  Future<void> setReminders({
+    bool? remind,
+    int? remindMinutes,
+    bool? remindStreak,
+    int? streakMinutes,
+  }) async {
+    if (remind != null) _state['remind'] = remind;
+    if (remindMinutes != null) _state['remindMinutes'] = remindMinutes;
+    if (remindStreak != null) _state['remindStreak'] = remindStreak;
+    if (streakMinutes != null) _state['streakMinutes'] = streakMinutes;
+    await _saveState();
+  }
+
   double get todayAmount => today.amountIn(unit);
 
   /// Progression du jour, de 0 à 1.

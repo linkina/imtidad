@@ -953,5 +953,66 @@
         "type": "int"
       }
     }
-  }
+  },
+  "progressAll": "Depuis le début",
+  "progressYears": "{count, plural, one{{count} an} other{{count} ans}}",
+  "@progressYears": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "progressMonths": "{count} mois",
+  "@progressMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "progressSince": "Depuis le {date}",
+  "@progressSince": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "progressSeniority": "{years, plural, =0{} one{{years} an} other{{years} ans}}{years, plural, =0{} other{ et }}{months} mois",
+  "@progressSeniority": {
+    "placeholders": {
+      "years": {
+        "type": "int"
+      },
+      "months": {
+        "type": "int"
+      }
+    }
+  },
+  "progressReadingDays": "Jours de lecture",
+  "progressLongestStreak": "Plus longue série",
+  "progressLast7": "Versets lus : 7 derniers jours",
+  "progressMonthly": "Versets lus par mois",
+  "progressPace": "Versets appris par mois (moyenne)",
+  "progressQuiz": "Réussite au quiz",
+  "progressFasts": "Jours jeûnés",
+  "progressMondayThursday": "Lundis et jeudis",
+  "progressQada": "Qada restant",
+  "progressChallengesDone": "Défis réussis",
+  "progressKahfFridays": "Vendredis avec Al-Kahf",
+  "wirdReminder": "Rappel du wird",
+  "wirdReminderTitle": "Ton wird du jour",
+  "wirdReminderBody": "Prends un moment pour lire ton wird.",
+  "streakReminder": "Série en danger",
+  "streakReminderSub": "Le soir à {time}, si l'objectif du jour n'est pas atteint",
+  "@streakReminderSub": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "streakReminderTitle": "Ta série est en danger",
+  "streakReminderBody": "Il te reste un peu de wird pour garder ta série aujourd'hui."
 }

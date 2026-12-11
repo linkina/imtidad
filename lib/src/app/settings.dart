@@ -69,6 +69,17 @@ class AppSettings extends ChangeNotifier {
   }
 
   /// Vrai une fois la présentation et la configuration terminées.
+  /// Premier jour d'utilisation (« Mon avancement »), noté à la première
+  /// ouverture.
+  DateTime get startDate {
+    final s = _prefs.getString('settings.startDate');
+    if (s != null) return DateTime.parse(s);
+    final n = DateTime.now();
+    final d = DateTime(n.year, n.month, n.day);
+    _prefs.setString('settings.startDate', d.toIso8601String());
+    return d;
+  }
+
   bool get onboarded => _prefs.getBool('settings.onboarded') ?? false;
 
   Future<void> setOnboarded() async {
