@@ -20,7 +20,8 @@ plugins {
 
 android {
     namespace = "com.imtidad.app"
-    compileSdk = flutter.compileSdkVersion
+    // 37 : exigé par flutter_local_notifications et androidx.core 1.19.
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
