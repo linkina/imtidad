@@ -5,7 +5,9 @@ Source : https://download.geonames.org/export/dump/cities15000.zip
 et, ailleurs, celles de plus de 100 000 habitants.
 
 Chaque ville : [nom, nom arabe (ou ""), pays, latitude, longitude, fuseau].
-Le nom arabe est le premier nom alternatif écrit en lettres arabes.
+Le nom arabe vient des noms alternatifs GeoNames marqués « ar » (fichier
+par pays, pour les pays arabophones) : le nom préféré s'il existe, sinon le
+premier qui n'est ni historique ni familier.
 """
 import csv
 import hashlib
@@ -29,21 +31,22 @@ def arabic(names: str) -> str:
 
 
 def main() -> None:
-    req = urllib.request.Request(URL, headers={"User-Agent": "imtidad-import/1.0"})
-    data = urllib.request.urlopen(req, timeout=120).read()
+    data = download(URL)
+    ar = arabic_names()
     z = zipfile.ZipFile(io.BytesIO(data))
     rows = z.read("cities15000.txt").decode("utf-8")
     cities = []
     csv.field_size_limit(sys.maxsize)
     for r in csv.reader(io.StringIO(rows), delimiter="\t", quoting=csv.QUOTE_NONE):
-        name, alt, lat, lon, cc, pop, tz = r[1], r[3], r[4], r[5], r[8], r[14], r[17]
+        gid, name, lat, lon, cc, pop, tz = r[0], r[1], r[4], r[5], r[8], r[14], r[17]
         if cc != "MA" and int(pop or 0) < 100000:
             continue
-        cities.append([name, arabic(alt), cc, round(float(lat), 4), round(float(lon), 4), tz, int(pop or 0)])
+        cities.append([name, ar.get(gid, ""), cc, round(float(lat), 4), round(float(lon), 4), tz, int(pop or 0)])
     cities.sort(key=lambda c: -c[6])
     out = {
         "source": URL,
         "license": "GeoNames, CC BY 4.0 (https://www.geonames.org)",
+        "arabic_names": ALT_URL.format("<pays>"),
         "sha256": hashlib.sha256(data).hexdigest(),
         "fields": ["name", "name_ar", "country", "lat", "lon", "timezone"],
         "cities": [c[:6] for c in cities],
