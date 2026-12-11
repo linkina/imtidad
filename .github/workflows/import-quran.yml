@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "discover (repérer les liens), fetch (télécharger) ou cities (liste des villes)"
+        description: "discover, fetch, cities ou audio-discover (récitations)"
         required: true
         default: fetch
   push:
@@ -42,6 +42,9 @@ jobs:
       - name: Télécharger les fichiers
         if: steps.mode.outputs.mode == 'fetch'
         run: python -I tool/quran_import/fetch.py tool/quran_import/sources.json
+      - name: Repérer les récitations (Complexe Roi Fahd)
+        if: steps.mode.outputs.mode == 'audio-discover'
+        run: python -I tool/audio_import/discover.py tool/audio_import/discovery
       - name: Liste des villes (GeoNames)
         if: steps.mode.outputs.mode == 'cities'
         run: python -I tool/cities/build_cities.py
@@ -49,7 +52,7 @@ jobs:
         run: |
           git config user.name "imtidad-import[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A assets third_party test/fixtures tool/quran_import
+          git add -A assets third_party test/fixtures tool/quran_import tool/audio_import
           if git diff --cached --quiet; then echo "Rien de nouveau."; exit 0; fi
           git commit -m "Import automatique (${{ steps.mode.outputs.mode }}) depuis les sources officielles"
           target="${GITHUB_REF_NAME}"
