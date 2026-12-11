@@ -1,0 +1,38 @@
+[
+ {
+  "url": "https://verses.quran.foundation/Alafasy/mp3/002255.mp3",
+  "status": 200,
+  "type": "audio/mpeg",
+  "length": "831865"
+ },
+ {
+  "url": "https://verses.quran.foundation/Husary/mp3/002255.mp3",
+  "error": "HTTP Error 404: Not Found"
+ },
+ {
+  "url": "https://verses.quran.foundation/Husary/Muallim/mp3/002255.mp3",
+  "error": "HTTP Error 404: Not Found"
+ },
+ {
+  "url": "https://verses.quran.com/Alafasy/mp3/002255.mp3",
+  "status": 200,
+  "type": "audio/mpeg",
+  "length": "831865"
+ },
+ {
+  "url": "https://verses.quran.com/Husary/mp3/002255.mp3",
+  "error": "HTTP Error 404: Not Found"
+ },
+ {
+  "url": "https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/002253.mp3",
+  "status": 200,
+  "type": "audio/mpeg",
+  "length": "1297688"
+ },
+ {
+  "url": "https://everyayah.com/data/warsh/warsh_yassin_al_jazaery_64kbps/002253.mp3",
+  "status": 200,
+  "type": "audio/mpeg",
+  "length": "454573"
+ }
+]
