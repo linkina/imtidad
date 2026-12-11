@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
 import '../challenges/challenges_screen.dart';
+import '../quran/text_tools.dart';
 import '../siyam/siyam_store.dart';
 import '../siyam/siyam_tab.dart';
 import '../app/hijri_date.dart';
@@ -396,9 +397,10 @@ class _StatsCardState extends State<_StatsCard> {
                 StatTile(
                   Icons.star_outline,
                   l10n.statHasanat,
-                  NumberFormat.compact(
-                    locale: Localizations.localeOf(context).languageCode,
-                  ).format(t.hasanat),
+                  compactCount(
+                    t.hasanat,
+                    Localizations.localeOf(context).languageCode,
+                  ),
                   color: SectionColors.wird,
                 ),
               ],

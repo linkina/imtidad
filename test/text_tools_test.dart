@@ -35,4 +35,14 @@ void main() {
     expect(letterCount(verse), letterCount(noMarks));
     expect(letterCount(verse), greaterThan(0));
   });
+
+  test('nombres courts : k pour mille, M pour million', () {
+    expect(compactCount(950), '950');
+    expect(compactCount(1000), '1 k');
+    expect(compactCount(12340), '12,3 k');
+    expect(compactCount(12340, 'en'), '12.3 k');
+    expect(compactCount(250000), '250 k');
+    expect(compactCount(1250000), '1,25 M');
+    expect(compactCount(320000000), '320 M');
+  });
 }

@@ -49,3 +49,19 @@ String _simplify(int rune, String c) {
   if (c == 'ة') return 'ه';
   return c;
 }
+
+/// Hasanat d'un verset : 10 par lettre (motivation seulement).
+int verseHasanat(String text) => letterCount(text) * 10;
+
+/// Nombre court : 950, 12,3 k, 1,25 M (k pour mille, M pour million).
+String compactCount(int n, [String? locale]) {
+  String fmt(double x, int decimals) {
+    final s = x.toStringAsFixed(decimals);
+    final trimmed = s.contains('.') ? s.replaceFirst(RegExp(r'\.?0+$'), '') : s;
+    return locale == 'en' ? trimmed : trimmed.replaceAll('.', ',');
+  }
+
+  if (n < 1000) return '$n';
+  if (n < 1000000) return '${fmt(n / 1000, n < 100000 ? 1 : 0)} k';
+  return '${fmt(n / 1000000, n < 100000000 ? 2 : 0)} M';
+}

@@ -1,4 +1,3 @@
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
@@ -7,6 +6,7 @@ import '../challenges/challenges_screen.dart';
 import '../app/settings.dart';
 import '../app/theme.dart';
 import '../quran/quran_repository.dart';
+import '../quran/text_tools.dart';
 import '../reader/go_to_sheet.dart';
 import '../reader/bookmarks_screen.dart';
 import '../reader/mushaf_reader_screen.dart';
@@ -38,9 +38,7 @@ class WirdTab extends StatelessWidget {
         final riwaya = appSettings.riwaya;
         final pos = wirdStore.position(riwaya);
         final khatma = pos / riwaya.expectedVerses;
-        final compact = NumberFormat.compact(
-          locale: Localizations.localeOf(context).languageCode,
-        );
+        final lang = Localizations.localeOf(context).languageCode;
         return ListView(
           padding: const EdgeInsets.all(16),
           children: [
@@ -160,13 +158,13 @@ class WirdTab extends StatelessWidget {
                 StatTile(
                   Icons.star_outline,
                   l10n.statHasanatToday,
-                  compact.format(wirdStore.today.hasanat),
+                  compactCount(wirdStore.today.hasanat, lang),
                   color: SectionColors.wird,
                 ),
                 StatTile(
                   Icons.stars_outlined,
                   l10n.statHasanatTotal,
-                  compact.format(wirdStore.totalHasanat),
+                  compactCount(wirdStore.totalHasanat, lang),
                   color: SectionColors.wird,
                 ),
                 StatTile(

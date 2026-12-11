@@ -7,6 +7,7 @@ import '../challenges/challenges.dart';
 import '../quran/divisions.dart';
 import '../quran/kfgqpc_document.dart';
 import '../quran/quran_repository.dart';
+import '../quran/text_tools.dart';
 import '../wird/wird_store.dart';
 import 'bookmarks.dart';
 import 'mushaf_reader_screen.dart';
@@ -63,10 +64,22 @@ class _VerseReaderScreenState extends State<VerseReaderScreen> {
   final _session = ValueNotifier(Duration.zero);
   final _readThisSession = <int>{};
 
+  /// Hasanat des versets lus pendant la séance (compteur qui s'additionne).
+  final _sessionHasanat = ValueNotifier(0);
+
+  void _addToSession(QuranText text, Iterable<int> indexes) {
+    for (final i in indexes) {
+      if (_readThisSession.add(i)) {
+        _sessionHasanat.value += verseHasanat(text.allVerses[i].text);
+      }
+    }
+  }
+
   @override
   void dispose() {
     _controller?.dispose();
     _session.dispose();
+    _sessionHasanat.dispose();
     super.dispose();
   }
 
@@ -88,7 +101,7 @@ class _VerseReaderScreenState extends State<VerseReaderScreen> {
   }
 
   Future<void> _markRead(QuranText text, int index) async {
-    _readThisSession.add(index);
+    _addToSession(text, [index]);
     await wirdStore.recordRead(widget.riwaya, text, [index], advance: _wird);
   }
 
@@ -123,7 +136,7 @@ class _VerseReaderScreenState extends State<VerseReaderScreen> {
     } else {
       // Défi : toute la sourate est notée comme lue.
       final all = [for (var i = 0; i < _count; i++) _first + i];
-      _readThisSession.addAll(all);
+      _addToSession(text, all);
       await wirdStore.recordRead(widget.riwaya, text, all, advance: false);
     }
     if (!mounted) return;
@@ -141,6 +154,14 @@ class _VerseReaderScreenState extends State<VerseReaderScreen> {
           children: [
             Text(l10n.sessionVerses(_readThisSession.length)),
             Text(l10n.sessionTime(formatSession(_session.value))),
+            Text(
+              l10n.sessionHasanat(
+                compactCount(
+                  _sessionHasanat.value,
+                  Localizations.localeOf(context).languageCode,
+                ),
+              ),
+            ),
             const SizedBox(height: 8),
             Text(_goalLine(l10n, text)),
             const SizedBox(height: 8),
@@ -292,6 +313,29 @@ class _VerseReaderScreenState extends State<VerseReaderScreen> {
                       remainingLabel,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.bodySmall,
+                    ),
+                    ValueListenableBuilder(
+                      valueListenable: _sessionHasanat,
+                      builder: (context, n, _) => Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(
+                            Icons.star,
+                            size: 16,
+                            color: ImtidadColors.gold,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            l10n.sessionHasanat(
+                              compactCount(
+                                n,
+                                Localizations.localeOf(context).languageCode,
+                              ),
+                            ),
+                            style: theme.textTheme.labelLarge,
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),
@@ -473,6 +517,34 @@ class _VerseCard extends StatelessWidget {
                       fontSize: 28 * appSettings.quranScale,
                       height: 2,
                       color: theme.colorScheme.onSurface,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  // Le lecteur défile en RTL : on remet le sens de la langue.
+                  Directionality(
+                    textDirection:
+                        Localizations.localeOf(context).languageCode == 'ar'
+                        ? TextDirection.rtl
+                        : TextDirection.ltr,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(
+                          Icons.star_outline,
+                          size: 16,
+                          color: ImtidadColors.gold,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          l10n.verseHasanatLabel(
+                            compactCount(
+                              verseHasanat(v.text),
+                              Localizations.localeOf(context).languageCode,
+                            ),
+                          ),
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      ],
                     ),
                   ),
                 ],

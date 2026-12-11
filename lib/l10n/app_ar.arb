@@ -294,5 +294,7 @@
   "fastEveBody": "تذكّر نية الصيام والاستيقاظ للسحور.",
   "fastSuhoorBody": "اقترب الفجر: وقت السحور.",
   "challengeFastDays": "{done} / {total} أيام",
-  "homeFasting": "الصيام: {month} أيام هذا الشهر · القضاء المتبقي: {qada}"
+  "homeFasting": "الصيام: {month} أيام هذا الشهر · القضاء المتبقي: {qada}",
+  "sessionHasanat": "حسنات الجلسة: {value}",
+  "verseHasanatLabel": "{value} حسنة"
 }

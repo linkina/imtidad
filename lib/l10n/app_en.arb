@@ -294,5 +294,7 @@
   "fastEveBody": "Remember your intention to fast and to wake up for suhoor.",
   "fastSuhoorBody": "Fajr is near: time for suhoor.",
   "challengeFastDays": "{done} / {total} days",
-  "homeFasting": "Fasting: {month} days this month · qada left: {qada}"
+  "homeFasting": "Fasting: {month} days this month · qada left: {qada}",
+  "sessionHasanat": "Hasanat this session: {value}",
+  "verseHasanatLabel": "{value} hasanat"
 }

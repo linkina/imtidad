@@ -673,5 +673,21 @@
         "type": "int"
       }
     }
+  },
+  "sessionHasanat": "Hasanat de la séance : {value}",
+  "verseHasanatLabel": "{value} hasanat",
+  "@sessionHasanat": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "@verseHasanatLabel": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
   }
 }
