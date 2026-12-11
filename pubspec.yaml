@@ -42,6 +42,7 @@ flutter:
     - assets/quran/warsh/
     # Métadonnées Tanzil (CC BY) : quarts de hizb qui commencent une sourate.
     - assets/quran/tanzil/
+    - assets/images/
 
   fonts:
     - family: KFGQPC Hafs

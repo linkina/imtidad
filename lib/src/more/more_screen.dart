@@ -6,6 +6,7 @@ import '../firebase/review_sync.dart';
 import '../quran/sura_list_screen.dart';
 import '../reader/mushaf_reader_screen.dart';
 import '../review/admin_screen.dart';
+import '../onboarding/onboarding_screen.dart';
 import 'about_screen.dart';
 import 'settings_screen.dart';
 
@@ -40,6 +41,11 @@ class MoreScreen extends StatelessWidget {
             leading: const Icon(Icons.fact_check_outlined),
             title: Text(l10n.reviewSuras),
             onTap: () => open(SuraListScreen(riwaya: appSettings.riwaya)),
+          ),
+          ListTile(
+            leading: const Icon(Icons.slideshow_outlined),
+            title: Text(l10n.onbReplay),
+            onTap: () => open(const OnboardingScreen(replay: true)),
           ),
           ListTile(
             leading: const Icon(Icons.settings),
