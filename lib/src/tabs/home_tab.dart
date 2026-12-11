@@ -1,10 +1,13 @@
 import 'dart:async';
 
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' hide TextDirection;
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
 import '../challenges/challenges_screen.dart';
+import '../quran/text_tools.dart';
+import '../siyam/siyam_store.dart';
+import '../siyam/siyam_tab.dart';
 import '../app/hijri_date.dart';
 import '../app/settings.dart';
 import '../app/theme.dart';
@@ -59,26 +62,51 @@ class _HomeTabState extends State<HomeTab> {
     final lang = Localizations.localeOf(context).languageCode;
     final now = _now();
     return ListenableBuilder(
-      listenable: Listenable.merge([prayerSettings, appSettings, wirdStore]),
+      listenable: Listenable.merge([
+        prayerSettings,
+        appSettings,
+        wirdStore,
+        siyamStore,
+      ]),
       builder: (context, _) {
         final city = prayerSettings.city;
         return ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
           children: [
-            Text(
-              now.hour >= 5 && now.hour < 12
-                  ? l10n.greetingMorning
-                  : l10n.greetingEvening,
-              style: theme.textTheme.headlineSmall?.copyWith(
-                color: theme.colorScheme.primary,
-              ),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    now.hour >= 5 && now.hour < 12
+                        ? l10n.greetingMorning
+                        : l10n.greetingEvening,
+                    style: theme.textTheme.headlineMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: theme.cardTheme.color,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: theme.colorScheme.outline),
+                  ),
+                  child: Text(
+                    DateFormat.MMMEd(lang).format(now),
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ],
             ),
-            Text(
-              '${DateFormat.yMMMMEEEEd(lang).format(now)} · '
-              '${hijriDateLabel(now, lang, appSettings.hijriAdjust)}',
-              style: theme.textTheme.bodyMedium,
-            ),
+            const SizedBox(height: 2),
             InkWell(
+              borderRadius: BorderRadius.circular(8),
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (_) => const CityPickerScreen(),
@@ -88,9 +116,21 @@ class _HomeTabState extends State<HomeTab> {
                 padding: const EdgeInsets.symmetric(vertical: 4),
                 child: Row(
                   children: [
-                    const Icon(Icons.location_on_outlined, size: 18),
+                    Icon(
+                      Icons.location_on_outlined,
+                      size: 16,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
                     const SizedBox(width: 4),
-                    Text(city?.label(lang) ?? l10n.cityNone),
+                    Flexible(
+                      child: Text(
+                        '${city?.label(lang) ?? l10n.cityNone} · '
+                        '${hijriDateLabel(now, lang, appSettings.hijriAdjust)}',
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -98,11 +138,19 @@ class _HomeTabState extends State<HomeTab> {
             const SizedBox(height: 8),
             if (city == null) const _NoCityCard() else _PrayerCard(now: now),
             const SizedBox(height: 8),
-            _StatsCard(now: now),
-            const SizedBox(height: 12),
-            HomeChallenges(now: now),
+            const _WirdHero(),
             const SizedBox(height: 8),
-            const _Shortcuts(),
+            _StreakCard(now: now),
+            const SizedBox(height: 16),
+            HomeChallenges(now: now),
+            const SizedBox(height: 16),
+            _SectionTitle(l10n.quickAccess),
+            const SizedBox(height: 8),
+            _Shortcuts(now: now),
+            const SizedBox(height: 16),
+            _SectionTitle(l10n.myStats),
+            const SizedBox(height: 8),
+            const _StatsCard(),
           ],
         );
       },
@@ -153,41 +201,39 @@ class _PrayerCard extends StatelessWidget {
         computeWithSettings(city, d, prayerSettings);
     final today = compute(todayIn(city, now));
     final (next, at) = nextPrayer(city, now, compute);
+    final theme = Theme.of(context);
     return Card(
-      color: ImtidadColors.emerald,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
               children: [
+                const TintedIcon(Icons.mosque_outlined, SectionColors.prayers),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        l10n.nextPrayer,
-                        style: const TextStyle(color: ImtidadColors.lightGold),
-                      ),
-                      Text(
-                        '${prayerLabel(l10n, next)}  ${hhmm(at)}',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 26,
+                        l10n.nextPrayerLine(prayerLabel(l10n, next), hhmm(at)),
+                        style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                       Text(
                         l10n.prayerIn(remaining(l10n, at.difference(now))),
-                        style: const TextStyle(color: Colors.white70),
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
                       ),
                     ],
                   ),
                 ),
                 IconButton(
                   tooltip: l10n.prayerSettings,
-                  color: ImtidadColors.lightGold,
+                  color: theme.colorScheme.onSurfaceVariant,
                   icon: const Icon(Icons.tune),
                   onPressed: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
@@ -197,40 +243,38 @@ class _PrayerCard extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
             Row(
               children: [
                 for (final p in PrayerName.values)
                   Expanded(
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(vertical: 6),
-                      decoration: BoxDecoration(
-                        color: p == next && at.day == today[p].day
-                            ? const Color(0x33E9C46A)
-                            : null,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Column(
-                        children: [
-                          Text(
-                            prayerLabel(l10n, p),
-                            style: const TextStyle(
-                              color: ImtidadColors.lightGold,
-                              fontSize: 12,
+                    child: Builder(
+                      builder: (context) {
+                        final isNext = p == next && at.day == today[p].day;
+                        final color = isNext
+                            ? theme.colorScheme.primary
+                            : theme.colorScheme.onSurfaceVariant;
+                        return Column(
+                          children: [
+                            Text(
+                              prayerLabel(l10n, p),
+                              style: TextStyle(color: color, fontSize: 12),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            hhmm(today[p]),
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w600,
+                            const SizedBox(height: 2),
+                            Text(
+                              hhmm(today[p]),
+                              style: TextStyle(
+                                color: isNext
+                                    ? theme.colorScheme.primary
+                                    : theme.colorScheme.onSurface,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
+                          ],
+                        );
+                      },
                     ),
                   ),
               ],
@@ -242,37 +286,189 @@ class _PrayerCard extends StatelessWidget {
   }
 }
 
-/// Statistiques de lecture : semaine, période, tuiles.
-class _StatsCard extends StatefulWidget {
-  const _StatsCard({required this.now});
-
-  final DateTime now;
+/// Grande carte verte : wird du jour, progression et bouton principal.
+class _WirdHero extends StatelessWidget {
+  const _WirdHero();
 
   @override
-  State<_StatsCard> createState() => _StatsCardState();
+  // Écoute elle-même le wird : un widget const n'est pas reconstruit par
+  // l'Accueil, et la position ou les chiffres restaient anciens.
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([wirdStore, appSettings]),
+    builder: (context, _) => _build(context),
+  );
+
+  Widget _build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final ratio = wirdStore.todayRatio;
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        gradient: const LinearGradient(
+          begin: AlignmentDirectional.topStart,
+          end: AlignmentDirectional.bottomEnd,
+          colors: [StyleColors.heroStart, StyleColors.heroEnd],
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: StyleColors.heroEnd.withValues(alpha: 0.3),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            l10n.wirdTodayTitle,
+            style: theme.textTheme.titleLarge?.copyWith(
+              color: Colors.white,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 4),
+          _WirdPosition(
+            riwaya: appSettings.riwaya,
+            pos: wirdStore.position(appSettings.riwaya),
+          ),
+          const SizedBox(height: 12),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: LinearProgressIndicator(
+              value: ratio,
+              minHeight: 7,
+              color: Colors.white,
+              backgroundColor: Colors.white30,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            ratio >= 1
+                ? l10n.wirdGoalReached
+                : l10n.wirdGoalPercent((ratio * 100).floor()),
+            style: const TextStyle(color: Colors.white70, fontSize: 12),
+          ),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            style: FilledButton.styleFrom(
+              backgroundColor: Colors.white,
+              foregroundColor: StyleColors.heroEnd,
+              minimumSize: const Size(0, 50),
+              textStyle: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            icon: const Icon(Icons.play_arrow),
+            label: Text(l10n.wirdContinue),
+            onPressed: () => openWird(context),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
-class _StatsCardState extends State<_StatsCard> {
-  StatsPeriod _period = StatsPeriod.today;
+/// Endroit du Coran où la lecture du wird s'est arrêtée : titre officiel
+/// de la sourate (tel qu'il figure dans le document du Complexe) et verset.
+class _WirdPosition extends StatelessWidget {
+  const _WirdPosition({required this.riwaya, required this.pos});
+
+  final Riwaya riwaya;
+  final int pos;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return FutureBuilder(
+      future: quranRepository.load(riwaya),
+      builder: (context, snapshot) {
+        final text = snapshot.data;
+        if (text == null) return const SizedBox(height: 40);
+        final verse = text.allVerses[pos.clamp(0, text.allVerses.length - 1)];
+        final sura = text.suras[verse.sura - 1];
+        return Row(
+          children: [
+            Text(
+              '${pos == 0 ? l10n.wirdStartAt : l10n.wirdStoppedAt} : ',
+              style: const TextStyle(color: Colors.white),
+            ),
+            Flexible(
+              child: Text(
+                sura.headers.isNotEmpty ? sura.headers.first : '${sura.number}',
+                textDirection: TextDirection.rtl,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontFamily: riwaya.fontFamily,
+                  fontSize: 20,
+                  color: Colors.white,
+                  height: 1.6,
+                ),
+              ),
+            ),
+            Text(
+              ' · ${l10n.wirdVerseN(verse.number)}',
+              style: const TextStyle(color: Colors.white),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// Série de jours et points de la semaine.
+class _StreakCard extends StatelessWidget {
+  const _StreakCard({required this.now});
+
+  final DateTime now;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final loc = MaterialLocalizations.of(context);
-    final now = widget.now;
     final today = DateTime(now.year, now.month, now.day);
     // Semaine en cours, à partir du premier jour de la semaine local.
     final first = loc.firstDayOfWeekIndex; // 0 = dimanche
     final offset = (today.weekday % 7 - first + 7) % 7;
     final start = today.subtract(Duration(days: offset));
-    final t = wirdStore.totals(_period);
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            Row(
+              children: [
+                const TintedIcon(
+                  Icons.local_fire_department,
+                  SectionColors.streak,
+                ),
+                const SizedBox(width: 12),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.streakLabel,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    Text(
+                      l10n.streakDays(wirdStore.streak),
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -284,99 +480,140 @@ class _StatsCardState extends State<_StatsCard> {
                   ),
               ],
             ),
-            const SizedBox(height: 8),
-            Text(
-              l10n.wirdStreak(wirdStore.streak),
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodySmall,
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    l10n.wirdLine(
-                      formatAmount(wirdStore.todayAmount),
-                      formatAmount(wirdStore.amount),
-                      unitLabel(l10n, wirdStore.unit),
-                    ),
-                    style: theme.textTheme.titleSmall,
-                  ),
-                ),
-                FilledButton.tonal(
-                  onPressed: () => openWird(context),
-                  child: Text(l10n.read),
-                ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            LinearProgressIndicator(
-              value: wirdStore.todayRatio,
-              minHeight: 8,
-              borderRadius: BorderRadius.circular(4),
-            ),
-            const SizedBox(height: 16),
-            SegmentedButton<StatsPeriod>(
-              showSelectedIcon: false,
-              segments: [
-                ButtonSegment(
-                  value: StatsPeriod.today,
-                  label: Text(l10n.periodToday),
-                ),
-                ButtonSegment(
-                  value: StatsPeriod.week,
-                  label: Text(l10n.periodWeek),
-                ),
-                ButtonSegment(
-                  value: StatsPeriod.month,
-                  label: Text(l10n.periodMonth),
-                ),
-                ButtonSegment(
-                  value: StatsPeriod.all,
-                  label: Text(l10n.periodAll),
-                ),
-              ],
-              selected: {_period},
-              onSelectionChanged: (s) => setState(() => _period = s.first),
-            ),
-            const SizedBox(height: 12),
-            GridView.count(
-              crossAxisCount: 2,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              childAspectRatio: 1.9,
-              mainAxisSpacing: 8,
-              crossAxisSpacing: 8,
-              children: [
-                _Tile(
-                  Icons.format_list_numbered,
-                  l10n.statVerses,
-                  '${t.verses}',
-                ),
-                _Tile(Icons.menu_book, l10n.statPages, formatAmount(t.pages)),
-                _Tile(
-                  Icons.timer_outlined,
-                  l10n.statTime,
-                  formatDuration(l10n, Duration(seconds: t.seconds)),
-                ),
-                _Tile(
-                  Icons.star_outline,
-                  l10n.statHasanat,
-                  NumberFormat.compact(
-                    locale: Localizations.localeOf(context).languageCode,
-                  ).format(t.hasanat),
-                ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Text(
-              l10n.hasanatNote,
-              style: theme.textTheme.bodySmall,
-              textAlign: TextAlign.center,
-            ),
           ],
         ),
       ),
+    );
+  }
+}
+
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    text,
+    style: Theme.of(context).textTheme.titleMedium
+        ?.copyWith(fontWeight: FontWeight.bold),
+  );
+}
+
+/// Icône de section sur un carré teinté de sa couleur.
+class TintedIcon extends StatelessWidget {
+  const TintedIcon(this.icon, this.color, {super.key, this.size = 44});
+
+  final IconData icon;
+  final Color color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      color: tint(color, Theme.of(context).brightness),
+      borderRadius: BorderRadius.circular(size * 0.28),
+    ),
+    child: Icon(icon, color: color, size: size * 0.5),
+  );
+}
+
+/// Statistiques de lecture par période, en tuiles.
+class _StatsCard extends StatefulWidget {
+  const _StatsCard();
+
+  @override
+  State<_StatsCard> createState() => _StatsCardState();
+}
+
+class _StatsCardState extends State<_StatsCard> {
+  StatsPeriod _period = StatsPeriod.today;
+
+  @override
+  // Écoute elle-même le wird : un widget const n'est pas reconstruit par
+  // l'Accueil, et la position ou les chiffres restaient anciens.
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([wirdStore, appSettings]),
+    builder: (context, _) => _build(context),
+  );
+
+  Widget _build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final t = wirdStore.totals(_period);
+    final lang = Localizations.localeOf(context).languageCode;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SegmentedButton<StatsPeriod>(
+          showSelectedIcon: false,
+          segments: [
+            ButtonSegment(
+              value: StatsPeriod.today,
+              label: Text(l10n.periodToday, softWrap: false),
+            ),
+            ButtonSegment(
+              value: StatsPeriod.week,
+              label: Text(l10n.periodWeek, softWrap: false),
+            ),
+            ButtonSegment(
+              value: StatsPeriod.month,
+              label: Text(l10n.periodMonth, softWrap: false),
+            ),
+            ButtonSegment(
+              value: StatsPeriod.all,
+              label: Text(l10n.periodAll, softWrap: false),
+            ),
+          ],
+          selected: {_period},
+          onSelectionChanged: (s) => setState(() => _period = s.first),
+        ),
+        const SizedBox(height: 10),
+        GridView.count(
+          crossAxisCount: 2,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          childAspectRatio: 1.9,
+          mainAxisSpacing: 8,
+          crossAxisSpacing: 8,
+          children: [
+            StatTile(
+              Icons.format_list_numbered,
+              l10n.statVerses,
+              '${t.verses}',
+              color: SectionColors.wird,
+            ),
+            StatTile(
+              Icons.menu_book,
+              l10n.statPages,
+              formatRead(t.pages, WirdUnit.pages),
+              color: SectionColors.coran,
+            ),
+            StatTile(
+              Icons.timer_outlined,
+              l10n.statTime,
+              formatDuration(l10n, Duration(seconds: t.seconds)),
+              color: SectionColors.qibla,
+            ),
+            StatTile(
+              Icons.star_rounded,
+              l10n.statHasanat,
+              compactCount(t.hasanat, lang),
+              color: SectionColors.streak,
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Text(
+          l10n.hasanatNote,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+          textAlign: TextAlign.center,
+        ),
+      ],
     );
   }
 }
@@ -405,11 +642,12 @@ class _DayDot extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: done ? ImtidadColors.emerald : null,
-        border: Border.all(
-          color: today ? ImtidadColors.gold : theme.colorScheme.outlineVariant,
-          width: today ? 2.5 : 1,
-        ),
+        color: done
+            ? theme.colorScheme.primary
+            : (today ? null : theme.colorScheme.outline),
+        border: today && !done
+            ? Border.all(color: ImtidadColors.gold, width: 2.5)
+            : null,
       ),
       child: done
           ? const Icon(Icons.check, size: 18, color: Colors.white)
@@ -418,12 +656,20 @@ class _DayDot extends StatelessWidget {
   }
 }
 
-class _Tile extends StatelessWidget {
-  const _Tile(this.icon, this.label, this.value);
+/// Tuile encadrée : icône dorée, valeur, libellé.
+class StatTile extends StatelessWidget {
+  const StatTile(
+    this.icon,
+    this.label,
+    this.value, {
+    super.key,
+    this.color = ImtidadColors.gold,
+  });
 
   final IconData icon;
   final String label;
   final String value;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
@@ -431,14 +677,14 @@ class _Tile extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: theme.colorScheme.outlineVariant),
+        color: theme.cardTheme.color,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: theme.colorScheme.outline),
       ),
       child: Row(
         children: [
-          Icon(icon, color: ImtidadColors.gold),
-          const SizedBox(width: 8),
+          TintedIcon(icon, color, size: 36),
+          const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -452,7 +698,9 @@ class _Tile extends StatelessWidget {
                 ),
                 Text(
                   label,
-                  style: theme.textTheme.bodySmall,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -466,7 +714,9 @@ class _Tile extends StatelessWidget {
 }
 
 class _Shortcuts extends StatelessWidget {
-  const _Shortcuts();
+  const _Shortcuts({required this.now});
+
+  final DateTime now;
 
   @override
   Widget build(BuildContext context) {
@@ -492,48 +742,91 @@ class _Shortcuts extends StatelessWidget {
       );
     }
 
-    final items = <(IconData, String, VoidCallback?)>[
-      (Icons.auto_stories, l10n.fullQuran, () => openQuranReader(context)),
+    final items = <(IconData, String, String, VoidCallback?, Color)>[
+      (
+        Icons.auto_stories,
+        l10n.fullQuran,
+        l10n.readerModeFree,
+        () => openQuranReader(context),
+        SectionColors.coran,
+      ),
       (
         Icons.track_changes,
-        l10n.wirdContinue,
-        () => push(
-          MushafReaderScreen(riwaya: appSettings.riwaya, mode: ReaderMode.wird),
-        ),
+        l10n.quickWird,
+        wirdStore.versePerVerse ? l10n.displayVerse : l10n.displayPage,
+        () => openWird(context),
+        SectionColors.wird,
       ),
-      (Icons.bookmarks_outlined, l10n.bookmarks, bookmarks),
-      (Icons.explore_outlined, l10n.qibla, () => push(const QiblaScreen())),
-      (Icons.radio_button_checked, '${l10n.tabAdhkar} · ${l10n.onbSoon}', null),
-      (Icons.nightlight_outlined, '${l10n.tabSiyam} · ${l10n.onbSoon}', null),
+      (
+        Icons.bookmark,
+        l10n.bookmarks,
+        l10n.quickBookmarksSub,
+        bookmarks,
+        SectionColors.bookmarks,
+      ),
+      (
+        Icons.explore_outlined,
+        l10n.qibla,
+        l10n.quickQiblaSub,
+        () => push(const QiblaScreen()),
+        SectionColors.qibla,
+      ),
+      (
+        Icons.nightlight_round,
+        l10n.tabSiyam,
+        l10n.siyamFastsThisMonth(siyamStore.fastsInMonth(now.year, now.month)),
+        () => push(Scaffold(appBar: AppBar(), body: const SiyamTab())),
+        SectionColors.siyam,
+      ),
+      (
+        Icons.radio_button_checked,
+        l10n.tabAdhkar,
+        l10n.onbSoon,
+        null,
+        SectionColors.adhkar,
+      ),
     ];
+    final theme = Theme.of(context);
     return GridView.count(
-      crossAxisCount: 3,
+      crossAxisCount: 2,
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      childAspectRatio: 1.1,
-      mainAxisSpacing: 8,
-      crossAxisSpacing: 8,
+      childAspectRatio: 1.35,
+      mainAxisSpacing: 10,
+      crossAxisSpacing: 10,
       children: [
-        for (final (icon, label, onTap) in items)
+        for (final (icon, label, sub, onTap, color) in items)
           Card(
             margin: EdgeInsets.zero,
             child: InkWell(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(18),
               onTap: onTap,
               child: Opacity(
-                opacity: onTap == null ? 0.45 : 1,
+                opacity: onTap == null ? 0.5 : 1,
                 child: Padding(
                   padding: const EdgeInsets.all(8),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(icon, color: ImtidadColors.gold, size: 30),
-                      const SizedBox(height: 6),
+                      TintedIcon(icon, color),
+                      const SizedBox(height: 8),
                       Text(
                         label,
                         textAlign: TextAlign.center,
-                        maxLines: 2,
-                        style: const TextStyle(fontSize: 13),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      Text(
+                        sub,
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
                       ),
                     ],
                   ),

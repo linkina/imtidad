@@ -4,6 +4,9 @@ import 'package:imtidad/src/reader/search_screen.dart';
 
 import 'quran/test_support.dart';
 
+/// Sans les marques de direction ni l'espace insécable.
+String plain(String s) => s.replaceAll('\u200E', '').replaceAll('\u00A0', ' ');
+
 void main() {
   // Aucun texte coranique n'est tapé ici : les mots cherchés sont pris
   // dans le texte officiel lui-même.
@@ -34,5 +37,18 @@ void main() {
     expect(searchKey(noMarks), searchKey(verse));
     expect(letterCount(verse), letterCount(noMarks));
     expect(letterCount(verse), greaterThan(0));
+  });
+
+  test('nombres courts : k pour mille, M pour million', () {
+    expect(plain(compactCount(950)), '950');
+    expect(plain(compactCount(1000)), '1 k');
+    expect(plain(compactCount(12340)), '12,3 k');
+    expect(plain(compactCount(12340, 'en')), '12.3 k');
+    expect(plain(compactCount(250000)), '250 k');
+    expect(plain(compactCount(1250000)), '1,25 M');
+    expect(plain(compactCount(320000000)), '320 M');
+    // Le suffixe reste à droite du nombre, même en arabe.
+    expect(compactCount(12340), startsWith('\u200E'));
+    expect(compactCount(12340), endsWith('k\u200E'));
   });
 }

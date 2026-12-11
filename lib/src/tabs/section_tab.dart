@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
+import '../app/theme.dart';
 import '../challenges/challenges.dart';
 import '../challenges/challenges_screen.dart';
 
@@ -26,14 +27,18 @@ class SectionTab extends StatelessWidget {
       SectionKind.siyam => (l10n.tabSiyam, l10n.challengesSiyam),
     };
     final theme = Theme.of(context);
+    final color = switch (kind) {
+      SectionKind.wird => SectionColors.wird,
+      SectionKind.hifz => SectionColors.hifz,
+      SectionKind.adhkar => SectionColors.adhkar,
+      SectionKind.siyam => SectionColors.siyam,
+    };
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
         Text(
           title,
-          style: theme.textTheme.headlineSmall?.copyWith(
-            color: theme.colorScheme.primary,
-          ),
+          style: theme.textTheme.headlineSmall?.copyWith(color: color),
         ),
         const SizedBox(height: 12),
         Card(

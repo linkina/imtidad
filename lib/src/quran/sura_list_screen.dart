@@ -5,6 +5,7 @@ import '../review/review_progress.dart';
 import 'kfgqpc_document.dart';
 import 'quran_repository.dart';
 import 'sura_screen.dart';
+import 'sura_names.dart';
 
 /// Liste des sourates d'une riwaya. Les titres sont ceux du document officiel.
 class SuraListScreen extends StatelessWidget {
@@ -66,6 +67,7 @@ class SuraListScreen extends StatelessWidget {
                               icon: const Icon(Icons.play_arrow),
                               label: Text(
                                 l10n.resumeReview(
+                                  suraName(position.sura),
                                   position.sura,
                                   position.verse,
                                 ),

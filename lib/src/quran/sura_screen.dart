@@ -76,7 +76,7 @@ class _SuraScreenState extends State<SuraScreen> {
       fontFamily: riwaya.fontFamily,
       fontSize: 26,
       height: 2,
-      color: Colors.black,
+      color: Theme.of(context).colorScheme.onSurface,
     );
     return ListenableBuilder(
       listenable: reviewProgress,

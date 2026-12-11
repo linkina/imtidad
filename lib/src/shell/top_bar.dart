@@ -5,6 +5,7 @@ import '../app/hijri_date.dart';
 import '../app/settings.dart';
 import '../app/theme.dart';
 import '../quran/quran_repository.dart';
+import 'moroccan_pattern.dart';
 
 /// En-tête commun : « امتداد » en or, date hégirienne et choix de riwaya
 /// (حفص / ورش), toujours accessibles en haut de l'écran.
@@ -17,17 +18,25 @@ PreferredSizeWidget buildTopBar(
   return AppBar(
     toolbarHeight: 64,
     centerTitle: false,
+    flexibleSpace: const MoroccanBanner(),
     title: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         const Text(
           'امتداد',
           textDirection: TextDirection.rtl,
-          style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+          style: TextStyle(
+            fontSize: 24,
+            fontWeight: FontWeight.bold,
+            color: ImtidadColors.gold,
+          ),
         ),
         Text(
           hijriDateLabel(DateTime.now(), lang, appSettings.hijriAdjust),
-          style: const TextStyle(fontSize: 12, color: ImtidadColors.lightGold),
+          style: TextStyle(
+            fontSize: 12,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
         ),
       ],
     ),
@@ -38,10 +47,10 @@ PreferredSizeWidget buildTopBar(
         child: SegmentedButton<Riwaya>(
           showSelectedIcon: false,
           style: SegmentedButton.styleFrom(
-            foregroundColor: ImtidadColors.lightGold,
-            selectedForegroundColor: ImtidadColors.emerald,
-            selectedBackgroundColor: ImtidadColors.lightGold,
-            side: const BorderSide(color: ImtidadColors.lightGold),
+            foregroundColor: Theme.of(context).colorScheme.onSurface,
+            selectedForegroundColor: Colors.white,
+            selectedBackgroundColor: Theme.of(context).colorScheme.primary,
+            side: BorderSide(color: Theme.of(context).colorScheme.primary),
             visualDensity: VisualDensity.compact,
             padding: const EdgeInsets.symmetric(horizontal: 10),
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,

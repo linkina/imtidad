@@ -2,10 +2,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
 import '../app/settings.dart';
+import '../app/theme.dart';
 import '../more/more_screen.dart';
 import '../prayer/prayer_labels.dart';
 import '../prayer/prayer_notifications.dart';
 import '../prayer/prayer_settings.dart';
+import '../siyam/siyam_notifications.dart';
+import '../siyam/siyam_store.dart';
+import '../siyam/siyam_tab.dart';
 import '../tabs/home_tab.dart';
 import '../tabs/section_tab.dart';
 import '../wird/wird_tab.dart';
@@ -27,12 +31,16 @@ class _MainShellState extends State<MainShell> {
   void initState() {
     super.initState();
     prayerSettings.addListener(_reschedule);
+    siyamStore.addListener(_rescheduleFasting);
+    appSettings.addListener(_rescheduleFasting);
     WidgetsBinding.instance.addPostFrameCallback((_) => _reschedule());
   }
 
   @override
   void dispose() {
     prayerSettings.removeListener(_reschedule);
+    siyamStore.removeListener(_rescheduleFasting);
+    appSettings.removeListener(_rescheduleFasting);
     super.dispose();
   }
 
@@ -49,6 +57,26 @@ class _MainShellState extends State<MainShell> {
       );
     } catch (_) {
       // Pas de notification plutôt qu'un plantage.
+    }
+    await _rescheduleFasting();
+  }
+
+  /// Reprogramme les rappels de jeûne (veille au soir, avant le Fajr).
+  Future<void> _rescheduleFasting() async {
+    if (!mounted || !PrayerNotifications.supported) return;
+    final l10n = AppLocalizations.of(context);
+    try {
+      await SiyamNotifications.reschedule(
+        siyamStore,
+        prayerSettings,
+        appSettings.hijriAdjust,
+        (r) => r.eve
+            ? l10n.fastEveTitle(fastKindLabel(l10n, r.kind))
+            : l10n.fastSuhoorTitle(fastKindLabel(l10n, r.kind)),
+        (r) => r.eve ? l10n.fastEveBody : l10n.fastSuhoorBody,
+      );
+    } catch (_) {
+      // Pas de rappel plutôt qu'un plantage.
     }
   }
 
@@ -78,7 +106,7 @@ class _MainShellState extends State<MainShell> {
             const WirdTab(),
             SectionTab.hifz(),
             SectionTab.adhkar(),
-            SectionTab.siyam(),
+            const SiyamTab(),
           ],
         ),
         bottomNavigationBar: NavigationBar(
@@ -92,22 +120,34 @@ class _MainShellState extends State<MainShell> {
             ),
             NavigationDestination(
               icon: const Icon(Icons.menu_book_outlined),
-              selectedIcon: const Icon(Icons.menu_book),
+              selectedIcon: const Icon(
+                Icons.menu_book,
+                color: SectionColors.wird,
+              ),
               label: l10n.tabWird,
             ),
             NavigationDestination(
               icon: const Icon(Icons.psychology_outlined),
-              selectedIcon: const Icon(Icons.psychology),
+              selectedIcon: const Icon(
+                Icons.psychology,
+                color: SectionColors.hifz,
+              ),
               label: l10n.tabHifz,
             ),
             NavigationDestination(
               icon: const Icon(Icons.radio_button_unchecked),
-              selectedIcon: const Icon(Icons.radio_button_checked),
+              selectedIcon: const Icon(
+                Icons.radio_button_checked,
+                color: SectionColors.adhkar,
+              ),
               label: l10n.tabAdhkar,
             ),
             NavigationDestination(
               icon: const Icon(Icons.nightlight_outlined),
-              selectedIcon: const Icon(Icons.nightlight),
+              selectedIcon: const Icon(
+                Icons.nightlight,
+                color: SectionColors.siyam,
+              ),
               label: l10n.tabSiyam,
             ),
           ],

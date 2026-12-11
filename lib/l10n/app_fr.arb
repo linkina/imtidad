@@ -42,9 +42,12 @@
   "validateSura": "Je valide cette sourate",
   "suraValidated": "Sourate validée",
   "undoValidation": "Annuler la validation",
-  "resumeReview": "Reprendre à {sura}:{verse}",
+  "resumeReview": "Reprendre à {name} ({sura}:{verse})",
   "@resumeReview": {
     "placeholders": {
+      "name": {
+        "type": "String"
+      },
       "sura": {
         "type": "int"
       },
@@ -155,9 +158,12 @@
   "readerChooseMode": "Comment veux-tu lire ?",
   "readerModeWird": "Continuer mon wird",
   "readerModeFree": "Lecture libre",
-  "verseRef": "Sourate {sura}, verset {verse}",
+  "verseRef": "Sourate {name} ({sura}), verset {verse}",
   "@verseRef": {
     "placeholders": {
+      "name": {
+        "type": "String"
+      },
       "sura": {
         "type": "int"
       },
@@ -247,7 +253,7 @@
   "unitHizb": "hizb",
   "unitJuz": "juz'",
   "unitVerses": "versets",
-  "wirdStreak": "Série : {count} jours",
+  "wirdStreak": "Série : {count, plural, one{{count} jour} other{{count} jours}}",
   "@wirdStreak": {
     "placeholders": {
       "count": {
@@ -272,7 +278,7 @@
       }
     }
   },
-  "hasanatLine": "Hasanat estimées : {today} aujourd'hui, {total} au total",
+  "hasanatLine": "Hasanat : {today} aujourd'hui, {total} au total",
   "@hasanatLine": {
     "placeholders": {
       "today": {
@@ -420,7 +426,7 @@
   "qiblaAligned": "Tu es face à la qibla.",
   "qiblaNoSensor": "Pas de boussole sur cet appareil : la flèche indique la qibla par rapport au nord.",
   "todaySummary": "Aujourd'hui",
-  "hasanatTodayShort": "Hasanat estimées aujourd'hui : {n}",
+  "hasanatTodayShort": "Hasanat aujourd'hui : {n}",
   "@hasanatTodayShort": {
     "placeholders": {
       "n": {
@@ -515,7 +521,7 @@
   "statVerses": "Versets lus",
   "statPages": "Pages lues",
   "statTime": "Temps de lecture",
-  "statHasanat": "Hasanat estimées",
+  "statHasanat": "Hasanat",
   "challengesTitle": "Défis",
   "challengesNow": "Défis du moment",
   "challengesAll": "Tous les défis",
@@ -556,6 +562,201 @@
       },
       "total": {
         "type": "int"
+      }
+    }
+  },
+  "wirdKhatmaCurrent": "Khatma en cours : {percent} %",
+  "statHasanatToday": "Hasanat aujourd'hui",
+  "statHasanatTotal": "Hasanat au total",
+  "statKhatmas": "Khatmas terminées",
+  "statVersesTotal": "Versets lus au total",
+  "@wirdKhatmaCurrent": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "fastRamadan": "Ramadan",
+  "fastQada": "Rattrapage (qada)",
+  "fastBid": "Ayyam al-bid",
+  "fastMondayThursday": "Lundi ou jeudi",
+  "fastVoluntary": "Jeûne volontaire",
+  "siyamTodayKind": "Aujourd'hui : {kind}",
+  "siyamFastedToday": "J'ai jeûné aujourd'hui",
+  "siyamFastedDone": "Jeûne noté : {kind}",
+  "siyamMarkAs": "Noter comme jeûné ({kind})",
+  "siyamMarkQada": "Noter comme rattrapage (qada)",
+  "siyamUnmark": "Retirer ce jeûne",
+  "siyamFuture": "Un jour à venir ne peut pas encore être noté.",
+  "siyamFasted": "Jeûné",
+  "siyamSuggested": "Jour conseillé",
+  "siyamFastsThisMonth": "{count} jours jeûnés",
+  "siyamStatMonth": "Jeûnés ce mois-ci",
+  "siyamStatTotal": "Depuis le début",
+  "siyamStatStreak": "Série lundi/jeudi",
+  "siyamStatRamadan": "Jours de Ramadan",
+  "siyamQadaTitle": "Jours à rattraper (qada)",
+  "siyamQadaDone": "{count} déjà rattrapés",
+  "siyamReminders": "Rappels de jeûne",
+  "siyamRemindMT": "Lundi et jeudi",
+  "siyamRemindBid": "Ayyam al-bid (13, 14 et 15)",
+  "siyamRemindEve": "La veille",
+  "siyamRemindSuhoor": "Avant le Fajr",
+  "siyamRemindBoth": "Les deux",
+  "siyamRemindNeedCity": "Choisis ta ville pour recevoir les rappels.",
+  "fastEveTitle": "Demain : {kind}",
+  "fastSuhoorTitle": "Aujourd'hui : {kind}",
+  "fastEveBody": "Pense à l'intention de jeûner et à ton réveil pour le suhour.",
+  "fastSuhoorBody": "Le Fajr approche : c'est le moment du suhour.",
+  "challengeFastDays": "{done} / {total} jours",
+  "homeFasting": "Jeûne : {month} jours ce mois-ci · qada restant : {qada}",
+  "@siyamTodayKind": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "@siyamFastedDone": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "@siyamMarkAs": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "@siyamFastsThisMonth": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@siyamQadaDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@fastEveTitle": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "@fastSuhoorTitle": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "@challengeFastDays": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "@homeFasting": {
+    "placeholders": {
+      "month": {
+        "type": "int"
+      },
+      "qada": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionHasanat": "Hasanat de la séance : {value}",
+  "verseHasanatLabel": "{value} hasanat",
+  "@sessionHasanat": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "@verseHasanatLabel": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "nextPrayerLine": "Prochaine prière : {name} {time}",
+  "wirdTodayTitle": "Mon wird du jour",
+  "quickAccess": "Accès rapide",
+  "myStats": "Mes statistiques",
+  "streakLabel": "Série",
+  "streakDays": "{count, plural, one{{count} jour} other{{count} jours}}",
+  "quickWird": "Mon wird",
+  "quickBookmarksSub": "Et versets aimés",
+  "quickQiblaSub": "Direction de la Kaaba",
+  "@nextPrayerLine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "@streakDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "wirdStoppedAt": "Arrêtée à",
+  "wirdStartAt": "Commencer à",
+  "wirdVerseN": "verset {n}",
+  "@wirdVerseN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "wirdGoalToday": "Objectif du jour : {goal} {unit}",
+  "wirdGoalPercent": "{percent} % de l'objectif",
+  "wirdGoalReached": "Objectif atteint",
+  "wirdReadToday": "Lu aujourd'hui : {amount}",
+  "@wirdGoalToday": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "@wirdGoalPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "@wirdReadToday": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
       }
     }
   }

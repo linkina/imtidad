@@ -6,6 +6,9 @@ import '../app/theme.dart';
 import '../quran/kfgqpc_document.dart';
 import '../quran/quran_repository.dart';
 import '../reader/mushaf_reader_screen.dart';
+import '../reader/verse_reader_screen.dart';
+import '../siyam/siyam_store.dart';
+import '../siyam/siyam_tab.dart';
 import '../wird/wird_store.dart';
 import 'challenges.dart';
 
@@ -47,18 +50,31 @@ String tabTitle(AppLocalizations l10n, ChallengeTab tab) => switch (tab) {
 /// Ouvre le mushaf au début de la sourate du défi. La lecture est comptée
 /// dans les statistiques sans déplacer la position du wird.
 Future<void> openChallenge(BuildContext context, ChallengeId id) async {
+  if (id.fasting) {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => Scaffold(appBar: AppBar(), body: const SiyamTab()),
+      ),
+    );
+    return;
+  }
   final riwaya = appSettings.riwaya;
   final text = await quranRepository.load(riwaya);
   if (!context.mounted) return;
   final sura = text.suras[id.sura! - 1];
   await Navigator.of(context).push(
     MaterialPageRoute<void>(
-      builder: (_) => MushafReaderScreen(
-        riwaya: riwaya,
-        mode: ReaderMode.challenge,
-        challenge: id,
-        initialVerseIndex: text.indexOf(sura.number, sura.verses.first.number),
-      ),
+      builder: (_) => wirdStore.versePerVerse
+          ? VerseReaderScreen(riwaya: riwaya, challenge: id)
+          : MushafReaderScreen(
+              riwaya: riwaya,
+              mode: ReaderMode.challenge,
+              challenge: id,
+              initialVerseIndex: text.indexOf(
+                sura.number,
+                sura.verses.first.number,
+              ),
+            ),
     ),
   );
 }
@@ -69,6 +85,35 @@ void openAllChallenges(BuildContext context, {ChallengeTab? tab}) {
   ).push(MaterialPageRoute<void>(builder: (_) => ChallengesScreen(tab: tab)));
 }
 
+/// Avancement d'un défi en cours (null s'il n'est pas en cours, ou si le
+/// texte n'est pas encore chargé pour un défi de lecture).
+ChallengeProgress? challengeProgressNow(
+  ChallengeId id,
+  DateTime now,
+  QuranText? text,
+) {
+  if (id.fasting) {
+    if (!fastingChallengeOpen(id, now, appSettings.hijriAdjust)) return null;
+    return fastingChallengeProgress(
+      id,
+      siyamStore,
+      now,
+      appSettings.hijriAdjust,
+    );
+  }
+  final days = challengeDays(id, now);
+  if (days == null || text == null || id.sura == null) return null;
+  return challengeProgress(id, wirdStore, appSettings.riwaya, text, days);
+}
+
+String progressLabel(
+  AppLocalizations l10n,
+  ChallengeId id,
+  ChallengeProgress p,
+) => id.fasting
+    ? l10n.challengeFastDays(p.read, p.total)
+    : l10n.challengeVerses(p.read, p.total);
+
 /// Charge le texte de la riwaya choisie et reconstruit à chaque lecture.
 class _WithText extends StatelessWidget {
   const _WithText({required this.builder});
@@ -78,7 +123,7 @@ class _WithText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: Listenable.merge([appSettings, wirdStore]),
+      listenable: Listenable.merge([appSettings, wirdStore, siyamStore]),
       builder: (context, _) => FutureBuilder<QuranText>(
         future: quranRepository.load(appSettings.riwaya),
         builder: (context, snap) => builder(context, snap.data),
@@ -97,7 +142,10 @@ class HomeChallenges extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final current = currentChallenges(now);
+    final current = currentChallenges(
+      now,
+      hijriAdjust: appSettings.hijriAdjust,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -136,6 +184,9 @@ class HomeChallenges extends StatelessWidget {
   }
 }
 
+/// Texte blanc sur l'or foncé des cartes de défi.
+const _ink = Colors.white;
+
 class _ChallengeCard extends StatelessWidget {
   const _ChallengeCard({
     required this.id,
@@ -153,15 +204,7 @@ class _ChallengeCard extends StatelessWidget {
     final theme = Theme.of(context);
     return _WithText(
       builder: (context, text) {
-        final progress = text == null
-            ? null
-            : challengeProgress(
-                id,
-                wirdStore,
-                appSettings.riwaya,
-                text,
-                challengeDays(id, now) ?? const [],
-              );
+        final progress = challengeProgressNow(id, now, text);
         return SizedBox(
           width: width,
           child: Material(
@@ -172,7 +215,7 @@ class _ChallengeCard extends StatelessWidget {
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [ImtidadColors.emerald, Color(0xFF06372C)],
+                  colors: [Color(0xFFB08A16), Color(0xFF85660C)],
                 ),
               ),
               child: InkWell(
@@ -185,9 +228,11 @@ class _ChallengeCard extends StatelessWidget {
                       child: Icon(
                         id == ChallengeId.mulk
                             ? Icons.nightlight_round
+                            : id.fasting
+                            ? Icons.dark_mode_outlined
                             : Icons.auto_awesome,
                         size: 90,
-                        color: ImtidadColors.gold.withValues(alpha: 0.18),
+                        color: Colors.white.withValues(alpha: 0.18),
                       ),
                     ),
                     Padding(
@@ -198,14 +243,14 @@ class _ChallengeCard extends StatelessWidget {
                           Text(
                             challengeName(l10n, id),
                             style: theme.textTheme.titleMedium?.copyWith(
-                              color: Colors.white,
+                              color: _ink,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
                           Text(
                             challengeWhen(l10n, id),
                             style: theme.textTheme.bodySmall?.copyWith(
-                              color: ImtidadColors.lightGold,
+                              color: _ink.withValues(alpha: 0.75),
                             ),
                           ),
                           const Spacer(),
@@ -214,8 +259,8 @@ class _ChallengeCard extends StatelessWidget {
                             child: LinearProgressIndicator(
                               minHeight: 6,
                               value: progress?.ratio ?? 0,
-                              color: ImtidadColors.gold,
-                              backgroundColor: Colors.white24,
+                              color: Colors.white,
+                              backgroundColor: Colors.white30,
                             ),
                           ),
                           const SizedBox(height: 6),
@@ -227,23 +272,17 @@ class _ChallengeCard extends StatelessWidget {
                                       ? ''
                                       : progress.done
                                       ? l10n.challengeComplete
-                                      : l10n.challengeVerses(
-                                          progress.read,
-                                          progress.total,
-                                        ),
-                                  style: const TextStyle(color: Colors.white),
+                                      : progressLabel(l10n, id, progress),
+                                  style: const TextStyle(color: _ink),
                                 ),
                               ),
                               if (progress?.done ?? false)
-                                const Icon(
-                                  Icons.check_circle,
-                                  color: ImtidadColors.gold,
-                                )
+                                const Icon(Icons.check_circle, color: _ink)
                               else
                                 Text(
                                   l10n.challengeRead,
                                   style: const TextStyle(
-                                    color: ImtidadColors.lightGold,
+                                    color: _ink,
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
@@ -330,26 +369,20 @@ class ChallengesScreen extends StatelessWidget {
     DateTime now,
     QuranText? text,
   ) {
-    final days = challengeDays(id, now);
+    final open =
+        challengeDays(id, now) != null ||
+        (id.fasting && fastingChallengeOpen(id, now, appSettings.hijriAdjust));
+    final p = challengeProgressNow(id, now, text);
     String status;
     Widget? trailing;
     if (!id.active) {
       status = l10n.challengeSoon;
-    } else if (days == null) {
+    } else if (!open) {
       status = l10n.challengeNotNow;
-    } else if (text == null) {
+    } else if (p == null) {
       status = '';
     } else {
-      final p = challengeProgress(
-        id,
-        wirdStore,
-        appSettings.riwaya,
-        text,
-        days,
-      );
-      status = p.done
-          ? l10n.challengeComplete
-          : l10n.challengeVerses(p.read, p.total);
+      status = p.done ? l10n.challengeComplete : progressLabel(l10n, id, p);
       trailing = p.done
           ? const Icon(Icons.check_circle, color: ImtidadColors.gold)
           : SizedBox(width: 48, child: LinearProgressIndicator(value: p.ratio));

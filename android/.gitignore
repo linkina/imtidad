@@ -12,3 +12,7 @@ GeneratedPluginRegistrant.java
 key.properties
 **/*.keystore
 **/*.jks
+
+# Clé fixe des APK de test (pas la clé du Play Store) : même signature à
+# chaque build, pour que les mises à jour s’installent sans désinstaller.
+!app/test-signing/imtidad-test.keystore

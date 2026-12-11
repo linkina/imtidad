@@ -3,9 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../app/settings.dart';
 import '../app/theme.dart';
+import '../challenges/challenges.dart';
 import '../quran/divisions.dart';
 import '../quran/kfgqpc_document.dart';
 import '../quran/quran_repository.dart';
+import '../quran/text_tools.dart';
 import '../wird/wird_store.dart';
 import 'bookmarks.dart';
 import 'mushaf_reader_screen.dart';
@@ -25,9 +27,21 @@ Future<void> openWird(BuildContext context) => Navigator.of(context).push(
 /// le compte comme lu, « J'ai fini » enregistre la position et montre le
 /// bilan de la séance.
 class VerseReaderScreen extends StatefulWidget {
-  const VerseReaderScreen({super.key, required this.riwaya});
+  const VerseReaderScreen({
+    super.key,
+    required this.riwaya,
+    this.challenge,
+    this.initialIndex,
+  });
 
   final Riwaya riwaya;
+
+  /// Défi en cours : seuls les versets de sa sourate défilent, et la
+  /// lecture est comptée sans déplacer la position du wird.
+  final ChallengeId? challenge;
+
+  /// Verset (index global) affiché à l'ouverture.
+  final int? initialIndex;
 
   @override
   State<VerseReaderScreen> createState() => _VerseReaderScreenState();
@@ -41,38 +55,66 @@ class _VerseReaderScreenState extends State<VerseReaderScreen> {
 
   PageController? _controller;
   int _index = 0;
+
+  /// Premier verset et nombre de versets qui défilent.
+  int _first = 0;
+  int _count = 0;
+
+  bool get _wird => widget.challenge == null;
   final _session = ValueNotifier(Duration.zero);
   final _readThisSession = <int>{};
+
+  /// Hasanat des versets lus pendant la séance (compteur qui s'additionne).
+  final _sessionHasanat = ValueNotifier(0);
+
+  void _addToSession(QuranText text, Iterable<int> indexes) {
+    for (final i in indexes) {
+      if (_readThisSession.add(i)) {
+        _sessionHasanat.value += verseHasanat(text.allVerses[i].text);
+      }
+    }
+  }
 
   @override
   void dispose() {
     _controller?.dispose();
     _session.dispose();
+    _sessionHasanat.dispose();
     super.dispose();
   }
 
   void _init(QuranText text) {
     if (_controller != null) return;
-    _index = wirdStore
-        .position(widget.riwaya)
-        .clamp(0, text.allVerses.length - 1);
-    _controller = PageController(initialPage: _index);
+    if (widget.challenge case final c?) {
+      final sura = text.suras[c.sura! - 1];
+      _first = text.indexOf(sura.number, sura.verses.first.number);
+      _count = sura.verses.length;
+    } else {
+      _first = 0;
+      _count = text.allVerses.length;
+    }
+    _index =
+        (widget.initialIndex ??
+                (_wird ? wirdStore.position(widget.riwaya) : _first))
+            .clamp(_first, _first + _count - 1);
+    _controller = PageController(initialPage: _index - _first);
   }
 
   Future<void> _markRead(QuranText text, int index) async {
-    _readThisSession.add(index);
-    await wirdStore.recordRead(widget.riwaya, text, [index]);
+    _addToSession(text, [index]);
+    await wirdStore.recordRead(widget.riwaya, text, [index], advance: _wird);
   }
 
-  Future<void> _onPageChanged(QuranText text, int i) async {
+  Future<void> _onPageChanged(QuranText text, int page) async {
     final old = _index;
+    final i = _first + page;
     setState(() => _index = i);
     // Glisser vers l'avant compte le verset quitté comme lu.
     if (i == old + 1) await _markRead(text, old);
   }
 
   void _next(QuranText text) {
-    if (_index >= text.allVerses.length - 1) {
+    if (_index >= _first + _count - 1) {
       _finish(text);
       return;
     }
@@ -89,7 +131,14 @@ class _VerseReaderScreenState extends State<VerseReaderScreen> {
 
   Future<void> _finish(QuranText text) async {
     final l10n = AppLocalizations.of(context);
-    await _markRead(text, _index);
+    if (_wird) {
+      await _markRead(text, _index);
+    } else {
+      // Défi : toute la sourate est notée comme lue.
+      final all = [for (var i = 0; i < _count; i++) _first + i];
+      _addToSession(text, all);
+      await wirdStore.recordRead(widget.riwaya, text, all, advance: false);
+    }
     if (!mounted) return;
     await showDialog<void>(
       context: context,
@@ -99,22 +148,24 @@ class _VerseReaderScreenState extends State<VerseReaderScreen> {
           color: ImtidadColors.gold,
           size: 48,
         ),
-        title: Text(l10n.sessionDone),
+        title: Text(_wird ? l10n.sessionDone : l10n.challengeDone),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(l10n.sessionVerses(_readThisSession.length)),
             Text(l10n.sessionTime(formatSession(_session.value))),
-            const SizedBox(height: 8),
             Text(
-              l10n.wirdToday(
-                formatAmount(wirdStore.todayAmount),
-                formatAmount(wirdStore.amount),
-                unitLabel(l10n, wirdStore.unit),
+              l10n.sessionHasanat(
+                compactCount(
+                  _sessionHasanat.value,
+                  Localizations.localeOf(context).languageCode,
+                ),
               ),
             ),
             const SizedBox(height: 8),
-            LinearProgressIndicator(value: wirdStore.todayRatio),
+            Text(_goalLine(l10n, text)),
+            const SizedBox(height: 8),
+            LinearProgressIndicator(value: _goalRatio(text)),
           ],
         ),
         actions: [
@@ -126,6 +177,48 @@ class _VerseReaderScreenState extends State<VerseReaderScreen> {
       ),
     );
     if (mounted) Navigator.of(context).pop();
+  }
+
+  ChallengeProgress? _challengeProgress(QuranText text) {
+    final c = widget.challenge;
+    if (c == null) return null;
+    final now = DateTime.now();
+    return challengeProgress(
+      c,
+      wirdStore,
+      widget.riwaya,
+      text,
+      challengeDays(c, now) ?? [DateTime(now.year, now.month, now.day)],
+    );
+  }
+
+  String _goalLine(AppLocalizations l10n, QuranText text) {
+    final p = _challengeProgress(text);
+    if (p != null) return l10n.challengeVerses(p.read, p.total);
+    return l10n.wirdToday(
+      formatRead(wirdStore.todayAmount, wirdStore.unit),
+      formatAmount(wirdStore.amount),
+      unitLabel(l10n, wirdStore.unit),
+    );
+  }
+
+  double _goalRatio(QuranText text) =>
+      _challengeProgress(text)?.ratio ?? wirdStore.todayRatio;
+
+  /// Passe à l'affichage par pages, au même verset, et garde ce choix.
+  Future<void> _switchToPages() async {
+    await wirdStore.setVersePerVerse(false);
+    if (!mounted) return;
+    await Navigator.of(context).pushReplacement(
+      MaterialPageRoute<void>(
+        builder: (_) => MushafReaderScreen(
+          riwaya: widget.riwaya,
+          mode: _wird ? ReaderMode.wird : ReaderMode.challenge,
+          challenge: widget.challenge,
+          initialVerseIndex: _wird ? null : _index,
+        ),
+      ),
+    );
   }
 
   @override
@@ -157,7 +250,7 @@ class _VerseReaderScreenState extends State<VerseReaderScreen> {
     // Versets restants jusqu'au prochain hizb (Hafs) ou à la fin de la
     // sourate (Warsh, en attendant les hizb).
     final String remainingLabel;
-    if (div != null) {
+    if (div != null && _wird) {
       final h = div.hizbOf(_index);
       final end = h < 60 ? div.hizbStarts[h] : text.allVerses.length;
       remainingLabel = l10n.versesLeftInHizb(end - _index - 1, h);
@@ -166,8 +259,15 @@ class _VerseReaderScreenState extends State<VerseReaderScreen> {
     }
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.tabWird),
+        title: Text(
+          widget.challenge == null ? l10n.tabWird : l10n.challengesTitle,
+        ),
         actions: [
+          IconButton(
+            tooltip: l10n.displayPage,
+            icon: const Icon(Icons.menu_book),
+            onPressed: _switchToPages,
+          ),
           ValueListenableBuilder(
             valueListenable: _session,
             builder: (context, d, _) => Center(
@@ -198,21 +298,13 @@ class _VerseReaderScreenState extends State<VerseReaderScreen> {
                   children: [
                     Row(
                       children: [
-                        Expanded(
-                          child: Text(
-                            l10n.wirdToday(
-                              formatAmount(wirdStore.todayAmount),
-                              formatAmount(wirdStore.amount),
-                              unitLabel(l10n, wirdStore.unit),
-                            ),
-                          ),
-                        ),
-                        Text('${(wirdStore.todayRatio * 100).round()} %'),
+                        Expanded(child: Text(_goalLine(l10n, text))),
+                        Text('${(_goalRatio(text) * 100).round()} %'),
                       ],
                     ),
                     const SizedBox(height: 6),
                     LinearProgressIndicator(
-                      value: wirdStore.todayRatio,
+                      value: _goalRatio(text),
                       minHeight: 8,
                       borderRadius: BorderRadius.circular(4),
                     ),
@@ -221,6 +313,29 @@ class _VerseReaderScreenState extends State<VerseReaderScreen> {
                       remainingLabel,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.bodySmall,
+                    ),
+                    ValueListenableBuilder(
+                      valueListenable: _sessionHasanat,
+                      builder: (context, n, _) => Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(
+                            Icons.star,
+                            size: 16,
+                            color: ImtidadColors.gold,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            l10n.sessionHasanat(
+                              compactCount(
+                                n,
+                                Localizations.localeOf(context).languageCode,
+                              ),
+                            ),
+                            style: theme.textTheme.labelLarge,
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),
@@ -231,10 +346,13 @@ class _VerseReaderScreenState extends State<VerseReaderScreen> {
                 textDirection: TextDirection.rtl,
                 child: PageView.builder(
                   controller: _controller,
-                  itemCount: text.allVerses.length,
+                  itemCount: _count,
                   onPageChanged: (i) => _onPageChanged(text, i),
-                  itemBuilder: (context, i) =>
-                      _VerseCard(riwaya: widget.riwaya, text: text, index: i),
+                  itemBuilder: (context, i) => _VerseCard(
+                    riwaya: widget.riwaya,
+                    text: text,
+                    index: _first + i,
+                  ),
                 ),
               ),
             ),
@@ -242,49 +360,49 @@ class _VerseReaderScreenState extends State<VerseReaderScreen> {
               top: false,
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                child: Row(
-                  children: [
-                    // « Précédent » côté début de lecture (droite en arabe).
-                    OutlinedButton(
-                      onPressed: _index > 0 ? _previous : null,
-                      style: OutlinedButton.styleFrom(
-                        minimumSize: const Size(64, 52),
+                // Comme dans un mushaf, quelle que soit la langue : le verset
+                // suivant est à gauche (flèche vers la gauche), le précédent
+                // à droite (flèche vers la droite).
+                child: Directionality(
+                  textDirection: TextDirection.rtl,
+                  child: Row(
+                    children: [
+                      OutlinedButton(
+                        onPressed: _index > _first ? _previous : null,
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(64, 52),
+                        ),
+                        child: const Icon(Icons.east),
                       ),
-                      child: Icon(
-                        Directionality.of(context) == TextDirection.rtl
-                            ? Icons.arrow_forward
-                            : Icons.arrow_back,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: FilledButton(
-                        onPressed: () => _finish(text),
-                        style: FilledButton.styleFrom(
-                          minimumSize: const Size(0, 52),
-                          backgroundColor: ImtidadColors.gold,
-                          foregroundColor: Colors.black87,
-                          textStyle: const TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w600,
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: FilledButton(
+                          onPressed: () => _finish(text),
+                          style: FilledButton.styleFrom(
+                            minimumSize: const Size(0, 52),
+                            backgroundColor: ImtidadColors.deepGold,
+                            foregroundColor: Colors.white,
+                            textStyle: const TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          child: Text(
+                            _wird ? l10n.imDone : l10n.challengeFinishSura,
+                            textAlign: TextAlign.center,
                           ),
                         ),
-                        child: Text(l10n.imDone),
                       ),
-                    ),
-                    const SizedBox(width: 12),
-                    FilledButton(
-                      onPressed: () => _next(text),
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size(64, 52),
+                      const SizedBox(width: 12),
+                      FilledButton(
+                        onPressed: () => _next(text),
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size(64, 52),
+                        ),
+                        child: const Icon(Icons.west),
                       ),
-                      child: Icon(
-                        Directionality.of(context) == TextDirection.rtl
-                            ? Icons.arrow_back
-                            : Icons.arrow_forward,
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -370,6 +488,23 @@ class _VerseCard extends StatelessWidget {
                   ),
                   const Divider(),
                   const SizedBox(height: 8),
+                  // Début de sourate : paragraphes officiels qui suivent le
+                  // titre (la basmala), tels que le document les donne.
+                  if (v.number == 1)
+                    for (final header in sura.headers.skip(1))
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: Text(
+                          header,
+                          textAlign: TextAlign.center,
+                          textDirection: TextDirection.rtl,
+                          style: TextStyle(
+                            fontFamily: riwaya.fontFamily,
+                            fontSize: 24 * appSettings.quranScale,
+                            color: theme.colorScheme.onSurface,
+                          ),
+                        ),
+                      ),
                   Text(
                     '${v.text}${v.endMarker}',
                     textAlign: TextAlign.center,
@@ -379,6 +514,34 @@ class _VerseCard extends StatelessWidget {
                       fontSize: 28 * appSettings.quranScale,
                       height: 2,
                       color: theme.colorScheme.onSurface,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  // Le lecteur défile en RTL : on remet le sens de la langue.
+                  Directionality(
+                    textDirection:
+                        Localizations.localeOf(context).languageCode == 'ar'
+                        ? TextDirection.rtl
+                        : TextDirection.ltr,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(
+                          Icons.star_outline,
+                          size: 16,
+                          color: ImtidadColors.gold,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          l10n.verseHasanatLabel(
+                            compactCount(
+                              verseHasanat(v.text),
+                              Localizations.localeOf(context).languageCode,
+                            ),
+                          ),
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      ],
                     ),
                   ),
                 ],

@@ -5,6 +5,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../quran/kfgqpc_document.dart';
 import '../quran/quran_repository.dart';
 import '../quran/text_tools.dart';
+import '../quran/sura_names.dart';
 
 List<String> _keys(List<String> texts) => [for (final t in texts) searchKey(t)];
 
@@ -98,7 +99,7 @@ class _SearchScreenState extends State<SearchScreen> {
                         ),
                       ),
                       subtitle: Text(
-                        '${l10n.verseRef(v.sura, v.number)} · '
+                        '${l10n.verseRef(suraName(v.sura), v.sura, v.number)} · '
                         '${l10n.pageLabel(v.page)}',
                       ),
                       onTap: () => Navigator.pop(context, results[k]),
