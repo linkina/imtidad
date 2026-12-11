@@ -19,6 +19,8 @@ class AboutScreen extends StatelessWidget {
           const SizedBox(height: 16),
           Text(l10n.aboutTanzil),
           const SizedBox(height: 12),
+          Text(l10n.aboutGeo),
+          const SizedBox(height: 12),
           const SelectableText('https://tanzil.net'),
         ],
       ),

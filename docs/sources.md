@@ -86,3 +86,17 @@ Modifier `tool/quran_import/sources.json` (adresse, version, empreinte
 publiée) sur une branche, puis écrire `fetch` suivi d'un numéro dans
 `tool/quran_import/REQUEST` : le workflow « Import du texte officiel »
 télécharge les fichiers, vérifie l'empreinte et les ajoute à la branche.
+
+## Heures de prière et villes
+
+- Calcul sur le téléphone avec [adhan_dart](https://pub.dev/packages/adhan_dart)
+  (licence MIT). Méthode choisie selon le pays (Maroc : Ministère des Habous,
+  Fajr 19°, Isha 17°, ajustements de la bibliothèque), modifiable dans les
+  réglages, avec ajustements de ±30 minutes par prière.
+- Liste des villes : `assets/geo/cities.json`, construite par
+  `tool/cities/build_cities.py` (workflow « Import du texte officiel », mode
+  `cities`) à partir de GeoNames (www.geonames.org), licence CC BY 4.0 :
+  villes de plus de 15 000 habitants au Maroc, de plus de 100 000 ailleurs,
+  noms arabes tirés des noms alternatifs marqués « ar ».
+- À faire valider : comparaison avec le calendrier officiel des Habous pour
+  quelques villes (test à ajouter avec ces heures, marge d'une minute).

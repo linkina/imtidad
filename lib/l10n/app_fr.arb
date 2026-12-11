@@ -337,5 +337,120 @@
   "setupDisplayTitle": "Affichage",
   "setupReadyTitle": "Tout est prêt",
   "setupReadyBody": "Tes choix sont enregistrés. Tu peux les modifier à tout moment dans Plus, puis Réglages.",
-  "onbReplay": "Présentation de l'app"
+  "onbReplay": "Présentation de l'app",
+  "prayerFajr": "Fajr",
+  "prayerSunrise": "Chourouq",
+  "prayerDhuhr": "Dhuhr",
+  "prayerAsr": "Asr",
+  "prayerMaghrib": "Maghrib",
+  "prayerIsha": "Isha",
+  "nextPrayer": "Prochaine prière",
+  "prayerIn": "dans {time}",
+  "@prayerIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "durationHM": "{h} h {m}",
+  "@durationHM": {
+    "placeholders": {
+      "h": {
+        "type": "int"
+      },
+      "m": {
+        "type": "String"
+      }
+    }
+  },
+  "durationM": "{m} min",
+  "@durationM": {
+    "placeholders": {
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "greetingMorning": "Bonjour",
+  "greetingEvening": "Bonsoir",
+  "city": "Ville",
+  "cityNone": "Aucune ville choisie",
+  "cityNeeded": "Choisis ta ville pour voir les heures de prière.",
+  "chooseCity": "Choisir une ville",
+  "locateMe": "Me localiser",
+  "locationFailed": "Position introuvable. Vérifie la localisation du téléphone ou choisis ta ville dans la liste.",
+  "searchCity": "Rechercher une ville",
+  "prayerSettings": "Heures de prière",
+  "method": "Méthode de calcul",
+  "methodAuto": "Automatique : {name}",
+  "@methodAuto": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "methodMorocco": "Ministère des Habous (Maroc)",
+  "madhabAsr": "Heure du Asr",
+  "madhabStandard": "Majorité (Maliki, Shafi'i, Hanbali)",
+  "madhabHanafi": "Hanafi",
+  "prayerAdjustments": "Ajustements et notifications",
+  "prayerNotify": "Notification",
+  "minutesShort": "{m} min",
+  "@minutesShort": {
+    "placeholders": {
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationsAndroidOnly": "Les notifications de prière fonctionnent sur l'app Android.",
+  "prayerNotificationBody": "C'est l'heure de la prière.",
+  "qibla": "Qibla",
+  "qiblaDirection": "Qibla : {deg}° depuis le nord",
+  "@qiblaDirection": {
+    "placeholders": {
+      "deg": {
+        "type": "int"
+      }
+    }
+  },
+  "qiblaHelp": "Tiens le téléphone à plat et tourne-toi jusqu'à ce que la flèche devienne dorée. Éloigne-le des objets métalliques.",
+  "qiblaAligned": "Tu es face à la qibla.",
+  "qiblaNoSensor": "Pas de boussole sur cet appareil : la flèche indique la qibla par rapport au nord.",
+  "todaySummary": "Aujourd'hui",
+  "hasanatTodayShort": "Hasanat estimées aujourd'hui : {n}",
+  "@hasanatTodayShort": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "setupCityTitle": "Ta ville",
+  "setupCityBody": "Pour les heures de prière et la qibla. La position n'est utilisée que sur ton téléphone.",
+  "setupCityChosen": "Ville choisie : {city}",
+  "@setupCityChosen": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutGeo": "Heures de prière calculées sur le téléphone avec adhan_dart (licence MIT). Liste des villes : GeoNames (www.geonames.org), licence CC BY 4.0.",
+  "wirdLine": "Wird : {done} / {goal} {unit}",
+  "@wirdLine": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  }
 }

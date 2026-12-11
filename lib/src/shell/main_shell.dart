@@ -3,6 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../app/settings.dart';
 import '../more/more_screen.dart';
+import '../prayer/prayer_labels.dart';
+import '../prayer/prayer_notifications.dart';
+import '../prayer/prayer_settings.dart';
 import '../tabs/home_tab.dart';
 import '../tabs/section_tab.dart';
 import '../wird/wird_tab.dart';
@@ -19,6 +22,35 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell> {
   int _index = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    prayerSettings.addListener(_reschedule);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _reschedule());
+  }
+
+  @override
+  void dispose() {
+    prayerSettings.removeListener(_reschedule);
+    super.dispose();
+  }
+
+  /// Reprogramme les notifications de prière (7 jours) avec les textes
+  /// dans la langue de l'app.
+  Future<void> _reschedule() async {
+    if (!mounted || !PrayerNotifications.supported) return;
+    final l10n = AppLocalizations.of(context);
+    try {
+      await PrayerNotifications.reschedule(
+        prayerSettings,
+        (p, t) => '${prayerLabel(l10n, p)} · ${hhmm(t)}',
+        l10n.prayerNotificationBody,
+      );
+    } catch (_) {
+      // Pas de notification plutôt qu'un plantage.
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
