@@ -24,10 +24,10 @@ void main() {
     expect(currentChallenges(friday), [ChallengeId.kahf]);
     expect(currentChallenges(saturday), isEmpty);
     expect(currentChallenges(DateTime(2026, 12, 12, 1)), [ChallengeId.mulk]);
-    expect(
-      challengeDays(ChallengeId.mulk, DateTime(2026, 12, 12, 1)),
-      [DateTime(2026, 12, 11), DateTime(2026, 12, 12)],
-    );
+    expect(challengeDays(ChallengeId.mulk, DateTime(2026, 12, 12, 1)), [
+      DateTime(2026, 12, 11),
+      DateTime(2026, 12, 12),
+    ]);
   });
 
   test('Al-Kahf : jeudi soir et vendredi comptent ensemble', () async {
