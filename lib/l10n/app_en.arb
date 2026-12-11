@@ -469,5 +469,21 @@
   "audioSpeed": "Speed",
   "audioPlay": "Start listening",
   "audioNow": "Verse {verse}",
-  "audioNowRepeat": "Verse {verse} · {n} / {total}"
+  "audioNowRepeat": "Verse {verse} · {n} / {total}",
+  "tasmi3Title": "Tasmi3 (recite from memory)",
+  "tasmi3ModeRecord": "Record myself",
+  "tasmi3ModeSpeech": "Recognition",
+  "tasmi3RecordHelp": "Recite the passage from memory while recording. Then listen back while following the text, compare with the reciter, and grade yourself.",
+  "tasmi3SpeechHelp": "Recite aloud: recognized words turn green as you go.",
+  "tasmi3SpeechWarning": "Experimental: the phone's speech recognition struggles with chanted recitation, especially Warsh. A red word is not necessarily a mistake. On some phones, your voice is sent to Google's recognition service.",
+  "tasmi3MicDenied": "Microphone access is denied. Allow it in the phone settings.",
+  "tasmi3SpeechUnavailable": "Speech recognition is not available on this phone.",
+  "tasmi3NoArabic": "The phone's speech recognition doesn't offer Arabic.",
+  "tasmi3Recording": "Recording",
+  "tasmi3TapToRecord": "Tap the microphone to start",
+  "tasmi3Recorded": "Recitation recorded ({time})",
+  "tasmi3PlayMine": "Play my recitation",
+  "tasmi3ShowText": "Show the text to check",
+  "tasmi3WordsFound": "Words recognized: {found} / {total}",
+  "tasmi3SpeechError": "Recognition error: {error}"
 }

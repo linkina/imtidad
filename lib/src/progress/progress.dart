@@ -71,6 +71,7 @@ class HifzReport {
   double monthlyPace = 0;
   int quiz = 0;
   int quizOk = 0;
+  int tasmi3 = 0;
 }
 
 class SiyamReport {
@@ -128,6 +129,9 @@ HifzReport hifzReport(
     r.learned += e.value.learned;
     r.quiz += e.value.quiz;
     r.quizOk += e.value.quizOk;
+  }
+  for (final e in store.tasmi3History.entries) {
+    if (_inRange(e.key, from, to)) r.tasmi3 += e.value;
   }
   final months = (to.difference(from).inDays + 1) / 30.44;
   r.monthlyPace = r.learned / (months < 1 ? 1 : months);

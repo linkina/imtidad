@@ -469,5 +469,21 @@
   "audioSpeed": "السرعة",
   "audioPlay": "ابدأ الاستماع",
   "audioNow": "الآية {verse}",
-  "audioNowRepeat": "الآية {verse} · {n} / {total}"
+  "audioNowRepeat": "الآية {verse} · {n} / {total}",
+  "tasmi3Title": "التسميع",
+  "tasmi3ModeRecord": "تسجيل صوتي",
+  "tasmi3ModeSpeech": "التعرف على الصوت",
+  "tasmi3RecordHelp": "اقرأ المقطع من حفظك مع التسجيل، ثم استمع إلى تلاوتك مع متابعة النص، وقارن بالقارئ، ثم قيّم نفسك.",
+  "tasmi3SpeechHelp": "اقرأ بصوت مسموع: تظهر الكلمات المتعرَّف عليها بالأخضر تباعًا.",
+  "tasmi3SpeechWarning": "وضع تجريبي: التعرف الصوتي في الهاتف لا يفهم التلاوة المجوَّدة جيدًا، خاصة برواية ورش. الكلمة الحمراء ليست بالضرورة خطأ. في بعض الهواتف يُرسَل الصوت إلى خدمة التعرف من Google.",
+  "tasmi3MicDenied": "الميكروفون غير مسموح. اسمح به من إعدادات الهاتف.",
+  "tasmi3SpeechUnavailable": "التعرف الصوتي غير متاح على هذا الهاتف.",
+  "tasmi3NoArabic": "التعرف الصوتي في الهاتف لا يدعم العربية.",
+  "tasmi3Recording": "جارٍ التسجيل",
+  "tasmi3TapToRecord": "المس الميكروفون للبدء",
+  "tasmi3Recorded": "تم تسجيل التلاوة ({time})",
+  "tasmi3PlayMine": "استمع إلى تلاوتي",
+  "tasmi3ShowText": "عرض النص للمراجعة",
+  "tasmi3WordsFound": "الكلمات المتعرَّف عليها: {found} / {total}",
+  "tasmi3SpeechError": "خطأ في التعرف: {error}"
 }

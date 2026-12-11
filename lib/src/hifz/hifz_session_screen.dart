@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../audio/listen_sheet.dart';
 import '../audio/recitation_player.dart';
+import '../audio/tasmi3_screen.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../app/settings.dart';
 import '../app/theme.dart';
@@ -155,6 +156,24 @@ class _HifzSessionScreenState extends State<HifzSessionScreen> {
               : l10n.hifzReview,
         ),
         actions: [
+          IconButton(
+            tooltip: l10n.tasmi3Title,
+            icon: const Icon(Icons.mic_none),
+            onPressed: () async {
+              await RecitationPlayer.instance.stop();
+              if (!context.mounted) return;
+              final done = await Navigator.of(context).push<bool>(
+                MaterialPageRoute(
+                  builder: (_) => Tasmi3Screen(
+                    riwaya: widget.riwaya,
+                    text: widget.text,
+                    indexes: widget.indexes,
+                  ),
+                ),
+              );
+              if (done == true && context.mounted) Navigator.pop(context);
+            },
+          ),
           IconButton(
             tooltip: l10n.audioTitle,
             icon: const Icon(Icons.headphones),

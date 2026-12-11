@@ -1140,5 +1140,45 @@
         "type": "int"
       }
     }
+  },
+  "tasmi3Title": "Tasmi3 (réciter de mémoire)",
+  "tasmi3ModeRecord": "M'enregistrer",
+  "tasmi3ModeSpeech": "Reconnaissance",
+  "tasmi3RecordHelp": "Récite le passage de mémoire en t'enregistrant. Ensuite, réécoute-toi en suivant le texte, compare avec le récitateur, puis note-toi.",
+  "tasmi3SpeechHelp": "Récite à voix haute : les mots reconnus s'affichent en vert au fur et à mesure.",
+  "tasmi3SpeechWarning": "Mode expérimental : la reconnaissance vocale du téléphone comprend mal la récitation psalmodiée, surtout en Warsh. Un mot en rouge n'est pas forcément une erreur. Sur certains téléphones, la voix est envoyée au service de reconnaissance de Google.",
+  "tasmi3MicDenied": "Le micro n'est pas autorisé. Autorise-le dans les réglages du téléphone.",
+  "tasmi3SpeechUnavailable": "La reconnaissance vocale n'est pas disponible sur ce téléphone.",
+  "tasmi3NoArabic": "La reconnaissance vocale du téléphone ne propose pas l'arabe.",
+  "tasmi3Recording": "Enregistrement",
+  "tasmi3TapToRecord": "Touche le micro pour commencer",
+  "tasmi3Recorded": "Récitation enregistrée ({time})",
+  "@tasmi3Recorded": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "tasmi3PlayMine": "Réécouter ma récitation",
+  "tasmi3ShowText": "Voir le texte pour vérifier",
+  "tasmi3WordsFound": "Mots reconnus : {found} / {total}",
+  "@tasmi3WordsFound": {
+    "placeholders": {
+      "found": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "tasmi3SpeechError": "Erreur de reconnaissance : {error}",
+  "@tasmi3SpeechError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
   }
 }

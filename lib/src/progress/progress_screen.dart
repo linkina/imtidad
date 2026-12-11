@@ -235,6 +235,12 @@ class _ProgressScreenState extends State<ProgressScreen> {
                         : '${(hifz.quizOk * 100 / hifz.quiz).round()} %',
                     color: SectionColors.hifz,
                   ),
+                  StatTile(
+                    Icons.mic_none,
+                    l10n.tasmi3Title,
+                    '${hifz.tasmi3}',
+                    color: SectionColors.hifz,
+                  ),
                 ]),
                 const SizedBox(height: 8),
                 HifzJuzGrid(riwaya: riwaya, text: texts[riwaya]!),

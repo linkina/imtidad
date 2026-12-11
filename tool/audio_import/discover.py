@@ -18,6 +18,8 @@ out = Path(sys.argv[1])
 out.mkdir(parents=True, exist_ok=True)
 
 START = [
+    'https://qurancomplex.gov.sa/quran-audios/',
+    'https://qurancomplex.gov.sa/en/quran-audios/',
     'https://qurancomplex.gov.sa/en/?p=3979',
     'https://qurancomplex.gov.sa/?p=3979',
     'https://qurancomplex.gov.sa/en/category/kfgqpc-quran-audio/',
@@ -61,7 +63,7 @@ while queue and len(seen) < MAX_PAGES:
         host = urllib.parse.urlparse(link).netloc
         if (any(host.endswith(c) for c in CRAWL)
                 and re.search(r'audio|recit|moratal|warsh|hafs|reader|sound|'
-                              r'%D8|index\.php', link, re.I)
+                              r'%D8|index\.php|quran-audios|files', link, re.I)
                 and not re.search(r'\.(mp3|zip|jpg|png|css|js|pdf)(\?|$)',
                                   link, re.I)):
             queue.append(link.split('#')[0])
