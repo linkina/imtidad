@@ -71,3 +71,26 @@ while queue and len(seen) < MAX_PAGES:
 (out / 'report.json').write_text(
     json.dumps(report, ensure_ascii=False, indent=1), encoding='utf-8')
 print(len(report), 'pages')
+
+# Vérifie que les adresses verset par verset prévues répondent.
+CHECK = [
+    'https://verses.quran.foundation/Alafasy/mp3/002255.mp3',
+    'https://verses.quran.foundation/Husary/mp3/002255.mp3',
+    'https://verses.quran.foundation/Husary/Muallim/mp3/002255.mp3',
+    'https://verses.quran.com/Alafasy/mp3/002255.mp3',
+    'https://verses.quran.com/Husary/mp3/002255.mp3',
+    'https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/002253.mp3',
+    'https://everyayah.com/data/warsh/warsh_yassin_al_jazaery_64kbps/002253.mp3',
+]
+checks = []
+for url in CHECK:
+    try:
+        req = urllib.request.Request(url, method='HEAD',
+                                     headers={'User-Agent': 'Mozilla/5.0'})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            checks.append({'url': url, 'status': r.status,
+                           'type': r.headers.get('Content-Type'),
+                           'length': r.headers.get('Content-Length')})
+    except Exception as e:  # noqa: BLE001
+        checks.append({'url': url, 'error': str(e)})
+(out / 'checks.json').write_text(json.dumps(checks, indent=1), encoding='utf-8')
