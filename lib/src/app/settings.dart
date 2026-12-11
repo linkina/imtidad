@@ -67,6 +67,14 @@ class AppSettings extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Vrai une fois la présentation et la configuration terminées.
+  bool get onboarded => _prefs.getBool('settings.onboarded') ?? false;
+
+  Future<void> setOnboarded() async {
+    await _prefs.setBool('settings.onboarded', true);
+    notifyListeners();
+  }
+
   /// Dernière page ouverte en lecture libre, par riwaya.
   int lastFreePage(Riwaya r) => _prefs.getInt('reader.lastPage.${r.name}') ?? 1;
 

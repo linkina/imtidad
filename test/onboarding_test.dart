@@ -1,0 +1,75 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sembast/sembast_memory.dart';
+
+import 'package:imtidad/src/app/imtidad_app.dart';
+import 'package:imtidad/src/app/settings.dart';
+import 'package:imtidad/src/quran/quran_repository.dart';
+import 'package:imtidad/src/reader/bookmarks.dart';
+import 'package:imtidad/src/shell/main_shell.dart';
+import 'package:imtidad/src/wird/wird_store.dart';
+
+void main() {
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    appSettings = await AppSettings.open();
+    final db = await newDatabaseFactoryMemory().openDatabase('o.db');
+    bookmarkStore = await BookmarkStore.open(db);
+    wirdStore = await WirdStore.open(db);
+  });
+
+  testWidgets('première ouverture : présentation puis configuration', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const ImtidadApp(locale: Locale('fr')));
+    await tester.pumpAndSettle();
+    expect(find.text('Bienvenue dans Imtidad'), findsOneWidget);
+    expect(find.byType(MainShell), findsNothing);
+
+    // « Passer » pendant la présentation mène à la configuration.
+    await tester.tap(find.text('Passer'));
+    await tester.pumpAndSettle();
+    expect(find.text('Choisis ta langue'), findsOneWidget);
+
+    await tester.tap(find.text('Suivant'));
+    await tester.pumpAndSettle();
+    expect(find.text('Choisis ta riwaya'), findsOneWidget);
+    await tester.tap(find.text("Warsh 'an Nafi'"));
+    await tester.pumpAndSettle();
+    expect(appSettings.riwaya, Riwaya.warsh);
+
+    await tester.tap(find.text('Suivant'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Continuer en invité'));
+    await tester.pumpAndSettle();
+    expect(find.text('Date hégirienne'), findsOneWidget);
+
+    await tester.tap(find.text('Suivant'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('versets').first);
+    await tester.pumpAndSettle();
+    expect(wirdStore.unit, WirdUnit.verses);
+
+    // Les étapes restantes : affichage, puis « Tout est prêt ».
+    await tester.tap(find.text('Passer'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Passer'));
+    await tester.pumpAndSettle();
+    expect(find.text('Tout est prêt'), findsOneWidget);
+    await tester.tap(find.text('Commencer'));
+    await tester.pumpAndSettle();
+    expect(appSettings.onboarded, isTrue);
+    expect(find.byType(MainShell), findsOneWidget);
+  });
+
+  testWidgets('arabe : présentation de droite à gauche', (tester) async {
+    await tester.pumpWidget(const ImtidadApp(locale: Locale('ar')));
+    await tester.pumpAndSettle();
+    expect(find.text('مرحبًا بك في امتداد'), findsOneWidget);
+    expect(
+      Directionality.of(tester.element(find.text('تخطي'))),
+      TextDirection.rtl,
+    );
+  });
+}

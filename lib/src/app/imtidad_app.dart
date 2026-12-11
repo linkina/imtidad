@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
+import '../onboarding/onboarding_screen.dart';
 import '../shell/main_shell.dart';
 import 'settings.dart';
 import 'theme.dart';
@@ -47,7 +48,9 @@ class ImtidadApp extends StatelessWidget {
         }
         return const Locale('en');
       },
-      home: const MainShell(),
+      home: appSettings.onboarded
+          ? const MainShell()
+          : const OnboardingScreen(),
     );
   }
 }

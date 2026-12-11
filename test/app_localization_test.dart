@@ -18,7 +18,7 @@ TextDirection _direction(WidgetTester tester) =>
 
 void main() {
   setUp(() async {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({'settings.onboarded': true});
     appSettings = await AppSettings.open();
     final db = await newDatabaseFactoryMemory().openDatabase('test.db');
     bookmarkStore = await BookmarkStore.open(db);
