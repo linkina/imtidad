@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sembast/sembast_memory.dart';
 
+import 'package:imtidad/src/hifz/hifz_store.dart';
 import 'package:imtidad/src/siyam/siyam_store.dart';
 import 'package:imtidad/src/app/imtidad_app.dart';
 import 'package:imtidad/src/app/settings.dart';
@@ -21,6 +22,7 @@ void main() {
     bookmarkStore = await BookmarkStore.open(db);
     wirdStore = await WirdStore.open(db);
     siyamStore = await SiyamStore.open(db);
+    hifzStore = await HifzStore.open(db);
   });
 
   testWidgets('première ouverture : présentation puis configuration', (

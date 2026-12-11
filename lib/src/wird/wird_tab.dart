@@ -114,7 +114,7 @@ class WirdTab extends StatelessWidget {
               crossAxisCount: 2,
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              childAspectRatio: 1.9,
+              childAspectRatio: 1.7,
               mainAxisSpacing: 8,
               crossAxisSpacing: 8,
               padding: const EdgeInsets.symmetric(horizontal: 4),

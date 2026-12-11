@@ -759,5 +759,199 @@
         "type": "String"
       }
     }
+  },
+  "challengeGo": "Ouvrir",
+  "challengePages": "{read} / {total} pages",
+  "@challengePages": {
+    "placeholders": {
+      "read": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "hifzAddPassage": "Ajouter un passage",
+  "hifzAgain": "À revoir",
+  "hifzCalendar": "Calendrier du hifz",
+  "hifzCorrect": "Bonne réponse",
+  "hifzErrorTimes": "{count, plural, one{À revoir {count} fois} other{À revoir {count} fois}}",
+  "@hifzErrorTimes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hifzErrors": "Journal des erreurs",
+  "hifzErrorsCount": "{count, plural, one{{count} verset à corriger} other{{count} versets à corriger}}",
+  "@hifzErrorsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hifzFinish": "Terminer",
+  "hifzFromVerse": "Du verset :",
+  "hifzGood": "Bien su",
+  "hifzGradeTitle": "Comment s'est passée ta révision ?",
+  "hifzHelpNote": "Une aide à la pratique, qui ne remplace pas un professeur.",
+  "hifzHesitant": "Hésitant",
+  "hifzHideAll": "Tout masquer",
+  "hifzHideEnd": "Masquer la fin",
+  "hifzHideNone": "Tout voir",
+  "hifzJuzGrid": "Les 30 juz'",
+  "hifzKnownCount": "{count, plural, one{{count} verset déjà su} other{{count} versets déjà sus}}",
+  "@hifzKnownCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hifzKnownHint": "Coche les sourates que tu connais déjà par cœur, ou ajoute un passage. Tu pourras compléter plus tard.",
+  "hifzLearn": "Apprendre",
+  "hifzLearned": "J'ai mémorisé ces versets",
+  "hifzLegendBoth": "Les deux",
+  "hifzLegendNew": "Nouveau",
+  "hifzLegendReview": "Révision",
+  "hifzManual": "Saisie manuelle (avec ton professeur, par exemple)",
+  "hifzManualLearned": "J'ai mémorisé",
+  "hifzManualReviewed": "J'ai révisé",
+  "hifzManzil": "Révision ancienne (manzil)",
+  "hifzMemorized": "Versets mémorisés",
+  "hifzNewPerDay": "{count, plural, one{Nouveaux versets par jour : {count}} other{Nouveaux versets par jour : {count}}}",
+  "@hifzNewPerDay": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hifzNextQuestion": "Question suivante",
+  "hifzNoErrors": "Aucune erreur à corriger",
+  "hifzNoReview": "Rien à réviser",
+  "hifzNotSetUpHome": "Configure ton hifz pour avoir un plan chaque jour",
+  "hifzNotYet": "Pas encore, je continue demain",
+  "hifzNothingNew": "Tout est mémorisé, macha'Allah",
+  "hifzOrderBackward": "Juz' Amma d'abord",
+  "hifzOrderForward": "Depuis Al-Fatiha",
+  "hifzOrderTitle": "Ordre d'apprentissage",
+  "hifzPassage": "{name} ({sura}) · versets {from}–{to}",
+  "@hifzPassage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "sura": {
+        "type": "int"
+      },
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "hifzPassageOne": "{name} ({sura}) · verset {verse}",
+  "@hifzPassageOne": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "sura": {
+        "type": "int"
+      },
+      "verse": {
+        "type": "int"
+      }
+    }
+  },
+  "hifzPlanDone": "Plan du jour terminé",
+  "hifzQuiz": "Quiz du jour",
+  "hifzQuizComplete": "Complète le verset",
+  "hifzQuizEmpty": "Mémorise d'abord quelques versets pour avoir un quiz.",
+  "hifzQuizNext": "Quel verset vient ensuite ?",
+  "hifzQuizProgress": "Question {n} / {total}",
+  "@hifzQuizProgress": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "hifzQuizScore": "{ok} bonnes réponses sur {total}",
+  "@hifzQuizScore": {
+    "placeholders": {
+      "ok": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "hifzQuizSub": "15 questions sur ce que tu as mémorisé",
+  "hifzQuizSura": "De quelle sourate vient ce verset ?",
+  "hifzRemaining": "{count, plural, one{{count} verset restant} other{{count} versets restants}}",
+  "@hifzRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hifzReminder": "Rappel de révision",
+  "hifzReminderAt": "Chaque jour à {time}",
+  "@hifzReminderAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "hifzReminderBody": "Ton plan de hifz du jour t'attend.",
+  "hifzReminderChange": "Changer l'heure",
+  "hifzReminderTitle": "Révision du hifz",
+  "hifzReview": "Réviser",
+  "hifzReviewPages": "{count, plural, one{Pages à réviser par jour : {count}} other{Pages à réviser par jour : {count}}}",
+  "@hifzReviewPages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hifzRhythmTitle": "Mon rythme",
+  "hifzSabaq": "Nouveau (sabaq)",
+  "hifzSabqi": "Révision récente (sabqi)",
+  "hifzSeeResult": "Voir le résultat",
+  "hifzSettings": "Rythme et rappel",
+  "hifzSetupIntro": "Indique ce que tu sais déjà et ton rythme : l'app te prépare chaque jour une nouvelle portion et tes révisions.",
+  "hifzSetupStart": "Commencer",
+  "hifzSetupTitle": "Configurer mon hifz",
+  "hifzTapToReveal": "Touche un mot caché pour le voir",
+  "hifzThisMonth": "Appris ce mois-ci",
+  "hifzToVerse": "Au verset :",
+  "hifzToday": "Hifz du jour",
+  "hifzTodayPlan": "Plan du jour",
+  "hifzTomorrow": "Plan de demain",
+  "hifzWrong": "À revoir : la bonne réponse est en vert",
+  "homeHifzLine": "Nouveau : {fresh} · À réviser : {review}",
+  "@homeHifzLine": {
+    "placeholders": {
+      "fresh": {
+        "type": "int"
+      },
+      "review": {
+        "type": "int"
+      }
+    }
   }
 }

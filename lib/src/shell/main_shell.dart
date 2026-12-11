@@ -3,6 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../app/settings.dart';
 import '../app/theme.dart';
+import '../hifz/hifz_notifications.dart';
+import '../hifz/hifz_store.dart';
+import '../hifz/hifz_tab.dart';
 import '../more/more_screen.dart';
 import '../prayer/prayer_labels.dart';
 import '../prayer/prayer_notifications.dart';
@@ -33,6 +36,7 @@ class _MainShellState extends State<MainShell> {
     prayerSettings.addListener(_reschedule);
     siyamStore.addListener(_rescheduleFasting);
     appSettings.addListener(_rescheduleFasting);
+    hifzStore.addListener(_rescheduleHifz);
     WidgetsBinding.instance.addPostFrameCallback((_) => _reschedule());
   }
 
@@ -41,6 +45,7 @@ class _MainShellState extends State<MainShell> {
     prayerSettings.removeListener(_reschedule);
     siyamStore.removeListener(_rescheduleFasting);
     appSettings.removeListener(_rescheduleFasting);
+    hifzStore.removeListener(_rescheduleHifz);
     super.dispose();
   }
 
@@ -59,6 +64,30 @@ class _MainShellState extends State<MainShell> {
       // Pas de notification plutôt qu'un plantage.
     }
     await _rescheduleFasting();
+    _hifzReminder = null;
+    await _rescheduleHifz();
+  }
+
+  /// Réglage du rappel de hifz déjà programmé (pour ne reprogrammer que
+  /// lorsqu'il change).
+  (bool, int)? _hifzReminder;
+
+  Future<void> _rescheduleHifz() async {
+    if (!mounted || !PrayerNotifications.supported) return;
+    final current = (hifzStore.reminder, hifzStore.reminderMinutes);
+    if (current == _hifzReminder) return;
+    _hifzReminder = current;
+    final l10n = AppLocalizations.of(context);
+    try {
+      await HifzNotifications.reschedule(
+        hifzStore,
+        prayerSettings,
+        title: l10n.hifzReminderTitle,
+        body: l10n.hifzReminderBody,
+      );
+    } catch (_) {
+      // Pas de rappel plutôt qu'un plantage.
+    }
   }
 
   /// Reprogramme les rappels de jeûne (veille au soir, avant le Fajr).
@@ -104,7 +133,7 @@ class _MainShellState extends State<MainShell> {
           children: [
             const HomeTab(),
             const WirdTab(),
-            SectionTab.hifz(),
+            const HifzTab(),
             SectionTab.adhkar(),
             const SiyamTab(),
           ],

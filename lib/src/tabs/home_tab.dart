@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../challenges/challenges_screen.dart';
 import '../quran/text_tools.dart';
+import '../hifz/hifz_store.dart';
+import '../hifz/hifz_tab.dart';
 import '../siyam/siyam_store.dart';
 import '../siyam/siyam_tab.dart';
 import '../app/hijri_date.dart';
@@ -67,6 +69,7 @@ class _HomeTabState extends State<HomeTab> {
         appSettings,
         wirdStore,
         siyamStore,
+        hifzStore,
       ]),
       builder: (context, _) {
         final city = prayerSettings.city;
@@ -141,11 +144,11 @@ class _HomeTabState extends State<HomeTab> {
             const _WirdHero(),
             const SizedBox(height: 8),
             _StreakCard(now: now),
+            const SizedBox(height: 8),
+            const _HifzHomeCard(),
             const SizedBox(height: 16),
             HomeChallenges(now: now),
             const SizedBox(height: 16),
-            _SectionTitle(l10n.quickAccess),
-            const SizedBox(height: 8),
             _Shortcuts(now: now),
             const SizedBox(height: 16),
             _SectionTitle(l10n.myStats),
@@ -414,6 +417,64 @@ class _WirdPosition extends StatelessWidget {
               style: const TextStyle(color: Colors.white),
             ),
           ],
+        );
+      },
+    );
+  }
+}
+
+/// Hifz du jour : ce qu'il reste à apprendre et à réviser.
+class _HifzHomeCard extends StatelessWidget {
+  const _HifzHomeCard();
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([hifzStore, appSettings]),
+    builder: (context, _) => _build(context),
+  );
+
+  Widget _build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final riwaya = appSettings.riwaya;
+    return FutureBuilder(
+      future: quranRepository.load(riwaya),
+      builder: (context, snapshot) {
+        final text = snapshot.data;
+        final String sub;
+        if (!hifzStore.isSetUp(riwaya)) {
+          sub = l10n.hifzNotSetUpHome;
+        } else if (text == null) {
+          sub = '';
+        } else {
+          final plan = hifzStore.plan(riwaya, text);
+          sub = plan.isEmpty
+              ? l10n.hifzPlanDone
+              : l10n.homeHifzLine(plan.sabaq.length, plan.reviewCount);
+        }
+        return Card(
+          margin: EdgeInsets.zero,
+          child: ListTile(
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 6,
+            ),
+            leading: const TintedIcon(
+              Icons.psychology_outlined,
+              SectionColors.hifz,
+            ),
+            title: Text(
+              l10n.hifzToday,
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
+            subtitle: Text(sub),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) =>
+                    Scaffold(appBar: AppBar(), body: const HifzTab()),
+              ),
+            ),
+          ),
         );
       },
     );
@@ -690,18 +751,23 @@ class StatTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text(
-                  value,
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    value,
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
                 Text(
                   label,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
+                    height: 1.15,
                   ),
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
               ],
