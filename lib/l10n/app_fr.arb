@@ -151,5 +151,138 @@
         "type": "String"
       }
     }
-  }
+  },
+  "readerChooseMode": "Comment veux-tu lire ?",
+  "readerModeWird": "Continuer mon wird",
+  "readerModeFree": "Lecture libre",
+  "verseRef": "Sourate {sura}, verset {verse}",
+  "@verseRef": {
+    "placeholders": {
+      "sura": {
+        "type": "int"
+      },
+      "verse": {
+        "type": "int"
+      }
+    }
+  },
+  "verseNumber": "Verset {verse}",
+  "@verseNumber": {
+    "placeholders": {
+      "verse": {
+        "type": "int"
+      }
+    }
+  },
+  "bookmarkAdd": "Ajouter un marque-page",
+  "bookmarkRemove": "Retirer le marque-page",
+  "readUpToHere": "J'ai lu jusqu'à ce verset",
+  "wirdSaved": "Lecture enregistrée",
+  "textSize": "Taille du texte",
+  "nightMode": "Mode nuit",
+  "themeSystem": "Auto",
+  "themeLight": "Jour",
+  "themeDark": "Nuit",
+  "juzLabel": "Juz' {juz}",
+  "@juzLabel": {
+    "placeholders": {
+      "juz": {
+        "type": "int"
+      }
+    }
+  },
+  "hizbLabel": "Hizb {hizb}",
+  "@hizbLabel": {
+    "placeholders": {
+      "hizb": {
+        "type": "int"
+      }
+    }
+  },
+  "goTo": "Aller à",
+  "goToSura": "Sourate",
+  "goToJuz": "Juz'",
+  "goToHizb": "Hizb",
+  "goToPage": "Page",
+  "goToVerse": "Verset",
+  "pageRange": "Numéro de page (1 à {max})",
+  "@pageRange": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "warshDivisionsPending": "Juz' et hizb en Warsh : bientôt, après validation par un relecteur.",
+  "search": "Rechercher",
+  "searchHint": "Mot à chercher",
+  "searchHelp": "Tape au moins deux lettres arabes, avec ou sans voyelles.",
+  "searchNone": "Aucun verset trouvé",
+  "searchResults": "{count} versets trouvés",
+  "@searchResults": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bookmarks": "Marque-pages",
+  "bookmarksEmpty": "Aucun marque-page. Touche un verset pendant la lecture pour en ajouter un.",
+  "display": "Affichage",
+  "wirdToday": "Aujourd'hui : {done} / {goal} {unit}",
+  "@wirdToday": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "unitPages": "pages",
+  "unitHizb": "hizb",
+  "unitJuz": "juz'",
+  "unitVerses": "versets",
+  "wirdStreak": "Série : {count} jours",
+  "@wirdStreak": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "wirdChangeGoal": "Modifier l'objectif",
+  "wirdGoalTitle": "Objectif quotidien",
+  "wirdContinue": "Continuer mon wird",
+  "wirdManual": "Saisie manuelle",
+  "manualFrom": "J'ai lu de :",
+  "manualTo": "jusqu'à :",
+  "wirdKhatma": "Khatma en cours : {percent} % · khatmas terminées : {count}",
+  "@wirdKhatma": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hasanatLine": "Hasanat estimées : {today} aujourd'hui, {total} au total",
+  "@hasanatLine": {
+    "placeholders": {
+      "today": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "hasanatNote": "10 par lettre lue. Pour la motivation seulement : la récompense appartient à Allah.",
+  "reviewSuras": "Vérification des sourates (testeurs)"
 }

@@ -30,10 +30,24 @@ changé : le lecteur vérifie que recoller les versets redonne exactement
 chaque paragraphe du document, sinon il s'arrête avec une erreur. Les sauts
 de page du document donnent la page du mushaf (1 à 604).
 
-## Fichiers de contrôle (tests uniquement, pas dans l'app)
+## Fichiers Tanzil
 
-- Texte Uthmani de Tanzil : `test/fixtures/tanzil/quran-uthmani.txt`
-- Métadonnées Tanzil (versets par sourate) : `test/fixtures/tanzil/quran-data.xml`
+- Texte Uthmani de Tanzil (tests uniquement) : `test/fixtures/tanzil/quran-uthmani.txt`
+- Métadonnées Tanzil : `assets/quran/tanzil/quran-data.xml`. Les tests s'en
+  servent pour le nombre de versets par sourate. L'app s'en sert pour les
+  quarts de hizb qui commencent une sourate.
+
+## Juz' et hizb
+
+- Hafs : les 240 quarts de hizb sont les 199 versets du texte officiel qui
+  portent le signe ۞, plus les 41 quarts que Tanzil fait commencer au début
+  d'une sourate. Un juz' = 8 quarts. Seul écart avec Tanzil : le quart qui
+  commence en 15:49 dans le texte officiel (Tanzil indique 15:50). Le texte
+  officiel l'emporte.
+- Warsh : le texte officiel marque 435 huitièmes de hizb sur 480. Les 44
+  autres tombent au début d'une sourate, sans signe. Ils doivent être
+  vérifiés dans un mushaf Warsh imprimé avant d'être ajoutés. En attendant,
+  l'app ne propose pas la navigation par juz' et hizb en Warsh.
 
 Tanzil Project, https://tanzil.net, licence Creative Commons Attribution 3.0.
 
@@ -42,6 +56,10 @@ Tanzil Project, https://tanzil.net, licence Creative Commons Attribution 3.0.
 | Test | Ce qui est vérifié |
 | --- | --- |
 | `test/quran/integrity_test.dart` | Empreinte des archives = celle publiée par le Complexe ; fichiers de l'app identiques à ceux des archives ; manifeste à jour |
+| `test/quran/divisions_test.dart` | Quarts de hizb Hafs = signes ۞ officiels + débuts de sourate ; accord avec Tanzil sauf 15:49 ; juz' identiques à Tanzil |
+| `test/quran/pages_test.dart` | Chaque page 1 à 604 a au moins un début de verset ; les pages redonnent tous les versets dans l'ordre |
+| `test/text_tools_test.dart` | Recherche : chaque verset est retrouvé par ses propres mots, voyelles ignorées |
+| `test/wird_store_test.dart` | Wird : pages, juz', hizb, série de jours, khatma, sauvegarde ; marque-pages |
 | `test/quran/verse_count_test.dart` | 114 sourates ; 6236 versets en Hafs, 6214 en Warsh ; versets par sourate (Hafs : Tanzil ; Warsh : référence à valider) ; numérotation continue ; pages 1 à 604 |
 | `test/quran/tanzil_comparison_test.dart` | Hafs comparé à Tanzil, lettres de base, mot par mot ; les écarts doivent correspondre à la liste revue |
 | `test/quran/quran_repository_test.dart` | L'app charge bien les fichiers officiels depuis ses assets |

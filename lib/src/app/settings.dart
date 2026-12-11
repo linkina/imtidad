@@ -1,3 +1,4 @@
+import 'package:material_ui/material_ui.dart' show ThemeMode;
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -15,6 +16,8 @@ class AppSettings extends ChangeNotifier {
   static const _localeKey = 'settings.locale';
   static const _riwayaKey = 'settings.riwaya';
   static const _hijriKey = 'settings.hijriAdjust';
+  static const _themeKey = 'settings.themeMode';
+  static const _quranScaleKey = 'settings.quranScale';
 
   /// Code de langue choisi (ar, fr, en), ou null pour suivre le téléphone.
   String? get localeCode => _prefs.getString(_localeKey);
@@ -44,6 +47,31 @@ class AppSettings extends ChangeNotifier {
     await _prefs.setInt(_hijriKey, days.clamp(-2, 2));
     notifyListeners();
   }
+
+  /// Mode clair, sombre (mode nuit) ou celui du téléphone.
+  ThemeMode get themeMode => ThemeMode.values.firstWhere(
+    (m) => m.name == _prefs.getString(_themeKey),
+    orElse: () => ThemeMode.system,
+  );
+
+  Future<void> setThemeMode(ThemeMode mode) async {
+    await _prefs.setString(_themeKey, mode.name);
+    notifyListeners();
+  }
+
+  /// Taille du texte du Coran (1 = normale, de 0,8 à 2).
+  double get quranScale => _prefs.getDouble(_quranScaleKey) ?? 1;
+
+  Future<void> setQuranScale(double scale) async {
+    await _prefs.setDouble(_quranScaleKey, scale.clamp(0.8, 2.0));
+    notifyListeners();
+  }
+
+  /// Dernière page ouverte en lecture libre, par riwaya.
+  int lastFreePage(Riwaya r) => _prefs.getInt('reader.lastPage.${r.name}') ?? 1;
+
+  Future<void> setLastFreePage(Riwaya r, int page) =>
+      _prefs.setInt('reader.lastPage.${r.name}', page);
 }
 
 /// Instance partagée, ouverte au démarrage.

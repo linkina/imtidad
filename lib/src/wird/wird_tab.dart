@@ -1,0 +1,312 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../l10n/gen/app_localizations.dart';
+import '../app/settings.dart';
+import '../quran/quran_repository.dart';
+import '../reader/go_to_sheet.dart';
+import '../reader/mushaf_reader_screen.dart';
+import 'wird_store.dart';
+
+/// Onglet Wird : objectif du jour, reprise, lecture libre, saisie manuelle,
+/// hasanat (motivation seulement), puis les défis du wird.
+class WirdTab extends StatelessWidget {
+  const WirdTab({super.key});
+
+  void _open(BuildContext context, ReaderMode mode) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            MushafReaderScreen(riwaya: appSettings.riwaya, mode: mode),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return ListenableBuilder(
+      listenable: Listenable.merge([wirdStore, appSettings]),
+      builder: (context, _) {
+        final riwaya = appSettings.riwaya;
+        final pos = wirdStore.position(riwaya);
+        final khatma = pos / riwaya.expectedVerses;
+        return ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            Text(
+              l10n.tabWird,
+              style: theme.textTheme.headlineSmall?.copyWith(
+                color: theme.colorScheme.primary,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  children: [
+                    _Ring(value: wirdStore.todayRatio),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l10n.wirdToday(
+                              formatAmount(wirdStore.todayAmount),
+                              formatAmount(wirdStore.amount),
+                              unitLabel(l10n, wirdStore.unit),
+                            ),
+                            style: theme.textTheme.titleMedium,
+                          ),
+                          const SizedBox(height: 4),
+                          Text(l10n.wirdStreak(wirdStore.streak)),
+                          const SizedBox(height: 4),
+                          TextButton.icon(
+                            style: TextButton.styleFrom(
+                              padding: EdgeInsets.zero,
+                            ),
+                            icon: const Icon(Icons.tune, size: 18),
+                            label: Text(l10n.wirdChangeGoal),
+                            onPressed: () => _editGoal(context),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            FilledButton.icon(
+              icon: const Icon(Icons.play_arrow),
+              label: Text(l10n.wirdContinue),
+              onPressed: () => _open(context, ReaderMode.wird),
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    icon: const Icon(Icons.auto_stories),
+                    label: Text(l10n.readerModeFree),
+                    onPressed: () => _open(context, ReaderMode.free),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    icon: const Icon(Icons.edit_note),
+                    label: Text(l10n.wirdManual),
+                    onPressed: () => showManualEntry(context, riwaya),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.wirdKhatma(
+                        (khatma * 100).toStringAsFixed(1),
+                        wirdStore.khatmas(riwaya),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    LinearProgressIndicator(value: khatma),
+                  ],
+                ),
+              ),
+            ),
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.star_outline),
+                title: Text(
+                  l10n.hasanatLine(
+                    wirdStore.today.hasanat,
+                    wirdStore.totalHasanat,
+                  ),
+                ),
+                subtitle: Text(l10n.hasanatNote),
+              ),
+            ),
+            const SizedBox(height: 24),
+            Text(l10n.challengesWird, style: theme.textTheme.titleMedium),
+            const SizedBox(height: 8),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(l10n.challengesSoon),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Future<void> _editGoal(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    var unit = wirdStore.unit;
+    var amount = wirdStore.amount;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setState) {
+          final options = goalOptions[unit]!;
+          if (!options.contains(amount)) amount = options[1];
+          return AlertDialog(
+            title: Text(l10n.wirdGoalTitle),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                RadioGroup<WirdUnit>(
+                  groupValue: unit,
+                  onChanged: (v) => setState(() => unit = v!),
+                  child: Column(
+                    children: [
+                      for (final u in WirdUnit.values)
+                        RadioListTile<WirdUnit>(
+                          value: u,
+                          title: Text(unitLabel(l10n, u)),
+                        ),
+                    ],
+                  ),
+                ),
+                DropdownButton<double>(
+                  value: amount,
+                  items: [
+                    for (final a in options)
+                      DropdownMenuItem(
+                        value: a,
+                        child: Text(
+                          '${formatAmount(a)} ${unitLabel(l10n, unit)}',
+                        ),
+                      ),
+                  ],
+                  onChanged: (v) => setState(() => amount = v!),
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: Text(l10n.cancel),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: Text(l10n.ok),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+    if (ok == true) await wirdStore.setGoal(unit, amount);
+  }
+}
+
+/// Quantités proposées pour l'objectif quotidien.
+const goalOptions = <WirdUnit, List<double>>{
+  WirdUnit.pages: [1, 2, 3, 4, 5, 10, 20],
+  WirdUnit.hizb: [0.25, 0.5, 1, 2, 4],
+  WirdUnit.juz: [0.5, 1, 2, 3, 5],
+  WirdUnit.verses: [5, 10, 20, 50, 100],
+};
+
+class _Ring extends StatelessWidget {
+  const _Ring({required this.value});
+
+  final double value;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return SizedBox(
+      width: 88,
+      height: 88,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          CircularProgressIndicator(
+            value: value,
+            strokeWidth: 9,
+            backgroundColor: theme.colorScheme.surfaceContainerHighest,
+            color: value >= 1 ? theme.colorScheme.secondary : null,
+          ),
+          Center(
+            child: Text(
+              '${(value * 100).round()} %',
+              style: theme.textTheme.titleMedium,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Saisie manuelle « j'ai lu de… à… » (par exemple sur un mushaf papier).
+Future<void> showManualEntry(BuildContext context, Riwaya riwaya) async {
+  final l10n = AppLocalizations.of(context);
+  final text = await quranRepository.load(riwaya);
+  if (!context.mounted) return;
+  final start = text.allVerses[wirdStore.position(riwaya)];
+  var from = (start.sura, start.number);
+  var to = from;
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (context) => StatefulBuilder(
+      builder: (context, setState) => AlertDialog(
+        title: Text(l10n.wirdManual),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.manualFrom),
+            VersePicker(
+              riwaya: riwaya,
+              text: text,
+              sura: from.$1,
+              verse: from.$2,
+              onChanged: (s, v) => setState(() => from = (s, v)),
+            ),
+            const SizedBox(height: 12),
+            Text(l10n.manualTo),
+            VersePicker(
+              riwaya: riwaya,
+              text: text,
+              sura: to.$1,
+              verse: to.$2,
+              onChanged: (s, v) => setState(() => to = (s, v)),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.ok),
+          ),
+        ],
+      ),
+    ),
+  );
+  if (ok != true) return;
+  var a = text.indexOf(from.$1, from.$2);
+  var b = text.indexOf(to.$1, to.$2);
+  if (a > b) (a, b) = (b, a);
+  await wirdStore.recordRead(riwaya, text, [for (var i = a; i <= b; i++) i]);
+  if (context.mounted) {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(l10n.wirdSaved)));
+  }
+}

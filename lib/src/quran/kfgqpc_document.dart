@@ -14,6 +14,46 @@ class QuranText {
   final List<Sura> suras;
 
   int get verseCount => suras.fold(0, (n, s) => n + s.verses.length);
+
+  /// Tous les versets dans l'ordre du mushaf (index global à partir de 0).
+  late final List<Verse> allVerses = [for (final s in suras) ...s.verses];
+
+  late final List<int> _suraFirstIndex = () {
+    final result = <int>[];
+    var i = 0;
+    for (final s in suras) {
+      result.add(i);
+      i += s.verses.length;
+    }
+    return result;
+  }();
+
+  /// Index global du verset [verse] de la sourate [sura].
+  int indexOf(int sura, int verse) => _suraFirstIndex[sura - 1] + verse - 1;
+
+  /// Nombre de pages du mushaf.
+  int get pageCount => allVerses.last.page;
+
+  /// Index global du premier verset qui commence sur chaque page.
+  late final List<int> _pageFirstIndex = () {
+    final result = List<int>.filled(pageCount + 2, -1);
+    for (var i = allVerses.length - 1; i >= 0; i--) {
+      result[allVerses[i].page] = i;
+    }
+    result[pageCount + 1] = allVerses.length;
+    // Une page sans début de verset reprend l'index de la suivante.
+    for (var p = pageCount; p >= 1; p--) {
+      if (result[p] < 0) result[p] = result[p + 1];
+    }
+    return result;
+  }();
+
+  /// Versets qui commencent sur la page [page] (1 à [pageCount]).
+  List<Verse> versesOnPage(int page) =>
+      allVerses.sublist(_pageFirstIndex[page], _pageFirstIndex[page + 1]);
+
+  /// Index global du premier verset de la page [page].
+  int firstIndexOnPage(int page) => _pageFirstIndex[page];
 }
 
 class Sura {

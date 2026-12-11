@@ -30,6 +30,8 @@ class ImtidadApp extends StatelessWidget {
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       debugShowCheckedModeBanner: false,
       theme: buildLightTheme(),
+      darkTheme: buildDarkTheme(),
+      themeMode: appSettings.themeMode,
       locale: locale ?? (chosen == null ? null : Locale(chosen)),
       supportedLocales: supportedAppLocales,
       localizationsDelegates: const [

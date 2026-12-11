@@ -39,7 +39,7 @@
       "publisher": "Tanzil Project (tanzil.net) — métadonnées (nombre de versets par sourate)",
       "page": "https://tanzil.net/docs/Quran_Metadata",
       "url": "https://tanzil.net/res/text/metadata/quran-data.xml",
-      "dest": "test/fixtures/tanzil/quran-data.xml"
+      "dest": "assets/quran/tanzil/quran-data.xml"
     }
   ]
 }

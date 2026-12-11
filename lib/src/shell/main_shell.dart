@@ -5,6 +5,7 @@ import '../app/settings.dart';
 import '../more/more_screen.dart';
 import '../tabs/home_tab.dart';
 import '../tabs/section_tab.dart';
+import '../wird/wird_tab.dart';
 import 'top_bar.dart';
 
 /// Navigation principale : Accueil · Wird · Hifz · Adhkar · Siyam,
@@ -42,7 +43,7 @@ class _MainShellState extends State<MainShell> {
           index: _index,
           children: [
             const HomeTab(),
-            SectionTab.wird(),
+            const WirdTab(),
             SectionTab.hifz(),
             SectionTab.adhkar(),
             SectionTab.siyam(),

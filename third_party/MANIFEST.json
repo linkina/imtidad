@@ -77,7 +77,7 @@
       "sha256_published_by_source": false,
       "size": 77234,
       "files": [],
-      "dest": "test/fixtures/tanzil/quran-data.xml"
+      "dest": "assets/quran/tanzil/quran-data.xml"
     }
   ]
 }

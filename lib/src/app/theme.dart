@@ -26,3 +26,19 @@ ThemeData buildLightTheme() {
     cardTheme: const CardThemeData(color: Colors.white),
   );
 }
+
+ThemeData buildDarkTheme() {
+  final scheme = ColorScheme.fromSeed(
+    seedColor: ImtidadColors.emerald,
+    brightness: Brightness.dark,
+    secondary: ImtidadColors.lightGold,
+  );
+  return ThemeData(
+    colorScheme: scheme,
+    appBarTheme: const AppBarTheme(
+      backgroundColor: Color(0xFF06392E),
+      foregroundColor: ImtidadColors.lightGold,
+      centerTitle: true,
+    ),
+  );
+}
