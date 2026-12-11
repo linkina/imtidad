@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:imtidad/src/adhkar/adhkar_store.dart';
 import 'package:imtidad/src/hifz/hifz_store.dart';
 import 'package:imtidad/src/siyam/siyam_store.dart';
 import 'package:imtidad/src/app/imtidad_app.dart';
@@ -29,6 +30,7 @@ void main() {
     wirdStore = await WirdStore.open(db);
     siyamStore = await SiyamStore.open(db);
     hifzStore = await HifzStore.open(db);
+    adhkarStore = await AdhkarStore.open(db);
   });
 
   testWidgets('arabe : interface de droite à gauche', (tester) async {

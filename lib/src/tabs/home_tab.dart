@@ -6,6 +6,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../challenges/challenges_screen.dart';
 import '../quran/text_tools.dart';
+import '../adhkar/adhkar_data.dart';
+import '../adhkar/adhkar_session_screen.dart';
+import '../adhkar/adhkar_store.dart';
+import '../adhkar/adhkar_tab.dart';
 import '../hifz/hifz_store.dart';
 import '../hifz/hifz_tab.dart';
 import '../siyam/siyam_store.dart';
@@ -70,6 +74,7 @@ class _HomeTabState extends State<HomeTab> {
         wirdStore,
         siyamStore,
         hifzStore,
+        adhkarStore,
       ]),
       builder: (context, _) {
         final city = prayerSettings.city;
@@ -146,6 +151,8 @@ class _HomeTabState extends State<HomeTab> {
             _StreakCard(now: now),
             const SizedBox(height: 8),
             const _HifzHomeCard(),
+            const SizedBox(height: 8),
+            _AdhkarHomeCard(now: now),
             const SizedBox(height: 16),
             HomeChallenges(now: now),
             const SizedBox(height: 16),
@@ -474,6 +481,58 @@ class _HifzHomeCard extends StatelessWidget {
                     Scaffold(appBar: AppBar(), body: const HifzTab()),
               ),
             ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Adhkar du matin ou du soir, selon l'heure.
+class _AdhkarHomeCard extends StatelessWidget {
+  const _AdhkarHomeCard({required this.now});
+
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final m = currentMoment(now);
+    return FutureBuilder(
+      future: AdhkarData.load(),
+      builder: (context, snapshot) {
+        final items = snapshot.data?.forMoment(m) ?? const <Dhikr>[];
+        final done = adhkarStore.done(adhkarStore.today, m);
+        final n = adhkarStore.doneCount(m, items);
+        return Card(
+          margin: EdgeInsets.zero,
+          child: ListTile(
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 6,
+            ),
+            leading: TintedIcon(
+              m == AdhkarMoment.morning
+                  ? Icons.wb_sunny_outlined
+                  : Icons.nights_stay_outlined,
+              SectionColors.adhkar,
+            ),
+            title: Text(
+              momentTitle(l10n, m),
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
+            subtitle: Text(
+              done
+                  ? l10n.adhkarCompleted
+                  : n == 0
+                  ? l10n.adhkarCount(items.length)
+                  : l10n.adhkarDoneOf(n, items.length),
+            ),
+            trailing: Icon(
+              done ? Icons.check_circle : Icons.chevron_right,
+              color: done ? SectionColors.adhkar : null,
+            ),
+            onTap: () => openAdhkarSession(context, m),
           ),
         );
       },
@@ -845,10 +904,10 @@ class _Shortcuts extends StatelessWidget {
         SectionColors.siyam,
       ),
       (
-        Icons.radio_button_checked,
-        l10n.tabAdhkar,
-        l10n.onbSoon,
-        null,
+        Icons.touch_app_outlined,
+        l10n.tasbihTitle,
+        l10n.tasbihSub,
+        () => push(const TasbihScreen()),
         SectionColors.adhkar,
       ),
     ];

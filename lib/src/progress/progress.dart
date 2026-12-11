@@ -2,6 +2,8 @@ import '../challenges/challenges.dart';
 import '../hifz/hifz_store.dart';
 import '../quran/kfgqpc_document.dart';
 import '../quran/quran_repository.dart';
+import '../adhkar/adhkar_data.dart';
+import '../adhkar/adhkar_store.dart';
 import '../siyam/siyam_store.dart';
 import '../wird/wird_store.dart';
 
@@ -129,6 +131,24 @@ HifzReport hifzReport(
   }
   final months = (to.difference(from).inDays + 1) / 30.44;
   r.monthlyPace = r.learned / (months < 1 ? 1 : months);
+  return r;
+}
+
+class AdhkarReport {
+  int morning = 0;
+  int evening = 0;
+  int both = 0;
+}
+
+/// Séances d'adhkar faites pendant la période.
+AdhkarReport adhkarReport(AdhkarStore store, DateTime from, DateTime to) {
+  final r = AdhkarReport();
+  for (final e in store.history.entries) {
+    if (!_inRange(e.key, from, to)) continue;
+    if (e.value.contains(AdhkarMoment.morning)) r.morning++;
+    if (e.value.contains(AdhkarMoment.evening)) r.evening++;
+    if (e.value.length == AdhkarMoment.values.length) r.both++;
+  }
   return r;
 }
 

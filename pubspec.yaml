@@ -51,6 +51,8 @@ flutter:
     - assets/images/
     # Villes GeoNames (CC BY 4.0) pour les heures de prière.
     - assets/geo/
+    # Adhkar du matin et du soir (Morning-And-Evening-Adhkar-DB, licence MIT).
+    - assets/adhkar/
 
   fonts:
     - family: KFGQPC Hafs
@@ -59,3 +61,7 @@ flutter:
     - family: KFGQPC Warsh
       fonts:
         - asset: assets/fonts/kfgqpc-warsh-3.0.ttf
+    # Amiri (licence SIL OFL 1.1) pour les adhkar qui ne sont pas des versets.
+    - family: Amiri
+      fonts:
+        - asset: assets/fonts/amiri-regular.ttf

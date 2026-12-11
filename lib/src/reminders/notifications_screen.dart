@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
+import '../adhkar/adhkar_store.dart';
 import '../app/settings.dart';
 import '../app/theme.dart';
 import '../hifz/hifz_store.dart';
@@ -38,6 +39,7 @@ class NotificationsScreen extends StatelessWidget {
           wirdStore,
           hifzStore,
           siyamStore,
+          adhkarStore,
         ]),
         builder: (context, _) => ListView(
           padding: const EdgeInsets.only(bottom: 24),
@@ -123,6 +125,19 @@ class NotificationsScreen extends StatelessWidget {
               minutes: appSettings.mulkMinutes,
               onChanged: (v) => appSettings.setReminderPrefs(mulk: v),
               onTime: (m) => appSettings.setReminderPrefs(mulkMinutes: m),
+            ),
+            section(l10n.tabAdhkar, SectionColors.adhkar),
+            SwitchListTile(
+              value: adhkarStore.remindMorning,
+              title: Text(l10n.adhkarMorning),
+              subtitle: Text(l10n.adhkarRemindMorningSub),
+              onChanged: (v) => adhkarStore.setReminders(morning: v),
+            ),
+            SwitchListTile(
+              value: adhkarStore.remindEvening,
+              title: Text(l10n.adhkarEvening),
+              subtitle: Text(l10n.adhkarRemindEveningSub),
+              onChanged: (v) => adhkarStore.setReminders(evening: v),
             ),
             section(l10n.tabHifz, SectionColors.hifz),
             _TimedSwitch(

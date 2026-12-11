@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:imtidad/src/adhkar/adhkar_store.dart';
 import 'package:imtidad/src/app/settings.dart';
 import 'package:imtidad/src/hifz/hifz_store.dart';
 import 'package:imtidad/src/prayer/city.dart';
@@ -31,6 +32,9 @@ final texts = ReminderTexts(
   kahfBody: '',
   mulkTitle: 'mulk',
   mulkBody: '',
+  adhkarMorningTitle: 'adhkar-matin',
+  adhkarEveningTitle: 'adhkar-soir',
+  adhkarBody: '',
 );
 
 void main() {
@@ -46,9 +50,11 @@ void main() {
     final wird = await WirdStore.open(db, clock: () => now);
     final hifz = await HifzStore.open(db, clock: () => now);
     final siyam = await SiyamStore.open(db, clock: () => now);
+    final adhkar = await AdhkarStore.open(db, clock: () => now);
     await wird.setReminders(remind: true, remindStreak: true);
     await hifz.setReminder(on: true);
     await app.setReminderPrefs(kahf: true, mulk: true);
+    await adhkar.setReminders(morning: true, evening: true);
 
     List<PlannedReminder> plan() => planReminders(
       app: app,
@@ -56,19 +62,24 @@ void main() {
       wird: wird,
       hifz: hifz,
       siyam: siyam,
+      adhkar: adhkar,
       texts: texts,
       now: now,
     );
 
     final all = plan();
     final today = all.where((r) => r.time.day == 11).map((r) => r.title);
-    // 8 h est passé : pas de rappel du wird ce matin ; Al-Kahf à 10 h.
-    expect(today, ['kahf', 'hifz', 'série', 'mulk']);
+    // 8 h et le Fajr sont passés : ni wird ni adhkar du matin ce matin ;
+    // Al-Kahf à 10 h, adhkar du soir après l'Asr.
+    expect(today, ['kahf', 'adhkar-soir', 'hifz', 'série', 'mulk']);
+    final evening = all.firstWhere((r) => r.title == 'adhkar-soir');
+    expect(evening.time.hour, 15);
+    expect(all.where((r) => r.title == 'adhkar-matin'), hasLength(14));
     expect(all.where((r) => r.title == 'kahf'), hasLength(3));
 
     await app.setReminderPrefs(calm: true, calmMax: 2);
     final calm = plan().where((r) => r.time.day == 11).map((r) => r.title);
-    // Les plus importants d'abord : hifz, puis la série.
-    expect(calm, ['hifz', 'série']);
+    // Les plus importants d'abord : les adhkar, puis le hifz.
+    expect(calm, ['adhkar-soir', 'hifz']);
   });
 }

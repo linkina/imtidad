@@ -1,3 +1,4 @@
+import '../adhkar/adhkar_store.dart';
 import '../hifz/hifz_store.dart';
 import '../quran/kfgqpc_document.dart';
 import '../quran/quran_repository.dart';
@@ -15,6 +16,7 @@ enum ChallengeId {
   ramadanKhatma(ChallengeTab.wird),
   hifzWeek(ChallengeTab.hifz, hifz: true),
   hifzDay(ChallengeTab.hifz, hifz: true),
+  adhkarWeek(ChallengeTab.adhkar, adhkar: true),
   salawat(ChallengeTab.adhkar),
   kursi(ChallengeTab.adhkar),
   dhulHijja(ChallengeTab.adhkar),
@@ -27,6 +29,7 @@ enum ChallengeId {
     this.sura,
     this.fasting = false,
     this.hifz = false,
+    this.adhkar = false,
   });
 
   final ChallengeTab tab;
@@ -40,7 +43,13 @@ enum ChallengeId {
   /// Défi de hifz : suivi dans l'onglet Hifz, toujours en cours.
   final bool hifz;
 
-  bool get active => sura != null || fasting || hifz;
+  /// Défi d'adhkar : suivi dans l'onglet Adhkar, toujours en cours.
+  final bool adhkar;
+
+  /// Suivi dans un onglet, toujours en cours.
+  bool get ongoing => hifz || adhkar;
+
+  bool get active => sura != null || fasting || ongoing;
 }
 
 /// Heure à partir de laquelle commence « le soir » (jeudi soir pour
@@ -164,16 +173,28 @@ ChallengeProgress hifzChallengeProgress(ChallengeId id, HifzStore store) {
   };
 }
 
+/// Jours de suite pour le défi des adhkar.
+const adhkarWeekGoal = 7;
+
+/// Jours de suite avec les adhkar du matin et du soir.
+ChallengeProgress adhkarChallengeProgress(AdhkarStore store) =>
+    ChallengeProgress(
+      store.fullStreak.clamp(0, adhkarWeekGoal),
+      adhkarWeekGoal,
+    );
+
 /// Défis à afficher sur l'Accueil, le plus important d'abord. Les défis de
 /// hifz n'y paraissent qu'une fois le hifz configuré ([withHifz]).
 List<ChallengeId> currentChallenges(
   DateTime now, {
   int hijriAdjust = 0,
   bool withHifz = false,
+  bool withAdhkar = false,
 }) => [
   for (final id in ChallengeId.values)
     if (challengeDays(id, now) != null ||
         (id.fasting && fastingChallengeOpen(id, now, hijriAdjust)) ||
-        (id.hifz && withHifz))
+        (id.hifz && withHifz) ||
+        (id.adhkar && withAdhkar))
       id,
 ];

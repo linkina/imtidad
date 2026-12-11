@@ -1,10 +1,13 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 
+import '../adhkar/adhkar_data.dart';
+import '../adhkar/adhkar_store.dart';
 import '../app/settings.dart';
 import '../hifz/hifz_store.dart';
 import '../prayer/prayer_notifications.dart';
 import '../prayer/prayer_settings.dart';
+import '../prayer/prayer_times.dart';
 import '../siyam/siyam_notifications.dart';
 import '../siyam/siyam_store.dart';
 import '../wird/wird_notifications.dart';
@@ -12,7 +15,7 @@ import '../wird/wird_store.dart';
 
 /// Sortes de rappels, de la plus importante à la moins importante : en mode
 /// calme, ce sont les premières qui restent.
-enum ReminderKind { fasting, hifz, wird, streak, kahf, mulk }
+enum ReminderKind { fasting, adhkar, hifz, wird, streak, kahf, mulk }
 
 /// Un rappel à programmer.
 class PlannedReminder {
@@ -50,6 +53,9 @@ class ReminderTexts {
     required this.kahfBody,
     required this.mulkTitle,
     required this.mulkBody,
+    required this.adhkarMorningTitle,
+    required this.adhkarEveningTitle,
+    required this.adhkarBody,
   });
 
   final String Function(FastReminder r) fastTitle;
@@ -59,6 +65,49 @@ class ReminderTexts {
   final String streakTitle, streakBody;
   final String kahfTitle, kahfBody;
   final String mulkTitle, mulkBody;
+  final String adhkarMorningTitle, adhkarEveningTitle, adhkarBody;
+}
+
+/// Minutes après le Fajr et l'Asr pour le rappel des adhkar.
+const adhkarMinutesAfterPrayer = 20;
+
+/// Rappels des adhkar : après le Fajr (matin) et après l'Asr (soir), ou à
+/// 7 h et 17 h sans ville. Pas de rappel pour une séance déjà faite.
+List<(tz.TZDateTime, AdhkarMoment)> adhkarReminderTimes(
+  AdhkarStore store,
+  PrayerSettings prayers,
+  tz.Location location,
+  DateTime now, {
+  int days = reminderDays,
+}) {
+  if (!store.remindMorning && !store.remindEvening) return const [];
+  final city = prayers.city;
+  final n = tz.TZDateTime.from(now, location);
+  final out = <(tz.TZDateTime, AdhkarMoment)>[];
+  for (var d = 0; d <= days; d++) {
+    final day = DateTime(n.year, n.month, n.day + d);
+    final times = city == null ? null : computeWithSettings(city, day, prayers);
+    for (final m in AdhkarMoment.values) {
+      if (!(m == AdhkarMoment.morning
+          ? store.remindMorning
+          : store.remindEvening)) {
+        continue;
+      }
+      if (store.done(day, m)) continue;
+      final t = times == null
+          ? tz.TZDateTime(
+              location,
+              day.year,
+              day.month,
+              day.day,
+              m == AdhkarMoment.morning ? 7 : 17,
+            )
+          : times[m == AdhkarMoment.morning ? PrayerName.fajr : PrayerName.asr]
+                .add(const Duration(minutes: adhkarMinutesAfterPrayer));
+      if (t.isAfter(n)) out.add((t, m));
+    }
+  }
+  return out;
 }
 
 /// Nombre de jours programmés d'avance : les rappels continuent même si
@@ -97,6 +146,7 @@ List<PlannedReminder> planReminders({
   required WirdStore wird,
   required HifzStore hifz,
   required SiyamStore siyam,
+  required AdhkarStore adhkar,
   required ReminderTexts texts,
   required DateTime now,
 }) {
@@ -115,6 +165,15 @@ List<PlannedReminder> planReminders({
         r.time,
         texts.fastTitle(r),
         texts.fastBody(r),
+      ),
+    for (final (t, m) in adhkarReminderTimes(adhkar, prayers, location, now))
+      PlannedReminder(
+        ReminderKind.adhkar,
+        t,
+        m == AdhkarMoment.morning
+            ? texts.adhkarMorningTitle
+            : texts.adhkarEveningTitle,
+        texts.adhkarBody,
       ),
     if (hifz.reminder)
       for (final t in dailyTimes(location, hifz.reminderMinutes, now))
@@ -176,12 +235,14 @@ abstract final class Reminders {
   static String _channel(ReminderKind k) => switch (k) {
     ReminderKind.fasting => 'fasting',
     ReminderKind.hifz => 'hifz',
+    ReminderKind.adhkar => 'adhkar',
     _ => 'wird',
   };
 
   static String _channelName(ReminderKind k) => switch (k) {
     ReminderKind.fasting => 'Jeûne',
     ReminderKind.hifz => 'Hifz',
+    ReminderKind.adhkar => 'Adhkar',
     _ => 'Wird',
   };
 

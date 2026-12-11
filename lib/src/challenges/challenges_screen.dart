@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../app/settings.dart';
 import '../app/theme.dart';
+import '../adhkar/adhkar_store.dart';
+import '../adhkar/adhkar_tab.dart';
 import '../hifz/hifz_store.dart';
 import '../hifz/hifz_tab.dart';
 import '../quran/kfgqpc_document.dart';
@@ -20,6 +22,7 @@ String challengeName(AppLocalizations l10n, ChallengeId id) => switch (id) {
   ChallengeId.ramadanKhatma => l10n.challengeRamadanKhatma,
   ChallengeId.hifzWeek => l10n.challengeHifzWeek,
   ChallengeId.hifzDay => l10n.challengeHifzDay,
+  ChallengeId.adhkarWeek => l10n.challengeAdhkarWeek,
   ChallengeId.salawat => l10n.challengeSalawat,
   ChallengeId.kursi => l10n.challengeKursi,
   ChallengeId.dhulHijja => l10n.challengeDhulHijja,
@@ -34,6 +37,7 @@ String challengeWhen(AppLocalizations l10n, ChallengeId id) => switch (id) {
   ChallengeId.ramadanKhatma => l10n.challengeRamadanKhatmaWhen,
   ChallengeId.hifzWeek => l10n.challengeHifzWeekWhen,
   ChallengeId.hifzDay => l10n.challengeHifzDayWhen,
+  ChallengeId.adhkarWeek => l10n.challengeAdhkarWeekWhen,
   ChallengeId.salawat => l10n.challengeSalawatWhen,
   ChallengeId.kursi => l10n.challengeKursiWhen,
   ChallengeId.dhulHijja => l10n.challengeDhulHijjaWhen,
@@ -52,12 +56,16 @@ String tabTitle(AppLocalizations l10n, ChallengeTab tab) => switch (tab) {
 /// Ouvre le mushaf au début de la sourate du défi. La lecture est comptée
 /// dans les statistiques sans déplacer la position du wird.
 Future<void> openChallenge(BuildContext context, ChallengeId id) async {
-  if (id.fasting || id.hifz) {
+  if (id.fasting || id.ongoing) {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => Scaffold(
           appBar: AppBar(),
-          body: id.hifz ? const HifzTab() : const SiyamTab(),
+          body: id.hifz
+              ? const HifzTab()
+              : id.adhkar
+              ? const AdhkarTab()
+              : const SiyamTab(),
         ),
       ),
     );
@@ -98,6 +106,7 @@ ChallengeProgress? challengeProgressNow(
   QuranText? text,
 ) {
   if (id.hifz) return hifzChallengeProgress(id, hifzStore);
+  if (id.adhkar) return adhkarChallengeProgress(adhkarStore);
   if (id.fasting) {
     if (!fastingChallengeOpen(id, now, appSettings.hijriAdjust)) return null;
     return fastingChallengeProgress(
@@ -120,6 +129,8 @@ String progressLabel(
     ? l10n.challengeFastDays(p.read, p.total)
     : id == ChallengeId.hifzDay
     ? l10n.challengePages(p.read, p.total)
+    : id.adhkar
+    ? l10n.challengeFastDays(p.read, p.total)
     : l10n.challengeVerses(p.read, p.total);
 
 /// Charge le texte de la riwaya choisie et reconstruit à chaque lecture.
@@ -136,6 +147,7 @@ class _WithText extends StatelessWidget {
         wirdStore,
         siyamStore,
         hifzStore,
+        adhkarStore,
       ]),
       builder: (context, _) => FutureBuilder<QuranText>(
         future: quranRepository.load(appSettings.riwaya),
@@ -159,6 +171,7 @@ class HomeChallenges extends StatelessWidget {
       now,
       hijriAdjust: appSettings.hijriAdjust,
       withHifz: hifzStore.isSetUp(appSettings.riwaya),
+      withAdhkar: adhkarStore.started,
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -246,6 +259,8 @@ class _ChallengeCard extends StatelessWidget {
                             ? Icons.dark_mode_outlined
                             : id.hifz
                             ? Icons.psychology_outlined
+                            : id.adhkar
+                            ? Icons.wb_twilight
                             : Icons.auto_awesome,
                         size: 90,
                         color: Colors.white.withValues(alpha: 0.18),
@@ -391,7 +406,7 @@ class ChallengesScreen extends StatelessWidget {
         challengeDays(id, now) != null ||
         (id.fasting &&
             fastingChallengeOpen(id, now, appSettings.hijriAdjust)) ||
-        id.hifz;
+        id.ongoing;
     final p = challengeProgressNow(id, now, text);
     String status;
     Widget? trailing;

@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
+import '../adhkar/adhkar_store.dart';
+import '../adhkar/adhkar_tab.dart';
 import '../app/hijri_date.dart';
 import '../app/settings.dart';
 import '../app/theme.dart';
@@ -18,7 +20,6 @@ import '../reminders/reminders.dart';
 import '../siyam/siyam_store.dart';
 import '../siyam/siyam_tab.dart';
 import '../tabs/home_tab.dart';
-import '../tabs/section_tab.dart';
 import '../wird/wird_tab.dart';
 import '../widget/home_widget_sync.dart';
 import 'top_bar.dart';
@@ -77,6 +78,7 @@ class _MainShellState extends State<MainShell> {
     appSettings,
     hifzStore,
     wirdStore,
+    adhkarStore,
   ];
 
   Timer? _reminderTimer;
@@ -101,6 +103,7 @@ class _MainShellState extends State<MainShell> {
           wird: wirdStore,
           hifz: hifzStore,
           siyam: siyamStore,
+          adhkar: adhkarStore,
           now: DateTime.now(),
           texts: ReminderTexts(
             fastTitle: (r) => r.eve
@@ -117,6 +120,9 @@ class _MainShellState extends State<MainShell> {
             kahfBody: l10n.kahfReminderBody,
             mulkTitle: l10n.mulkReminderTitle,
             mulkBody: l10n.mulkReminderBody,
+            adhkarMorningTitle: l10n.adhkarMorningReminderTitle,
+            adhkarEveningTitle: l10n.adhkarEveningReminderTitle,
+            adhkarBody: l10n.adhkarReminderBody,
           ),
         ),
       );
@@ -179,7 +185,7 @@ class _MainShellState extends State<MainShell> {
             const HomeTab(),
             const WirdTab(),
             const HifzTab(),
-            SectionTab.adhkar(),
+            const AdhkarTab(),
             const SiyamTab(),
           ],
         ),

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 
+import 'src/adhkar/adhkar_store.dart';
 import 'src/app/imtidad_app.dart';
 import 'src/app/settings.dart';
 import 'src/firebase/review_sync.dart';
@@ -26,6 +27,7 @@ Future<void> main() async {
   wirdStore = await WirdStore.open(db);
   siyamStore = await SiyamStore.open(db);
   hifzStore = await HifzStore.open(db);
+  adhkarStore = await AdhkarStore.open(db);
   // Pas plus de quelques secondes d'attente si le réseau manque.
   await ReviewSync.start(reviewProgress)
       .timeout(const Duration(seconds: 8), onTimeout: () {});

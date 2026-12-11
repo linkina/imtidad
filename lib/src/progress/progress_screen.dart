@@ -11,6 +11,7 @@ import '../hifz/hifz_tab.dart';
 import '../quran/kfgqpc_document.dart';
 import '../quran/quran_repository.dart';
 import '../quran/text_tools.dart';
+import '../adhkar/adhkar_store.dart';
 import '../siyam/siyam_store.dart';
 import '../tabs/home_tab.dart' show StatTile, formatDuration;
 import '../wird/wird_store.dart';
@@ -54,6 +55,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
           wirdStore,
           hifzStore,
           siyamStore,
+          adhkarStore,
           appSettings,
         ]),
         builder: (context, _) => FutureBuilder(
@@ -81,6 +83,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
               today,
             );
             final siyam = siyamReport(siyamStore, from, today);
+            final adhkar = adhkarReport(adhkarStore, from, today);
             final ch = challengesReport(
               wird: wirdStore,
               hifz: hifzStore,
@@ -235,6 +238,34 @@ class _ProgressScreenState extends State<ProgressScreen> {
                 ]),
                 const SizedBox(height: 8),
                 HifzJuzGrid(riwaya: riwaya, text: texts[riwaya]!),
+                _Section(l10n.tabAdhkar, SectionColors.adhkar),
+                grid([
+                  StatTile(
+                    Icons.wb_sunny_outlined,
+                    l10n.adhkarMorning,
+                    l10n.streakDays(adhkar.morning),
+                    color: SectionColors.adhkar,
+                  ),
+                  StatTile(
+                    Icons.nights_stay_outlined,
+                    l10n.adhkarEvening,
+                    l10n.streakDays(adhkar.evening),
+                    color: SectionColors.adhkar,
+                  ),
+                  StatTile(
+                    Icons.wb_twilight,
+                    l10n.progressAdhkarBoth,
+                    l10n.streakDays(adhkar.both),
+                    color: SectionColors.adhkar,
+                  ),
+                  StatTile(
+                    Icons.touch_app_outlined,
+                    l10n.tasbihTotal,
+                    '${adhkarStore.tasbihTotal}',
+                    color: SectionColors.adhkar,
+                  ),
+                ]),
+                const SizedBox(height: 8),
                 _Section(l10n.tabSiyam, SectionColors.siyam),
                 grid([
                   StatTile(

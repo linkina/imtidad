@@ -1033,5 +1033,81 @@
   "kahfReminderBody": "C'est le moment de lire Al-Kahf.",
   "mulkReminder": "Sourate Al-Mulk, avant de dormir",
   "mulkReminderTitle": "Avant de dormir : Al-Mulk",
-  "mulkReminderBody": "Lis la sourate Al-Mulk avant de dormir."
+  "mulkReminderBody": "Lis la sourate Al-Mulk avant de dormir.",
+  "adhkarMorning": "Adhkar du matin",
+  "adhkarEvening": "Adhkar du soir",
+  "adhkarFavorite": "Favori",
+  "adhkarDoneOf": "{done} / {total} faits",
+  "@adhkarDoneOf": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "adhkarPosition": "{n} / {total}",
+  "@adhkarPosition": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "adhkarSessionDone": "Séance terminée",
+  "adhkarTimes": "{count, plural, one{{count} fois} other{{count} fois}}",
+  "@adhkarTimes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adhkarVirtueSource": "Mérite et source",
+  "adhkarQuranOfficial": "Texte des versets : document officiel du Complexe Roi Fahd.",
+  "adhkarDisplay": "Affichage",
+  "adhkarShowTranslit": "Lecture en lettres latines",
+  "adhkarShowTranslation": "Traduction anglaise",
+  "adhkarTextSize": "Taille du texte",
+  "adhkarStreak": "Série d'adhkar",
+  "tasbihTitle": "Tasbih",
+  "tasbihSub": "Compteur libre avec objectif",
+  "tasbihTotal": "Tasbih au total",
+  "tasbihTotalLine": "Total : {count}",
+  "@tasbihTotalLine": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tasbihReset": "Remettre à zéro",
+  "tasbihHint": "Touche le cercle à chaque dhikr. Le téléphone vibre quand l'objectif est atteint.",
+  "adhkarFavorites": "Mes favoris",
+  "adhkarOtherMoments": "Autres moments",
+  "adhkarOtherMomentsList": "Réveil, après la prière, coucher",
+  "adhkarSourceNote": "Textes du matin et du soir : base ouverte Morning-And-Evening-Adhkar-DB (licence MIT), reprise sans modification. Versets : texte officiel du Complexe Roi Fahd.",
+  "adhkarCompleted": "Terminés aujourd'hui",
+  "adhkarCount": "{count, plural, one{{count} dhikr} other{{count} adhkar}}",
+  "@adhkarCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aboutAdhkar": "Adhkar du matin et du soir (arabe, anglais, lecture latine, mérite et source) : Morning-And-Evening-Adhkar-DB de Seen Arabic, licence MIT, repris tels quels. Police Amiri (licence SIL OFL 1.1).",
+  "challengeAdhkarWeek": "Matin et soir pendant 7 jours",
+  "challengeAdhkarWeekWhen": "Jours de suite",
+  "adhkarMorningReminderTitle": "Adhkar du matin",
+  "adhkarEveningReminderTitle": "Adhkar du soir",
+  "adhkarReminderBody": "Quelques minutes pour tes adhkar.",
+  "adhkarRemindMorningSub": "20 minutes après le Fajr, sauf si c'est déjà fait",
+  "adhkarRemindEveningSub": "20 minutes après l'Asr, sauf si c'est déjà fait",
+  "progressAdhkarBoth": "Matin et soir"
 }
