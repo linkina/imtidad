@@ -16,6 +16,7 @@ PreferredSizeWidget buildTopBar(
   final lang = Localizations.localeOf(context).languageCode;
   return AppBar(
     toolbarHeight: 64,
+    centerTitle: false,
     title: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -42,10 +43,18 @@ PreferredSizeWidget buildTopBar(
             selectedBackgroundColor: ImtidadColors.lightGold,
             side: const BorderSide(color: ImtidadColors.lightGold),
             visualDensity: VisualDensity.compact,
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),
           segments: [
-            ButtonSegment(value: Riwaya.hafs, label: Text(l10n.riwayaHafs)),
-            ButtonSegment(value: Riwaya.warsh, label: Text(l10n.riwayaWarsh)),
+            ButtonSegment(
+              value: Riwaya.hafs,
+              label: Text(l10n.riwayaHafs, softWrap: false),
+            ),
+            ButtonSegment(
+              value: Riwaya.warsh,
+              label: Text(l10n.riwayaWarsh, softWrap: false),
+            ),
           ],
           selected: {appSettings.riwaya},
           onSelectionChanged: (s) => appSettings.setRiwaya(s.first),
