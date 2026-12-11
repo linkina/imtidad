@@ -76,8 +76,13 @@ const List<Reciter> reciters = [
   ),
 ];
 
-List<Reciter> recitersFor(Riwaya riwaya) =>
-    reciters.where((r) => r.riwaya == riwaya && r.approved).toList();
+/// APK de test (pour Sarah seulement) : les récitations en attente
+/// d'autorisation y sont visibles. Jamais dans l'AAB du Play Store.
+const testBuild = bool.fromEnvironment('IMTIDAD_TEST_BUILD');
+
+List<Reciter> recitersFor(Riwaya riwaya) => reciters
+    .where((r) => r.riwaya == riwaya && (r.approved || testBuild))
+    .toList();
 
 /// Réglages d'une écoute : plage de versets, répétitions, pause, vitesse.
 class PlaybackPlan {
