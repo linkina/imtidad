@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:adhan_dart/adhan_dart.dart';
@@ -123,4 +124,38 @@ void main() {
       expect(c.timezone, 'Africa/Casablanca');
     }
   });
+
+  test(
+    'Maroc : heures vérifiées avec le calendrier des Habous (12/12/2026)',
+    () {
+      final ref = jsonDecode(
+        File('test/fixtures/habous_2026-12-12.json').readAsStringSync(),
+      ) as Map<String, dynamic>;
+      final db = CityDatabase.parse(
+        File(CityDatabase.asset).readAsStringSync(),
+      );
+      final tolerance = ref['tolerance_minutes'] as int;
+      (ref['cities'] as Map<String, dynamic>).forEach((name, times) {
+        final city = db.cities.firstWhere(
+          (c) => c.name == name && c.country == 'MA',
+        );
+        final d = computeDay(
+          city,
+          DateTime(2026, 12, 12),
+          method: methodForCountry('MA'),
+        );
+        for (final (i, p) in PrayerName.values.indexed) {
+          final hm = (times as List)[i] as String;
+          final expected =
+              int.parse(hm.substring(0, 2)) * 60 + int.parse(hm.substring(3));
+          final got = d[p].hour * 60 + d[p].minute;
+          expect(
+            (got - expected).abs(),
+            lessThanOrEqualTo(tolerance),
+            reason: '$name ${p.name}',
+          );
+        }
+      });
+    },
+  );
 }

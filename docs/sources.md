@@ -98,5 +98,4 @@ télécharge les fichiers, vérifie l'empreinte et les ajoute à la branche.
   `cities`) à partir de GeoNames (www.geonames.org), licence CC BY 4.0 :
   villes de plus de 15 000 habitants au Maroc, de plus de 100 000 ailleurs,
   noms arabes tirés des noms alternatifs marqués « ar ».
-- À faire valider : comparaison avec le calendrier officiel des Habous pour
-  quelques villes (test à ajouter avec ces heures, marge d'une minute).
+- Vérifié le 11/12/2026 par Sarah : heures du 12/12/2026 de 7 villes du Maroc à 1 minute près du calendrier officiel des Habous (`test/fixtures/habous_2026-12-12.json`, testé par `test/prayer/prayer_times_test.dart`).
