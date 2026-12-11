@@ -1,6 +1,8 @@
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../audio/listen_sheet.dart';
+import '../audio/recitation_player.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../app/settings.dart';
 import '../app/theme.dart';
@@ -52,6 +54,7 @@ class _HifzSessionScreenState extends State<HifzSessionScreen> {
 
   @override
   void dispose() {
+    RecitationPlayer.instance.stop();
     _controller.dispose();
     super.dispose();
   }
@@ -151,6 +154,19 @@ class _HifzSessionScreenState extends State<HifzSessionScreen> {
               ? l10n.hifzLearn
               : l10n.hifzReview,
         ),
+        actions: [
+          IconButton(
+            tooltip: l10n.audioTitle,
+            icon: const Icon(Icons.headphones),
+            onPressed: () => showListenSheet(
+              context,
+              riwaya: widget.riwaya,
+              text: widget.text,
+              start: widget.indexes[_page],
+              end: widget.indexes[_page],
+            ),
+          ),
+        ],
       ),
       body: Column(
         children: [
@@ -213,6 +229,7 @@ class _HifzSessionScreenState extends State<HifzSessionScreen> {
               ),
             ),
           ),
+          RecitationBar(text: widget.text),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
             child: Text(

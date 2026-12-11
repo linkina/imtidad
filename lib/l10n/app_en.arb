@@ -458,5 +458,16 @@
   "adhkarReminderBody": "A few minutes for your adhkar.",
   "adhkarRemindMorningSub": "20 minutes after Fajr, unless already done",
   "adhkarRemindEveningSub": "20 minutes after Asr, unless already done",
-  "progressAdhkarBoth": "Morning and evening"
+  "progressAdhkarBoth": "Morning and evening",
+  "audioTitle": "Listen",
+  "audioNoSource": "Listening is coming soon: we are waiting for written permission from the recitation source before offering it.",
+  "audioReciter": "Reciter",
+  "audioRange": "Verses",
+  "audioVerseRepeat": "Repeat each verse",
+  "audioRangeRepeat": "Repeat the passage",
+  "audioPause": "Pause between verses",
+  "audioSpeed": "Speed",
+  "audioPlay": "Start listening",
+  "audioNow": "Verse {verse}",
+  "audioNowRepeat": "Verse {verse} · {n} / {total}"
 }

@@ -238,6 +238,22 @@ class HifzStore extends ChangeNotifier {
     await _saveState();
   }
 
+  /// Récitations de mémoire (tasmi3) enregistrées, par jour.
+  Map<DateTime, int> get tasmi3History => {
+    for (final e in ((_state['tasmi3'] as Map?) ?? const {}).entries)
+      DateTime.parse(e.key as String): e.value as int,
+  };
+
+  Future<void> recordTasmi3() async {
+    final m = Map<String, Object?>.of(
+      ((_state['tasmi3'] as Map?) ?? const {}).cast<String, Object?>(),
+    );
+    final k = dayKey(today);
+    m[k] = ((m[k] as int?) ?? 0) + 1;
+    _state['tasmi3'] = m;
+    await _saveState();
+  }
+
   /// Termine la configuration : [known] sont les versets déjà mémorisés.
   /// Leur première révision est étalée sur les jours qui viennent, au
   /// rythme de [reviewPages] pages par jour, pour ne pas tout réviser le

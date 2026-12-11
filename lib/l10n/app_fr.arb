@@ -1109,5 +1109,36 @@
   "adhkarReminderBody": "Quelques minutes pour tes adhkar.",
   "adhkarRemindMorningSub": "20 minutes après le Fajr, sauf si c'est déjà fait",
   "adhkarRemindEveningSub": "20 minutes après l'Asr, sauf si c'est déjà fait",
-  "progressAdhkarBoth": "Matin et soir"
+  "progressAdhkarBoth": "Matin et soir",
+  "audioTitle": "Écouter",
+  "audioNoSource": "L'écoute arrive bientôt : nous attendons l'autorisation écrite de la source des récitations avant de les proposer.",
+  "audioReciter": "Récitateur",
+  "audioRange": "Versets",
+  "audioVerseRepeat": "Répéter chaque verset",
+  "audioRangeRepeat": "Répéter le passage",
+  "audioPause": "Pause entre les versets",
+  "audioSpeed": "Vitesse",
+  "audioPlay": "Lancer l'écoute",
+  "audioNow": "Verset {verse}",
+  "@audioNow": {
+    "placeholders": {
+      "verse": {
+        "type": "int"
+      }
+    }
+  },
+  "audioNowRepeat": "Verset {verse} · {n} / {total}",
+  "@audioNowRepeat": {
+    "placeholders": {
+      "verse": {
+        "type": "int"
+      },
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  }
 }

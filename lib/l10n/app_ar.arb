@@ -458,5 +458,16 @@
   "adhkarReminderBody": "دقائق قليلة لأذكارك.",
   "adhkarRemindMorningSub": "بعد الفجر بـ20 دقيقة، إلا إذا أنجزتها",
   "adhkarRemindEveningSub": "بعد العصر بـ20 دقيقة، إلا إذا أنجزتها",
-  "progressAdhkarBoth": "الصباح والمساء"
+  "progressAdhkarBoth": "الصباح والمساء",
+  "audioTitle": "استماع",
+  "audioNoSource": "الاستماع قريبًا: ننتظر إذنًا مكتوبًا من مصدر التلاوات قبل إتاحتها.",
+  "audioReciter": "القارئ",
+  "audioRange": "الآيات",
+  "audioVerseRepeat": "تكرار كل آية",
+  "audioRangeRepeat": "تكرار المقطع",
+  "audioPause": "توقف بين الآيات",
+  "audioSpeed": "السرعة",
+  "audioPlay": "ابدأ الاستماع",
+  "audioNow": "الآية {verse}",
+  "audioNowRepeat": "الآية {verse} · {n} / {total}"
 }
