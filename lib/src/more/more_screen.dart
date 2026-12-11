@@ -1,0 +1,77 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../l10n/gen/app_localizations.dart';
+import '../app/settings.dart';
+import '../firebase/review_sync.dart';
+import '../quran/sura_list_screen.dart';
+import '../review/admin_screen.dart';
+import 'about_screen.dart';
+import 'settings_screen.dart';
+
+/// Menu « Plus » : mon avancement, Coran complet, réglages, signaler une
+/// erreur, à propos et sources (et le suivi admin pour l'administratrice).
+class MoreScreen extends StatelessWidget {
+  const MoreScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    void open(Widget page) =>
+        Navigator.of(context)
+            .push(MaterialPageRoute<void>(builder: (_) => page));
+    final sync = ReviewSync.instance;
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.more)),
+      body: ListView(
+        children: [
+          ListTile(
+            leading: const Icon(Icons.insights),
+            title: Text(l10n.myProgress),
+            subtitle: Text(l10n.sectionSoon),
+            enabled: false,
+          ),
+          ListTile(
+            leading: const Icon(Icons.auto_stories),
+            title: Text(l10n.fullQuran),
+            onTap: () => open(SuraListScreen(riwaya: appSettings.riwaya)),
+          ),
+          ListTile(
+            leading: const Icon(Icons.settings),
+            title: Text(l10n.settings),
+            onTap: () => open(const SettingsScreen()),
+          ),
+          ListTile(
+            leading: const Icon(Icons.flag_outlined),
+            title: Text(l10n.reportError),
+            subtitle: Text(l10n.reportErrorText),
+          ),
+          ListTile(
+            leading: const Icon(Icons.info_outline),
+            title: Text(l10n.aboutSources),
+            onTap: () => open(const AboutScreen()),
+          ),
+          if (sync != null)
+            FutureBuilder<bool>(
+              future: sync.isAdmin(),
+              builder: (context, snap) => snap.data == true
+                  ? ListTile(
+                      leading: const Icon(Icons.admin_panel_settings),
+                      title: Text(l10n.adminTitle),
+                      onTap: () => open(const AdminScreen()),
+                    )
+                  : const SizedBox.shrink(),
+            ),
+          if (sync != null)
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: SelectableText(
+                l10n.testerId(sync.uid),
+                style: Theme.of(context).textTheme.bodySmall,
+                textAlign: TextAlign.center,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}

@@ -1,0 +1,66 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../l10n/gen/app_localizations.dart';
+import '../app/settings.dart';
+
+class SettingsScreen extends StatelessWidget {
+  const SettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return ListenableBuilder(
+      listenable: appSettings,
+      builder: (context, _) => Scaffold(
+        appBar: AppBar(title: Text(l10n.settings)),
+        body: ListView(
+          children: [
+            ListTile(
+              title: Text(
+                l10n.language,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+            ),
+            RadioGroup<String?>(
+              groupValue: appSettings.localeCode,
+              onChanged: appSettings.setLocaleCode,
+              child: Column(
+                children: [
+                  for (final (code, label) in [
+                    (null, l10n.languageSystem),
+                    ('ar', 'العربية'),
+                    ('fr', 'Français'),
+                    ('en', 'English'),
+                  ])
+                    RadioListTile<String?>(value: code, title: Text(label)),
+                ],
+              ),
+            ),
+            const Divider(),
+            ListTile(
+              title: Text(
+                l10n.hijriAdjust,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              subtitle: Text(l10n.hijriAdjustHelp),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: SegmentedButton<int>(
+                segments: [
+                  for (final d in [-2, -1, 0, 1, 2])
+                    ButtonSegment(
+                      value: d,
+                      label: Text(d > 0 ? '+${l10n.days(d)}' : l10n.days(d)),
+                    ),
+                ],
+                selected: {appSettings.hijriAdjust},
+                onSelectionChanged: (s) => appSettings.setHijriAdjust(s.first),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

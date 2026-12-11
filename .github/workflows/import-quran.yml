@@ -1,0 +1,55 @@
+# Import des fichiers officiels (Complexe du Roi Fahd) et des fichiers de
+# contrôle (Tanzil). Les fichiers sont téléchargés depuis leur source,
+# enregistrés sans aucune modification, et leur empreinte SHA-256 est notée
+# dans assets/quran/MANIFEST.json.
+name: Import du texte officiel
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "discover (repérer les liens) ou fetch (télécharger)"
+        required: true
+        default: fetch
+  push:
+    branches-ignore: [main]
+    # Un import n'est lancé que sur demande explicite : modifier le fichier
+    # REQUEST (première ligne : discover ou fetch).
+    paths:
+      - "tool/quran_import/REQUEST"
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Choisir le mode
+        id: mode
+        run: |
+          mode="${{ github.event.inputs.mode }}"
+          if [ -z "$mode" ]; then mode="$(awk 'NR==1{print $1}' tool/quran_import/REQUEST 2>/dev/null)"; mode="${mode:-fetch}"; fi
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+      - name: Repérer les liens
+        if: steps.mode.outputs.mode == 'discover'
+        run: python -I tool/quran_import/discover.py tool/quran_import/discovery
+      - name: Télécharger les fichiers
+        if: steps.mode.outputs.mode == 'fetch'
+        run: python -I tool/quran_import/fetch.py tool/quran_import/sources.json
+      - name: Enregistrer dans la branche
+        run: |
+          git config user.name "imtidad-import[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A assets third_party test/fixtures tool/quran_import
+          if git diff --cached --quiet; then echo "Rien de nouveau."; exit 0; fi
+          git commit -m "Import automatique (${{ steps.mode.outputs.mode }}) depuis les sources officielles"
+          target="${GITHUB_REF_NAME}"
+          # Jamais d'écriture directe sur main : on passe par une branche + pull request.
+          if [ "$target" = "main" ]; then target="import/quran-${GITHUB_RUN_NUMBER}"; fi
+          git push origin "HEAD:${target}"

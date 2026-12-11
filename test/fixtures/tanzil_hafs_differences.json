@@ -1,0 +1,14 @@
+{
+ "_comment": "Versets Hafs dont les lettres de base diffèrent entre le texte officiel KFGQPC Hafs 3.0 et le texte Uthmani de Tanzil, après normalisation (voir test/quran/tanzil_comparison_test.dart). Références seulement, aucun texte. Chaque écart doit être examiné par un relecteur ; toute nouvelle différence fait échouer le test.",
+ "validated_by_reviewer": false,
+ "differences": [
+  {
+   "ref": "2:72",
+   "note": "Écriture de la hamza dans un mot (convention d'écriture entre les deux sources)."
+  },
+  {
+   "ref": "15:7",
+   "note": "Un mot écrit attaché chez KFGQPC, en deux mots chez Tanzil."
+  }
+ ]
+}

@@ -1,0 +1,65 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:imtidad/src/app/imtidad_app.dart';
+import 'package:imtidad/src/app/settings.dart';
+
+Future<void> _start(WidgetTester tester, {Locale? locale}) async {
+  await tester.pumpWidget(ImtidadApp(locale: locale));
+  await tester.pumpAndSettle();
+}
+
+TextDirection _direction(WidgetTester tester) =>
+    Directionality.of(tester.element(find.byType(NavigationBar)));
+
+void main() {
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    appSettings = await AppSettings.open();
+  });
+
+  testWidgets('arabe : interface de droite à gauche', (tester) async {
+    await _start(tester, locale: const Locale('ar'));
+    expect(_direction(tester), TextDirection.rtl);
+    expect(find.text('مرحبًا'), findsOneWidget);
+    expect(find.text('الورد'), findsOneWidget);
+  });
+
+  testWidgets('français : interface de gauche à droite', (tester) async {
+    await _start(tester, locale: const Locale('fr'));
+    expect(_direction(tester), TextDirection.ltr);
+    expect(find.text('Bienvenue'), findsOneWidget);
+    expect(find.text('Accueil'), findsOneWidget);
+  });
+
+  testWidgets('anglais : interface de gauche à droite', (tester) async {
+    await _start(tester, locale: const Locale('en'));
+    expect(_direction(tester), TextDirection.ltr);
+    expect(find.text('Welcome'), findsOneWidget);
+  });
+
+  testWidgets('la langue choisie dans les réglages est appliquée', (
+    tester,
+  ) async {
+    await appSettings.setLocaleCode('ar');
+    await _start(tester);
+    expect(_direction(tester), TextDirection.rtl);
+    await appSettings.setLocaleCode('fr');
+    await tester.pumpAndSettle();
+    expect(_direction(tester), TextDirection.ltr);
+  });
+
+  testWidgets('les cinq onglets et le choix de riwaya', (tester) async {
+    await _start(tester, locale: const Locale('fr'));
+    for (final t in ['Accueil', 'Wird', 'Hifz', 'Adhkar', 'Siyam']) {
+      expect(find.text(t), findsWidgets);
+    }
+    await tester.tap(find.text('Warsh'));
+    await tester.pumpAndSettle();
+    expect(appSettings.riwaya.name, 'warsh');
+    await tester.tap(find.text('Siyam'));
+    await tester.pumpAndSettle();
+    expect(find.text('Défis du jeûne'), findsOneWidget);
+  });
+}

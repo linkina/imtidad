@@ -1,0 +1,155 @@
+{
+  "@@locale": "fr",
+  "appTitle": "Imtidad",
+  "@appTitle": {
+    "description": "Nom de l'application"
+  },
+  "homeWelcome": "Bienvenue",
+  "@homeWelcome": {
+    "description": "Message d'accueil de l'écran principal"
+  },
+  "homeSubtitle": "Coran, Hifz et Adhkar",
+  "@homeSubtitle": {
+    "description": "Sous-titre sous le nom de l'application"
+  },
+  "comingSoon": "Les onglets Wird, Hifz, Adhkar et Siyam arrivent bientôt.",
+  "@comingSoon": {
+    "description": "Texte provisoire de l'étape 1"
+  },
+  "riwayaHafs": "Hafs",
+  "riwayaWarsh": "Warsh",
+  "readQuranTitle": "Coran (vérification du texte)",
+  "readQuranHint": "Texte officiel du Complexe du Roi Fahd, affiché avec sa police officielle.",
+  "loading": "Chargement…",
+  "loadError": "Impossible de lire le texte officiel.",
+  "versesCount": "{count} versets",
+  "@versesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pageLabel": "Page {page}",
+  "@pageLabel": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "sourcesTitle": "Sources",
+  "validateSura": "Je valide cette sourate",
+  "suraValidated": "Sourate validée",
+  "undoValidation": "Annuler la validation",
+  "resumeReview": "Reprendre à {sura}:{verse}",
+  "@resumeReview": {
+    "placeholders": {
+      "sura": {
+        "type": "int"
+      },
+      "verse": {
+        "type": "int"
+      }
+    }
+  },
+  "positionSaved": "Position enregistrée : verset {verse}",
+  "@positionSaved": {
+    "placeholders": {
+      "verse": {
+        "type": "int"
+      }
+    }
+  },
+  "tapVerseHint": "Touchez un verset pour noter où vous êtes arrivé.",
+  "reviewProgress": "{count} sourates validées sur 114",
+  "@reviewProgress": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "testerNameTitle": "Votre prénom",
+  "testerNameHint": "Pour que l'équipe sache qui a vérifié",
+  "ok": "Valider",
+  "cancel": "Annuler",
+  "adminTitle": "Suivi des vérifications",
+  "adminTesters": "{count} testeurs",
+  "@adminTesters": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminSuraValidatedBy": "Validée par {count}",
+  "@adminSuraValidatedBy": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminNoData": "Aucune vérification pour l'instant.",
+  "testerId": "Identifiant testeur : {id}",
+  "@testerId": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "adminTesterLine": "{validated} sourates validées · position {position}",
+  "@adminTesterLine": {
+    "placeholders": {
+      "validated": {
+        "type": "int"
+      },
+      "position": {
+        "type": "String"
+      }
+    }
+  },
+  "tabHome": "Accueil",
+  "tabWird": "Wird",
+  "tabHifz": "Hifz",
+  "tabAdhkar": "Adhkar",
+  "tabSiyam": "Siyam",
+  "more": "Plus",
+  "challengesWird": "Défis du wird",
+  "challengesHifz": "Défis du hifz",
+  "challengesAdhkar": "Défis des adhkar",
+  "challengesSiyam": "Défis du jeûne",
+  "challengesSoon": "Les défis apparaîtront ici au bon moment.",
+  "sectionSoon": "Cette section arrive dans un prochain lot.",
+  "fullQuran": "Coran complet",
+  "myProgress": "Mon avancement",
+  "settings": "Réglages",
+  "reportError": "Signaler une erreur",
+  "aboutSources": "À propos et sources",
+  "language": "Langue",
+  "languageSystem": "Langue du téléphone",
+  "hijriAdjust": "Ajustement de la date hégirienne",
+  "hijriAdjustHelp": "Si la date affichée diffère d'un jour de celle annoncée dans votre pays.",
+  "days": "{count} j",
+  "@days": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "riwaya": "Riwaya",
+  "aboutText": "Imtidad aide à garder un lien quotidien avec le Coran. Le texte du Coran vient uniquement des fichiers officiels du Complexe du Roi Fahd pour l'impression du Coran (Médine), en Hafs et en Warsh, affichés avec leurs polices officielles et sans aucune modification.",
+  "aboutTanzil": "Le texte Hafs est vérifié automatiquement par comparaison avec le texte de Tanzil (tanzil.net, licence CC BY 3.0).",
+  "reportErrorText": "Un bouton « signaler une erreur » sera ajouté sur chaque verset et chaque dhikr avec le Coran complet.",
+  "version": "Version {version}",
+  "@version": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  }
+}

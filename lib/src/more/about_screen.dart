@@ -1,0 +1,27 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../l10n/gen/app_localizations.dart';
+
+class AboutScreen extends StatelessWidget {
+  const AboutScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.aboutSources)),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Text(l10n.aboutText),
+          const SizedBox(height: 12),
+          const SelectableText('https://qurancomplex.gov.sa'),
+          const SizedBox(height: 16),
+          Text(l10n.aboutTanzil),
+          const SizedBox(height: 12),
+          const SelectableText('https://tanzil.net'),
+        ],
+      ),
+    );
+  }
+}
