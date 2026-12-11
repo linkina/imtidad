@@ -20,10 +20,13 @@ plugins {
 
 android {
     namespace = "com.imtidad.app"
-    compileSdk = flutter.compileSdkVersion
+    // 37 : exigé par flutter_local_notifications et androidx.core 1.19.
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
+        // Nécessaire aux notifications programmées (flutter_local_notifications).
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -72,4 +75,8 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }

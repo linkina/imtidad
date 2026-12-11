@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
 import '../app/settings.dart';
+import '../prayer/prayer_settings_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -15,6 +16,17 @@ class SettingsScreen extends StatelessWidget {
         appBar: AppBar(title: Text(l10n.settings)),
         body: ListView(
           children: [
+            ListTile(
+              leading: const Icon(Icons.access_time),
+              title: Text(l10n.prayerSettings),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const PrayerSettingsScreen(),
+                ),
+              ),
+            ),
+            const Divider(),
             ListTile(
               title: Text(
                 l10n.language,

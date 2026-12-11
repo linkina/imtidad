@@ -5,6 +5,7 @@ import 'package:sembast/sembast_memory.dart';
 
 import 'package:imtidad/src/app/imtidad_app.dart';
 import 'package:imtidad/src/app/settings.dart';
+import 'package:imtidad/src/prayer/prayer_settings.dart';
 import 'package:imtidad/src/quran/quran_repository.dart';
 import 'package:imtidad/src/reader/bookmarks.dart';
 import 'package:imtidad/src/shell/main_shell.dart';
@@ -14,6 +15,7 @@ void main() {
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     appSettings = await AppSettings.open();
+    prayerSettings = await PrayerSettings.open();
     final db = await newDatabaseFactoryMemory().openDatabase('o.db');
     bookmarkStore = await BookmarkStore.open(db);
     wirdStore = await WirdStore.open(db);
@@ -39,6 +41,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(appSettings.riwaya, Riwaya.warsh);
 
+    await tester.tap(find.text('Suivant'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ta ville'), findsOneWidget);
     await tester.tap(find.text('Suivant'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Continuer en invité'));

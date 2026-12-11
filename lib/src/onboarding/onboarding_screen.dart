@@ -4,6 +4,9 @@ import '../../l10n/gen/app_localizations.dart';
 import '../app/hijri_date.dart';
 import '../app/settings.dart';
 import '../app/theme.dart';
+import '../prayer/city_picker_screen.dart';
+import '../prayer/prayer_notifications.dart';
+import '../prayer/prayer_settings.dart';
 import '../quran/quran_repository.dart';
 import '../reader/mushaf_reader_screen.dart' show formatAmount, unitLabel;
 import '../wird/wird_store.dart';
@@ -34,7 +37,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   int _index = 0;
 
   static const _slideCount = 7;
-  static const _setupCount = 7;
+  static const _setupCount = 8;
 
   int get _count => widget.replay ? _slideCount : _slideCount + _setupCount;
 
@@ -78,6 +81,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       if (!widget.replay) ...[
         const _LanguageStep(),
         const _RiwayaStep(),
+        _CityStep(onDone: _next),
         _AccountStep(onGuest: _next),
         const _HijriStep(),
         const _WirdStep(),
@@ -551,6 +555,94 @@ class _RiwayaStep extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _CityStep extends StatelessWidget {
+  const _CityStep({required this.onDone});
+
+  final VoidCallback onDone;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final lang = Localizations.localeOf(context).languageCode;
+    return ListenableBuilder(
+      listenable: prayerSettings,
+      builder: (context, _) {
+        final city = prayerSettings.city;
+        return Theme(
+          data: Theme.of(context).copyWith(
+            filledButtonTheme: FilledButtonThemeData(
+              style: FilledButton.styleFrom(
+                backgroundColor: ImtidadColors.gold,
+                foregroundColor: _C.background,
+              ),
+            ),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+            child: Column(
+              children: [
+                Container(
+                  width: 72,
+                  height: 72,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: _C.card,
+                    border: Border.all(color: ImtidadColors.gold, width: 1.5),
+                  ),
+                  child: const Icon(
+                    Icons.location_on_outlined,
+                    size: 34,
+                    color: ImtidadColors.lightGold,
+                  ),
+                ),
+                const SizedBox(height: 18),
+                Text(
+                  l10n.setupCityTitle,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    color: _C.text,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  city == null
+                      ? l10n.setupCityBody
+                      : l10n.setupCityChosen(city.label(lang)),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 15,
+                    color: city == null ? _C.muted : ImtidadColors.lightGold,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: double.infinity,
+                  child: LocateButton(
+                    onDone: () async {
+                      await PrayerNotifications.requestPermissions();
+                      onDone();
+                    },
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Expanded(
+                  child: CitySearch(
+                    onChosen: () async {
+                      await PrayerNotifications.requestPermissions();
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }

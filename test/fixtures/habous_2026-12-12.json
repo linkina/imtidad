@@ -1,0 +1,15 @@
+{
+  "description": "Heures de prière du 12 décembre 2026 comparées par Sarah au calendrier officiel du Ministère des Habous : écart d'une minute au plus (Fajr à Agadir, Fajr et Maghrib à Fès), aucun ailleurs.",
+  "checked_on": "2026-12-11",
+  "tolerance_minutes": 1,
+  "order": ["fajr", "sunrise", "dhuhr", "asr", "maghrib", "isha"],
+  "cities": {
+    "Casablanca": ["05:51", "07:22", "12:29", "15:05", "17:28", "18:47"],
+    "Rabat": ["05:49", "07:20", "12:26", "15:00", "17:24", "18:43"],
+    "Fes": ["05:42", "07:13", "12:19", "14:53", "17:16", "18:36"],
+    "Marrakesh": ["05:50", "07:19", "12:31", "15:11", "17:34", "18:51"],
+    "Tangier": ["05:47", "07:21", "12:22", "14:52", "17:15", "18:36"],
+    "Oujda": ["05:30", "07:02", "12:06", "14:39", "17:02", "18:22"],
+    "Agadir": ["05:55", "07:23", "12:37", "15:20", "17:43", "18:59"]
+  }
+}

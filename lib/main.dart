@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:timezone/data/latest_all.dart' as tzdata;
 
 import 'src/app/imtidad_app.dart';
 import 'src/app/settings.dart';
 import 'src/firebase/review_sync.dart';
+import 'src/prayer/prayer_settings.dart';
 import 'src/reader/bookmarks.dart';
 import 'src/storage/local_db.dart';
 import 'src/wird/wird_store.dart';
@@ -10,7 +12,9 @@ import 'src/review/review_progress.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  tzdata.initializeTimeZones();
   appSettings = await AppSettings.open();
+  prayerSettings = await PrayerSettings.open();
   reviewProgress = await ReviewProgress.open();
   final db = await openLocalDb();
   bookmarkStore = await BookmarkStore.open(db);

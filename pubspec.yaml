@@ -25,6 +25,11 @@ dependencies:
   sembast_web: ^2.4.7
   path_provider: ^2.1.6
   path: ^1.9.1
+  adhan_dart: ^2.0.2
+  flutter_local_notifications: ^23.0.4
+  geolocator: ^14.2.0
+  timezone: ^0.11.2
+  sensors_plus: ^7.1.1
 
 dev_dependencies:
   flutter_test:
@@ -43,6 +48,8 @@ flutter:
     # Métadonnées Tanzil (CC BY) : quarts de hizb qui commencent une sourate.
     - assets/quran/tanzil/
     - assets/images/
+    # Villes GeoNames (CC BY 4.0) pour les heures de prière.
+    - assets/geo/
 
   fonts:
     - family: KFGQPC Hafs

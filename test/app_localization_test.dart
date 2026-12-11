@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:imtidad/src/app/imtidad_app.dart';
 import 'package:imtidad/src/app/settings.dart';
+import 'package:imtidad/src/prayer/prayer_settings.dart';
 import 'package:imtidad/src/reader/bookmarks.dart';
 import 'package:imtidad/src/wird/wird_store.dart';
 import 'package:sembast/sembast_memory.dart';
@@ -20,6 +21,7 @@ void main() {
   setUp(() async {
     SharedPreferences.setMockInitialValues({'settings.onboarded': true});
     appSettings = await AppSettings.open();
+    prayerSettings = await PrayerSettings.open();
     final db = await newDatabaseFactoryMemory().openDatabase('test.db');
     bookmarkStore = await BookmarkStore.open(db);
     wirdStore = await WirdStore.open(db);
@@ -28,21 +30,21 @@ void main() {
   testWidgets('arabe : interface de droite à gauche', (tester) async {
     await _start(tester, locale: const Locale('ar'));
     expect(_direction(tester), TextDirection.rtl);
-    expect(find.text('مرحبًا'), findsOneWidget);
+    expect(find.text('لم تُختر مدينة'), findsOneWidget);
     expect(find.text('الورد'), findsOneWidget);
   });
 
   testWidgets('français : interface de gauche à droite', (tester) async {
     await _start(tester, locale: const Locale('fr'));
     expect(_direction(tester), TextDirection.ltr);
-    expect(find.text('Bienvenue'), findsOneWidget);
+    expect(find.text('Aucune ville choisie'), findsOneWidget);
     expect(find.text('Accueil'), findsOneWidget);
   });
 
   testWidgets('anglais : interface de gauche à droite', (tester) async {
     await _start(tester, locale: const Locale('en'));
     expect(_direction(tester), TextDirection.ltr);
-    expect(find.text('Welcome'), findsOneWidget);
+    expect(find.text('No city chosen'), findsOneWidget);
   });
 
   testWidgets('la langue choisie dans les réglages est appliquée', (

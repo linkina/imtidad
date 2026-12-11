@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "discover (repérer les liens) ou fetch (télécharger)"
+        description: "discover (repérer les liens), fetch (télécharger) ou cities (liste des villes)"
         required: true
         default: fetch
   push:
@@ -42,6 +42,9 @@ jobs:
       - name: Télécharger les fichiers
         if: steps.mode.outputs.mode == 'fetch'
         run: python -I tool/quran_import/fetch.py tool/quran_import/sources.json
+      - name: Liste des villes (GeoNames)
+        if: steps.mode.outputs.mode == 'cities'
+        run: python -I tool/cities/build_cities.py
       - name: Enregistrer dans la branche
         run: |
           git config user.name "imtidad-import[bot]"
