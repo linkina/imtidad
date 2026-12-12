@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 
@@ -27,6 +29,8 @@ Future<void> main() async {
   bookmarkStore = await BookmarkStore.open(db);
   likedStore = await BookmarkStore.open(db, name: 'liked');
   wirdStore = await WirdStore.open(db);
+  // Sans attendre : le texte du Coran se charge en arrière-plan.
+  unawaited(refreshKhatmaPlan().catchError((_) {}));
   siyamStore = await SiyamStore.open(db);
   hifzStore = await HifzStore.open(db);
   adhkarStore = await AdhkarStore.open(db);

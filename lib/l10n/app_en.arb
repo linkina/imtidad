@@ -667,5 +667,19 @@
   "accountDeleteAction": "Delete",
   "accountDeleteDone": "Your account has been deleted. You continue as a guest.",
   "accountDeleteError": "Deletion failed. Check your Internet connection and try again, or write to contact@imtidad.com.",
-  "aboutPrivacy": "No ads, no usage analytics, no data sold. Details in the privacy policy."
+  "aboutPrivacy": "No ads, no usage analytics, no data sold. Details in the privacy policy.",
+  "khatmaPlanTitle": "Khatma planner",
+  "khatmaPlanIntro": "Choose when to finish your khatma: the daily goal is worked out for you, in pages.",
+  "khatmaPlanStart": "Plan my khatma",
+  "khatmaPlanChoose": "Finish my khatma in…",
+  "khatmaPlanPickDate": "Pick a date",
+  "khatmaPlanEnd": "Planned finish: {date}",
+  "khatmaPlanRecalc": "The daily goal is recalculated each day from what is left to read.",
+  "khatmaPlanDone": "Khatma completed! You can plan another one.",
+  "khatmaPlanLate": "The planned date has passed. Pick a new date to recalculate the goal.",
+  "khatmaPlanChange": "Change the date",
+  "khatmaPlanStop": "Stop",
+  "khatmaPlanGoalNote": "Choosing a goal by hand stops the khatma planner.",
+  "khatmaPlanDays": "{count, plural, one{{count} day} other{{count} days}}",
+  "khatmaPlanDaysLeft": "{count, plural, one{Last day} other{{count} days left, including today}}"
 }

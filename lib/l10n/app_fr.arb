@@ -1627,5 +1627,40 @@
   "accountDeleteAction": "Supprimer",
   "accountDeleteDone": "Ton compte a été supprimé. Tu continues en invité.",
   "accountDeleteError": "La suppression n'a pas abouti. Vérifie ta connexion Internet et réessaie, ou écris-nous à contact@imtidad.com.",
-  "aboutPrivacy": "Pas de publicité, pas de statistiques d'usage, aucune donnée vendue. Détails dans la politique de confidentialité."
+  "aboutPrivacy": "Pas de publicité, pas de statistiques d'usage, aucune donnée vendue. Détails dans la politique de confidentialité.",
+  "khatmaPlanTitle": "Planificateur de khatma",
+  "khatmaPlanIntro": "Choisis quand finir ta khatma : l'objectif du jour se calcule tout seul, en pages.",
+  "khatmaPlanStart": "Planifier ma khatma",
+  "khatmaPlanChoose": "Finir ma khatma en…",
+  "khatmaPlanPickDate": "Choisir une date",
+  "khatmaPlanEnd": "Fin prévue le {date}",
+  "@khatmaPlanEnd": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "khatmaPlanRecalc": "L'objectif du jour se recalcule chaque jour selon ce qu'il reste à lire.",
+  "khatmaPlanDone": "Khatma terminée ! Tu peux en planifier une autre.",
+  "khatmaPlanLate": "La date prévue est passée. Choisis une nouvelle date pour recalculer l'objectif.",
+  "khatmaPlanChange": "Changer la date",
+  "khatmaPlanStop": "Arrêter",
+  "khatmaPlanGoalNote": "Choisir un objectif à la main arrête le planificateur de khatma.",
+  "khatmaPlanDays": "{count, plural, one{{count} jour} other{{count} jours}}",
+  "@khatmaPlanDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmaPlanDaysLeft": "{count, plural, one{Dernier jour} other{{count} jours restants, aujourd'hui compris}}",
+  "@khatmaPlanDaysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

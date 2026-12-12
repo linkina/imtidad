@@ -667,5 +667,19 @@
   "accountDeleteAction": "حذف",
   "accountDeleteDone": "تم حذف حسابك. تستمر كضيف.",
   "accountDeleteError": "تعذّر الحذف. تحقق من اتصالك بالإنترنت وأعد المحاولة، أو راسلنا على contact@imtidad.com.",
-  "aboutPrivacy": "لا إعلانات، ولا إحصاءات استخدام، ولا بيع لأي بيانات. التفاصيل في سياسة الخصوصية."
+  "aboutPrivacy": "لا إعلانات، ولا إحصاءات استخدام، ولا بيع لأي بيانات. التفاصيل في سياسة الخصوصية.",
+  "khatmaPlanTitle": "مخطّط الختمة",
+  "khatmaPlanIntro": "اختر موعد إتمام ختمتك، ويُحسب هدفك اليومي بالصفحات تلقائيًا.",
+  "khatmaPlanStart": "خطّط ختمتي",
+  "khatmaPlanChoose": "أتمّ ختمتي خلال…",
+  "khatmaPlanPickDate": "اختيار تاريخ",
+  "khatmaPlanEnd": "الإتمام المتوقّع: {date}",
+  "khatmaPlanRecalc": "يُعاد حساب الهدف اليومي كل يوم بحسب ما بقي من القراءة.",
+  "khatmaPlanDone": "تمّت الختمة! يمكنك التخطيط لختمة أخرى.",
+  "khatmaPlanLate": "مضى الموعد المحدّد. اختر تاريخًا جديدًا لإعادة حساب الهدف.",
+  "khatmaPlanChange": "تغيير التاريخ",
+  "khatmaPlanStop": "إيقاف",
+  "khatmaPlanGoalNote": "اختيار الهدف يدويًا يوقف مخطّط الختمة.",
+  "khatmaPlanDays": "{count} يومًا",
+  "khatmaPlanDaysLeft": "الأيام المتبقية: {count}"
 }
