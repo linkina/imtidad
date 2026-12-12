@@ -956,6 +956,26 @@ class _Shortcuts extends StatelessWidget {
         () => push(const TasbihScreen()),
         SectionColors.adhkar,
       ),
+      (
+        Icons.mic_none,
+        l10n.hifzTasmi3Card,
+        l10n.quickTasmi3Sub,
+        () async {
+          final riwaya = appSettings.riwaya;
+          final text = await quranRepository.load(riwaya);
+          if (context.mounted) {
+            await openHifzMode(context, riwaya, text, tasmi3: true);
+          }
+        },
+        SectionColors.hifz,
+      ),
+      (
+        Icons.groups_outlined,
+        l10n.groupsTitle,
+        l10n.quickGroupsSub,
+        () => openGroups(context),
+        SectionColors.groups,
+      ),
     ];
     final theme = Theme.of(context);
     return GridView.count(

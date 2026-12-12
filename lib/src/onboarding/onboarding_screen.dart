@@ -13,7 +13,8 @@ import '../prayer/prayer_settings.dart';
 import '../quran/quran_repository.dart';
 import '../reader/mushaf_reader_screen.dart' show formatAmount, unitLabel;
 import '../wird/wird_store.dart';
-import '../wird/wird_tab.dart' show goalOptions;
+import '../wird/wird_tab.dart'
+    show chooseWirdStart, goalOptions, wirdPlaceLabel;
 
 /// Couleurs de la présentation : émeraude foncé et or.
 abstract final class _C {
@@ -755,6 +756,8 @@ class _WirdStep extends StatelessWidget {
       listenable: wirdStore,
       builder: (context, _) {
         final unit = wirdStore.unit;
+        final riwaya = appSettings.riwaya;
+        final pos = wirdStore.position(riwaya);
         return _Step(
           icon: Icons.track_changes,
           title: l10n.setupWirdTitle,
@@ -787,6 +790,44 @@ class _WirdStep extends StatelessWidget {
                   ),
               ],
             ),
+            const SizedBox(height: 24),
+            Text(
+              l10n.wirdWhereTitle,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                ChoiceChip(
+                  label: Text(l10n.wirdFromStart),
+                  selected: pos == 0,
+                  onSelected: (_) => wirdStore.setPosition(riwaya, 0),
+                ),
+                ChoiceChip(
+                  label: Text(l10n.wirdContinueFrom),
+                  selected: pos > 0,
+                  onSelected: (_) => chooseWirdStart(context, riwaya),
+                ),
+              ],
+            ),
+            if (pos > 0)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: FutureBuilder(
+                  future: wirdPlaceLabel(l10n, riwaya, pos),
+                  builder: (context, snap) => TextButton(
+                    onPressed: () => chooseWirdStart(context, riwaya),
+                    child: Text(
+                      l10n.wirdStartPoint(snap.data ?? ''),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ),
+              ),
           ],
         );
       },

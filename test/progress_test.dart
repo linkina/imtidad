@@ -86,4 +86,22 @@ void main() {
       expect(after, hasLength(6));
     },
   );
+
+  test('taux d\'erreurs en tasmi3', () async {
+    final db = await newDatabaseFactoryMemory().openDatabase('t.db');
+    final now = DateTime(2026, 12, 11, 10);
+    final hifz = await HifzStore.open(db, clock: () => now);
+    await hifz.recordTasmi3(words: 40, errors: 2);
+    await hifz.recordTasmi3(words: 60, errors: 8);
+    await hifz.recordTasmi3();
+    final r = hifzReport(
+      hifz,
+      Riwaya.hafs,
+      text.allVerses.length,
+      DateTime(2026, 12, 1),
+      DateTime(2026, 12, 31),
+    );
+    expect(r.tasmi3, 3);
+    expect(r.tasmi3ErrorRate, closeTo(10, 1e-9));
+  });
 }

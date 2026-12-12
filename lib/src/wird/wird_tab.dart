@@ -7,13 +7,16 @@ import '../challenges/challenges_screen.dart';
 import '../app/hijri_date.dart' show latinDigits;
 import '../app/settings.dart';
 import '../app/theme.dart';
+import '../quran/divisions.dart';
 import '../quran/quran_repository.dart';
+import '../quran/sura_names.dart';
 import '../quran/text_tools.dart';
 import '../reader/go_to_sheet.dart';
 import '../reader/bookmarks_screen.dart';
 import '../reader/mushaf_reader_screen.dart';
 import '../reader/verse_reader_screen.dart';
 import '../tabs/home_tab.dart';
+import 'manual_entry_screen.dart';
 import 'wird_store.dart';
 
 /// Onglet Wird : objectif du jour, reprise, lecture libre, saisie manuelle,
@@ -98,7 +101,14 @@ class WirdTab extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                icon: const Icon(Icons.flag_outlined),
+                label: Text(l10n.wirdChangeStart),
+                onPressed: () => chooseWirdStart(context, riwaya),
+              ),
+            ),
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(16),
@@ -255,62 +265,15 @@ const goalOptions = <WirdUnit, List<double>>{
 
 /// Saisie manuelle « j'ai lu de… à… » (par exemple sur un mushaf papier).
 Future<void> showManualEntry(BuildContext context, Riwaya riwaya) async {
-  final l10n = AppLocalizations.of(context);
   final text = await quranRepository.load(riwaya);
+  final divisions = await QuranDivisions.load(riwaya, text);
   if (!context.mounted) return;
-  final start = text.allVerses[wirdStore.position(riwaya)];
-  var from = (start.sura, start.number);
-  var to = from;
-  final ok = await showDialog<bool>(
-    context: context,
-    builder: (context) => StatefulBuilder(
-      builder: (context, setState) => AlertDialog(
-        title: Text(l10n.wirdManual),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(l10n.manualFrom),
-            VersePicker(
-              riwaya: riwaya,
-              text: text,
-              sura: from.$1,
-              verse: from.$2,
-              onChanged: (s, v) => setState(() => from = (s, v)),
-            ),
-            const SizedBox(height: 12),
-            Text(l10n.manualTo),
-            VersePicker(
-              riwaya: riwaya,
-              text: text,
-              sura: to.$1,
-              verse: to.$2,
-              onChanged: (s, v) => setState(() => to = (s, v)),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(l10n.ok),
-          ),
-        ],
-      ),
+  await Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) =>
+          ManualEntryScreen(riwaya: riwaya, text: text, divisions: divisions),
     ),
   );
-  if (ok != true) return;
-  var a = text.indexOf(from.$1, from.$2);
-  var b = text.indexOf(to.$1, to.$2);
-  if (a > b) (a, b) = (b, a);
-  await wirdStore.recordRead(riwaya, text, [for (var i = a; i <= b; i++) i]);
-  if (context.mounted) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(l10n.wirdSaved)));
-  }
 }
 
 /// Liste des versets aimés ; un appui ouvre le verset dans le Coran.
@@ -646,6 +609,40 @@ class _KhatmaPlanCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// « Sourate Nom (n), verset v » pour le verset d'index [index].
+Future<String> wirdPlaceLabel(
+  AppLocalizations l10n,
+  Riwaya riwaya,
+  int index,
+) async {
+  final text = await quranRepository.load(riwaya);
+  final v = text.allVerses[index];
+  return l10n.verseRef(suraName(v.sura), v.sura, v.number);
+}
+
+/// Choisir où le wird reprend (sourate, juz', hizb, page ou verset), par
+/// exemple après une lecture dans un mushaf papier. La série et les
+/// statistiques ne changent pas.
+Future<void> chooseWirdStart(BuildContext context, Riwaya riwaya) async {
+  final l10n = AppLocalizations.of(context);
+  final text = await quranRepository.load(riwaya);
+  final divisions = await QuranDivisions.load(riwaya, text);
+  if (!context.mounted) return;
+  final index = await showGoToSheet(
+    context,
+    riwaya: riwaya,
+    text: text,
+    divisions: divisions,
+  );
+  if (index == null) return;
+  await wirdStore.setPosition(riwaya, index);
+  if (!context.mounted) return;
+  final place = await wirdPlaceLabel(l10n, riwaya, index);
+  if (!context.mounted) return;
+  ScaffoldMessenger.of(context)
+      .showSnackBar(SnackBar(content: Text(l10n.wirdStartChanged(place))));
 }
 
 /// Mettre la série en pause : aujourd'hui ou un des derniers jours manqués.

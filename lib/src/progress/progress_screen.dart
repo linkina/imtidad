@@ -255,6 +255,14 @@ class _ProgressScreenState extends State<ProgressScreen> {
                     '${hifz.tasmi3}',
                     color: SectionColors.hifz,
                   ),
+                  StatTile(
+                    Icons.error_outline,
+                    l10n.progressTasmi3Errors,
+                    hifz.tasmi3ErrorRate == null
+                        ? '—'
+                        : '${hifz.tasmi3ErrorRate!.toStringAsFixed(1)} %',
+                    color: SectionColors.hifz,
+                  ),
                 ]),
                 const SizedBox(height: 8),
                 HifzJuzGrid(riwaya: riwaya, text: texts[riwaya]!),

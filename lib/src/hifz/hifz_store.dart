@@ -244,13 +244,35 @@ class HifzStore extends ChangeNotifier {
       DateTime.parse(e.key as String): e.value as int,
   };
 
-  Future<void> recordTasmi3() async {
+  /// Mots vérifiés et erreurs en tasmi3 (détection en direct), par jour.
+  Map<DateTime, (int, int)> get tasmi3Words => {
+    for (final e in ((_state['tasmi3Words'] as Map?) ?? const {}).entries)
+      DateTime.parse(e.key as String): (
+        ((e.value as List)[0] as num).toInt(),
+        ((e.value as List)[1] as num).toInt(),
+      ),
+  };
+
+  /// Un tasmi3 terminé. Avec la détection en direct, [words] mots ont été
+  /// vérifiés, dont [errors] faux, oubliés ou aidés.
+  Future<void> recordTasmi3({int words = 0, int errors = 0}) async {
     final m = Map<String, Object?>.of(
       ((_state['tasmi3'] as Map?) ?? const {}).cast<String, Object?>(),
     );
     final k = dayKey(today);
     m[k] = ((m[k] as int?) ?? 0) + 1;
     _state['tasmi3'] = m;
+    if (words > 0) {
+      final w = Map<String, Object?>.of(
+        ((_state['tasmi3Words'] as Map?) ?? const {}).cast<String, Object?>(),
+      );
+      final old = (w[k] as List?) ?? const [0, 0];
+      w[k] = [
+        (old[0] as num).toInt() + words,
+        (old[1] as num).toInt() + errors,
+      ];
+      _state['tasmi3Words'] = w;
+    }
     await _saveState();
   }
 

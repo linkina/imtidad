@@ -22,7 +22,7 @@
   "readQuranHint": "Texte officiel du Complexe du Roi Fahd, affiché avec sa police officielle.",
   "loading": "Chargement…",
   "loadError": "Impossible de lire le texte officiel.",
-  "versesCount": "{count} versets",
+  "versesCount": "{count, plural, =1{1 verset} other{{count} versets}}",
   "@versesCount": {
     "placeholders": {
       "count": {
@@ -1830,5 +1830,201 @@
         "type": "int"
       }
     }
-  }
+  },
+  "hifzLearnCardSub": "Écouter chaque verset plusieurs fois pour le mémoriser",
+  "hifzTasmi3Card": "Tasmi3",
+  "hifzTasmi3CardSub": "Réciter de mémoire : l'app repère les erreurs",
+  "hifzKnownButton": "Ce que je savais déjà avant l'app",
+  "hifzChooseTitle": "Quels versets ?",
+  "hifzChooseOther": "Choisir d'autres versets",
+  "hifzTodayReview": "Révision du jour",
+  "learnRepeat": "Écoutes par verset",
+  "learnPause": "Pause entre deux écoutes",
+  "learnRangeRepeat": "Répéter toute la plage",
+  "learnProgressive": "Masquer progressivement",
+  "learnProgressiveSub": "Les mots disparaissent au fil des écoutes",
+  "learnListening": "Écoute {n} / {total}",
+  "@learnListening": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "learnSettings": "Réglages de l'écoute",
+  "learnNoReciter": "Aucune récitation n'est disponible pour cette riwaya.",
+  "learnEndTitle": "As-tu bien appris ces versets ?",
+  "learnEndWorked": "Tu as travaillé :",
+  "learnEndQuestion": "Les ajouter à ta révision ?",
+  "learnEndYes": "Oui, les ajouter",
+  "learnEndNo": "Non, pas encore",
+  "learnEndNoHint": "Ils resteront à apprendre pour la prochaine fois.",
+  "learnEndAlready": "Ces versets sont déjà dans ta révision.",
+  "learnAdded": "{count} versets ajoutés à ta révision",
+  "@learnAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tasmi3ModeLive": "Détection des erreurs",
+  "tasmi3LiveHelp": "Touche le micro et récite. Les mots s'affichent au fur et à mesure. En cas d'erreur, le téléphone vibre et le bon mot reste caché.",
+  "tasmi3LiveWarning": "La reconnaissance vocale du téléphone peut se tromper sur une récitation psalmodiée. Elle repère les mots faux, oubliés ou ajoutés, pas le tajwid ni les voyelles. Sur certains téléphones, la voix est envoyée au service de reconnaissance de Google.",
+  "tasmi3ErrorHere": "Erreur : reprends à cet endroit",
+  "tasmi3ShowAll": "Afficher le texte",
+  "tasmi3HideAll": "Cacher le texte",
+  "tasmi3NextWord": "Mot suivant",
+  "tasmi3Finish": "Terminer",
+  "tasmi3Score": "{ok} mots justes sur {total}",
+  "@tasmi3Score": {
+    "placeholders": {
+      "ok": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "tasmi3Legend": "Vert : juste · Rouge : erreur ou oubli · Orange : aidé · Gris : non récité",
+  "tasmi3Suggested": "Note conseillée",
+  "tasmi3NotInReview": "Ces versets ne sont pas encore dans ta révision : la note n'est pas enregistrée.",
+  "tasmi3Close": "Fermer",
+  "tasmi3Listening": "J'écoute…",
+  "knownTitle": "Ce que je savais déjà",
+  "knownHint": "Coche ce que tu avais mémorisé avant l'app. Cocher un juz' coche tous ses versets. Touche « versets » pour une sourate apprise en partie.",
+  "knownVerses": "versets",
+  "knownRange": "versets {from} à {to}",
+  "@knownRange": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "knownSave": "Enregistrer",
+  "knownRemoveConfirm": "{count} versets seront retirés de ta révision. Continuer ?",
+  "@knownRemoveConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "knownSaved": "C'est enregistré",
+  "knownCount": "{count} versets cochés",
+  "@knownCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "wirdWhereTitle": "Où en es-tu dans ta lecture ?",
+  "wirdFromStart": "Je commence au début",
+  "wirdContinueFrom": "Je continue où j'en suis",
+  "wirdStartPoint": "Point de départ : {place}",
+  "@wirdStartPoint": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "wirdChangeStart": "Changer mon point de départ",
+  "wirdStartChanged": "Ton wird reprendra à {place}.",
+  "@wirdStartChanged": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "manualDate": "Date de la lecture",
+  "manualToday": "Aujourd'hui",
+  "manualYesterday": "Hier",
+  "manualDaysAgo": "Il y a {n} jours",
+  "@manualDaysAgo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "manualPassages": "Passages lus",
+  "manualAddPassage": "Ajouter un passage",
+  "manualByVerses": "Par versets",
+  "manualByPages": "Par pages",
+  "manualByJuz": "Par juz'",
+  "manualFromPage": "De la page",
+  "manualToPage": "À la page",
+  "manualFromJuz": "Du juz'",
+  "manualToJuz": "Au juz'",
+  "manualPageRange": "Pages {from} à {to}",
+  "@manualPageRange": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "manualJuzRange": "Juz' {from} à {to}",
+  "@manualJuzRange": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "manualEmpty": "Ajoute au moins un passage.",
+  "manualCount": "{count, plural, =1{1 verset au total} other{{count} versets au total}}",
+  "@manualCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "manualDuplicate": "{count} versets de cette saisie sont déjà comptés ce jour-là. Ils ne seront pas comptés deux fois.",
+  "@manualDuplicate": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "manualSaveAnyway": "Enregistrer quand même",
+  "manualHint": "Pour ce que tu as lu hors de l'app, par exemple dans un mushaf papier. Ta position de wird passe à la fin du dernier passage.",
+  "quickTasmi3Sub": "Réciter de mémoire",
+  "quickGroupsSub": "Khatma en groupe",
+  "manualPageOne": "Page {n}",
+  "manualJuzOne": "Juz' {n}",
+  "@manualPageOne": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "@manualJuzOne": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "progressTasmi3Errors": "Erreurs en tasmi3"
 }

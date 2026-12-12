@@ -116,6 +116,14 @@ class HifzReport {
   int quiz = 0;
   int quizOk = 0;
   int tasmi3 = 0;
+
+  /// Mots vérifiés et erreurs en tasmi3 (détection en direct).
+  int tasmi3Words = 0;
+  int tasmi3Errors = 0;
+
+  /// Taux d'erreurs en tasmi3, en pourcentage, ou null sans données.
+  double? get tasmi3ErrorRate =>
+      tasmi3Words == 0 ? null : tasmi3Errors * 100 / tasmi3Words;
 }
 
 class SiyamReport {
@@ -177,6 +185,11 @@ HifzReport hifzReport(
   }
   for (final e in store.tasmi3History.entries) {
     if (_inRange(e.key, from, to)) r.tasmi3 += e.value;
+  }
+  for (final e in store.tasmi3Words.entries) {
+    if (!_inRange(e.key, from, to)) continue;
+    r.tasmi3Words += e.value.$1;
+    r.tasmi3Errors += e.value.$2;
   }
   final months = (to.difference(from).inDays + 1) / 30.44;
   r.monthlyPace = r.learned / (months < 1 ? 1 : months);
