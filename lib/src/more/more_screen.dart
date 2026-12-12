@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../account/account_screen.dart';
+import '../account/account_service.dart';
 import '../contact/contact_screen.dart';
 import '../groups/groups_screen.dart';
 import '../../l10n/gen/app_localizations.dart';
@@ -31,6 +33,21 @@ class MoreScreen extends StatelessWidget {
       appBar: AppBar(title: Text(l10n.more)),
       body: ListView(
         children: [
+          ListenableBuilder(
+            listenable: account..start(),
+            builder: (context, _) => ListTile(
+              leading: Icon(
+                account.isGoogle ? Icons.verified_user : Icons.account_circle,
+              ),
+              title: Text(l10n.accountTitle),
+              subtitle: Text(
+                account.isGoogle
+                    ? (account.email ?? l10n.accountLinkedTitle)
+                    : l10n.accountGuest,
+              ),
+              onTap: () => open(const AccountScreen()),
+            ),
+          ),
           ListTile(
             leading: const Icon(Icons.insights),
             title: Text(l10n.myProgress),

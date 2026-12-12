@@ -333,10 +333,10 @@
   "setupAccountBody": "Sans compte, tout reste sur ton appareil. Un compte servira à :",
   "setupAccountBackup": "sauvegarder ton avancement en ligne",
   "setupAccountSync": "retrouver tes données sur le téléphone et le web",
-  "setupAccountGroups": "rejoindre des groupes (plus tard)",
+  "setupAccountGroups": "garder ta place dans les cercles sur tous tes appareils",
   "setupGoogle": "Continuer avec Google",
   "setupGuest": "Continuer en invité",
-  "setupGuestNote": "Tu pourras te connecter plus tard depuis les réglages.",
+  "setupGuestNote": "Tu pourras te connecter plus tard depuis le menu, rubrique Compte.",
   "setupHijriTitle": "Date hégirienne",
   "setupWirdTitle": "Ton objectif de wird",
   "setupWirdBody": "Combien veux-tu lire chaque jour ? Tu pourras le changer dans l'onglet Wird.",
@@ -1605,5 +1605,17 @@
       }
     }
   },
-  "groupsWaitingStart": "En attente du lancement"
+  "groupsWaitingStart": "En attente du lancement",
+  "accountTitle": "Compte",
+  "accountGuest": "Invité (sans compte)",
+  "accountGuestHelp": "Relie l'app à ton compte Google pour garder ta place dans les cercles et retrouver ton compte sur un autre appareil ou sur le web.",
+  "accountLinkedTitle": "Compte Google relié",
+  "accountLinkedDone": "Compte Google relié. Rien n'a été perdu.",
+  "accountLocalNote": "Ton wird, ton hifz et tes autres données restent enregistrés sur cet appareil.",
+  "accountSignOut": "Se déconnecter",
+  "accountSignOutConfirm": "Te déconnecter ? Sur cet appareil, tu repasses en invité : tes cercles ne seront plus visibles jusqu'à ta prochaine connexion avec Google.",
+  "accountAlreadyUsed": "Ce compte Google est déjà relié à un autre profil Imtidad. Passer sur ce profil ? Les cercles rejoints en invité sur cet appareil ne seront plus visibles.",
+  "accountSwitch": "Passer sur ce compte",
+  "accountError": "La connexion avec Google a échoué. Vérifie ta connexion Internet et réessaie.",
+  "accountUnavailable": "La connexion avec Google arrive bientôt sur cet appareil."
 }
