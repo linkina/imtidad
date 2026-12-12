@@ -4,18 +4,17 @@ import 'package:flutter/foundation.dart';
 
 import 'firebase_config.dart';
 
-/// Démarre Firebase une seule fois, avec une connexion anonyme. Renvoie
-/// false sur le web (aucune app web enregistrée) ou sans réseau.
+/// Démarre Firebase une seule fois (Android ou web), avec une connexion
+/// anonyme. Renvoie false sans réseau.
 abstract final class FirebaseBoot {
   static Future<bool>? _ready;
 
   static Future<bool> ensure() => _ready ??= _start();
 
   static Future<bool> _start() async {
-    if (kIsWeb) return false;
     try {
       if (Firebase.apps.isEmpty) {
-        await Firebase.initializeApp(options: imtidadFirebaseOptions);
+        await Firebase.initializeApp(options: currentFirebaseOptions);
       }
       final auth = FirebaseAuth.instance;
       if (auth.currentUser == null) await auth.signInAnonymously();

@@ -19,6 +19,8 @@ Après une fusion sur `main`, elle est publiée sur Firebase Hosting,
 
 ## Limites connues (cahier des charges)
 
-- Le suivi des vérifications reste local dans le navigateur tant qu'aucune
-  app web n'est enregistrée dans Firebase.
+- L'app web « Imtidad web » est enregistrée dans Firebase (2026-12-12) : groupes,
+  signalements, formulaire et suivi des testeurs marchent aussi sur le site.
+  Pour un domaine personnalisé (app.imtidad.com), l'ajouter aussi dans
+  Authentication → Settings → Authorized domains.
 - Notifications moins fiables, pas de widget, tasmi3 à tester.
