@@ -512,8 +512,8 @@ class _LevelCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                const Icon(
-                  Icons.military_tech_outlined,
+                Icon(
+                  level.isMax ? Icons.park_outlined : Icons.eco_outlined,
                   color: ImtidadColors.gold,
                   size: 32,
                 ),
@@ -523,7 +523,10 @@ class _LevelCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        l10n.levelTitle(level.level),
+                        l10n.levelTitle(
+                          level.level,
+                          l10n.levelName('${level.level}'),
+                        ),
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
@@ -548,7 +551,10 @@ class _LevelCard extends StatelessWidget {
             Text(
               next == null
                   ? l10n.levelMax
-                  : l10n.levelNext(next - level.days, level.level + 1),
+                  : l10n.levelNext(
+                      next - level.days,
+                      l10n.levelName('${level.level + 1}'),
+                    ),
             ),
             const SizedBox(height: 4),
             Text(l10n.levelNote, style: theme.textTheme.bodySmall),

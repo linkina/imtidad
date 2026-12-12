@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter/widgets.dart';
+import 'package:imtidad/l10n/gen/app_localizations.dart';
 import 'package:imtidad/src/adhkar/adhkar_store.dart';
 import 'package:imtidad/src/hifz/hifz_store.dart';
 import 'package:imtidad/src/progress/progress.dart';
@@ -22,6 +24,15 @@ void main() {
     expect(RegularityLevel(2000).isMax, isTrue);
     expect(RegularityLevel(2000).nextAt, isNull);
     expect(RegularityLevel(2000).ratio, 1);
+  });
+
+  test('noms des niveaux, de la graine à l\'arbre fruitier', () async {
+    final fr = await AppLocalizations.delegate.load(const Locale('fr'));
+    expect(fr.levelName('1'), 'Graine');
+    expect(fr.levelName('${regularityThresholds.length}'), 'Arbre fruitier');
+    expect(fr.levelTitle(7, fr.levelName('7')), 'Niveau 7 : Fleur');
+    final ar = await AppLocalizations.delegate.load(const Locale('ar'));
+    expect(ar.levelName('9'), 'شجرة مثمرة');
   });
 
   test('un jour actif compte une fois, quelle que soit l\'activité', () async {

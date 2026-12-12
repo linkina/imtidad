@@ -990,11 +990,23 @@
       }
     }
   },
-  "levelTitle": "Niveau {level}",
+  "levelTitle": "Niveau {level} : {name}",
   "@levelTitle": {
     "placeholders": {
       "level": {
         "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "levelName": "{level, select, 1{Graine} 2{Pousse} 3{Bourgeon} 4{Tige} 5{Branche} 6{Feuillage} 7{Fleur} 8{Fruit} other{Arbre fruitier}}",
+  "@levelName": {
+    "description": "Nom du niveau de régularité, de la graine à l'arbre fruitier (1 à 9).",
+    "placeholders": {
+      "level": {
+        "type": "String"
       }
     }
   },
@@ -1006,14 +1018,14 @@
       }
     }
   },
-  "levelNext": "{count, plural, one{Encore {count} jour actif pour le niveau {level}} other{Encore {count} jours actifs pour le niveau {level}}}",
+  "levelNext": "{count, plural, one{Encore {count} jour actif avant « {name} »} other{Encore {count} jours actifs avant « {name} »}}",
   "@levelNext": {
     "placeholders": {
       "count": {
         "type": "int"
       },
-      "level": {
-        "type": "int"
+      "name": {
+        "type": "String"
       }
     }
   },
