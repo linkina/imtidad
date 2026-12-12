@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -63,10 +62,8 @@ class _GroupsScreenState extends State<GroupsScreen> {
           final backend = snap.data;
           if (backend == null) {
             return _Unavailable(
-              text: kIsWeb ? l10n.groupsWebOnly : l10n.groupsOffline,
-              onRetry: kIsWeb
-                  ? null
-                  : () => setState(() => _backend = groupsStore.connect()),
+              text: l10n.groupsOffline,
+              onRetry: () => setState(() => _backend = groupsStore.connect()),
             );
           }
           return StreamBuilder(
