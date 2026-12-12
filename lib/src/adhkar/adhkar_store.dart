@@ -22,6 +22,37 @@ AdhkarMoment momentAt(DateTime now, {DateTime? asr}) {
   return now.isBefore(limit) ? AdhkarMoment.morning : AdhkarMoment.evening;
 }
 
+/// Résultat d'un appui sur le tasbih, pour la vibration.
+enum TasbihTap { normal, mark33, goal }
+
+/// Un dhikr de la liste personnelle du tasbih : pris dans la base vérifiée
+/// ([dhikrKey]) ou ajouté par l'utilisateur ([label], qu'il a écrit).
+class TasbihItem {
+  TasbihItem({required this.id, this.dhikrKey, this.label, required this.goal});
+
+  TasbihItem.fromMap(Map<String, Object?> m)
+    : id = m['id']! as String,
+      dhikrKey = m['key'] as String?,
+      label = m['label'] as String?,
+      goal = (m['goal'] as int?) ?? 0;
+
+  final String id;
+  final String? dhikrKey;
+  final String? label;
+
+  /// Objectif (0 : sans objectif).
+  final int goal;
+
+  bool get addedByMe => dhikrKey == null;
+
+  Map<String, Object?> toMap() => {
+    'id': id,
+    if (dhikrKey != null) 'key': dhikrKey,
+    if (label != null) 'label': label,
+    'goal': goal,
+  };
+}
+
 /// Séances faites, avancement du jour, favoris, tasbih et réglages.
 class AdhkarStore extends ChangeNotifier {
   AdhkarStore._(this._db, this._state, this._days, this._clock);
@@ -227,8 +258,9 @@ class AdhkarStore extends ChangeNotifier {
   }
 
   /// Un dhikr. Une fois l'objectif atteint, l'appui suivant commence un
-  /// nouveau tour. Renvoie vrai quand cet appui atteint l'objectif.
-  Future<bool> tasbihTap() async {
+  /// nouveau tour. Dit si cet appui atteint l'objectif, ou un multiple de
+  /// 33 quand ce rappel est activé.
+  Future<TasbihTap> tasbihTap() async {
     final goal = tasbihGoal;
     var count = tasbihCount;
     if (goal > 0 && count >= goal) count = 0;
@@ -239,7 +271,71 @@ class AdhkarStore extends ChangeNotifier {
     _state['tasbih_total'] = tasbihTotal + 1;
     _addToday(1);
     await _saveState();
-    return reached;
+    if (reached) return TasbihTap.goal;
+    if (tasbihEvery33 && count % 33 == 0) return TasbihTap.mark33;
+    return TasbihTap.normal;
+  }
+
+  /// Vibration plus forte tous les 33.
+  bool get tasbihEvery33 => _state['tasbih_every33'] == true;
+
+  // ---- Liste personnelle du tasbih ----
+
+  List<TasbihItem> get tasbihItems => [
+    for (final m in (_state['tasbih_items'] as List?) ?? const [])
+      TasbihItem.fromMap(Map<String, Object?>.from(m as Map)),
+  ];
+
+  /// Dhikr choisi pour le tasbih, ou null pour le tasbih libre.
+  TasbihItem? get tasbihItem {
+    final id = _state['tasbih_item'];
+    return tasbihItems.where((i) => i.id == id).firstOrNull;
+  }
+
+  /// Ajoute un dhikr à la liste et le choisit.
+  Future<TasbihItem> addTasbihItem({
+    String? dhikrKey,
+    String? label,
+    required int goal,
+  }) async {
+    // Identifiant unique, même pour deux ajouts dans la même seconde.
+    final next = (_state['tasbih_next_id'] as int?) ?? 1;
+    _state['tasbih_next_id'] = next + 1;
+    final item = TasbihItem(
+      id: '$next',
+      dhikrKey: dhikrKey,
+      label: label?.trim(),
+      goal: goal < 0 ? 0 : goal,
+    );
+    _state['tasbih_items'] = [
+      for (final i in tasbihItems) i.toMap(),
+      item.toMap(),
+    ];
+    await selectTasbihItem(item);
+    return item;
+  }
+
+  Future<void> removeTasbihItem(String id) async {
+    _state['tasbih_items'] = [
+      for (final i in tasbihItems)
+        if (i.id != id) i.toMap(),
+    ];
+    if (_state['tasbih_item'] == id) _state.remove('tasbih_item');
+    await _saveState();
+  }
+
+  /// Choisit [item] (null : tasbih libre). Son objectif devient celui du
+  /// compteur, qui repart de zéro.
+  Future<void> selectTasbihItem(TasbihItem? item) async {
+    if (item == null) {
+      _state.remove('tasbih_item');
+      _state['tasbih'] = 0;
+      _state['tasbih_rounds'] = 0;
+      await _saveState();
+      return;
+    }
+    _state['tasbih_item'] = item.id;
+    await setTasbihGoal(item.goal);
   }
 
   /// Annule le dernier appui (-1).
@@ -271,8 +367,13 @@ class AdhkarStore extends ChangeNotifier {
     await _saveState();
   }
 
-  Future<void> setTasbihOptions({bool? vibrate, bool? confirmReset}) async {
+  Future<void> setTasbihOptions({
+    bool? vibrate,
+    bool? confirmReset,
+    bool? every33,
+  }) async {
     if (vibrate != null) _state['tasbih_vibrate'] = vibrate;
+    if (every33 != null) _state['tasbih_every33'] = every33;
     if (confirmReset != null) _state['tasbih_confirm'] = confirmReset;
     await _saveState();
   }
