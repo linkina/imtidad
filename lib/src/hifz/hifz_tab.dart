@@ -16,6 +16,9 @@ import 'hifz_quiz_screen.dart';
 import 'hifz_session_screen.dart';
 import 'hifz_setup_screen.dart';
 import 'hifz_store.dart';
+import 'known_picker.dart';
+import 'learn_screen.dart';
+import '../audio/tasmi3_screen.dart';
 
 /// Ouvre une séance de hifz.
 Future<void> openHifzSession(
@@ -25,14 +28,148 @@ Future<void> openHifzSession(
   HifzSessionKind kind,
 ) => Navigator.of(context).push(
   MaterialPageRoute<void>(
-    builder: (_) => HifzSessionScreen(
-      riwaya: appSettings.riwaya,
-      text: text,
-      indexes: indexes,
-      kind: kind,
-    ),
+    builder: (_) => kind == HifzSessionKind.learn
+        ? LearnScreen(riwaya: appSettings.riwaya, text: text, indexes: indexes)
+        : HifzSessionScreen(
+            riwaya: appSettings.riwaya,
+            text: text,
+            indexes: indexes,
+            kind: kind,
+          ),
   ),
 );
+
+/// Ouvre Apprendre ou Tasmi3 après le choix des versets : la portion ou
+/// la révision du jour, ou d'autres versets.
+Future<void> openHifzMode(
+  BuildContext context,
+  Riwaya riwaya,
+  QuranText text, {
+  required bool tasmi3,
+}) async {
+  final l10n = AppLocalizations.of(context);
+  final plan = hifzStore.isSetUp(riwaya) ? hifzStore.plan(riwaya, text) : null;
+  final suggestions = <(String, List<int>)>[
+    if (!tasmi3 && plan != null && plan.sabaq.isNotEmpty)
+      (l10n.hifzSabaq, plan.sabaq),
+    if (tasmi3 && plan != null)
+      for (final p in [...plan.sabqi, ...plan.manzil].take(4))
+        (l10n.hifzTodayReview, p),
+  ];
+  final choice = await showModalBottomSheet<List<int>>(
+    context: context,
+    builder: (context) {
+      final theme = Theme.of(context);
+      return SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text(
+                l10n.hifzChooseTitle,
+                style: theme.textTheme.titleLarge,
+              ),
+            ),
+            for (final (label, p) in suggestions)
+              ListTile(
+                leading: const Icon(
+                  Icons.today_outlined,
+                  color: SectionColors.hifz,
+                ),
+                title: Text(label),
+                subtitle: Text(passageLabel(l10n, text, [p.first, p.last])),
+                onTap: () => Navigator.pop(context, p),
+              ),
+            ListTile(
+              leading: const Icon(Icons.edit_note, color: SectionColors.hifz),
+              title: Text(l10n.hifzChooseOther),
+              onTap: () async {
+                final r = await showPassageDialog(
+                  context,
+                  riwaya,
+                  text,
+                  title: l10n.hifzChooseOther,
+                );
+                if (r != null && context.mounted) {
+                  Navigator.pop(context, [
+                    for (var i = r.$1; i <= r.$2; i++) i,
+                  ]);
+                }
+              },
+            ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      );
+    },
+  );
+  if (choice == null || choice.isEmpty || !context.mounted) return;
+  await Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => tasmi3
+          ? Tasmi3Screen(riwaya: riwaya, text: text, indexes: choice)
+          : LearnScreen(riwaya: riwaya, text: text, indexes: choice),
+    ),
+  );
+}
+
+/// Deux grandes cartes : Apprendre et Tasmi3.
+class HifzModes extends StatelessWidget {
+  const HifzModes({super.key, required this.riwaya, required this.text});
+
+  final Riwaya riwaya;
+  final QuranText text;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    Widget card(IconData icon, String title, String sub, bool tasmi3) =>
+        Expanded(
+          child: Card(
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: () => openHifzMode(context, riwaya, text, tasmi3: tasmi3),
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    TintedIcon(icon, SectionColors.hifz, size: 44),
+                    const SizedBox(height: 10),
+                    Text(
+                      title,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(sub, style: theme.textTheme.bodySmall),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          card(Icons.headphones, l10n.hifzLearn, l10n.hifzLearnCardSub, false),
+          const SizedBox(width: 4),
+          card(
+            Icons.mic_none,
+            l10n.hifzTasmi3Card,
+            l10n.hifzTasmi3CardSub,
+            true,
+          ),
+        ],
+      ),
+    );
+  }
+}
 
 /// Onglet Hifz : plan du jour, quiz, journal des erreurs, avancement,
 /// calendrier, rythme et rappel.
@@ -74,6 +211,8 @@ class _HifzTabState extends State<HifzTab> {
                 padding: const EdgeInsets.all(16),
                 children: [
                   title,
+                  HifzModes(riwaya: riwaya, text: text),
+                  const SizedBox(height: 8),
                   _SetupCard(riwaya: riwaya, text: text),
                   const SizedBox(height: 16),
                   const ChallengesLink(tab: ChallengeTab.hifz),
@@ -84,6 +223,29 @@ class _HifzTabState extends State<HifzTab> {
               padding: const EdgeInsets.all(16),
               children: [
                 title,
+                HifzModes(riwaya: riwaya, text: text),
+                const SizedBox(height: 4),
+                Card(
+                  child: ListTile(
+                    leading: const TintedIcon(
+                      Icons.bookmark_added_outlined,
+                      SectionColors.hifz,
+                      size: 40,
+                    ),
+                    title: Text(l10n.hifzKnownButton),
+                    subtitle: Text(
+                      l10n.knownCount(hifzStore.memorizedCount(riwaya)),
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) =>
+                            KnownPickerScreen(riwaya: riwaya, text: text),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
                 HifzPlanCard(riwaya: riwaya, text: text),
                 const SizedBox(height: 8),
                 _QuizAndErrors(riwaya: riwaya, text: text),

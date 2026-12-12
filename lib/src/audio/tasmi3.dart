@@ -30,3 +30,156 @@ List<bool> matchWords(List<String> expected, List<String> heard) {
   }
   return out;
 }
+
+/// Distance d'édition entre deux mots (lettres de base).
+int _distance(String a, String b) {
+  if (a == b) return 0;
+  var prev = List<int>.generate(b.length + 1, (j) => j);
+  for (var i = 1; i <= a.length; i++) {
+    final cur = List<int>.filled(b.length + 1, 0)..[0] = i;
+    for (var j = 1; j <= b.length; j++) {
+      final cost = a[i - 1] == b[j - 1] ? 0 : 1;
+      cur[j] = [
+        prev[j] + 1,
+        cur[j - 1] + 1,
+        prev[j - 1] + cost,
+      ].reduce((x, y) => x < y ? x : y);
+    }
+    prev = cur;
+  }
+  return prev[b.length];
+}
+
+/// Deux mots (déjà réduits par [searchKey]) se ressemblent assez : la
+/// reconnaissance vocale écrit souvent un mot du mushaf avec une
+/// orthographe courante (une lettre de plus ou de moins).
+bool sameWord(String expected, String heard) {
+  if (expected.isEmpty || heard.isEmpty) return false;
+  if (expected == heard) return true;
+  final len = expected.length > heard.length ? expected.length : heard.length;
+  if (len < 3) return false;
+  return _distance(expected, heard) <= (len <= 5 ? 1 : 2);
+}
+
+/// Suivi d'un tasmi3 en direct : on avance mot par mot dans le texte
+/// officiel au rythme de ce que la reconnaissance vocale entend. Le texte
+/// affiché reste toujours celui du mushaf : ce que la reconnaissance écrit
+/// ne sert qu'à comparer.
+class Tasmi3Tracker {
+  Tasmi3Tracker(List<String> expectedWords)
+    : _keys = [for (final w in expectedWords) searchKey(w)],
+      errors = {},
+      skipped = {},
+      hints = {};
+
+  Tasmi3Tracker._copy(Tasmi3Tracker o)
+    : _keys = o._keys,
+      cursor = o.cursor,
+      started = o.started,
+      errors = {...o.errors},
+      skipped = {...o.skipped},
+      hints = {...o.hints};
+
+  final List<String> _keys;
+
+  /// Prochain mot attendu (les mots avant lui sont récités).
+  int cursor = 0;
+
+  /// Un premier mot a été reconnu : avant, on ignore ce qui est dit
+  /// (isti'adha, basmala).
+  bool started = false;
+
+  /// Mots faux ou sautés.
+  final Set<int> errors;
+
+  /// Mots sautés (jamais dits) : ils restent cachés pendant le tasmi3.
+  final Set<int> skipped;
+
+  /// Mots montrés en aide (« Mot suivant »).
+  final Set<int> hints;
+
+  int get length => _keys.length;
+  bool get done => cursor >= _keys.length;
+
+  Tasmi3Tracker copy() => Tasmi3Tracker._copy(this);
+
+  /// Un mot vide (signe seul) est sauté sans compter d'erreur.
+  void _skipEmpty() {
+    while (cursor < _keys.length && _keys[cursor].isEmpty) {
+      cursor++;
+    }
+  }
+
+  /// Traite les mots entendus, dans l'ordre.
+  void feed(Iterable<String> heardWords) {
+    final heard = [
+      for (final w in heardWords)
+        if (searchKey(w).isNotEmpty) searchKey(w),
+    ];
+    var j = 0;
+    while (j < heard.length) {
+      _skipEmpty();
+      if (done) return;
+      final h = heard[j];
+      // Le mot attendu.
+      if (sameWord(_keys[cursor], h)) {
+        started = true;
+        cursor++;
+        j++;
+        continue;
+      }
+      // Un mot du mushaf coupé en deux par la reconnaissance.
+      if (j + 1 < heard.length &&
+          sameWord(_keys[cursor], '$h${heard[j + 1]}')) {
+        started = true;
+        cursor++;
+        j += 2;
+        continue;
+      }
+      // Deux mots du mushaf collés par la reconnaissance.
+      if (cursor + 1 < _keys.length &&
+          sameWord('${_keys[cursor]}${_keys[cursor + 1]}', h)) {
+        started = true;
+        cursor += 2;
+        j++;
+        continue;
+      }
+      // Un ou deux mots sautés.
+      var jumped = false;
+      for (var k = 1; k <= 2 && cursor + k < _keys.length; k++) {
+        if (sameWord(_keys[cursor + k], h)) {
+          if (started) {
+            for (var x = cursor; x < cursor + k; x++) {
+              if (_keys[x].isNotEmpty) {
+                errors.add(x);
+                skipped.add(x);
+              }
+            }
+          }
+          started = true;
+          cursor += k + 1;
+          j++;
+          jumped = true;
+          break;
+        }
+      }
+      if (jumped) continue;
+      // Mot faux : l'erreur reste sur le mot attendu, qui n'est pas
+      // dévoilé. Avant le premier mot reconnu, on ignore.
+      if (started) errors.add(cursor);
+      j++;
+    }
+    _skipEmpty();
+  }
+
+  /// Aide : le mot attendu est montré (compté comme aidé).
+  void hint() {
+    if (!done) hints.add(cursor);
+  }
+
+  /// Mots récités sans erreur ni aide.
+  int get correct => [
+    for (var i = 0; i < cursor; i++)
+      if (!errors.contains(i) && !hints.contains(i)) i,
+  ].length;
+}

@@ -7,7 +7,9 @@ import '../challenges/challenges_screen.dart';
 import '../app/hijri_date.dart' show latinDigits;
 import '../app/settings.dart';
 import '../app/theme.dart';
+import '../quran/divisions.dart';
 import '../quran/quran_repository.dart';
+import '../quran/sura_names.dart';
 import '../quran/text_tools.dart';
 import '../reader/go_to_sheet.dart';
 import '../reader/bookmarks_screen.dart';
@@ -97,7 +99,14 @@ class WirdTab extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                icon: const Icon(Icons.flag_outlined),
+                label: Text(l10n.wirdChangeStart),
+                onPressed: () => chooseWirdStart(context, riwaya),
+              ),
+            ),
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(16),
@@ -633,4 +642,38 @@ class _KhatmaPlanCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// « Sourate Nom (n), verset v » pour le verset d'index [index].
+Future<String> wirdPlaceLabel(
+  AppLocalizations l10n,
+  Riwaya riwaya,
+  int index,
+) async {
+  final text = await quranRepository.load(riwaya);
+  final v = text.allVerses[index];
+  return l10n.verseRef(suraName(v.sura), v.sura, v.number);
+}
+
+/// Choisir où le wird reprend (sourate, juz', hizb, page ou verset), par
+/// exemple après une lecture dans un mushaf papier. La série et les
+/// statistiques ne changent pas.
+Future<void> chooseWirdStart(BuildContext context, Riwaya riwaya) async {
+  final l10n = AppLocalizations.of(context);
+  final text = await quranRepository.load(riwaya);
+  final divisions = await QuranDivisions.load(riwaya, text);
+  if (!context.mounted) return;
+  final index = await showGoToSheet(
+    context,
+    riwaya: riwaya,
+    text: text,
+    divisions: divisions,
+  );
+  if (index == null) return;
+  await wirdStore.setPosition(riwaya, index);
+  if (!context.mounted) return;
+  final place = await wirdPlaceLabel(l10n, riwaya, index);
+  if (!context.mounted) return;
+  ScaffoldMessenger.of(context)
+      .showSnackBar(SnackBar(content: Text(l10n.wirdStartChanged(place))));
 }

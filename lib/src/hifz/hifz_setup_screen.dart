@@ -7,6 +7,7 @@ import '../quran/quran_repository.dart';
 import '../quran/sura_names.dart';
 import '../reader/go_to_sheet.dart';
 import 'hifz_store.dart';
+import 'known_picker.dart';
 
 /// Premier lancement du hifz : ce qui est déjà mémorisé, puis le rythme.
 class HifzSetupScreen extends StatefulWidget {
@@ -21,27 +22,10 @@ class HifzSetupScreen extends StatefulWidget {
 
 class _HifzSetupScreenState extends State<HifzSetupScreen> {
   int _step = 0;
-  final _suras = <int>{};
-  final _passages = <(int, int)>[];
+  Set<int> _known = {};
   late int _newPerDay = hifzStore.newPerDay;
   late int _reviewPages = hifzStore.reviewPages;
   late HifzOrder _order = hifzStore.order;
-
-  Set<int> get _known {
-    final text = widget.text;
-    return {
-      for (final s in _suras)
-        for (var k = 0; k < text.suras[s - 1].verses.length; k++)
-          text.indexOf(s, 1) + k,
-      for (final (a, b) in _passages)
-        for (var i = a; i <= b; i++) i,
-    };
-  }
-
-  Future<void> _addPassage() async {
-    final r = await showPassageDialog(context, widget.riwaya, widget.text);
-    if (r != null) setState(() => _passages.add(r));
-  }
 
   Future<void> _finish() async {
     await hifzStore.setRhythm(
@@ -64,49 +48,16 @@ class _HifzSetupScreenState extends State<HifzSetupScreen> {
           ? Column(
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-                  child: Text(l10n.hifzKnownHint),
-                ),
-                for (final (a, b) in _passages)
-                  ListTile(
-                    leading: const Icon(Icons.bookmark_added_outlined),
-                    title: Text(passageLabel(l10n, text, [a, b])),
-                    trailing: IconButton(
-                      icon: const Icon(Icons.close),
-                      onPressed: () => setState(() => _passages.remove((a, b))),
-                    ),
-                  ),
-                TextButton.icon(
-                  icon: const Icon(Icons.add),
-                  label: Text(l10n.hifzAddPassage),
-                  onPressed: _addPassage,
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                  child: Text(l10n.knownHint),
                 ),
                 const Divider(height: 1),
                 Expanded(
-                  child: ListView.builder(
-                    itemCount: 114,
-                    itemBuilder: (context, k) {
-                      // Les dernières sourates d'abord : on les connaît
-                      // souvent déjà.
-                      final s = 114 - k;
-                      return CheckboxListTile(
-                        value: _suras.contains(s),
-                        activeColor: SectionColors.hifz,
-                        secondary: CircleAvatar(
-                          backgroundColor: SectionColors.hifz.withValues(
-                            alpha: 0.15,
-                          ),
-                          child: Text('$s'),
-                        ),
-                        title: Text(suraName(s)),
-                        subtitle: Text(
-                          l10n.versesCount(text.suras[s - 1].verses.length),
-                        ),
-                        onChanged: (v) => setState(
-                          () => v! ? _suras.add(s) : _suras.remove(s),
-                        ),
-                      );
-                    },
+                  child: KnownPicker(
+                    riwaya: widget.riwaya,
+                    text: text,
+                    selected: _known,
+                    onChanged: (k) => setState(() => _known = k),
                   ),
                 ),
               ],
@@ -205,10 +156,16 @@ Future<(int, int)?> showPassageDialog(
   Riwaya riwaya,
   QuranText text, {
   String? title,
+  (int, int)? initial,
 }) {
   final l10n = AppLocalizations.of(context);
   var from = (114, 1);
   var to = (114, text.suras[113].verses.length);
+  if (initial != null) {
+    final a = text.allVerses[initial.$1], b = text.allVerses[initial.$2];
+    from = (a.sura, a.number);
+    to = (b.sura, b.number);
+  }
   return showDialog<(int, int)>(
     context: context,
     builder: (context) => StatefulBuilder(
