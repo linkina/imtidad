@@ -185,20 +185,95 @@ class AdhkarStore extends ChangeNotifier {
   /// Objectif du tasbih (0 : sans objectif).
   int get tasbihGoal => (_state['tasbih_goal'] as int?) ?? 33;
 
-  Future<void> tasbihTap() async {
-    _state['tasbih'] = tasbihCount + 1;
+  /// Tours terminés depuis la dernière remise à zéro.
+  int get tasbihRounds => (_state['tasbih_rounds'] as int?) ?? 0;
+
+  /// Vibration à chaque appui et à l'objectif.
+  bool get tasbihVibrate => _state['tasbih_vibrate'] != false;
+
+  /// Demander confirmation avant de remettre à zéro.
+  bool get tasbihConfirmReset => _state['tasbih_confirm'] != false;
+
+  Map<String, int> get _tasbihDays => {
+    for (final e in ((_state['tasbih_days'] as Map?) ?? const {}).entries)
+      e.key as String: e.value as int,
+  };
+
+  /// Tasbih du jour [day] (jour des adhkar, qui commence à 4 h).
+  int tasbihOn(DateTime day) => _tasbihDays[dayKey(day)] ?? 0;
+
+  /// Tasbih par jour, du plus récent au plus ancien.
+  List<(DateTime, int)> get tasbihHistory {
+    final list = [
+      for (final e in _tasbihDays.entries)
+        if (e.value > 0) (DateTime.parse(e.key), e.value),
+    ]..sort((a, b) => b.$1.compareTo(a.$1));
+    return list;
+  }
+
+  void _addToday(int n) {
+    final days = _tasbihDays;
+    final key = dayKey(today);
+    final v = (days[key] ?? 0) + n;
+    if (v <= 0) {
+      days.remove(key);
+    } else {
+      days[key] = v;
+    }
+    // Un peu plus d'un an d'historique suffit.
+    final oldest = dayKey(today.subtract(const Duration(days: 400)));
+    days.removeWhere((k, _) => k.compareTo(oldest) < 0);
+    _state['tasbih_days'] = days;
+  }
+
+  /// Un dhikr. Une fois l'objectif atteint, l'appui suivant commence un
+  /// nouveau tour. Renvoie vrai quand cet appui atteint l'objectif.
+  Future<bool> tasbihTap() async {
+    final goal = tasbihGoal;
+    var count = tasbihCount;
+    if (goal > 0 && count >= goal) count = 0;
+    count++;
+    final reached = goal > 0 && count == goal;
+    _state['tasbih'] = count;
+    if (reached) _state['tasbih_rounds'] = tasbihRounds + 1;
     _state['tasbih_total'] = tasbihTotal + 1;
+    _addToday(1);
+    await _saveState();
+    return reached;
+  }
+
+  /// Annule le dernier appui (-1).
+  Future<void> tasbihUndo() async {
+    final count = tasbihCount;
+    if (count <= 0) return;
+    final goal = tasbihGoal;
+    if (goal > 0 && count == goal && tasbihRounds > 0) {
+      _state['tasbih_rounds'] = tasbihRounds - 1;
+    }
+    _state['tasbih'] = count - 1;
+    if (tasbihTotal > 0) _state['tasbih_total'] = tasbihTotal - 1;
+    _addToday(-1);
     await _saveState();
   }
 
+  /// Remet le compteur et les tours à zéro (le total et l'historique
+  /// restent).
   Future<void> tasbihReset() async {
     _state['tasbih'] = 0;
+    _state['tasbih_rounds'] = 0;
     await _saveState();
   }
 
   Future<void> setTasbihGoal(int goal) async {
-    _state['tasbih_goal'] = goal;
+    _state['tasbih_goal'] = goal < 0 ? 0 : goal;
     _state['tasbih'] = 0;
+    _state['tasbih_rounds'] = 0;
+    await _saveState();
+  }
+
+  Future<void> setTasbihOptions({bool? vibrate, bool? confirmReset}) async {
+    if (vibrate != null) _state['tasbih_vibrate'] = vibrate;
+    if (confirmReset != null) _state['tasbih_confirm'] = confirmReset;
     await _saveState();
   }
 

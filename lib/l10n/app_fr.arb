@@ -1088,6 +1088,31 @@
   },
   "tasbihReset": "Remettre à zéro",
   "tasbihHint": "Touche le cercle à chaque dhikr. Le téléphone vibre quand l'objectif est atteint.",
+  "tasbihGoalOther": "Autre",
+  "tasbihGoalHint": "Nombre de dhikr",
+  "tasbihUndo": "-1",
+  "tasbihResetConfirm": "Remettre le compteur et les tours à zéro ?",
+  "tasbihOptions": "Réglages du tasbih",
+  "tasbihVibrate": "Vibration",
+  "tasbihConfirmReset": "Confirmer avant de remettre à zéro",
+  "tasbihHistory": "Historique",
+  "tasbihHistoryEmpty": "Pas encore de tasbih enregistré.",
+  "tasbihRounds": "{count, plural, one{{count} tour} other{{count} tours}}",
+  "@tasbihRounds": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tasbihTodayLine": "Aujourd'hui : {count}",
+  "@tasbihTodayLine": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "adhkarFavorites": "Mes favoris",
   "adhkarOtherMoments": "Autres moments",
   "adhkarOtherMomentsList": "Réveil, après la prière, coucher",
