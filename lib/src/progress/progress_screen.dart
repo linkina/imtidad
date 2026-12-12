@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
+import '../app/hijri_date.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../app/settings.dart';
 import '../app/theme.dart';
@@ -131,7 +132,9 @@ class _ProgressScreenState extends State<ProgressScreen> {
                       size: 36,
                     ),
                     title: Text(
-                      l10n.progressSince(DateFormat.yMMMMd(lang).format(start)),
+                      l10n.progressSince(
+                        latinDigits(DateFormat.yMMMMd(lang).format(start)),
+                      ),
                     ),
                     subtitle: Text(l10n.progressSeniority(years, months)),
                   ),
@@ -193,7 +196,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                       hifzStore,
                       today,
                     ))
-                      (DateFormat.E(lang).format(d), v),
+                      (latinDigits(DateFormat.E(lang).format(d)), v),
                   ],
                   color: SectionColors.wird,
                 ),
@@ -201,7 +204,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                   title: l10n.progressMonthly,
                   bars: [
                     for (final (m, v) in monthlyVerses(wirdStore, from, today))
-                      (DateFormat.MMM(lang).format(m), v),
+                      (latinDigits(DateFormat.MMM(lang).format(m)), v),
                   ],
                   color: SectionColors.coran,
                   line: true,

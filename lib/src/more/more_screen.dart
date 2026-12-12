@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../contact/contact_screen.dart';
 import '../groups/groups_screen.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../app/settings.dart';
@@ -74,6 +75,11 @@ class MoreScreen extends StatelessWidget {
             leading: const Icon(Icons.flag_outlined),
             title: Text(l10n.reportError),
             subtitle: Text(l10n.reportErrorText),
+          ),
+          ListTile(
+            leading: const Icon(Icons.mail_outline),
+            title: Text(l10n.contactTitle),
+            onTap: () => open(const ContactScreen()),
           ),
           ListTile(
             leading: const Icon(Icons.info_outline),

@@ -1,6 +1,7 @@
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
+import '../app/hijri_date.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../app/settings.dart';
 import '../app/theme.dart';
@@ -59,9 +60,11 @@ class _SiyamTabState extends State<SiyamTab> {
           children: [
             ListTile(
               title: Text(
-                DateFormat.yMMMMEEEEd(
-                  Localizations.localeOf(context).languageCode,
-                ).format(day),
+                latinDigits(
+                  DateFormat.yMMMMEEEEd(
+                    Localizations.localeOf(context).languageCode,
+                  ).format(day),
+                ),
               ),
               subtitle: Text(fastKindLabel(l10n, suggested)),
             ),
@@ -253,7 +256,7 @@ class _MonthCalendar extends StatelessWidget {
                   child: Column(
                     children: [
                       Text(
-                        DateFormat.yMMMM(lang).format(month),
+                        latinDigits(DateFormat.yMMMM(lang).format(month)),
                         style: theme.textTheme.titleMedium,
                       ),
                       Text(

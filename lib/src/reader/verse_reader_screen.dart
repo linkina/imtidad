@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../quran/sura_names.dart';
+import '../reports/reports.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../app/settings.dart';
 import '../audio/listen_sheet.dart';
@@ -518,6 +520,16 @@ class _VerseCard extends StatelessWidget {
                         ),
                         onPressed: () =>
                             likedStore.toggle(riwaya, v.sura, v.number),
+                      ),
+                      ReportButton(
+                        kind: ReportKind.verse,
+                        target: '${v.sura}:${v.number}',
+                        title: l10n.verseRef(
+                          suraName(v.sura),
+                          v.sura,
+                          v.number,
+                        ),
+                        riwaya: riwaya.name,
                       ),
                     ],
                   ),

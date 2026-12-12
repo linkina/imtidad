@@ -146,7 +146,7 @@
   "riwaya": "Riwaya",
   "aboutText": "Imtidad aide à garder un lien quotidien avec le Coran. Le texte du Coran vient uniquement des fichiers officiels du Complexe du Roi Fahd pour l'impression du Coran (Médine), en Hafs et en Warsh, affichés avec leurs polices officielles et sans aucune modification.",
   "aboutTanzil": "Le texte Hafs est vérifié automatiquement par comparaison avec le texte de Tanzil (tanzil.net, licence CC BY 3.0).",
-  "reportErrorText": "Un bouton « signaler une erreur » sera ajouté sur chaque verset et chaque dhikr avec le Coran complet.",
+  "reportErrorText": "Utilise le drapeau sur un verset, un dhikr ou un membre d'un cercle.",
   "version": "Version {version}",
   "@version": {
     "placeholders": {
@@ -1375,5 +1375,65 @@
       }
     }
   },
-  "groupsHomeAllDone": "Tes parts sont lues. Tu peux en prendre une autre."
+  "groupsHomeAllDone": "Tes parts sont lues. Tu peux en prendre une autre.",
+  "appSlogan": "Prolonge ton lien avec Allah",
+  "reportAction": "Signaler",
+  "reportReason": "Raison du signalement :",
+  "reportDetails": "Précisions (facultatif)",
+  "reportDetailsRequired": "Précisions (obligatoire)",
+  "reportDetailsHint": "Décris ce que tu as remarqué",
+  "reportSend": "Envoyer",
+  "reportSent": "Merci, le signalement a été envoyé.",
+  "reportFailed": "Envoi impossible. Vérifie ta connexion et réessaie.",
+  "reportVerseText": "Erreur dans le texte (lettre, voyelle, signe)",
+  "reportVerseSplit": "Erreur de numéro ou de découpage du verset",
+  "reportVerseDisplay": "Problème d'affichage",
+  "reportVerseAudio": "Récitation incorrecte ou décalée",
+  "reportDhikrArabic": "Erreur dans le texte arabe",
+  "reportDhikrTranslation": "Erreur de traduction",
+  "reportDhikrTranslit": "Erreur dans la lecture en lettres latines",
+  "reportDhikrSource": "Source ou authenticité à vérifier",
+  "reportMemberName": "Nom inapproprié",
+  "reportMemberBehavior": "Comportement inapproprié",
+  "reportMemberParts": "Prend des parts sans les lire",
+  "reportOther": "Autre",
+  "reportMemberTitle": "Signaler {name}",
+  "adminReports": "Signalements",
+  "adminReportsNone": "Aucun signalement.",
+  "adminReportDone": "Traité",
+  "@reportMemberTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "contactTitle": "Nous contacter",
+  "contactIntro": "Une question, une idée ou un problème ? Écris-nous par e-mail ou avec le formulaire ci-dessous.",
+  "contactByMail": "Écrire un e-mail",
+  "contactMailSubject": "Imtidad : message",
+  "contactNoMailApp": "Aucune application de messagerie trouvée. Écris à {email}.",
+  "contactForm": "Ou envoyer un message",
+  "contactTopic": "Sujet",
+  "contactTopicQuestion": "Question",
+  "contactTopicSuggestion": "Suggestion",
+  "contactTopicBug": "Problème dans l'app",
+  "contactTopicContent": "Texte ou source à vérifier",
+  "contactTopicOther": "Autre",
+  "contactMessage": "Ton message",
+  "contactEmail": "Ton e-mail (facultatif)",
+  "contactEmailHelp": "Seulement si tu veux une réponse. Il ne sert à rien d'autre.",
+  "contactEmailInvalid": "Adresse e-mail incorrecte",
+  "contactSend": "Envoyer",
+  "contactSent": "Merci, ton message a été envoyé.",
+  "contactFailed": "Envoi impossible. Vérifie ta connexion, ou écris-nous par e-mail.",
+  "adminMessages": "Messages",
+  "adminMessagesNone": "Aucun message.",
+  "@contactNoMailApp": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  }
 }

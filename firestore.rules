@@ -24,6 +24,37 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // ---- Signalements (versets, adhkar, membres) ----
+    // Chacun peut envoyer un signalement ; seule l'admin les lit.
+    match /reports/{id} {
+      allow create: if request.auth != null
+        && request.resource.data.reporterUid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['kind', 'target', 'reason', 'details', 'riwaya', 'extra', 'reporterUid', 'status', 'createdAt'])
+        && request.resource.data.kind in ['verse', 'dhikr', 'member']
+        && request.resource.data.target is string && request.resource.data.target.size() <= 200
+        && request.resource.data.reason is string && request.resource.data.reason.size() <= 40
+        && request.resource.data.details is string && request.resource.data.details.size() <= 500
+        && request.resource.data.status == 'new';
+      allow read, delete: if isAdmin();
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']);
+    }
+
+    // ---- Messages du formulaire « Nous contacter » ----
+    match /messages/{id} {
+      allow create: if request.auth != null
+        && request.resource.data.senderUid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['topic', 'message', 'email', 'lang', 'version', 'senderUid', 'status', 'createdAt'])
+        && request.resource.data.topic is string && request.resource.data.topic.size() <= 20
+        && request.resource.data.message is string
+        && request.resource.data.message.size() > 0 && request.resource.data.message.size() <= 2000
+        && request.resource.data.email is string && request.resource.data.email.size() <= 200
+        && request.resource.data.status == 'new';
+      allow read, delete: if isAdmin();
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']);
+    }
+
     // ---- Cercles (groupes) ----
     function signedIn() { return request.auth != null; }
     function groupData(gid) {

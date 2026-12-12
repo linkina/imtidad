@@ -175,15 +175,15 @@ class _MainShellState extends State<MainShell> {
       builder: (context, _) => Scaffold(
         appBar: buildTopBar(
           context,
+          // Menu visible sur les cinq onglets.
           actions: [
-            if (_index == 0)
-              IconButton(
-                icon: const Icon(Icons.menu),
-                tooltip: l10n.more,
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(builder: (_) => const MoreScreen()),
-                ),
+            IconButton(
+              icon: const Icon(Icons.menu),
+              tooltip: l10n.more,
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const MoreScreen()),
               ),
+            ),
           ],
         ),
         body: IndexedStack(
@@ -196,50 +196,76 @@ class _MainShellState extends State<MainShell> {
             const SiyamTab(),
           ],
         ),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: _index,
-          onDestinationSelected: (i) => setState(() => _index = i),
-          destinations: [
-            NavigationDestination(
-              icon: const Icon(Icons.home_outlined),
-              selectedIcon: const Icon(Icons.home),
-              label: l10n.tabHome,
-            ),
-            NavigationDestination(
-              icon: const Icon(Icons.menu_book_outlined),
-              selectedIcon: const Icon(
-                Icons.menu_book,
-                color: SectionColors.wird,
+        // Le libellé de l'onglet actif prend la couleur de sa section.
+        bottomNavigationBar: NavigationBarTheme(
+          data: NavigationBarTheme.of(context).copyWith(
+            labelTextStyle: WidgetStateProperty.resolveWith(
+              (s) => TextStyle(
+                fontSize: 12,
+                color: s.contains(WidgetState.selected)
+                    ? _tabColor(context, _index)
+                    : Theme.of(context).colorScheme.onSurfaceVariant,
+                fontWeight: s.contains(WidgetState.selected)
+                    ? FontWeight.w600
+                    : FontWeight.normal,
               ),
-              label: l10n.tabWird,
             ),
-            NavigationDestination(
-              icon: const Icon(Icons.psychology_outlined),
-              selectedIcon: const Icon(
-                Icons.psychology,
-                color: SectionColors.hifz,
+          ),
+          child: NavigationBar(
+            selectedIndex: _index,
+            onDestinationSelected: (i) => setState(() => _index = i),
+            destinations: [
+              NavigationDestination(
+                icon: const Icon(Icons.home_outlined),
+                selectedIcon: const Icon(Icons.home),
+                label: l10n.tabHome,
               ),
-              label: l10n.tabHifz,
-            ),
-            NavigationDestination(
-              icon: const Icon(Icons.radio_button_unchecked),
-              selectedIcon: const Icon(
-                Icons.radio_button_checked,
-                color: SectionColors.adhkar,
+              NavigationDestination(
+                icon: const Icon(Icons.menu_book_outlined),
+                selectedIcon: const Icon(
+                  Icons.menu_book,
+                  color: SectionColors.wird,
+                ),
+                label: l10n.tabWird,
               ),
-              label: l10n.tabAdhkar,
-            ),
-            NavigationDestination(
-              icon: const Icon(Icons.nightlight_outlined),
-              selectedIcon: const Icon(
-                Icons.nightlight,
-                color: SectionColors.siyam,
+              NavigationDestination(
+                icon: const Icon(Icons.psychology_outlined),
+                selectedIcon: const Icon(
+                  Icons.psychology,
+                  color: SectionColors.hifz,
+                ),
+                label: l10n.tabHifz,
               ),
-              label: l10n.tabSiyam,
-            ),
-          ],
+              NavigationDestination(
+                icon: const Icon(Icons.radio_button_unchecked),
+                selectedIcon: const Icon(
+                  Icons.radio_button_checked,
+                  color: SectionColors.adhkar,
+                ),
+                label: l10n.tabAdhkar,
+              ),
+              NavigationDestination(
+                icon: const Icon(Icons.nightlight_outlined),
+                selectedIcon: const Icon(
+                  Icons.nightlight,
+                  color: SectionColors.siyam,
+                ),
+                label: l10n.tabSiyam,
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
+
+  /// Couleur de l'onglet : celle de sa section, l'accent du thème pour
+  /// l'Accueil.
+  static Color _tabColor(BuildContext context, int index) => switch (index) {
+    1 => SectionColors.wird,
+    2 => SectionColors.hifz,
+    3 => SectionColors.adhkar,
+    4 => SectionColors.siyam,
+    _ => Theme.of(context).colorScheme.primary,
+  };
 }

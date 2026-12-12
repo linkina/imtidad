@@ -68,3 +68,13 @@ const _monthsEn = [
   'Dhu al-Qa\'dah',
   'Dhu al-Hijjah',
 ];
+
+/// Chiffres latins (0-9) pour les dates grégoriennes, même en arabe : seule
+/// la date hégirienne garde les chiffres arabes-orientaux.
+String latinDigits(String s) => s.replaceAllMapped(
+  RegExp('[\u0660-\u0669\u06F0-\u06F9]'),
+  (m) {
+    final c = m[0]!.codeUnitAt(0);
+    return String.fromCharCode(0x30 + (c >= 0x06F0 ? c - 0x06F0 : c - 0x0660));
+  },
+);

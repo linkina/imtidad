@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../reports/reports.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../app/settings.dart';
 import '../app/theme.dart';
@@ -108,6 +109,12 @@ class _AdhkarSessionScreenState extends State<AdhkarSessionScreen> {
                   color: adhkarStore.isFavorite(d) ? ImtidadColors.gold : null,
                 ),
                 onPressed: () => adhkarStore.toggleFavorite(d),
+              ),
+              ReportButton(
+                kind: ReportKind.dhikr,
+                target: d.key,
+                title:
+                    '${momentTitle(l10n, widget.moment)} · ${_index + 1}/$total',
               ),
               const AdhkarDisplayButton(),
             ],

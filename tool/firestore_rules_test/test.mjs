@@ -61,6 +61,22 @@ await t('A quitte', assertSucceeds(bt.commit()));
 for (const sub of ['parts', 'members']) { const s = await getDocs(collection(B, 'groups/g1/' + sub)); const b2 = writeBatch(B); s.docs.forEach(d => b2.delete(d.ref)); await t('suppr ' + sub, assertSucceeds(b2.commit())); }
 bt = writeBatch(B); bt.delete(doc(B, 'codes/ABCDEF')); bt.delete(doc(B, 'groups/g1'));
 await t('supprimer cercle + code', assertSucceeds(bt.commit()));
+// signalements
+const rep = { kind: 'verse', target: '2:255', reason: 'verseText', details: 'x', riwaya: 'hafs', extra: {}, reporterUid: 'b', status: 'new', createdAt: new Date() };
+await t('envoyer un signalement', assertSucceeds(setDoc(doc(B, 'reports/r1'), rep)));
+await t('signalement au nom d\'autrui refusé', assertFails(setDoc(doc(B, 'reports/r2'), { ...rep, reporterUid: 'a' })));
+await t('signalement trop long refusé', assertFails(setDoc(doc(B, 'reports/r3'), { ...rep, details: 'x'.repeat(501) })));
+await t('lire les signalements refusé (non admin)', assertFails(getDoc(doc(B, 'reports/r1'))));
+await env.withSecurityRulesDisabled(async (c) => { await setDoc(doc(c.firestore(), 'admins/z'), {}); });
+const Z = db('z');
+await t('admin lit', assertSucceeds(getDoc(doc(Z, 'reports/r1'))));
+await t('admin marque traité', assertSucceeds(updateDoc(doc(Z, 'reports/r1'), { status: 'done' })));
+// messages du formulaire
+const msg = { topic: 'question', message: 'Salam', email: '', lang: 'fr', version: '0.1.0+1', senderUid: 'b', status: 'new', createdAt: new Date() };
+await t('envoyer un message', assertSucceeds(setDoc(doc(B, 'messages/m1'), msg)));
+await t('message vide refusé', assertFails(setDoc(doc(B, 'messages/m2'), { ...msg, message: '' })));
+await t('lire les messages refusé (non admin)', assertFails(getDoc(doc(B, 'messages/m1'))));
+await t('admin lit les messages', assertSucceeds(getDoc(doc(Z, 'messages/m1'))));
 // testeurs toujours OK
 await t('testeur', assertSucceeds(setDoc(doc(A, 'testers/a'), { name: 'A', updatedAt: new Date(), hafs: {}, warsh: {} })));
 console.log(`\n${ok} OK, ${ko} échecs`);
