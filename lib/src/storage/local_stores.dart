@@ -4,6 +4,7 @@ import 'package:sembast/sembast.dart';
 import '../adhkar/adhkar_store.dart';
 import '../groups/groups_store.dart';
 import '../hifz/hifz_store.dart';
+import '../ramadan/ramadan_wird.dart';
 import '../reader/bookmarks.dart';
 import '../siyam/siyam_store.dart';
 import '../wird/wird_store.dart';
@@ -25,6 +26,7 @@ Future<void> openLocalStores(Database db) async {
   hifzStore = await HifzStore.open(db);
   adhkarStore = await AdhkarStore.open(db);
   groupsStore = await GroupsStore.open(db);
+  ramadanWird = await RamadanWird.open(db);
 }
 
 /// Après une restauration : rouvre les stores et reconstruit l'app.

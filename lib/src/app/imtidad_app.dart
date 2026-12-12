@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
 import '../onboarding/onboarding_screen.dart';
+import '../ramadan/ramadan_decor.dart';
 import '../shell/main_shell.dart';
 import 'settings.dart';
 import 'theme.dart';
@@ -48,6 +49,8 @@ class ImtidadApp extends StatelessWidget {
         }
         return const Locale('en');
       },
+      builder: (context, child) =>
+          RamadanDecor(child: child ?? const SizedBox.shrink()),
       home: appSettings.onboarded
           ? const MainShell()
           : const OnboardingScreen(),

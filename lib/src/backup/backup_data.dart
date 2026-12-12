@@ -17,6 +17,7 @@ const backupStores = [
   'hifz_errors',
   'adhkar_state',
   'adhkar_days',
+  'ramadan_state',
 ];
 
 /// Version du format de sauvegarde.

@@ -38,6 +38,7 @@ class VerseReaderScreen extends StatefulWidget {
     required this.riwaya,
     this.challenge,
     this.initialIndex,
+    this.onRead,
   });
 
   final Riwaya riwaya;
@@ -48,6 +49,10 @@ class VerseReaderScreen extends StatefulWidget {
 
   /// Verset (index global) affiché à l'ouverture.
   final int? initialIndex;
+
+  /// Lecture d'un autre wird (Ramadan) : les versets lus sont comptés dans
+  /// la journée sans déplacer la position du wird, puis passés ici.
+  final ValueChanged<List<int>>? onRead;
 
   @override
   State<VerseReaderScreen> createState() => _VerseReaderScreenState();
@@ -68,7 +73,10 @@ class _VerseReaderScreenState extends State<VerseReaderScreen> {
   int _first = 0;
   int _count = 0;
 
-  bool get _wird => widget.challenge == null;
+  bool get _wird => widget.challenge == null && widget.onRead == null;
+
+  /// Pas de sourate de défi : lecture du wird ou d'un autre wird.
+  bool get _wholeQuran => widget.challenge == null;
   final _session = ValueNotifier(Duration.zero);
   final _readThisSession = <int>{};
 
@@ -132,6 +140,7 @@ class _VerseReaderScreenState extends State<VerseReaderScreen> {
   Future<void> _markRead(QuranText text, int index) async {
     _addToSession(text, [index]);
     await wirdStore.recordRead(widget.riwaya, text, [index], advance: _wird);
+    widget.onRead?.call([index]);
   }
 
   Future<void> _onPageChanged(QuranText text, int page) async {
@@ -160,7 +169,7 @@ class _VerseReaderScreenState extends State<VerseReaderScreen> {
 
   Future<void> _finish(QuranText text) async {
     final l10n = AppLocalizations.of(context);
-    if (_wird) {
+    if (_wholeQuran) {
       await _markRead(text, _index);
     } else {
       // Défi : toute la sourate est notée comme lue.
@@ -177,7 +186,7 @@ class _VerseReaderScreenState extends State<VerseReaderScreen> {
           color: ImtidadColors.gold,
           size: 48,
         ),
-        title: Text(_wird ? l10n.sessionDone : l10n.challengeDone),
+        title: Text(_wholeQuran ? l10n.sessionDone : l10n.challengeDone),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -245,6 +254,7 @@ class _VerseReaderScreenState extends State<VerseReaderScreen> {
           mode: _wird ? ReaderMode.wird : ReaderMode.challenge,
           challenge: widget.challenge,
           initialVerseIndex: _wird ? null : _index,
+          onRead: widget.onRead,
         ),
       ),
     );
@@ -436,7 +446,9 @@ class _VerseReaderScreenState extends State<VerseReaderScreen> {
                             ),
                           ),
                           child: Text(
-                            _wird ? l10n.imDone : l10n.challengeFinishSura,
+                            _wholeQuran
+                                ? l10n.imDone
+                                : l10n.challengeFinishSura,
                             textAlign: TextAlign.center,
                           ),
                         ),

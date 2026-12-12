@@ -78,6 +78,12 @@ class SettingsScreen extends StatelessWidget {
                 onSelectionChanged: (s) => appSettings.setHijriAdjust(s.first),
               ),
             ),
+            SwitchListTile(
+              title: Text(l10n.ramadanDecor),
+              subtitle: Text(l10n.ramadanDecorHelp),
+              value: appSettings.ramadanDecor,
+              onChanged: appSettings.setRamadanDecor,
+            ),
             const Divider(),
             ListTile(
               title: Text(
