@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
 import '../app/hijri_date.dart';
+import '../contact/contact_screen.dart';
 import '../firebase/review_sync.dart';
 import '../reports/reports.dart';
 import '../quran/kfgqpc_document.dart';
@@ -24,7 +25,7 @@ class _AdminScreenState extends State<AdminScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return DefaultTabController(
-      length: 3,
+      length: 4,
       child: Scaffold(
         appBar: AppBar(
           title: Text(l10n.adminTitle),
@@ -33,6 +34,7 @@ class _AdminScreenState extends State<AdminScreen> {
               Tab(text: l10n.riwayaHafs),
               Tab(text: l10n.riwayaWarsh),
               Tab(text: l10n.adminReports),
+              Tab(text: l10n.adminMessages),
             ],
           ),
         ),
@@ -53,9 +55,93 @@ class _AdminScreenState extends State<AdminScreen> {
                 },
               ),
             const _ReportsTab(),
+            const _MessagesTab(),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Messages du formulaire « Nous contacter ».
+class _MessagesTab extends StatefulWidget {
+  const _MessagesTab();
+
+  @override
+  State<_MessagesTab> createState() => _MessagesTabState();
+}
+
+class _MessagesTabState extends State<_MessagesTab> {
+  late Future<List<Map<String, dynamic>>> _list = ContactMessages.latest();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return FutureBuilder(
+      future: _list,
+      builder: (context, snap) {
+        if (snap.hasError) return Center(child: Text('${snap.error}'));
+        final list = snap.data;
+        if (list == null) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (list.isEmpty) return Center(child: Text(l10n.adminMessagesNone));
+        return RefreshIndicator(
+          onRefresh: () async {
+            setState(() => _list = ContactMessages.latest());
+            await _list;
+          },
+          child: ListView(
+            children: [
+              for (final m in list)
+                ListTile(
+                  leading: const Icon(Icons.mail_outline),
+                  title: Text(
+                    [
+                      ContactTopic.values
+                              .where((t) => t.name == m['topic'])
+                              .map((t) => topicLabel(l10n, t))
+                              .firstOrNull ??
+                          '${m['topic']}',
+                      if ((m['email'] as String?)?.isNotEmpty ?? false)
+                        m['email'],
+                    ].join(' · '),
+                    style: TextStyle(
+                      decoration: m['status'] == 'done'
+                          ? TextDecoration.lineThrough
+                          : null,
+                    ),
+                  ),
+                  subtitle: SelectableText(
+                    [
+                      '${m['message']}',
+                      [
+                        '${m['lang']}',
+                        '${m['version']}',
+                        if ((m['createdAt'] as Timestamp?)?.toDate()
+                            case final d?)
+                          latinDigits(DateFormat.yMd().add_Hm().format(d)),
+                      ].join(' · '),
+                    ].join('\n'),
+                  ),
+                  trailing: m['status'] == 'done'
+                      ? const Icon(Icons.check)
+                      : IconButton(
+                          tooltip: l10n.adminReportDone,
+                          icon: const Icon(Icons.check_circle_outline),
+                          onPressed: () async {
+                            await ContactMessages.setStatus(
+                              m['id'] as String,
+                              'done',
+                            );
+                            setState(() => _list = ContactMessages.latest());
+                          },
+                        ),
+                ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

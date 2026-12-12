@@ -1407,5 +1407,33 @@
         "type": "String"
       }
     }
+  },
+  "contactTitle": "Nous contacter",
+  "contactIntro": "Une question, une idée ou un problème ? Écris-nous par e-mail ou avec le formulaire ci-dessous.",
+  "contactByMail": "Écrire un e-mail",
+  "contactMailSubject": "Imtidad : message",
+  "contactNoMailApp": "Aucune application de messagerie trouvée. Écris à {email}.",
+  "contactForm": "Ou envoyer un message",
+  "contactTopic": "Sujet",
+  "contactTopicQuestion": "Question",
+  "contactTopicSuggestion": "Suggestion",
+  "contactTopicBug": "Problème dans l'app",
+  "contactTopicContent": "Texte ou source à vérifier",
+  "contactTopicOther": "Autre",
+  "contactMessage": "Ton message",
+  "contactEmail": "Ton e-mail (facultatif)",
+  "contactEmailHelp": "Seulement si tu veux une réponse. Il ne sert à rien d'autre.",
+  "contactEmailInvalid": "Adresse e-mail incorrecte",
+  "contactSend": "Envoyer",
+  "contactSent": "Merci, ton message a été envoyé.",
+  "contactFailed": "Envoi impossible. Vérifie ta connexion, ou écris-nous par e-mail.",
+  "adminMessages": "Messages",
+  "adminMessagesNone": "Aucun message.",
+  "@contactNoMailApp": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
   }
 }

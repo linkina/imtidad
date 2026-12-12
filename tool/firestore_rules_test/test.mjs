@@ -71,6 +71,12 @@ await env.withSecurityRulesDisabled(async (c) => { await setDoc(doc(c.firestore(
 const Z = db('z');
 await t('admin lit', assertSucceeds(getDoc(doc(Z, 'reports/r1'))));
 await t('admin marque traité', assertSucceeds(updateDoc(doc(Z, 'reports/r1'), { status: 'done' })));
+// messages du formulaire
+const msg = { topic: 'question', message: 'Salam', email: '', lang: 'fr', version: '0.1.0+1', senderUid: 'b', status: 'new', createdAt: new Date() };
+await t('envoyer un message', assertSucceeds(setDoc(doc(B, 'messages/m1'), msg)));
+await t('message vide refusé', assertFails(setDoc(doc(B, 'messages/m2'), { ...msg, message: '' })));
+await t('lire les messages refusé (non admin)', assertFails(getDoc(doc(B, 'messages/m1'))));
+await t('admin lit les messages', assertSucceeds(getDoc(doc(Z, 'messages/m1'))));
 // testeurs toujours OK
 await t('testeur', assertSucceeds(setDoc(doc(A, 'testers/a'), { name: 'A', updatedAt: new Date(), hafs: {}, warsh: {} })));
 console.log(`\n${ok} OK, ${ko} échecs`);
