@@ -30,11 +30,14 @@ Aucun index composite n'est nécessaire au départ. Si Firebase en demande un
   lues.
 - `groups/{id}/parts/{khatma}_{part}` : qui a pris la part, lue ou non.
 - `codes/{code}` : lien entre le code d'invitation et le cercle.
+- `reports/{id}` : signalements (verset, dhikr ou membre d'un cercle), avec la
+  raison et les précisions. Seule l'admin (`admins/{uid}`) peut les lire, dans
+  Plus → Admin → Signalements.
 
 Les comptes sont anonymes : aucune adresse e-mail ni numéro n'est stocké.
 
 ## Vérification
 
-Les règles ont été testées avec l'émulateur Firestore (34 cas : rejoindre
+Les règles ont été testées avec l'émulateur Firestore (40 cas : rejoindre
 avec le code, prendre une part déjà prise, cocher la part d'une autre
-personne, retirer un membre, transmettre puis supprimer un cercle…).
+personne, retirer un membre, transmettre puis supprimer un cercle, envoyer et lire les signalements…).

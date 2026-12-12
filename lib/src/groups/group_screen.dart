@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
 import '../app/theme.dart';
+import '../reports/reports.dart';
 import '../quran/divisions.dart';
 import '../quran/quran_repository.dart';
 import '../reader/mushaf_reader_screen.dart';
@@ -395,25 +396,37 @@ class _Body extends StatelessWidget {
                   l10n.groupsMemberParts(progress.partsOf(uid).length),
                 ].join(' · '),
               ),
-              trailing: group.isOwner(backend.uid) && uid != backend.uid
-                  ? IconButton(
-                      tooltip: l10n.groupsRemoveMember,
-                      icon: const Icon(Icons.person_remove_outlined),
-                      onPressed: () async {
-                        if (await _confirm(
-                              context,
-                              l10n.groupsRemoveConfirm(m.name),
-                              l10n.groupsRemoveMember,
-                            ) &&
-                            context.mounted) {
-                          await _run(
-                            context,
-                            () => backend.removeMember(group, uid),
-                          );
-                        }
-                      },
-                    )
-                  : null,
+              trailing: uid == backend.uid
+                  ? null
+                  : Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        ReportButton(
+                          kind: ReportKind.member,
+                          target: '${group.id}/$uid',
+                          title: l10n.reportMemberTitle(m.name),
+                          extra: {'name': m.name, 'group': group.name},
+                        ),
+                        if (group.isOwner(backend.uid))
+                          IconButton(
+                            tooltip: l10n.groupsRemoveMember,
+                            icon: const Icon(Icons.person_remove_outlined),
+                            onPressed: () async {
+                              if (await _confirm(
+                                    context,
+                                    l10n.groupsRemoveConfirm(m.name),
+                                    l10n.groupsRemoveMember,
+                                  ) &&
+                                  context.mounted) {
+                                await _run(
+                                  context,
+                                  () => backend.removeMember(group, uid),
+                                );
+                              }
+                            },
+                          ),
+                      ],
+                    ),
             ),
 
         // Classement facultatif.

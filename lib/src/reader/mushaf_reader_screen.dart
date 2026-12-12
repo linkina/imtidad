@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../reports/reports.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../app/settings.dart';
 import '../app/theme.dart';
@@ -201,6 +202,11 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
               title: Text(liked ? l10n.unlike : l10n.like),
               onTap: () => Navigator.pop(context, 'like'),
             ),
+            ListTile(
+              leading: const Icon(Icons.flag_outlined),
+              title: Text(l10n.reportAction),
+              onTap: () => Navigator.pop(context, 'report'),
+            ),
             if (_counted)
               ListTile(
                 leading: const Icon(Icons.done_all),
@@ -214,6 +220,14 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
     if (!mounted) return;
     if (action == 'bookmark') {
       await bookmarkStore.toggle(widget.riwaya, v.sura, v.number);
+    } else if (action == 'report') {
+      await showReportDialog(
+        context,
+        kind: ReportKind.verse,
+        target: '${v.sura}:${v.number}',
+        title: l10n.verseRef(suraName(v.sura), v.sura, v.number),
+        riwaya: widget.riwaya.name,
+      );
     } else if (action == 'like') {
       await likedStore.toggle(widget.riwaya, v.sura, v.number);
     } else if (action == 'read') {
