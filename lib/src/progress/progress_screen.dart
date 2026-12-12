@@ -13,6 +13,7 @@ import '../quran/kfgqpc_document.dart';
 import '../quran/quran_repository.dart';
 import '../quran/text_tools.dart';
 import '../adhkar/adhkar_store.dart';
+import '../challenges/dhikr_challenges.dart';
 import '../siyam/siyam_store.dart';
 import '../tabs/home_tab.dart' show StatTile, formatDuration;
 import '../wird/wird_store.dart';
@@ -57,6 +58,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
           hifzStore,
           siyamStore,
           adhkarStore,
+          dhikrChallengeStore,
           appSettings,
         ]),
         builder: (context, _) => FutureBuilder(
@@ -93,6 +95,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
               hijriAdjust: appSettings.hijriAdjust,
               from: from,
               to: today,
+              dhikr: dhikrChallengeStore,
             );
             Widget grid(List<Widget> tiles) => GridView.count(
               crossAxisCount: 2,
@@ -333,6 +336,16 @@ class _ProgressScreenState extends State<ProgressScreen> {
                     Icons.auto_awesome,
                     l10n.progressKahfFridays,
                     '${ch.kahfFridays}',
+                  ),
+                  StatTile(
+                    Icons.menu_book_outlined,
+                    l10n.progressKursiDays,
+                    '${ch.kursiDays}',
+                  ),
+                  StatTile(
+                    Icons.favorite_outline,
+                    l10n.progressSalawatFridays,
+                    '${ch.salawatFridays}',
                   ),
                 ]),
               ],
