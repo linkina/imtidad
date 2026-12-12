@@ -262,6 +262,12 @@
     }
   },
   "wirdChangeGoal": "Modifier l'objectif",
+  "wirdPauseTitle": "Mettre la série en pause",
+  "wirdPauseHelp": "Pour un imprévu (voyage, maladie, période sans prière…). Un jour en pause ne casse pas ta série et ne la fait pas monter. Le rappel du soir ne sonne pas ce jour-là.",
+  "wirdPauseToday": "Aujourd'hui",
+  "wirdPauseYesterday": "Hier",
+  "wirdPausedToday": "en pause aujourd'hui",
+  "wirdPauseNone": "Ton objectif est atteint sur tous les derniers jours : rien à mettre en pause.",
   "wirdGoalTitle": "Objectif quotidien",
   "wirdContinue": "Continuer mon wird",
   "wirdManual": "Saisie manuelle",

@@ -106,7 +106,8 @@ WirdReport wirdReport(WirdStore store, DateTime from, DateTime to) {
     if (store.reachedOn(d)) {
       run++;
       if (run > r.longestStreak) r.longestStreak = run;
-    } else {
+    } else if (!store.isPaused(d)) {
+      // Un jour en pause ne casse pas la série.
       run = 0;
     }
   }
