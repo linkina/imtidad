@@ -1636,7 +1636,51 @@
   "accountGuestHelp": "Relie l'app à ton compte Google pour garder ta place dans les cercles et retrouver ton compte sur un autre appareil ou sur le web.",
   "accountLinkedTitle": "Compte Google relié",
   "accountLinkedDone": "Compte Google relié. Rien n'a été perdu.",
-  "accountLocalNote": "Ton wird, ton hifz et tes autres données restent enregistrés sur cet appareil.",
+  "accountLocalNote": "Ton wird, ton hifz et tes autres données sont enregistrés sur cet appareil. Avec un compte Google, une copie est aussi sauvegardée en ligne.",
+  "backupTitle": "Sauvegarde en ligne",
+  "backupGoogleNeeded": "Relie ton compte Google pour sauvegarder ton avancement en ligne et le retrouver sur un autre téléphone.",
+  "backupOffline": "Pas de connexion pour l'instant. Réessaie plus tard.",
+  "backupChecking": "Vérification…",
+  "backupNone": "Aucune sauvegarde en ligne pour l'instant.",
+  "backupLast": "Dernière sauvegarde : {when}",
+  "@backupLast": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "backupExists": "Une sauvegarde du {when} existe pour ce compte. Restaure-la pour retrouver ton avancement sur ce téléphone.",
+  "@backupExists": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "backupAutoNote": "Wird, khatma, hifz, adhkar, tasbih, siyam et marque-pages. Sauvegarde automatique une fois par jour quand l'app est ouverte. Toi seule ou toi seul peux la lire.",
+  "backupNow": "Sauvegarder maintenant",
+  "backupRestore": "Restaurer",
+  "backupDone": "Avancement sauvegardé en ligne.",
+  "backupError": "La sauvegarde n'a pas pu être envoyée. Vérifie ta connexion et réessaie.",
+  "backupReplaceConfirm": "Remplacer la sauvegarde en ligne du {when} par l'avancement de ce téléphone ?",
+  "@backupReplaceConfirm": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "backupRestoreConfirm": "Remplacer l'avancement de ce téléphone par la sauvegarde du {when} ? Ce qui est sur ce téléphone sera remplacé.",
+  "@backupRestoreConfirm": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "backupRestoreDone": "Avancement restauré. L'app va se recharger.",
+  "backupRestoreError": "La restauration a échoué. Rien n'a été changé sur ce téléphone.",
   "accountSignOut": "Se déconnecter",
   "accountSignOutConfirm": "Te déconnecter ? Sur cet appareil, tu repasses en invité : tes cercles ne seront plus visibles jusqu'à ta prochaine connexion avec Google.",
   "accountAlreadyUsed": "Ce compte Google est déjà relié à un autre profil Imtidad. Passer sur ce profil ? Les cercles rejoints en invité sur cet appareil ne seront plus visibles.",
@@ -1646,7 +1690,7 @@
   "retry": "Réessayer",
   "privacyPolicy": "Politique de confidentialité",
   "accountDeleteTitle": "Supprimer mon compte",
-  "accountDeleteHelp": "Efface ton compte et tes données en ligne : tu quittes tes cercles et ton nom est retiré de tes parts. Les données enregistrées sur ce téléphone (wird, hifz, siyam…) ne sont pas envoyées en ligne : pour les effacer, désinstalle l'app ou efface ses données dans les réglages Android.",
+  "accountDeleteHelp": "Efface ton compte et tes données en ligne : tu quittes tes cercles, ton nom est retiré de tes parts et ta sauvegarde en ligne est supprimée. Les données de ce téléphone (wird, hifz, siyam…) restent : pour les effacer, désinstalle l'app ou efface ses données dans les réglages Android.",
   "accountDeleteConfirm": "Supprimer définitivement ton compte ? Tu quitteras tous tes cercles (un cercle que tu as créé est confié au membre suivant, ou supprimé si tu es seule ou seul). Cette action est irréversible.",
   "accountDeleteGoogleNote": "Pour confirmer, Google va te demander de choisir à nouveau ton compte.",
   "accountDeleteAction": "Supprimer",

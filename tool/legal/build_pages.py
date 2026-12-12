@@ -30,24 +30,25 @@ PRIVACY = {
             ("En bref", [[
                 "Pas de publicité, pas de statistiques d'usage, pas de suivi publicitaire.",
                 "Aucune donnée n'est vendue ni partagée à des fins commerciales.",
-                "Ton wird, ton hifz, ton jeûne et tes statistiques restent sur ton téléphone.",
-                "Seules les fonctions en ligne (compte, cercles, signalements, messages) envoient des données, sur des serveurs Google Firebase.",
+                "Ton wird, ton hifz, ton jeûne et tes statistiques restent sur ton téléphone, sauf la copie de sauvegarde en ligne faite avec un compte Google.",
+                "Seules les fonctions en ligne (compte, sauvegarde, cercles, signalements, messages) envoient des données, sur des serveurs Google Firebase.",
                 "Tu peux supprimer ton compte à tout moment dans l'application.",
             ]]),
             ("Données qui restent sur ton téléphone", [
-                "Ces données ne sont jamais envoyées : progression de lecture et de wird, "
+                "Sans compte Google, ces données ne sont jamais envoyées : progression de lecture et de wird, "
                 "marque-pages et versets aimés, hifz et révisions, jours de jeûne, "
                 "compteurs d'adhkar, statistiques et défis, réglages, ville choisie, "
                 "enregistrements de tasmi3 et récitations téléchargées. Elles sont "
                 "effacées si tu désinstalles l'application ou si tu effaces ses données "
-                "dans les réglages Android.",
+                "dans les réglages Android. Avec un compte Google, une copie d'une partie "
+                "d'entre elles est sauvegardée en ligne (voir « Sauvegarde en ligne » plus bas).",
             ]),
             ("Compte", [
                 "Au premier lancement, l'application crée un compte invité anonyme "
                 "(Firebase Authentication) : un identifiant technique, sans nom ni e-mail.",
                 "Si tu choisis « Continuer avec Google », nous recevons de Google ton nom, "
                 "ton adresse e-mail, ta photo de profil et l'identifiant de ton compte Google. "
-                "Ils servent uniquement à retrouver ton compte et tes cercles sur un autre "
+                "Ils servent uniquement à retrouver ton compte, tes cercles et ta sauvegarde sur un autre "
                 "appareil ou sur le web.",
                 "Pour la sécurité et la lutte contre les abus, Firebase traite aussi "
                 "l'adresse IP et des informations techniques (système, version de "
@@ -61,6 +62,13 @@ PRIVACY = {
                 "commentaire et l'identifiant de ton compte. Seule l'administratrice les lit.",
                 "Messages « Nous contacter » : sujet, message, adresse e-mail si tu la donnes, "
                 "langue et version de l'application. Seule l'administratrice les lit.",
+                "Sauvegarde en ligne (compte Google uniquement) : progression de lecture et de "
+                "wird, plan de khatma, hifz et révisions, compteurs d'adhkar et de tasbih (y "
+                "compris les dhikr que tu ajoutes), jours de jeûne, marque-pages et versets "
+                "aimés. Elle est envoyée automatiquement une fois par jour quand l'application "
+                "est ouverte, ou quand tu touches « Sauvegarder maintenant ». Seul ton compte "
+                "peut la lire. Les réglages, la ville, les enregistrements de tasmi3 et les "
+                "récitations téléchargées n'y sont pas.",
                 "Testeurs uniquement : prénom choisi et versets vérifiés pendant la relecture.",
             ]]),
             ("Autorisations du téléphone", [[
@@ -83,13 +91,14 @@ PRIVACY = {
             ]]),
             ("Sécurité", [
                 "Les échanges avec les serveurs sont chiffrés (HTTPS). L'accès aux données en "
-                "ligne est limité par des règles : chacun ne lit que ses cercles, et seule "
+                "ligne est limité par des règles : chacun ne lit que ses cercles et sa propre sauvegarde, et seule "
                 "l'administratrice lit les signalements et les messages.",
             ]),
             ("Conservation et suppression", [
                 "Les données du compte et des cercles sont gardées tant que le compte existe. "
                 "Dans l'application, Menu → Compte → « Supprimer mon compte » supprime le "
-                "compte, te retire de tes cercles et efface ton nom de tes parts. Tu peux aussi "
+                "compte, te retire de tes cercles, efface ton nom de tes parts et supprime ta "
+                "sauvegarde en ligne. Tu peux aussi "
                 f"demander la suppression par e-mail à {CONTACT} ; elle est faite sous 30 jours.",
                 "Les signalements et messages sont gardés le temps de les traiter, au plus "
                 "12 mois, puis supprimés, ou plus tôt sur demande.",
@@ -121,23 +130,24 @@ PRIVACY = {
             ("In short", [[
                 "No ads, no usage analytics, no ad tracking.",
                 "No data is sold or shared for commercial purposes.",
-                "Your wird, hifz, fasts and statistics stay on your phone.",
-                "Only online features (account, circles, reports, messages) send data, to Google Firebase servers.",
+                "Your wird, hifz, fasts and statistics stay on your phone, except the online backup copy made with a Google account.",
+                "Only online features (account, backup, circles, reports, messages) send data, to Google Firebase servers.",
                 "You can delete your account at any time in the app.",
             ]]),
             ("Data that stays on your phone", [
-                "This data is never sent: reading and wird progress, bookmarks and liked "
+                "Without a Google account, this data is never sent: reading and wird progress, bookmarks and liked "
                 "verses, hifz and reviews, fasting days, adhkar counters, statistics and "
                 "challenges, settings, chosen city, tasmi3 recordings and downloaded "
                 "recitations. It is erased if you uninstall the app or clear its data in "
-                "Android settings.",
+                "Android settings. With a Google account, a copy of part of it is backed up "
+                "online (see \"Online backup\" below).",
             ]),
             ("Account", [
                 "On first launch, the app creates an anonymous guest account (Firebase "
                 "Authentication): a technical identifier, with no name or e-mail.",
                 "If you choose \"Continue with Google\", we receive from Google your name, "
                 "e-mail address, profile photo and Google account identifier. They are only "
-                "used to find your account and circles on another device or on the web.",
+                "used to find your account, circles and backup on another device or on the web.",
                 "For security and abuse prevention, Firebase also processes your IP address "
                 "and technical information (system, app version) when you sign in.",
             ]),
@@ -148,6 +158,12 @@ PRIVACY = {
                 "and your account identifier. Only the administrator reads them.",
                 "\"Contact us\" messages: topic, message, your e-mail if you give it, app "
                 "language and version. Only the administrator reads them.",
+                "Online backup (Google account only): reading and wird progress, khatma plan, "
+                "hifz and reviews, adhkar and tasbih counters (including the dhikr you add), "
+                "fasting days, bookmarks and liked verses. It is sent automatically once a day "
+                "when the app is open, or when you tap \"Back up now\". Only your account can "
+                "read it. Settings, city, tasmi3 recordings and downloaded recitations are not "
+                "included.",
                 "Testers only: chosen first name and verses checked during proofreading.",
             ]]),
             ("Phone permissions", [[
@@ -169,13 +185,14 @@ PRIVACY = {
             ]]),
             ("Security", [
                 "Exchanges with the servers are encrypted (HTTPS). Access to online data is "
-                "restricted by rules: everyone reads only their own circles, and only the "
+                "restricted by rules: everyone reads only their own circles and their own backup, and only the "
                 "administrator reads reports and messages.",
             ]),
             ("Retention and deletion", [
                 "Account and circle data are kept as long as the account exists. In the app, "
                 "Menu → Account → \"Delete my account\" deletes the account, removes you from "
-                "your circles and erases your name from your portions. You can also request "
+                "your circles, erases your name from your portions and deletes your online "
+                "backup. You can also request "
                 f"deletion by e-mail at {CONTACT}; it is done within 30 days.",
                 "Reports and messages are kept while they are handled, at most 12 months, "
                 "then deleted, or earlier on request.",
@@ -206,21 +223,22 @@ PRIVACY = {
             ("باختصار", [[
                 "لا إعلانات، ولا إحصاءات استخدام، ولا تتبّع إعلاني.",
                 "لا تُباع أي بيانات ولا تُشارك لأغراض تجارية.",
-                "وردك وحفظك وصيامك وإحصاءاتك تبقى على هاتفك.",
-                "الميزات المتصلة بالإنترنت فقط (الحساب، الحلقات، البلاغات، الرسائل) ترسل بيانات إلى خوادم Google Firebase.",
+                "وردك وحفظك وصيامك وإحصاءاتك تبقى على هاتفك، إلا النسخة الاحتياطية التي تُحفظ على الإنترنت مع حساب Google.",
+                "الميزات المتصلة بالإنترنت فقط (الحساب، النسخ الاحتياطي، الحلقات، البلاغات، الرسائل) ترسل بيانات إلى خوادم Google Firebase.",
                 "يمكنك حذف حسابك في أي وقت من داخل التطبيق.",
             ]]),
             ("بيانات تبقى على هاتفك", [
-                "لا تُرسل هذه البيانات أبدًا: تقدّم القراءة والورد، والعلامات والآيات المفضلة، "
+                "بدون حساب Google لا تُرسل هذه البيانات أبدًا: تقدّم القراءة والورد، والعلامات والآيات المفضلة، "
                 "والحفظ والمراجعة، وأيام الصيام، وعدّادات الأذكار، والإحصاءات والتحديات، "
                 "والإعدادات، والمدينة المختارة، وتسجيلات التسميع، والتلاوات المحمّلة. "
-                "وتُحذف إذا أزلت التطبيق أو مسحت بياناته من إعدادات أندرويد.",
+                "وتُحذف إذا أزلت التطبيق أو مسحت بياناته من إعدادات أندرويد. ومع حساب Google "
+                "تُحفظ نسخة من جزء منها على الإنترنت (انظر «النسخ الاحتياطي» أدناه).",
             ]),
             ("الحساب", [
                 "عند أول تشغيل، ينشئ التطبيق حساب ضيف مجهول الهوية (Firebase Authentication): "
                 "معرّف تقني بلا اسم ولا بريد إلكتروني.",
                 "إذا اخترت «المتابعة بحساب Google»، نتلقّى من Google اسمك وبريدك الإلكتروني "
-                "وصورة ملفك ومعرّف حسابك. ولا تُستعمل إلا لاسترجاع حسابك وحلقاتك على جهاز آخر "
+                "وصورة ملفك ومعرّف حسابك. ولا تُستعمل إلا لاسترجاع حسابك وحلقاتك ونسختك الاحتياطية على جهاز آخر "
                 "أو على الموقع.",
                 "لأغراض الأمان ومنع إساءة الاستخدام، تعالج Firebase أيضًا عنوان IP ومعلومات "
                 "تقنية (النظام، إصدار التطبيق) عند تسجيل الدخول.",
@@ -232,6 +250,11 @@ PRIVACY = {
                 "لا تطّلع عليها إلا المشرفة.",
                 "رسائل «تواصل معنا»: الموضوع، والرسالة، وبريدك إن ذكرته، ولغة التطبيق وإصداره. "
                 "لا تطّلع عليها إلا المشرفة.",
+                "النسخ الاحتياطي (مع حساب Google فقط): تقدّم القراءة والورد، وخطة الختمة، "
+                "والحفظ والمراجعة، وعدّادات الأذكار والتسبيح (ومنها الأذكار التي تضيفها)، "
+                "وأيام الصيام، والعلامات والآيات المفضلة. تُرسل تلقائيًا مرة في اليوم عند فتح "
+                "التطبيق، أو حين تضغط «احفظ الآن». لا يقرؤها إلا حسابك. ولا تشمل الإعدادات "
+                "والمدينة وتسجيلات التسميع والتلاوات المحمّلة.",
                 "للمختبِرين فقط: الاسم المختار والآيات التي تمت مراجعتها.",
             ]]),
             ("أذونات الهاتف", [[
@@ -251,11 +274,12 @@ PRIVACY = {
             ]]),
             ("الأمان", [
                 "الاتصال بالخوادم مشفّر (HTTPS). والوصول إلى البيانات على الإنترنت محدود بقواعد: "
-                "لا يقرأ كلٌّ إلا حلقاته، ولا تقرأ البلاغات والرسائل إلا المشرفة.",
+                "لا يقرأ كلٌّ إلا حلقاته ونسخته الاحتياطية، ولا تقرأ البلاغات والرسائل إلا المشرفة.",
             ]),
             ("مدة الحفظ والحذف", [
                 "تُحفظ بيانات الحساب والحلقات ما دام الحساب قائمًا. في التطبيق: القائمة ← الحساب "
-                "← «حذف حسابي» يحذف الحساب ويخرجك من حلقاتك ويمحو اسمك من أجزائك. ويمكنك أيضًا "
+                "← «حذف حسابي» يحذف الحساب ويخرجك من حلقاتك ويمحو اسمك من أجزائك ويحذف نسختك "
+                "الاحتياطية. ويمكنك أيضًا "
                 f"طلب الحذف بالبريد الإلكتروني على {CONTACT}، ويتم خلال 30 يومًا.",
                 "تُحفظ البلاغات والرسائل مدة معالجتها، 12 شهرًا على الأكثر، ثم تُحذف، أو قبل ذلك "
                 "عند الطلب.",
@@ -296,6 +320,7 @@ DELETE = {
             ("Ce qui est supprimé", [[
                 "Ton compte (identifiant, et nom, e-mail et photo du compte Google s'il est relié).",
                 "Ta présence dans les cercles : tu en sors, ton nom est retiré de tes parts, et un cercle que tu as créé passe au membre suivant (ou est supprimé si tu es seul ou seule).",
+                "Ta sauvegarde en ligne, si tu en as une.",
                 "Ta fiche de testeur, si tu en as une.",
                 "Sur demande par e-mail : tes signalements et tes messages.",
             ]]),
@@ -303,7 +328,7 @@ DELETE = {
                 "Les parts déjà lues restent comptées dans la khatma du cercle, sans ton nom. "
                 "Les signalements et messages sont gardés au plus 12 mois s'ils ne sont pas "
                 "supprimés sur demande. Les données enregistrées sur ton téléphone (wird, hifz, "
-                "jeûne…) n'ont jamais été envoyées : désinstalle l'application ou efface ses "
+                "jeûne…) restent sur le téléphone : désinstalle l'application ou efface ses "
                 "données dans les réglages Android pour les effacer.",
             ]),
         ],
@@ -329,13 +354,14 @@ DELETE = {
             ("What is deleted", [[
                 "Your account (identifier, and the name, e-mail and photo of your Google account if linked).",
                 "Your presence in circles: you leave them, your name is removed from your portions, and a circle you created is handed to the next member (or deleted if you are alone).",
+                "Your online backup, if you have one.",
                 "Your tester record, if you have one.",
                 "On request by e-mail: your reports and messages.",
             ]]),
             ("What is kept", [
                 "Portions already read still count in the circle's khatma, without your name. "
                 "Reports and messages are kept at most 12 months unless deleted on request. "
-                "Data saved on your phone (wird, hifz, fasts…) was never sent: uninstall the app "
+                "Data saved on your phone (wird, hifz, fasts…) stays there: uninstall the app "
                 "or clear its data in Android settings to erase it.",
             ]),
         ],
@@ -360,13 +386,14 @@ DELETE = {
             ("ما الذي يُحذف", [[
                 "حسابك (المعرّف، واسم حساب Google وبريده وصورته إن كان مرتبطًا).",
                 "وجودك في الحلقات: تخرج منها، ويُزال اسمك من أجزائك، وتنتقل الحلقة التي أنشأتها إلى العضو التالي (أو تُحذف إن كنت وحدك).",
+                "نسختك الاحتياطية على الإنترنت إن وُجدت.",
                 "بطاقة المختبِر إن وُجدت.",
                 "عند الطلب بالبريد: بلاغاتك ورسائلك.",
             ]]),
             ("ما الذي يبقى", [
                 "الأجزاء المقروءة تبقى محسوبة في ختمة الحلقة دون اسمك. وتُحفظ البلاغات والرسائل "
                 "12 شهرًا على الأكثر ما لم تُحذف بطلب. أما البيانات المحفوظة على هاتفك (الورد، "
-                "الحفظ، الصيام…) فلم تُرسل أبدًا: أزل التطبيق أو امسح بياناته من إعدادات أندرويد "
+                "الحفظ، الصيام…) فتبقى عليه: أزل التطبيق أو امسح بياناته من إعدادات أندرويد "
                 "لحذفها.",
             ]),
         ],

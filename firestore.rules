@@ -211,5 +211,27 @@ service cloud.firestore {
         allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isGroupOwner(gid));
       }
     }
+
+    // ---- Sauvegarde en ligne (compte Google) ----
+    // Chacun ne lit et n'écrit que sa propre sauvegarde : une fiche et des
+    // morceaux de texte JSON (wird, hifz, adhkar, siyam, marque-pages).
+    match /backups/{uid} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['format', 'savedAt', 'records', 'parts'])
+        && request.resource.data.format is int
+        && request.resource.data.records is int
+        && request.resource.data.parts is list
+        && request.resource.data.parts.size() <= 30;
+
+      match /parts/{part} {
+        allow read, delete: if request.auth != null && request.auth.uid == uid;
+        allow create, update: if request.auth != null && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['data', 'index'])
+          && request.resource.data.data is string
+          && request.resource.data.data.size() <= 300000
+          && request.resource.data.index is int;
+      }
+    }
   }
 }
