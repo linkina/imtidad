@@ -131,6 +131,10 @@ class CloudBackup extends ChangeNotifier {
 
   static const _ownerKey = 'backup_owner_uid';
   static const _lastKey = 'backup_last_ms';
+  static const _hashKey = 'backup_hash';
+
+  /// Écart minimal entre deux sauvegardes faites en quittant l'app.
+  static const changedEvery = Duration(minutes: 10);
 
   /// Intervalle de la sauvegarde automatique.
   static const autoEvery = Duration(hours: 20);
@@ -178,19 +182,53 @@ class CloudBackup extends ChangeNotifier {
   Future<BackupOutcome> backupNow(String uid) => _run(() async {
     try {
       final data = await exportLocal(_db);
-      final now = _clock();
-      final records = recordCount(data);
-      await _remote.write(uid, encodeBackup(data), records, now);
-      await _prefs.setString(_ownerKey, uid);
-      await _prefs.setInt(_lastKey, now.millisecondsSinceEpoch);
-      _info = BackupInfo(savedAt: now, records: records, parts: const []);
-      _infoLoaded = true;
+      await _send(uid, data, encodeBackup(data));
       return BackupOutcome.done;
     } catch (e) {
       debugPrint('Sauvegarde : envoi impossible : $e');
       return BackupOutcome.failed;
     }
   });
+
+  Future<void> _send(
+    String uid,
+    Map<String, Map<String, Object?>> data,
+    List<String> chunks,
+  ) async {
+    final now = _clock();
+    final records = recordCount(data);
+    await _remote.write(uid, chunks, records, now);
+    await _prefs.setString(_ownerKey, uid);
+    await _prefs.setInt(_lastKey, now.millisecondsSinceEpoch);
+    await _prefs.setString(_hashKey, backupHash(chunks));
+    _info = BackupInfo(savedAt: now, records: records, parts: const []);
+    _infoLoaded = true;
+  }
+
+  /// En quittant l'app : envoie l'avancement s'il a changé depuis la
+  /// dernière sauvegarde (au plus toutes les [changedEvery]), et seulement
+  /// si ce téléphone sauvegarde déjà pour ce compte. Renvoie true si une
+  /// sauvegarde a été envoyée.
+  Future<bool> backupIfChanged(String uid) async {
+    if (_busy || !isOwner(uid)) return false;
+    final last = lastLocalBackup;
+    if (last != null && _clock().difference(last) < changedEvery) {
+      return false;
+    }
+    final data = await exportLocal(_db);
+    final chunks = encodeBackup(data);
+    if (backupHash(chunks) == _prefs.getString(_hashKey)) return false;
+    final outcome = await _run(() async {
+      try {
+        await _send(uid, data, chunks);
+        return BackupOutcome.done;
+      } catch (e) {
+        debugPrint('Sauvegarde : envoi impossible : $e');
+        return BackupOutcome.failed;
+      }
+    });
+    return outcome == BackupOutcome.done;
+  }
 
   /// Remplace l'avancement de ce téléphone par la sauvegarde en ligne.
   Future<RestoreOutcome> restore(String uid) => _run(() async {
@@ -199,6 +237,10 @@ class CloudBackup extends ChangeNotifier {
       if (info == null || info.parts.isEmpty) return RestoreOutcome.empty;
       final data = decodeBackup(await _remote.readParts(uid, info.parts));
       await importLocal(_db, data);
+      await _prefs.setString(
+        _hashKey,
+        backupHash(encodeBackup(await exportLocal(_db))),
+      );
       await _prefs.setString(_ownerKey, uid);
       await _prefs.setInt(_lastKey, _clock().millisecondsSinceEpoch);
       _info = info;
@@ -235,6 +277,7 @@ class CloudBackup extends ChangeNotifier {
   Future<void> forget() async {
     await _prefs.remove(_ownerKey);
     await _prefs.remove(_lastKey);
+    await _prefs.remove(_hashKey);
     _info = null;
     _infoLoaded = false;
     notifyListeners();

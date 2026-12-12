@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/widgets.dart';
 import 'package:sembast/sembast.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -12,8 +13,27 @@ Future<void> startCloudBackup(Database db) async {
   final backup = await ensureCloudBackup(db);
   if (backup == null) return;
   await account.start();
+  WidgetsBinding.instance.addObserver(_BackupOnLeave(backup));
   final uid = googleUid();
   if (uid != null) await backup.autoBackup(uid);
+}
+
+/// Sauvegarde quand l'app passe en arrière-plan, si l'avancement a changé.
+class _BackupOnLeave with WidgetsBindingObserver {
+  _BackupOnLeave(this.backup);
+
+  final CloudBackup backup;
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.paused &&
+        state != AppLifecycleState.hidden) {
+      return;
+    }
+    final uid = googleUid();
+    if (uid == null) return;
+    backup.backupIfChanged(uid).catchError((_) => false);
+  }
 }
 
 /// Démarre le service (null sans réseau au premier lancement).
