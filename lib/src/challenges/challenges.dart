@@ -9,12 +9,12 @@ import '../wird/wird_store.dart';
 /// Onglet auquel appartient un défi.
 enum ChallengeTab { wird, hifz, adhkar, siyam }
 
-/// Défis prévus au cahier des charges. Seuls ceux qui ont une [sura] sont
-/// actifs pour l'instant ; les autres sont annoncés « bientôt ».
+/// Défis prévus au cahier des charges. Ceux qui ne sont pas encore
+/// [ChallengeId.active] sont annoncés « bientôt ».
 enum ChallengeId {
   kahf(ChallengeTab.wird, sura: 18),
   mulk(ChallengeTab.wird, sura: 67),
-  ramadanKhatma(ChallengeTab.wird),
+  ramadanKhatma(ChallengeTab.wird, ramadan: true),
   hifzWeek(ChallengeTab.hifz, hifz: true),
   hifzDay(ChallengeTab.hifz, hifz: true),
   adhkarWeek(ChallengeTab.adhkar, adhkar: true),
@@ -32,6 +32,7 @@ enum ChallengeId {
     this.hifz = false,
     this.adhkar = false,
     this.dhikr = false,
+    this.ramadan = false,
   });
 
   final ChallengeTab tab;
@@ -51,10 +52,13 @@ enum ChallengeId {
   /// Défi d'adhkar avec son propre écran (Ayat al-Kursi, salawat).
   final bool dhikr;
 
+  /// Défi de lecture sur tout le mois de Ramadan (khatma).
+  final bool ramadan;
+
   /// Suivi dans un onglet, toujours en cours.
   bool get ongoing => hifz || adhkar;
 
-  bool get active => sura != null || fasting || ongoing || dhikr;
+  bool get active => sura != null || fasting || ongoing || dhikr || ramadan;
 }
 
 /// Heure à partir de laquelle commence « le soir » (jeudi soir pour
@@ -118,6 +122,44 @@ ChallengeProgress challengeProgress(
   }
   return ChallengeProgress(read.length, sura.verses.length);
 }
+
+/// Jours de Ramadan écoulés jusqu'à [now] inclus (dates hégiriennes du
+/// pays si elles sont connues, sinon calculées avec le décalage des
+/// réglages), ou null en dehors de Ramadan.
+List<DateTime>? ramadanDays(DateTime now, int hijriAdjust) {
+  final h = hijriOf(now, hijriAdjust);
+  if (h.hMonth != 9) return null;
+  final today = DateTime(now.year, now.month, now.day);
+  return [
+    for (var i = h.hDay - 1; i >= 0; i--)
+      DateTime(today.year, today.month, today.day - i),
+  ];
+}
+
+/// Khatma pendant Ramadan : versets différents lus pendant [days], sur le
+/// total des versets de la riwaya.
+ChallengeProgress ramadanKhatmaProgress(
+  WirdStore store,
+  Riwaya riwaya,
+  QuranText text,
+  List<DateTime> days,
+) {
+  final total = text.verseCount;
+  final read = <int>{};
+  for (final d in days) {
+    for (final i in store.day(d)?.read[riwaya] ?? const <int>{}) {
+      if (i >= 0 && i < total) read.add(i);
+    }
+  }
+  return ChallengeProgress(read.length, total);
+}
+
+/// Le défi [id] est-il en cours à [now] ?
+bool challengeOpen(ChallengeId id, DateTime now, int hijriAdjust) =>
+    challengeDays(id, now) != null ||
+    (id.fasting && fastingChallengeOpen(id, now, hijriAdjust)) ||
+    (id.ramadan && ramadanDays(now, hijriAdjust) != null) ||
+    id.ongoing;
 
 /// Le défi de jeûne [id] est-il en cours à [now] (dates hégiriennes avec
 /// le décalage des réglages) ?
@@ -228,6 +270,7 @@ List<ChallengeId> currentChallenges(
     if ((challengeDays(id, now) != null &&
             (id != ChallengeId.kursi || withAdhkar)) ||
         (id.fasting && fastingChallengeOpen(id, now, hijriAdjust)) ||
+        (id.ramadan && ramadanDays(now, hijriAdjust) != null) ||
         (id.hifz && withHifz) ||
         (id.adhkar && withAdhkar))
       id,
