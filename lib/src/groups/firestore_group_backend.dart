@@ -66,6 +66,10 @@ class FirestoreGroupBackend implements GroupBackend {
     required KhatmaSplit split,
     required String riwaya,
     required String memberName,
+    GroupKind kind = GroupKind.free,
+    int target = 0,
+    int delayDays = 0,
+    int total = 60,
   }) async {
     final ref = _groups.doc();
     for (var attempt = 0; ; attempt++) {
@@ -77,8 +81,12 @@ class FirestoreGroupBackend implements GroupBackend {
         ownerUid: uid,
         split: split,
         riwaya: riwaya,
-        round: 1,
+        round: kind.assigned ? 0 : 1,
         memberUids: [uid],
+        kind: kind,
+        target: target,
+        delayDays: delayDays,
+        total: total,
       );
       try {
         await _db.runTransaction((t) async {
@@ -120,6 +128,71 @@ class FirestoreGroupBackend implements GroupBackend {
     final g = await _g(gid).get();
     return Group.fromMap(gid, g.data()!);
   }
+
+  @override
+  Future<void> startRound(Group g, DateTime start, DateTime? deadline) =>
+      _db.runTransaction((t) async {
+        final snap = await t.get(_g(g.id));
+        final data = snap.data();
+        if (data == null) return;
+        final cur = Group.fromMap(g.id, data);
+        if (cur.round != g.round) return; // déjà lancée par quelqu'un
+        t.update(_g(g.id), {
+          'round': cur.round + 1,
+          'roundMembers': cur.memberUids,
+          'roundStart': start.millisecondsSinceEpoch,
+          'deadline': deadline?.millisecondsSinceEpoch,
+        });
+      });
+
+  Future<void> _createSlotPart(Group g, Part part, {bool count = false}) async {
+    final ref = _parts(g.id).doc(Part.docId(g.round, part.number));
+    try {
+      await _db.runTransaction((t) async {
+        if ((await t.get(ref)).exists) {
+          throw const GroupException(GroupError.partTaken);
+        }
+        t.set(ref, part.toMap());
+        if (count) {
+          t.update(_members(g.id).doc(uid), {
+            'doneCount': FieldValue.increment(1),
+          });
+        }
+      });
+    } on FirebaseException catch (e) {
+      if (e.code == 'permission-denied') {
+        throw const GroupException(GroupError.partTaken);
+      }
+      rethrow;
+    }
+  }
+
+  @override
+  Future<void> completeSlot(Group g, Slot slot, String memberName) =>
+      _createSlotPart(
+        g,
+        Part(
+          number: slot.number,
+          round: g.round,
+          uid: uid,
+          name: memberName,
+          done: true,
+        ),
+        count: true,
+      );
+
+  @override
+  Future<void> takeOver(Group g, Slot slot, String memberName) =>
+      _createSlotPart(
+        g,
+        Part(
+          number: slot.number,
+          round: g.round,
+          uid: uid,
+          name: memberName,
+          takenFrom: slot.assignee,
+        ),
+      );
 
   @override
   Future<void> claim(Group g, int number, String memberName) async {

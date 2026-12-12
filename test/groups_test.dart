@@ -149,6 +149,157 @@ void main() {
     expect(await b.parts(g.id, 1).first, isEmpty);
   });
 
+  group('cercles répartis', () {
+    test('chunks : tranches contiguës, au plus une par unité', () {
+      expect(chunks(60, 5), [(1, 12), (13, 24), (25, 36), (37, 48), (49, 60)]);
+      expect(chunks(10, 3), [(1, 4), (5, 7), (8, 10)]);
+      expect(chunks(3, 5), [(1, 1), (2, 2), (3, 3)]);
+      final pages = chunks(604, 7);
+      expect(pages.first.$1, 1);
+      expect(pages.last.$2, 604);
+    });
+
+    test('khatma du jour : attente, démarrage, rotation', () async {
+      final b = MemoryGroupBackend(uid: 'a');
+      var g = await b.create(
+        name: 'Jour',
+        split: KhatmaSplit.hizb,
+        riwaya: 'hafs',
+        memberName: 'A',
+        kind: GroupKind.daily,
+        target: 3,
+      );
+      final now = DateTime(2026, 12, 12, 20);
+      DateTime fajr(DateTime after) => DateTime(2026, 12, 13, 6, 30);
+      expect(g.waiting, isTrue);
+      expect(canStartNext(g, const [], now), isFalse);
+      b.uid = 'b';
+      await b.join(g.code, 'B');
+      b.uid = 'c';
+      g = await b.join(g.code, 'C');
+      expect(canStartNext(g, const [], now), isTrue);
+
+      final (start, deadline) = nextRoundTimes(g, now, fajr);
+      await b.startRound(g, start, deadline);
+      await b.startRound(g, start, deadline); // doublon ignoré
+      g = (await b.group(g.id).first)!;
+      expect(g.round, 1);
+      expect(g.roundMembers, ['a', 'b', 'c']);
+      expect(g.deadline, DateTime(2026, 12, 13, 6, 30).millisecondsSinceEpoch);
+      final slots = slotsOf(g);
+      expect(
+        [for (final s in slots) (s.from, s.to, s.assignee)],
+        [(1, 20, 'a'), (21, 40, 'b'), (41, 60, 'c')],
+      );
+
+      // C lit sa part ; A et B pas encore.
+      await b.completeSlot(g, slots[2], 'C');
+      var parts = await b.parts(g.id, 1).first;
+      expect(pendingFor(g, parts, 'c', now), isEmpty);
+      final pa = pendingFor(g, parts, 'a', now).single;
+      expect((pa.unit, pa.from, pa.to), (PartUnit.hizb, 1, 20));
+      expect(pa.remindBefore, 180);
+      expect(groupProgress(g, parts, now), (1, 3));
+
+      // Avant l'échéance : personne ne peut reprendre.
+      expect(slotStates(g, parts, now).where((s) => s.available), isEmpty);
+
+      // Après le Fajr : C lit la part de A à sa place.
+      final late = DateTime(2026, 12, 13, 7);
+      final states = slotStates(g, parts, late);
+      expect(states.where((s) => s.available).map((s) => s.slot.assignee), [
+        'a',
+        'b',
+      ]);
+      await b.takeOver(g, slots[0], 'C');
+      parts = await b.parts(g.id, 1).first;
+      final sa = slotStates(g, parts, late)[0];
+      expect(sa.reader, 'c');
+      expect(sa.takenOver, isTrue);
+      expect(pendingFor(g, parts, 'a', late), isEmpty);
+      expect(pendingFor(g, parts, 'c', late).single.from, 1);
+      expect(canStartNext(g, parts, late), isFalse);
+
+      await b.setDone(g, parts.firstWhere((p) => p.number == 1), true);
+      b.uid = 'b';
+      await b.completeSlot(g, slots[1], 'B');
+      parts = await b.parts(g.id, 1).first;
+      expect(canStartNext(g, parts, late), isTrue);
+
+      // Khatma suivante : les tranches tournent.
+      final (s2, d2) = nextRoundTimes(g, late, fajr);
+      expect(s2, late);
+      await b.startRound(g, s2, d2);
+      g = (await b.group(g.id).first)!;
+      expect(g.round, 2);
+      expect(g.completedKhatmas, 1);
+      expect(slotsOf(g).map((s) => s.assignee), ['b', 'c', 'a']);
+    });
+
+    test('khatma lue avant l\'échéance : la suivante attend le Fajr', () async {
+      final b = MemoryGroupBackend(uid: 'a');
+      var g = await b.create(
+        name: 'Jour',
+        split: KhatmaSplit.hizb,
+        riwaya: 'hafs',
+        memberName: 'A',
+        kind: GroupKind.daily,
+        target: 1,
+      );
+      final now = DateTime(2026, 12, 12, 20);
+      DateTime fajr(DateTime after) => DateTime(2026, 12, 13, 6, 30);
+      final (st, dl) = nextRoundTimes(g, now, fajr);
+      await b.startRound(g, st, dl);
+      g = (await b.group(g.id).first)!;
+      await b.completeSlot(g, slotsOf(g).single, 'A');
+      final parts = await b.parts(g.id, 1).first;
+      expect(canStartNext(g, parts, now), isFalse);
+      expect(canStartNext(g, parts, DateTime(2026, 12, 13, 6, 31)), isTrue);
+    });
+
+    test('entrée libre : pages, délai, membre parti', () async {
+      final b = MemoryGroupBackend(uid: 'a');
+      var g = await b.create(
+        name: 'Libre',
+        split: KhatmaSplit.hizb,
+        riwaya: 'hafs',
+        memberName: 'A',
+        kind: GroupKind.open,
+        delayDays: 0,
+        total: 604,
+      );
+      b.uid = 'b';
+      g = await b.join(g.code, 'B');
+      final now = DateTime(2026, 12, 12, 10);
+      final (st, dl) = nextRoundTimes(g, now, (d) => d);
+      expect(dl, isNull);
+      await b.startRound(g, st, dl);
+      g = (await b.group(g.id).first)!;
+      expect(slotUnit(g), PartUnit.page);
+      expect(slotsOf(g).map((s) => (s.from, s.to)), [(1, 302), (303, 604)]);
+      // Sans délai, jamais en retard ; mais si B part, sa tranche est libre.
+      expect(slotStates(g, const [], now).where((s) => s.available), isEmpty);
+      await b.leave(g);
+      b.uid = 'a';
+      g = (await b.group(g.id).first)!;
+      final st2 = slotStates(g, const [], now);
+      expect(st2.where((s) => s.available).single.slot.assignee, 'b');
+      expect(st2.where((s) => s.available).single.orphan, isTrue);
+    });
+
+    test('PendingItem : ancien format lu', () {
+      final p = PendingItem.fromMap({'split': 'juz', 'number': 4})!;
+      expect((p.unit, p.from, p.to, p.deadline), (PartUnit.juz, 4, 4, null));
+      final q = PendingItem.fromMap(
+        const PendingItem(PartUnit.page, 3, 9, 1000, 180).toMap(),
+      )!;
+      expect(
+        (q.unit, q.from, q.to, q.deadline, q.remindBefore),
+        (PartUnit.page, 3, 9, 1000, 180),
+      );
+    });
+  });
+
   group('rappels de groupe', () {
     setUpAll(tzdata.initializeTimeZones);
 
@@ -167,8 +318,11 @@ void main() {
         memberName: 'A',
       );
       await b.claim(g, 12, 'A');
-      await groups.updatePending(g, await b.parts(g.id, 1).first);
-      expect(groups.pending.single.number, 12);
+      await groups.updatePending(
+        g,
+        pendingFor(g, await b.parts(g.id, 1).first, 'a', now),
+      );
+      expect(groups.pending.single.item.from, 12);
 
       List<PlannedReminder> plan() => planReminders(
         app: app,
@@ -178,7 +332,7 @@ void main() {
         siyam: _siyam,
         adhkar: _adhkar,
         groups: groups,
-        partLabel: (p) => 'Juz ${p.number}',
+        partLabel: (p) => 'Juz ${p.item.from}',
         texts: const ReminderTexts(
           fastTitle: _s,
           fastBody: _s,
@@ -213,7 +367,10 @@ void main() {
 
       final part = (await b.parts(g.id, 1).first).single;
       await b.setDone(g, part, true);
-      await groups.updatePending(g, await b.parts(g.id, 1).first);
+      await groups.updatePending(
+        g,
+        pendingFor(g, await b.parts(g.id, 1).first, 'a', now),
+      );
       expect(groups.pending, isEmpty);
       expect(plan().where((r) => r.kind == ReminderKind.groups), isEmpty);
 

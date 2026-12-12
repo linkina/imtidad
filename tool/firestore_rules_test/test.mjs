@@ -61,6 +61,51 @@ await t('A quitte', assertSucceeds(bt.commit()));
 for (const sub of ['parts', 'members']) { const s = await getDocs(collection(B, 'groups/g1/' + sub)); const b2 = writeBatch(B); s.docs.forEach(d => b2.delete(d.ref)); await t('suppr ' + sub, assertSucceeds(b2.commit())); }
 bt = writeBatch(B); bt.delete(doc(B, 'codes/ABCDEF')); bt.delete(doc(B, 'groups/g1'));
 await t('supprimer cercle + code', assertSucceeds(bt.commit()));
+// ---- cercles répartis (khatma du jour) ----
+const daily = { name: 'Jour', code: 'DDDDDD', ownerUid: 'a', split: 'hizb', riwaya: 'hafs', round: 0, memberUids: ['a'], leaderboard: false, kind: 'daily', target: 3, delayDays: 0, total: 60, roundMembers: [], roundStart: null, deadline: null };
+await t('créer khatma du jour (round 0)', assertSucceeds(runTransaction(A, async (tr) => {
+  const c = doc(A, 'codes/DDDDDD'); await tr.get(c);
+  tr.set(doc(A, 'groups/d1'), { ...daily, createdAt: new Date() });
+  tr.set(c, { gid: 'd1' });
+  tr.set(doc(A, 'groups/d1/members/a'), { name: 'A', doneCount: 0 });
+})));
+await t('khatma du jour en round 1 refusée', assertFails(setDoc(doc(A, 'groups/d2'), { ...daily, round: 1 })));
+await t('type inconnu refusé', assertFails(setDoc(doc(A, 'groups/d3'), { ...daily, kind: 'x' })));
+await t('délai invalide refusé', assertFails(setDoc(doc(A, 'groups/d4'), { ...daily, delayDays: 5 })));
+for (const [u, D] of [['b', B], ['c', C]]) {
+  const b2 = writeBatch(D); b2.update(doc(D, 'groups/d1'), { memberUids: arrayUnion(u) }); b2.set(doc(D, 'groups/d1/members/' + u), { name: u.toUpperCase(), doneCount: 0 });
+  await t(u + ' rejoint la khatma du jour', assertSucceeds(b2.commit()));
+}
+await t('ancienne façon de passer au tour suivant refusée', assertFails(updateDoc(doc(B, 'groups/d1'), { round: 1 })));
+await t('lancer avec d\'autres membres refusé', assertFails(updateDoc(doc(B, 'groups/d1'), { round: 1, roundMembers: ['b', 'c'], roundStart: 1, deadline: 2 })));
+const past = Date.now() - 1000, future = Date.now() + 3600e3;
+await t('un membre lance la khatma', assertSucceeds(updateDoc(doc(B, 'groups/d1'), { round: 1, roundMembers: ['a', 'b', 'c'], roundStart: Date.now(), deadline: future })));
+// tranches : 1 → a, 2 → b, 3 → c
+await t('marquer lue sa tranche', assertSucceeds(runTransaction(C, async (tr) => {
+  const r = doc(C, 'groups/d1/parts/1_3'); await tr.get(r);
+  tr.set(r, { number: 3, round: 1, uid: 'c', name: 'C', done: true });
+  tr.update(doc(C, 'groups/d1/members/c'), { doneCount: increment(1) });
+})));
+await t('marquer la tranche d\'autrui refusé', assertFails(setDoc(doc(C, 'groups/d1/parts/1_1'), { number: 1, round: 1, uid: 'c', name: 'C', done: true })));
+await t('tranche 4 inexistante refusée', assertFails(setDoc(doc(C, 'groups/d1/parts/1_4'), { number: 4, round: 1, uid: 'c', name: 'C', done: true })));
+await t('reprendre avant l\'échéance refusé', assertFails(setDoc(doc(C, 'groups/d1/parts/1_1'), { number: 1, round: 1, uid: 'c', name: 'C', done: false, takenFrom: 'a' })));
+await env.withSecurityRulesDisabled(async (c) => { await updateDoc(doc(c.firestore(), 'groups/d1'), { deadline: past }); });
+await t('reprendre en se trompant de personne refusé', assertFails(setDoc(doc(C, 'groups/d1/parts/1_1'), { number: 1, round: 1, uid: 'c', name: 'C', done: false, takenFrom: 'b' })));
+await t('lire à sa place après l\'échéance', assertSucceeds(setDoc(doc(C, 'groups/d1/parts/1_1'), { number: 1, round: 1, uid: 'c', name: 'C', done: false, takenFrom: 'a' })));
+await t('cocher la tranche reprise', assertSucceeds(updateDoc(doc(C, 'groups/d1/parts/1_1'), { done: true })));
+await t('A ne coche plus sa tranche reprise', assertFails(setDoc(doc(A, 'groups/d1/parts/1_1'), { number: 1, round: 1, uid: 'a', name: 'A', done: true })));
+await t('B marque lue sa tranche en retard', assertSucceeds(setDoc(doc(B, 'groups/d1/parts/1_2'), { number: 2, round: 1, uid: 'b', name: 'B', done: true })));
+await t('khatma suivante (réparti)', assertSucceeds(updateDoc(doc(A, 'groups/d1'), { round: 2, roundMembers: ['a', 'b', 'c'], roundStart: Date.now(), deadline: future })));
+await t('doublon de lancement refusé', assertFails(updateDoc(doc(A, 'groups/d1'), { round: 2, roundMembers: ['a', 'b', 'c'], roundStart: Date.now(), deadline: future })));
+// tour 2 : 1 → b, 2 → c, 3 → a (rotation)
+await t('rotation : A a la tranche 3', assertSucceeds(setDoc(doc(A, 'groups/d1/parts/2_3'), { number: 3, round: 2, uid: 'a', name: 'A', done: true })));
+await t('rotation : A n\'a plus la tranche 1', assertFails(setDoc(doc(A, 'groups/d1/parts/2_1'), { number: 1, round: 2, uid: 'a', name: 'A', done: true })));
+// C part : sa tranche peut être reprise sans attendre l'échéance
+bt = writeBatch(C); bt.delete(doc(C, 'groups/d1/members/c')); bt.update(doc(C, 'groups/d1'), { memberUids: arrayRemove('c') });
+await t('C quitte', assertSucceeds(bt.commit()));
+await t('reprendre la tranche d\'une personne partie', assertSucceeds(setDoc(doc(B, 'groups/d1/parts/2_2'), { number: 2, round: 2, uid: 'b', name: 'B', done: false, takenFrom: 'c' })));
+// entrée libre : créée en attente, pages
+await t('créer entrée libre', assertSucceeds(setDoc(doc(A, 'groups/o1'), { ...daily, code: 'OOOOOO', kind: 'open', target: 0, delayDays: 7, total: 604 })));
 // signalements
 const rep = { kind: 'verse', target: '2:255', reason: 'verseText', details: 'x', riwaya: 'hafs', extra: {}, reporterUid: 'b', status: 'new', createdAt: new Date() };
 await t('envoyer un signalement', assertSucceeds(setDoc(doc(B, 'reports/r1'), rep)));

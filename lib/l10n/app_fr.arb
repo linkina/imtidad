@@ -333,10 +333,10 @@
   "setupAccountBody": "Sans compte, tout reste sur ton appareil. Un compte servira à :",
   "setupAccountBackup": "sauvegarder ton avancement en ligne",
   "setupAccountSync": "retrouver tes données sur le téléphone et le web",
-  "setupAccountGroups": "rejoindre des groupes (plus tard)",
+  "setupAccountGroups": "garder ta place dans les cercles sur tous tes appareils",
   "setupGoogle": "Continuer avec Google",
   "setupGuest": "Continuer en invité",
-  "setupGuestNote": "Tu pourras te connecter plus tard depuis les réglages.",
+  "setupGuestNote": "Tu pourras te connecter plus tard depuis le menu, rubrique Compte.",
   "setupHijriTitle": "Date hégirienne",
   "setupWirdTitle": "Ton objectif de wird",
   "setupWirdBody": "Combien veux-tu lire chaque jour ? Tu pourras le changer dans l'onglet Wird.",
@@ -1435,5 +1435,187 @@
         "type": "String"
       }
     }
-  }
+  },
+  "groupsKind": "Type de cercle",
+  "groupsKindDaily": "Khatma du jour",
+  "groupsKindDailySub": "60 hizb répartis entre les membres, à lire avant le Fajr du lendemain",
+  "groupsKindWeekly": "Khatma de la semaine",
+  "groupsKindWeeklySub": "60 hizb répartis entre les membres, à lire en 7 jours",
+  "groupsKindOpen": "Entrée libre",
+  "groupsKindOpenSub": "Les pages sont réparties selon le nombre de membres (1 page au minimum)",
+  "groupsKindFree": "Parts au choix",
+  "groupsKindFreeSub": "Chacun prend les juz' ou les hizb qu'il veut",
+  "groupsTarget": "Nombre de personnes",
+  "groupsTargetEach": "{n} hizb par personne",
+  "@groupsTargetEach": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "groupsDelay": "Délai pour lire sa part",
+  "groupsDelayDays": "{n} jours",
+  "@groupsDelayDays": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "groupsDelayNone": "Sans limite",
+  "groupsWaiting": "En attente : {n} / {target} personnes. La khatma démarre dès que ce nombre est atteint.",
+  "@groupsWaiting": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "groupsWaitingOpen": "Membres : {n}. Lance la khatma quand tout le monde a rejoint : les pages seront réparties à ce moment-là.",
+  "@groupsWaitingOpen": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "groupsStartNow": "Lancer la khatma maintenant",
+  "groupsStartConfirm": "Lancer la khatma avec {n} membres ? Les parts seront réparties entre eux.",
+  "@groupsStartConfirm": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "groupsDeadline": "À lire avant : {date}",
+  "@groupsDeadline": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "groupsNoDeadline": "Sans date limite",
+  "groupsMarkRead": "J'ai lu ma part",
+  "groupsLate": "En retard",
+  "groupsLateParts": "Parts à reprendre",
+  "groupsLateHelp": "Ces parts n'ont pas été lues à temps. Tu peux les lire à la place de la personne pour ne pas bloquer la khatma.",
+  "groupsReadInstead": "Lire à sa place",
+  "groupsReadInsteadConfirm": "Lire {part} à la place de {name} ?",
+  "@groupsReadInsteadConfirm": {
+    "placeholders": {
+      "part": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "groupsTakenOverBy": "Reprise par {name}",
+  "@groupsTakenOverBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "groupsYourPartTaken": "{part} a été reprise par {name}, qui la lit à ta place.",
+  "@groupsYourPartTaken": {
+    "placeholders": {
+      "part": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "groupsInsteadOf": "à la place de {name}",
+  "@groupsInsteadOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "groupsNoSlot": "Tu n'as pas de part dans cette khatma (tu as rejoint après son début). Tu en auras une à la prochaine.",
+  "groupsNextKhatmaAt": "La khatma suivante commence le {date}.",
+  "@groupsNextKhatmaAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "groupsHizbRange": "Hizb {from} à {to}",
+  "@groupsHizbRange": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "groupsPage": "Page {n}",
+  "@groupsPage": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "groupsPages": "Pages {from} à {to}",
+  "@groupsPages": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "groupsProgressSlots": "{done} / {total} parts lues",
+  "@groupsProgressSlots": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "groupsWaitingShort": "En attente : {n} / {target} personnes",
+  "@groupsWaitingShort": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "groupsWaitingStart": "En attente du lancement",
+  "accountTitle": "Compte",
+  "accountGuest": "Invité (sans compte)",
+  "accountGuestHelp": "Relie l'app à ton compte Google pour garder ta place dans les cercles et retrouver ton compte sur un autre appareil ou sur le web.",
+  "accountLinkedTitle": "Compte Google relié",
+  "accountLinkedDone": "Compte Google relié. Rien n'a été perdu.",
+  "accountLocalNote": "Ton wird, ton hifz et tes autres données restent enregistrés sur cet appareil.",
+  "accountSignOut": "Se déconnecter",
+  "accountSignOutConfirm": "Te déconnecter ? Sur cet appareil, tu repasses en invité : tes cercles ne seront plus visibles jusqu'à ta prochaine connexion avec Google.",
+  "accountAlreadyUsed": "Ce compte Google est déjà relié à un autre profil Imtidad. Passer sur ce profil ? Les cercles rejoints en invité sur cet appareil ne seront plus visibles.",
+  "accountSwitch": "Passer sur ce compte",
+  "accountError": "La connexion avec Google a échoué. Vérifie ta connexion Internet et réessaie.",
+  "accountUnavailable": "La connexion avec Google arrive bientôt sur cet appareil."
 }

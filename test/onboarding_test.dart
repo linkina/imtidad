@@ -54,6 +54,8 @@ void main() {
     expect(find.text('Ta ville'), findsOneWidget);
     await tester.tap(find.text('Suivant'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Continuer en invité'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Continuer en invité'));
     await tester.pumpAndSettle();
     expect(find.text('Date hégirienne'), findsOneWidget);

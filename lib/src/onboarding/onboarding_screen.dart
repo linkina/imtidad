@@ -1,3 +1,6 @@
+import '../account/account_screen.dart';
+import '../account/account_service.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
@@ -671,13 +674,18 @@ class _AccountStep extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 20),
-        // Connexion Google : en attente de la clé de signature Android.
-        OutlinedButton.icon(
-          onPressed: null,
-          icon: const Icon(Icons.login),
-          label: Text('${l10n.setupGoogle} · ${l10n.onbSoon}'),
-          style: OutlinedButton.styleFrom(minimumSize: const Size(0, 50)),
-        ),
+        if (account.available)
+          GoogleButton(
+            onDone: onGuest,
+            style: OutlinedButton.styleFrom(minimumSize: const Size(0, 50)),
+          )
+        else
+          OutlinedButton.icon(
+            onPressed: null,
+            icon: const Icon(Icons.login),
+            label: Text('${l10n.setupGoogle} · ${l10n.onbSoon}'),
+            style: OutlinedButton.styleFrom(minimumSize: const Size(0, 50)),
+          ),
         const SizedBox(height: 12),
         OutlinedButton(
           onPressed: onGuest,

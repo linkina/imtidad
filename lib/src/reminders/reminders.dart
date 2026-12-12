@@ -1,6 +1,7 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 
+import '../groups/group_models.dart';
 import '../groups/groups_store.dart';
 import '../adhkar/adhkar_data.dart';
 import '../adhkar/adhkar_store.dart';
@@ -119,6 +120,22 @@ List<(tz.TZDateTime, AdhkarMoment)> adhkarReminderTimes(
   return out;
 }
 
+/// Heure du rappel avant l'échéance d'une part ([PendingItem.remindBefore]),
+/// ou null si elle est passée.
+tz.TZDateTime? groupDeadlineReminder(
+  PendingItem item,
+  DateTime now,
+  tz.Location location,
+) {
+  final deadline = item.deadline;
+  if (deadline == null) return null;
+  final t = tz.TZDateTime.fromMillisecondsSinceEpoch(
+    location,
+    deadline,
+  ).subtract(Duration(minutes: item.remindBefore));
+  return t.isAfter(tz.TZDateTime.from(now, location)) ? t : null;
+}
+
 /// Nombre de jours programmés d'avance : les rappels continuent même si
 /// l'app n'est pas ouverte pendant deux semaines.
 const reminderDays = 14;
@@ -195,7 +212,8 @@ List<PlannedReminder> planReminders({
     if (wird.remind)
       for (final t in dailyTimes(location, wird.remindMinutes, now))
         PlannedReminder(ReminderKind.wird, t, texts.wirdTitle, texts.wirdBody),
-    if (groupPending.isNotEmpty)
+    // Parts sans échéance : chaque jour à l'heure choisie.
+    if (groupPending.any((p) => p.item.deadline == null))
       for (final t in dailyTimes(location, groups!.remindMinutes, now))
         PlannedReminder(
           ReminderKind.groups,
@@ -203,9 +221,20 @@ List<PlannedReminder> planReminders({
           texts.groupTitle,
           texts.groupBody(
             groupPending
-                .map((p) => partLabel?.call(p) ?? '${p.number}')
+                .where((p) => p.item.deadline == null)
+                .map((p) => partLabel?.call(p) ?? '${p.item.from}')
                 .join(', '),
           ),
+        ),
+    // Parts avec échéance : 3 h avant pour une khatma du jour, la veille
+    // sinon (une seule fois, pas de rappel quotidien).
+    for (final p in groupPending)
+      if (groupDeadlineReminder(p.item, now, location) case final t?)
+        PlannedReminder(
+          ReminderKind.groups,
+          t,
+          texts.groupTitle,
+          texts.groupBody(partLabel?.call(p) ?? '${p.item.from}'),
         ),
     for (final t in streakReminderTimes(
       wird,

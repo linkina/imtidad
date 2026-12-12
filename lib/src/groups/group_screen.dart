@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
@@ -6,7 +8,12 @@ import '../reports/reports.dart';
 import '../quran/divisions.dart';
 import '../quran/quran_repository.dart';
 import '../reader/mushaf_reader_screen.dart';
+
+import 'package:intl/intl.dart' show DateFormat;
+
+import '../app/hijri_date.dart' show latinDigits;
 import 'group_backend.dart';
+import 'group_rounds.dart';
 import 'group_models.dart';
 import 'groups_screen.dart';
 import 'groups_store.dart';
@@ -62,18 +69,41 @@ class GroupScreen extends StatelessWidget {
                 if (parts == null) {
                   return const Center(child: CircularProgressIndicator());
                 }
-                final progress = KhatmaProgress(g.split, parts);
-                WidgetsBinding.instance.addPostFrameCallback(
-                  (_) => groupsStore.updatePending(
-                    g,
-                    progress.partsOf(backend.uid),
-                  ),
-                );
-                return _Body(
-                  backend: backend,
-                  group: g,
-                  progress: progress,
-                  members: membersSnap.data ?? const [],
+                final members = membersSnap.data ?? const <Member>[];
+                if (!g.kind.assigned) {
+                  final progress = KhatmaProgress(g.split, parts);
+                  WidgetsBinding.instance.addPostFrameCallback(
+                    (_) => groupsStore.updatePending(
+                      g,
+                      pendingFor(g, parts, backend.uid, DateTime.now()),
+                    ),
+                  );
+                  return _Body(
+                    backend: backend,
+                    group: g,
+                    progress: progress,
+                    members: members,
+                  );
+                }
+                // Réparti : l'état dépend de l'heure (échéance), on
+                // rafraîchit chaque minute.
+                return _Tick(
+                  builder: (context, now) {
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      groupsStore.updatePending(
+                        g,
+                        pendingFor(g, parts, backend.uid, now),
+                      );
+                      maybeStartRound(backend, g, parts, now);
+                    });
+                    return _AssignedBody(
+                      backend: backend,
+                      group: g,
+                      parts: parts,
+                      members: members,
+                      now: now,
+                    );
+                  },
                 );
               },
             ),
@@ -250,7 +280,6 @@ class _Body extends StatelessWidget {
     final theme = Theme.of(context);
     final mine = progress.partsOf(backend.uid);
     final free = progress.firstFree;
-    final byUid = {for (final m in members) m.uid: m};
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -371,90 +400,13 @@ class _Body extends StatelessWidget {
         ),
         const SizedBox(height: 20),
 
-        // Membres.
-        Text(
-          l10n.groupsMembers(group.memberUids.length),
-          style: theme.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.bold,
-          ),
+        ..._membersSection(
+          context,
+          backend,
+          group,
+          members,
+          (uid) => progress.partsOf(uid).length,
         ),
-        const SizedBox(height: 4),
-        for (final uid in group.memberUids)
-          if (byUid[uid] case final m?)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: CircleAvatar(
-                backgroundColor: SectionColors.groups.withValues(alpha: 0.18),
-                child: Text(m.name.characters.first.toUpperCase()),
-              ),
-              title: Text(
-                uid == backend.uid ? '${m.name} (${l10n.groupsYou})' : m.name,
-              ),
-              subtitle: Text(
-                [
-                  if (group.isOwner(uid)) l10n.groupsOwner,
-                  l10n.groupsMemberParts(progress.partsOf(uid).length),
-                ].join(' · '),
-              ),
-              trailing: uid == backend.uid
-                  ? null
-                  : Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        ReportButton(
-                          kind: ReportKind.member,
-                          target: '${group.id}/$uid',
-                          title: l10n.reportMemberTitle(m.name),
-                          extra: {'name': m.name, 'group': group.name},
-                        ),
-                        if (group.isOwner(backend.uid))
-                          IconButton(
-                            tooltip: l10n.groupsRemoveMember,
-                            icon: const Icon(Icons.person_remove_outlined),
-                            onPressed: () async {
-                              if (await _confirm(
-                                    context,
-                                    l10n.groupsRemoveConfirm(m.name),
-                                    l10n.groupsRemoveMember,
-                                  ) &&
-                                  context.mounted) {
-                                await _run(
-                                  context,
-                                  () => backend.removeMember(group, uid),
-                                );
-                              }
-                            },
-                          ),
-                      ],
-                    ),
-            ),
-
-        // Classement facultatif.
-        if (group.leaderboard) ...[
-          const SizedBox(height: 20),
-          Text(
-            l10n.groupsLeaderboard,
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          Text(l10n.groupsLeaderboardHelp, style: theme.textTheme.bodySmall),
-          const SizedBox(height: 4),
-          for (final (i, m) in ranking(members).indexed)
-            ListTile(
-              dense: true,
-              contentPadding: EdgeInsets.zero,
-              leading: Text(
-                '${i + 1}',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: i == 0 ? ImtidadColors.deepGold : null,
-                ),
-              ),
-              title: Text(m.name),
-              trailing: Text(l10n.groupsPartsRead(m.doneCount)),
-            ),
-        ],
       ],
     );
   }
@@ -489,7 +441,7 @@ class _Body extends StatelessWidget {
                 p.done ? l10n.groupsDoneBy(p.name) : l10n.groupsTakenBy(p.name),
               ),
             ),
-            _ReadTile(group: group, number: n),
+            _ReadTile.part(group: group, number: n),
             if (owner && !p.done)
               ListTile(
                 leading: const Icon(Icons.undo),
@@ -506,6 +458,103 @@ class _Body extends StatelessWidget {
   }
 }
 
+/// Membres (avec signalement et retrait) puis classement facultatif.
+List<Widget> _membersSection(
+  BuildContext context,
+  GroupBackend backend,
+  Group group,
+  List<Member> members,
+  int Function(String uid) partsCount,
+) {
+  final l10n = AppLocalizations.of(context);
+  final theme = Theme.of(context);
+  final byUid = {for (final m in members) m.uid: m};
+  return [
+    // Membres.
+    Text(
+      l10n.groupsMembers(group.memberUids.length),
+      style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+    ),
+    const SizedBox(height: 4),
+    for (final uid in group.memberUids)
+      if (byUid[uid] case final m?)
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: CircleAvatar(
+            backgroundColor: SectionColors.groups.withValues(alpha: 0.18),
+            child: Text(m.name.characters.first.toUpperCase()),
+          ),
+          title: Text(
+            uid == backend.uid ? '${m.name} (${l10n.groupsYou})' : m.name,
+          ),
+          subtitle: Text(
+            [
+              if (group.isOwner(uid)) l10n.groupsOwner,
+              l10n.groupsMemberParts(partsCount(uid)),
+            ].join(' · '),
+          ),
+          trailing: uid == backend.uid
+              ? null
+              : Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ReportButton(
+                      kind: ReportKind.member,
+                      target: '${group.id}/$uid',
+                      title: l10n.reportMemberTitle(m.name),
+                      extra: {'name': m.name, 'group': group.name},
+                    ),
+                    if (group.isOwner(backend.uid))
+                      IconButton(
+                        tooltip: l10n.groupsRemoveMember,
+                        icon: const Icon(Icons.person_remove_outlined),
+                        onPressed: () async {
+                          if (await _confirm(
+                                context,
+                                l10n.groupsRemoveConfirm(m.name),
+                                l10n.groupsRemoveMember,
+                              ) &&
+                              context.mounted) {
+                            await _run(
+                              context,
+                              () => backend.removeMember(group, uid),
+                            );
+                          }
+                        },
+                      ),
+                  ],
+                ),
+        ),
+
+    // Classement facultatif.
+    if (group.leaderboard) ...[
+      const SizedBox(height: 20),
+      Text(
+        l10n.groupsLeaderboard,
+        style: theme.textTheme.titleMedium?.copyWith(
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+      Text(l10n.groupsLeaderboardHelp, style: theme.textTheme.bodySmall),
+      const SizedBox(height: 4),
+      for (final (i, m) in ranking(members).indexed)
+        ListTile(
+          dense: true,
+          contentPadding: EdgeInsets.zero,
+          leading: Text(
+            '${i + 1}',
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.bold,
+              color: i == 0 ? ImtidadColors.deepGold : null,
+            ),
+          ),
+          title: Text(m.name),
+          trailing: Text(l10n.groupsPartsRead(m.doneCount)),
+        ),
+    ],
+  ];
+}
+
 Future<void> _partActions(
   BuildContext context,
   GroupBackend backend,
@@ -520,7 +569,7 @@ Future<void> _partActions(
         mainAxisSize: MainAxisSize.min,
         children: [
           ListTile(title: Text(partLabel(l10n, group.split, p.number))),
-          _ReadTile(group: group, number: p.number),
+          _ReadTile.part(group: group, number: p.number),
           ListTile(
             leading: Icon(p.done ? Icons.remove_done : Icons.done),
             title: Text(p.done ? l10n.groupsMarkUndone : l10n.groupsMarkDone),
@@ -583,12 +632,27 @@ class _MyPartTile extends StatelessWidget {
 }
 
 /// « Lire » : ouvre le mushaf au début de la part, quand les limites sont
-/// connues pour la riwaya du cercle (Hafs pour l'instant).
+/// connues pour la riwaya du cercle (juz'/hizb : Hafs pour l'instant ;
+/// pages : les deux riwayas).
 class _ReadTile extends StatelessWidget {
-  const _ReadTile({required this.group, required this.number});
+  const _ReadTile({
+    required this.group,
+    required this.unit,
+    required this.from,
+    this.inSheet = true,
+  });
+
+  _ReadTile.part({required this.group, required int number})
+    : unit = slotUnit(group),
+      from = number,
+      inSheet = true;
 
   final Group group;
-  final int number;
+  final PartUnit unit;
+  final int from;
+
+  /// Dans une feuille du bas : la fermer avant d'ouvrir le mushaf.
+  final bool inSheet;
 
   @override
   Widget build(BuildContext context) {
@@ -597,33 +661,33 @@ class _ReadTile extends StatelessWidget {
     return FutureBuilder(
       future: () async {
         final text = await quranRepository.load(riwaya);
-        return QuranDivisions.load(riwaya, text);
+        if (unit == PartUnit.page) return text.firstIndexOnPage(from);
+        final d = await QuranDivisions.load(riwaya, text);
+        if (d == null) return null;
+        return (unit == PartUnit.juz ? d.juzStarts : d.hizbStarts)[from - 1];
       }(),
       builder: (context, snap) {
         if (snap.connectionState != ConnectionState.done) {
           return const SizedBox(height: 56);
         }
-        final d = snap.data;
-        if (d == null) {
+        final start = snap.data;
+        if (start == null) {
           return ListTile(
             leading: const Icon(Icons.menu_book_outlined),
             subtitle: Text(l10n.groupsReadInMushaf),
           );
         }
-        final starts = group.split == KhatmaSplit.juz
-            ? d.juzStarts
-            : d.hizbStarts;
         return ListTile(
           leading: const Icon(Icons.menu_book),
           title: Text(l10n.groupsRead),
           onTap: () {
-            Navigator.pop(context);
+            if (inSheet) Navigator.pop(context);
             Navigator.of(context).push(
               MaterialPageRoute<void>(
                 builder: (_) => MushafReaderScreen(
                   riwaya: riwaya,
                   mode: ReaderMode.free,
-                  initialVerseIndex: starts[number - 1],
+                  initialVerseIndex: start,
                 ),
               ),
             );
@@ -697,5 +761,393 @@ class _PartCell extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// Reconstruit son contenu chaque minute (échéances, parts en retard).
+class _Tick extends StatefulWidget {
+  const _Tick({required this.builder});
+
+  final Widget Function(BuildContext context, DateTime now) builder;
+
+  @override
+  State<_Tick> createState() => _TickState();
+}
+
+class _TickState extends State<_Tick> {
+  late final Timer _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(minutes: 1), (_) => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _timer.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(context, DateTime.now());
+}
+
+String _dateTime(BuildContext context, int ms) {
+  final lang = Localizations.localeOf(context).languageCode;
+  final d = DateTime.fromMillisecondsSinceEpoch(ms);
+  return latinDigits(DateFormat.MMMEd(lang).add_Hm().format(d));
+}
+
+/// Cercle à répartition automatique : khatma du jour, de la semaine ou
+/// entrée libre.
+class _AssignedBody extends StatelessWidget {
+  const _AssignedBody({
+    required this.backend,
+    required this.group,
+    required this.parts,
+    required this.members,
+    required this.now,
+  });
+
+  final GroupBackend backend;
+  final Group group;
+  final List<Part> parts;
+  final List<Member> members;
+  final DateTime now;
+
+  String get _myName =>
+      members.where((m) => m.uid == backend.uid).firstOrNull?.name ??
+      groupsStore.myName ??
+      '?';
+
+  String _nameOf(String uid) =>
+      members.where((m) => m.uid == uid).firstOrNull?.name ?? '?';
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final g = group;
+    final me = backend.uid;
+    final states = slotStates(g, parts, now);
+    final done = states.where((s) => s.done).length;
+    final mine = states.where((s) => s.reader == me).toList();
+    final takenFromMe = states
+        .where((s) => s.slot.assignee == me && s.part != null && s.reader != me)
+        .toList();
+    final toTake = states
+        .where((s) => s.available && s.slot.assignee != me)
+        .toList();
+    final allDone = states.isNotEmpty && done == states.length;
+    final bold = theme.textTheme.titleMedium?.copyWith(
+      fontWeight: FontWeight.bold,
+    );
+
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        // En-tête : type, progression, échéance.
+        Card(
+          margin: EdgeInsets.zero,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        g.waiting
+                            ? kindLabel(l10n, g.kind)
+                            : l10n.groupsKhatmaN(g.round),
+                        style: bold,
+                      ),
+                    ),
+                    Text(
+                      riwayaLabel(g.riwaya),
+                      style: theme.textTheme.titleSmall,
+                    ),
+                  ],
+                ),
+                if (!g.waiting)
+                  Text(
+                    kindLabel(l10n, g.kind),
+                    style: theme.textTheme.bodySmall,
+                  ),
+                const SizedBox(height: 12),
+                if (g.waiting) ...[
+                  Text(
+                    g.kind != GroupKind.open
+                        ? l10n.groupsWaiting(g.memberUids.length, g.target)
+                        : g.isOwner(me)
+                        ? l10n.groupsWaitingOpen(g.memberUids.length)
+                        : l10n.groupsWaitingStart,
+                  ),
+                  if (g.kind != GroupKind.open) ...[
+                    const SizedBox(height: 8),
+                    LinearProgressIndicator(
+                      value: (g.memberUids.length / g.target).clamp(0.0, 1.0),
+                      minHeight: 10,
+                      borderRadius: BorderRadius.circular(5),
+                      color: SectionColors.groups,
+                    ),
+                  ],
+                  if (g.isOwner(me)) ...[
+                    const SizedBox(height: 12),
+                    FilledButton.icon(
+                      onPressed: () async {
+                        if (await _confirm(
+                              context,
+                              l10n.groupsStartConfirm(g.memberUids.length),
+                              l10n.groupsStartNow,
+                            ) &&
+                            context.mounted) {
+                          await _run(
+                            context,
+                            () => startRoundNow(backend, g, DateTime.now()),
+                          );
+                        }
+                      },
+                      icon: const Icon(Icons.play_arrow),
+                      label: Text(l10n.groupsStartNow),
+                    ),
+                  ],
+                ] else ...[
+                  LinearProgressIndicator(
+                    value: states.isEmpty ? 0 : done / states.length,
+                    minHeight: 10,
+                    borderRadius: BorderRadius.circular(5),
+                    color: SectionColors.wird,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(l10n.groupsProgressSlots(done, states.length)),
+                  Text(
+                    [
+                      if (g.deadline case final d?)
+                        l10n.groupsDeadline(_dateTime(context, d))
+                      else
+                        l10n.groupsNoDeadline,
+                      if (g.completedKhatmas > 0)
+                        l10n.groupsCompletedKhatmas(g.completedKhatmas),
+                    ].join(' · '),
+                    style: theme.textTheme.bodySmall,
+                  ),
+                  if (allDone) ...[
+                    const SizedBox(height: 12),
+                    Text(
+                      l10n.groupsKhatmaDone,
+                      style: bold?.copyWith(color: SectionColors.wird),
+                    ),
+                    if (g.deadline case final d?
+                        when d > now.millisecondsSinceEpoch)
+                      Text(l10n.groupsNextKhatmaAt(_dateTime(context, d))),
+                  ],
+                ],
+              ],
+            ),
+          ),
+        ),
+
+        if (!g.waiting) ...[
+          const SizedBox(height: 20),
+          Text(l10n.groupsMyParts, style: bold),
+          const SizedBox(height: 8),
+          if (mine.isEmpty && takenFromMe.isEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(l10n.groupsNoSlot),
+            ),
+          for (final s in takenFromMe)
+            Card(
+              margin: const EdgeInsets.only(bottom: 8),
+              color: theme.colorScheme.surfaceContainerHighest,
+              child: ListTile(
+                leading: const Icon(Icons.handshake_outlined),
+                title: Text(
+                  l10n.groupsYourPartTaken(
+                    slotLabel(l10n, g, s.slot),
+                    s.part!.name,
+                  ),
+                ),
+              ),
+            ),
+          for (final s in mine) _mySlot(context, s),
+
+          if (toTake.isNotEmpty) ...[
+            const SizedBox(height: 20),
+            Text(l10n.groupsLateParts, style: bold),
+            Text(l10n.groupsLateHelp, style: theme.textTheme.bodySmall),
+            const SizedBox(height: 8),
+            for (final s in toTake)
+              Card(
+                margin: const EdgeInsets.only(bottom: 8),
+                child: ListTile(
+                  title: Text(slotLabel(l10n, g, s.slot)),
+                  subtitle: Text(_nameOf(s.slot.assignee)),
+                  trailing: FilledButton.tonal(
+                    onPressed: () => _takeOver(context, s),
+                    child: Text(l10n.groupsReadInstead),
+                  ),
+                ),
+              ),
+          ],
+
+          const SizedBox(height: 20),
+          Text(l10n.groupsAllParts, style: bold),
+          const SizedBox(height: 4),
+          for (final s in states) _slotTile(context, s),
+        ],
+        const SizedBox(height: 20),
+        ..._membersSection(
+          context,
+          backend,
+          g,
+          members,
+          (uid) => states.where((s) => s.reader == uid).length,
+        ),
+      ],
+    );
+  }
+
+  Widget _mySlot(BuildContext context, SlotState s) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final p = s.part;
+    return Card(
+      margin: const EdgeInsets.only(bottom: 8),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ListTile(
+              leading: Icon(
+                s.done ? Icons.check_circle : Icons.radio_button_unchecked,
+                color: s.done ? SectionColors.wird : null,
+              ),
+              title: Text(
+                slotLabel(l10n, group, s.slot),
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  decoration: s.done ? TextDecoration.lineThrough : null,
+                ),
+              ),
+              subtitle: Text(
+                [
+                  if (s.takenOver)
+                    l10n.groupsInsteadOf(_nameOf(s.slot.assignee)),
+                  if (s.late) l10n.groupsLate,
+                ].join(' · '),
+                style: s.late
+                    ? TextStyle(color: theme.colorScheme.error)
+                    : null,
+              ),
+            ),
+            if (!s.done)
+              _ReadTile(
+                group: group,
+                unit: slotUnit(group),
+                from: s.slot.from,
+                inSheet: false,
+              ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: s.done
+                  ? TextButton.icon(
+                      onPressed: () => _run(context, () async {
+                        await backend.setDone(group, p!, false);
+                        if (p.takenFrom == null) {
+                          await backend.release(group, p);
+                        }
+                      }),
+                      icon: const Icon(Icons.undo),
+                      label: Text(l10n.groupsMarkUndone),
+                    )
+                  : FilledButton.icon(
+                      onPressed: () => _run(
+                        context,
+                        () => p == null
+                            ? backend.completeSlot(group, s.slot, _myName)
+                            : backend.setDone(group, p, true),
+                      ),
+                      icon: const Icon(Icons.done),
+                      label: Text(l10n.groupsMarkRead),
+                    ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _slotTile(BuildContext context, SlotState s) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final name = s.part?.name ?? _nameOf(s.slot.assignee);
+    final mine = s.reader == backend.uid;
+    return ListTile(
+      dense: true,
+      contentPadding: EdgeInsets.zero,
+      leading: Icon(
+        s.done
+            ? Icons.check_circle
+            : s.late
+            ? Icons.schedule
+            : Icons.radio_button_unchecked,
+        color: s.done
+            ? SectionColors.wird
+            : s.late
+            ? theme.colorScheme.error
+            : null,
+      ),
+      title: Text(
+        slotLabel(l10n, group, s.slot),
+        style: mine ? const TextStyle(fontWeight: FontWeight.bold) : null,
+      ),
+      subtitle: Text(
+        [
+          mine ? '$name (${l10n.groupsYou})' : name,
+          if (s.takenOver) l10n.groupsInsteadOf(_nameOf(s.slot.assignee)),
+        ].join(' · '),
+      ),
+      onTap: () => showModalBottomSheet<void>(
+        context: context,
+        builder: (sheet) => SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                title: Text(slotLabel(l10n, group, s.slot)),
+                subtitle: Text(
+                  s.done
+                      ? l10n.groupsDoneBy(name)
+                      : s.takenOver
+                      ? l10n.groupsTakenOverBy(name)
+                      : l10n.groupsTakenBy(name),
+                ),
+              ),
+              _ReadTile(group: group, unit: slotUnit(group), from: s.slot.from),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _takeOver(BuildContext context, SlotState s) async {
+    final l10n = AppLocalizations.of(context);
+    if (await _confirm(
+          context,
+          l10n.groupsReadInsteadConfirm(
+            slotLabel(l10n, group, s.slot),
+            _nameOf(s.slot.assignee),
+          ),
+          l10n.groupsReadInstead,
+        ) &&
+        context.mounted) {
+      await _run(context, () => backend.takeOver(group, s.slot, _myName));
+    }
   }
 }
