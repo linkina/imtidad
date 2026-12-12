@@ -175,15 +175,15 @@ class _MainShellState extends State<MainShell> {
       builder: (context, _) => Scaffold(
         appBar: buildTopBar(
           context,
+          // Menu visible sur les cinq onglets.
           actions: [
-            if (_index == 0)
-              IconButton(
-                icon: const Icon(Icons.menu),
-                tooltip: l10n.more,
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(builder: (_) => const MoreScreen()),
-                ),
+            IconButton(
+              icon: const Icon(Icons.menu),
+              tooltip: l10n.more,
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const MoreScreen()),
               ),
+            ),
           ],
         ),
         body: IndexedStack(
