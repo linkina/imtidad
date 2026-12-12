@@ -287,16 +287,66 @@ class WirdStore extends ChangeNotifier {
   }
 
   /// Jours consécutifs avec l'objectif atteint, en comptant aujourd'hui
-  /// s'il est déjà atteint, sinon à partir d'hier.
+  /// s'il est déjà atteint, sinon à partir d'hier. Un jour en pause ne
+  /// casse pas la série et ne la fait pas monter.
   int get streak {
-    var d = _clock();
-    if (!_reached(day(d), d)) d = d.subtract(const Duration(days: 1));
+    final now = _clock();
+    var d = DateTime(now.year, now.month, now.day);
+    if (!_reached(day(d), d)) d = DateTime(d.year, d.month, d.day - 1);
     var n = 0;
-    while (_reached(day(d), d)) {
-      n++;
+    // Pas plus loin que le premier jour enregistré (pauses en série).
+    final first = _days.keys.isEmpty
+        ? d
+        : DateTime.parse(
+            _days.keys.reduce((a, b) => a.compareTo(b) < 0 ? a : b),
+          );
+    while (!d.isBefore(first)) {
+      if (_reached(day(d), d)) {
+        n++;
+      } else if (!isPaused(d)) {
+        break;
+      }
       d = DateTime(d.year, d.month, d.day - 1);
     }
     return n;
+  }
+
+  // ---- Pause de la série ----
+
+  /// Nombre de jours passés qu'on peut encore mettre en pause.
+  static const pauseWindow = 7;
+
+  Set<String> get _paused => {
+    for (final k in (_state['paused'] as List? ?? const [])) '$k',
+  };
+
+  /// Jour excusé (voyage, maladie…) : il ne casse pas la série.
+  bool isPaused(DateTime d) => _paused.contains(dayKey(d));
+
+  /// Jours qu'on peut mettre en pause : aujourd'hui et les
+  /// [pauseWindow] jours d'avant, sauf ceux où l'objectif est atteint.
+  List<DateTime> get pausableDays {
+    final now = _clock();
+    return [
+      for (var i = 0; i <= pauseWindow; i++)
+        DateTime(now.year, now.month, now.day - i),
+    ].where((d) => !_reached(day(d), d)).toList();
+  }
+
+  Future<void> setPaused(DateTime d, bool paused) async {
+    final keys = _paused;
+    final key = dayKey(d);
+    if (paused) {
+      keys.add(key);
+    } else {
+      keys.remove(key);
+    }
+    // On ne garde que l'année écoulée.
+    final now = _clock();
+    final limit = dayKey(DateTime(now.year - 1, now.month, now.day));
+    _state['paused'] = (keys.where((k) => k.compareTo(limit) >= 0).toList()
+      ..sort());
+    await _saveState();
   }
 
   int get totalHasanat => _days.values.fold(0, (n, d) => n + d.hasanat);

@@ -367,7 +367,19 @@ class _GoalCard extends StatelessWidget {
             const SizedBox(height: 8),
             Row(
               children: [
-                Expanded(child: Text(l10n.wirdStreak(wirdStore.streak))),
+                Expanded(
+                  child: Text(
+                    wirdStore.isPaused(DateTime.now())
+                        ? '${l10n.wirdStreak(wirdStore.streak)} · '
+                              '${l10n.wirdPausedToday}'
+                        : l10n.wirdStreak(wirdStore.streak),
+                  ),
+                ),
+                IconButton(
+                  tooltip: l10n.wirdPauseTitle,
+                  icon: const Icon(Icons.pause_circle_outline),
+                  onPressed: () => showStreakPauseSheet(context),
+                ),
                 TextButton.icon(
                   icon: const Icon(Icons.tune, size: 18),
                   label: Text(l10n.wirdChangeGoal),
@@ -630,4 +642,72 @@ Future<void> chooseWirdStart(BuildContext context, Riwaya riwaya) async {
   if (!context.mounted) return;
   ScaffoldMessenger.of(context)
       .showSnackBar(SnackBar(content: Text(l10n.wirdStartChanged(place))));
+}
+
+/// Mettre la série en pause : aujourd'hui ou un des derniers jours manqués.
+Future<void> showStreakPauseSheet(BuildContext context) {
+  return showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    isScrollControlled: true,
+    builder: (context) => ListenableBuilder(
+      listenable: wirdStore,
+      builder: (context, _) {
+        final l10n = AppLocalizations.of(context);
+        final theme = Theme.of(context);
+        final lang = Localizations.localeOf(context).languageCode;
+        final now = DateTime.now();
+        final today = DateTime(now.year, now.month, now.day);
+        String label(DateTime d) {
+          final diff = today.difference(d).inDays;
+          if (diff == 0) return l10n.wirdPauseToday;
+          if (diff == 1) return l10n.wirdPauseYesterday;
+          return latinDigits(DateFormat.MMMEd(lang).format(d));
+        }
+
+        final days = wirdStore.pausableDays;
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  l10n.wirdPauseTitle,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(l10n.wirdPauseHelp),
+                const SizedBox(height: 8),
+                if (days.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    child: Text(l10n.wirdPauseNone),
+                  )
+                else
+                  Flexible(
+                    child: ListView(
+                      shrinkWrap: true,
+                      children: [
+                        for (final d in days)
+                          CheckboxListTile(
+                            contentPadding: EdgeInsets.zero,
+                            value: wirdStore.isPaused(d),
+                            title: Text(label(d)),
+                            onChanged: (v) =>
+                                wirdStore.setPaused(d, v ?? false),
+                          ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
+    ),
+  );
 }

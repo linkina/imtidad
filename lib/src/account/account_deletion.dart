@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../backup/cloud_backup.dart';
 import '../groups/firestore_group_backend.dart';
 import '../groups/group_models.dart';
 
@@ -11,7 +12,7 @@ const deletedMemberName = '—';
 /// du compte Firebase lui-même :
 /// - quitte chaque cercle (la créatrice le confie au membre suivant, ou le
 ///   supprime si elle est seule), après avoir retiré son nom de ses parts ;
-/// - supprime sa fiche testeur.
+/// - supprime sa fiche testeur et sa sauvegarde en ligne.
 /// Les signalements et messages envoyés ne sont pas lisibles par leur auteur :
 /// ils sont effacés sur demande (voir la politique de confidentialité).
 class AccountCloudData {
@@ -50,6 +51,12 @@ class AccountCloudData {
       await _db.collection('testers').doc(uid).delete();
     } on FirebaseException catch (e) {
       // Anciennes règles (avant la suppression de compte) : rien de bloquant.
+      if (e.code != 'permission-denied' && e.code != 'not-found') rethrow;
+    }
+    try {
+      await FirestoreBackupRemote(_db).erase(uid);
+    } on FirebaseException catch (e) {
+      // Règles pas encore publiées : rien de bloquant.
       if (e.code != 'permission-denied' && e.code != 'not-found') rethrow;
     }
   }

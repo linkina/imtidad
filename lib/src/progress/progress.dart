@@ -52,6 +52,50 @@ DateTime firstDay(
   return first;
 }
 
+/// Jours actifs : au moins une activité ce jour-là (wird lu, hifz appris,
+/// révisé ou quiz, séance d'adhkar, jour jeûné).
+Set<DateTime> activeDays(
+  WirdStore wird,
+  HifzStore hifz,
+  AdhkarStore adhkar,
+  SiyamStore siyam,
+) => {
+  for (final e in wird.history.entries)
+    if (e.value.verses > 0) _date(e.key),
+  for (final e in hifz.history.entries)
+    if (e.value.learned > 0 || e.value.reviewed > 0 || e.value.quiz > 0)
+      _date(e.key),
+  for (final d in adhkar.history.keys) _date(d),
+  for (final d in siyam.history.keys) _date(d),
+};
+
+/// Jours actifs à atteindre pour chaque niveau : le niveau dépend de la
+/// régularité, pas du nombre de hasanat.
+const regularityThresholds = [0, 7, 30, 60, 120, 240, 365, 730, 1095];
+
+/// Niveau de régularité pour [days] jours actifs.
+class RegularityLevel {
+  RegularityLevel(this.days)
+    : level = regularityThresholds.lastIndexWhere((t) => days >= t) + 1;
+
+  final int days;
+
+  /// De 1 à [regularityThresholds].length.
+  final int level;
+
+  bool get isMax => level >= regularityThresholds.length;
+
+  /// Jours actifs du niveau suivant (null au dernier niveau).
+  int? get nextAt => isMax ? null : regularityThresholds[level];
+
+  /// Avancement vers le niveau suivant, de 0 à 1.
+  double get ratio {
+    if (isMax) return 1;
+    final from = regularityThresholds[level - 1];
+    return (days - from) / (nextAt! - from);
+  }
+}
+
 bool _inRange(DateTime d, DateTime from, DateTime to) =>
     !d.isBefore(from) && !d.isAfter(to);
 
@@ -106,7 +150,8 @@ WirdReport wirdReport(WirdStore store, DateTime from, DateTime to) {
     if (store.reachedOn(d)) {
       run++;
       if (run > r.longestStreak) r.longestStreak = run;
-    } else {
+    } else if (!store.isPaused(d)) {
+      // Un jour en pause ne casse pas la série.
       run = 0;
     }
   }
