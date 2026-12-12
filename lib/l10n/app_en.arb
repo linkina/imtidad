@@ -51,6 +51,7 @@
   "languageSystem": "Phone language",
   "hijriAdjust": "Hijri date adjustment",
   "hijriAdjustHelp": "If the date shown differs by a day from the one announced in your country.",
+  "hijriOfficialActive": "Official date announced in your country: the adjustment doesn't apply right now.",
   "days": "{count} d",
   "riwaya": "Riwaya",
   "aboutText": "Imtidad helps you keep a daily bond with the Quran. The Quran text comes only from the official files of the King Fahd Complex for the Printing of the Holy Quran (Madinah), in Hafs and Warsh, shown in their official fonts without any modification.",

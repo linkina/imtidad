@@ -135,6 +135,7 @@
   "languageSystem": "Langue du téléphone",
   "hijriAdjust": "Ajustement de la date hégirienne",
   "hijriAdjustHelp": "Si la date affichée diffère d'un jour de celle annoncée dans votre pays.",
+  "hijriOfficialActive": "Date officielle annoncée dans votre pays : l'ajustement ne s'applique pas en ce moment.",
   "days": "{count} j",
   "@days": {
     "placeholders": {

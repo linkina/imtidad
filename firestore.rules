@@ -233,5 +233,13 @@ service cloud.firestore {
           && request.resource.data.index is int;
       }
     }
+
+    // ---- Dates hégiriennes officielles par pays ----
+    // Tenues à la main dans la console Firebase (voir docs/hijri-officiel.md).
+    // L'app les lit, personne ne les écrit depuis l'app.
+    match /config/hijri {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
   }
 }
