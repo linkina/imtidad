@@ -990,6 +990,35 @@
       }
     }
   },
+  "levelTitle": "Niveau {level}",
+  "@levelTitle": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "levelActiveDays": "{count, plural, one{{count} jour actif} other{{count} jours actifs}}",
+  "@levelActiveDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "levelNext": "{count, plural, one{Encore {count} jour actif pour le niveau {level}} other{Encore {count} jours actifs pour le niveau {level}}}",
+  "@levelNext": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "levelMax": "Dernier niveau atteint.",
+  "levelNote": "Un jour actif : un peu de wird, de hifz, d'adhkar ou un jeûne. Le niveau suit ta régularité, pas les hasanat.",
   "progressReadingDays": "Jours de lecture",
   "progressLongestStreak": "Plus longue série",
   "progressLast7": "Versets lus : 7 derniers jours",

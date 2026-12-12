@@ -140,6 +140,17 @@ class _ProgressScreenState extends State<ProgressScreen> {
                   ),
                 ),
                 const SizedBox(height: 8),
+                _LevelCard(
+                  RegularityLevel(
+                    activeDays(
+                      wirdStore,
+                      hifzStore,
+                      adhkarStore,
+                      siyamStore,
+                    ).length,
+                  ),
+                ),
+                const SizedBox(height: 8),
                 _Section(l10n.tabWird, SectionColors.wird),
                 grid([
                   StatTile(
@@ -479,4 +490,71 @@ class _LinePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_LinePainter old) => old.values != values;
+}
+
+/// Niveau de régularité : jours actifs depuis le début, et ce qu'il reste
+/// pour le niveau suivant.
+class _LevelCard extends StatelessWidget {
+  const _LevelCard(this.level);
+
+  final RegularityLevel level;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final next = level.nextAt;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(
+                  Icons.military_tech_outlined,
+                  color: ImtidadColors.gold,
+                  size: 32,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.levelTitle(level.level),
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      Text(l10n.levelActiveDays(level.days)),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: LinearProgressIndicator(
+                value: level.ratio,
+                minHeight: 10,
+                color: ImtidadColors.gold,
+                backgroundColor: ImtidadColors.gold.withValues(alpha: 0.18),
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              next == null
+                  ? l10n.levelMax
+                  : l10n.levelNext(next - level.days, level.level + 1),
+            ),
+            const SizedBox(height: 4),
+            Text(l10n.levelNote, style: theme.textTheme.bodySmall),
+          ],
+        ),
+      ),
+    );
+  }
 }
