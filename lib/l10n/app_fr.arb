@@ -22,7 +22,7 @@
   "readQuranHint": "Texte officiel du Complexe du Roi Fahd, affiché avec sa police officielle.",
   "loading": "Chargement…",
   "loadError": "Impossible de lire le texte officiel.",
-  "versesCount": "{count} versets",
+  "versesCount": "{count, plural, =1{1 verset} other{{count} versets}}",
   "@versesCount": {
     "placeholders": {
       "count": {
@@ -1947,7 +1947,7 @@
     }
   },
   "manualEmpty": "Ajoute au moins un passage.",
-  "manualCount": "{count} versets au total",
+  "manualCount": "{count, plural, =1{1 verset au total} other{{count} versets au total}}",
   "@manualCount": {
     "placeholders": {
       "count": {
@@ -1966,5 +1966,21 @@
   "manualSaveAnyway": "Enregistrer quand même",
   "manualHint": "Pour ce que tu as lu hors de l'app, par exemple dans un mushaf papier. Ta position de wird passe à la fin du dernier passage.",
   "quickTasmi3Sub": "Réciter de mémoire",
-  "quickGroupsSub": "Khatma en groupe"
+  "quickGroupsSub": "Khatma en groupe",
+  "manualPageOne": "Page {n}",
+  "manualJuzOne": "Juz' {n}",
+  "@manualPageOne": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "@manualJuzOne": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  }
 }

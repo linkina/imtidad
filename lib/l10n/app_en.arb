@@ -10,7 +10,7 @@
   "readQuranHint": "Official text from the King Fahd Complex, shown in its official font.",
   "loading": "Loading…",
   "loadError": "Unable to read the official text.",
-  "versesCount": "{count} verses",
+  "versesCount": "{count, plural, =1{1 verse} other{{count} verses}}",
   "pageLabel": "Page {page}",
   "sourcesTitle": "Sources",
   "validateSura": "I validate this sura",
@@ -797,10 +797,12 @@
   "manualPageRange": "Pages {from} to {to}",
   "manualJuzRange": "Juz' {from} to {to}",
   "manualEmpty": "Add at least one passage.",
-  "manualCount": "{count} verses in total",
+  "manualCount": "{count, plural, =1{1 verse in total} other{{count} verses in total}}",
   "manualDuplicate": "{count} verses in this entry are already counted for that day. They won't be counted twice.",
   "manualSaveAnyway": "Save anyway",
   "manualHint": "For what you read outside the app, for example in a paper mushaf. Your wird position moves to the end of the last passage.",
   "quickTasmi3Sub": "Recite from memory",
-  "quickGroupsSub": "Group khatma"
+  "quickGroupsSub": "Group khatma",
+  "manualPageOne": "Page {n}",
+  "manualJuzOne": "Juz' {n}"
 }

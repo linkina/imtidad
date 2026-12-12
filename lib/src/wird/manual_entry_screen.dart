@@ -110,7 +110,9 @@ class _ManualEntryScreenState extends State<ManualEntryScreen> {
           p = _Passage(
             text.firstIndexOnPage(r.$1),
             text.firstIndexOnPage(r.$2 + 1) - 1,
-            l10n.manualPageRange(r.$1, r.$2),
+            r.$1 == r.$2
+                ? l10n.manualPageOne(r.$1)
+                : l10n.manualPageRange(r.$1, r.$2),
           );
         }
       case _By.juz:
@@ -126,7 +128,9 @@ class _ManualEntryScreenState extends State<ManualEntryScreen> {
           p = _Passage(
             div.juzStarts[r.$1 - 1],
             r.$2 == 30 ? text.allVerses.length - 1 : div.juzStarts[r.$2] - 1,
-            l10n.manualJuzRange(r.$1, r.$2),
+            r.$1 == r.$2
+                ? l10n.manualJuzOne(r.$1)
+                : l10n.manualJuzRange(r.$1, r.$2),
           );
         }
     }

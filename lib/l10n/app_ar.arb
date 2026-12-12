@@ -10,7 +10,7 @@
   "readQuranHint": "النص الرسمي من مجمع الملك فهد، معروض بخطه الرسمي.",
   "loading": "جارٍ التحميل…",
   "loadError": "تعذّرت قراءة النص الرسمي.",
-  "versesCount": "{count} آية",
+  "versesCount": "{count, plural, =1{آية واحدة} =2{آيتان} few{{count} آيات} other{{count} آية}}",
   "pageLabel": "صفحة {page}",
   "sourcesTitle": "المصادر",
   "validateSura": "أؤكد مراجعة هذه السورة",
@@ -797,10 +797,12 @@
   "manualPageRange": "الصفحات {from} إلى {to}",
   "manualJuzRange": "الأجزاء {from} إلى {to}",
   "manualEmpty": "أضف مقطعًا واحدًا على الأقل.",
-  "manualCount": "{count} آية في المجموع",
+  "manualCount": "{count, plural, =1{آية واحدة في المجموع} =2{آيتان في المجموع} few{{count} آيات في المجموع} other{{count} آية في المجموع}}",
   "manualDuplicate": "{count} آية من هذا الإدخال محسوبة من قبل في ذلك اليوم، ولن تُحسب مرتين.",
   "manualSaveAnyway": "حفظ على أي حال",
   "manualHint": "لما قرأته خارج التطبيق، في مصحف ورقي مثلًا. ينتقل موضع وردك إلى نهاية آخر مقطع.",
   "quickTasmi3Sub": "التسميع من الحفظ",
-  "quickGroupsSub": "ختمة جماعية"
+  "quickGroupsSub": "ختمة جماعية",
+  "manualPageOne": "الصفحة {n}",
+  "manualJuzOne": "الجزء {n}"
 }
