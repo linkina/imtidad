@@ -295,9 +295,18 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
     if (mem.isNotEmpty) {
       await hifzStore.grade(widget.riwaya, widget.text, mem, g);
     }
-    await hifzStore.recordTasmi3();
+    await _recordTasmi3();
     if (mounted) Navigator.pop(context, true);
   }
+
+  /// Enregistre le tasmi3 ; en détection directe, avec le nombre de mots
+  /// vérifiés et d'erreurs (pour le taux d'erreurs de « Mon avancement »).
+  Future<void> _recordTasmi3() => _mode == _Mode.live && _finished
+      ? hifzStore.recordTasmi3(
+          words: _words.length,
+          errors: _words.length - _correct,
+        )
+      : hifzStore.recordTasmi3();
 
   @override
   Widget build(BuildContext context) {
@@ -408,7 +417,7 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
                       foregroundColor: Colors.white,
                     ),
                     onPressed: () async {
-                      await hifzStore.recordTasmi3();
+                      await _recordTasmi3();
                       if (mounted) Navigator.pop(context, true);
                     },
                     child: Text(l10n.tasmi3Close),

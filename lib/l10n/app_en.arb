@@ -804,5 +804,6 @@
   "quickTasmi3Sub": "Recite from memory",
   "quickGroupsSub": "Group khatma",
   "manualPageOne": "Page {n}",
-  "manualJuzOne": "Juz' {n}"
+  "manualJuzOne": "Juz' {n}",
+  "progressTasmi3Errors": "Tasmi3 mistakes"
 }
