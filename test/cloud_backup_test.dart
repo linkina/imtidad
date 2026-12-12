@@ -142,4 +142,43 @@ void main() {
     expect(await backup.restore('u2'), RestoreOutcome.empty);
     expect(remote.writes, 0);
   });
+
+  test(
+    'en quittant l\'app : envoi seulement si l\'avancement a changé',
+    () async {
+      final remote = MemoryRemote();
+      var now = DateTime(2026, 12, 12, 10);
+      final db = await newDb();
+      final marks = await BookmarkStore.open(db);
+      await marks.toggle(Riwaya.hafs, 2, 255);
+      final prefs = await SharedPreferences.getInstance();
+      final backup = CloudBackup(db, remote, prefs, clock: () => now);
+
+      // Téléphone pas encore lié au compte : rien.
+      expect(await backup.backupIfChanged('u1'), isFalse);
+      expect(await backup.backupNow('u1'), BackupOutcome.done);
+      expect(remote.writes, 1);
+
+      // Rien n'a changé : pas d'envoi, même longtemps après.
+      now = now.add(const Duration(hours: 1));
+      expect(await backup.backupIfChanged('u1'), isFalse);
+
+      // Un changement, mais trop tôt après le dernier envoi : pas d'envoi.
+      await marks.toggle(Riwaya.hafs, 1, 1);
+      now = now.add(const Duration(minutes: 1));
+      expect(await backup.backupIfChanged('u1'), isTrue);
+      expect(remote.writes, 2);
+      await marks.toggle(Riwaya.hafs, 1, 2);
+      now = now.add(const Duration(minutes: 3));
+      expect(await backup.backupIfChanged('u1'), isFalse);
+      now = now.add(const Duration(minutes: 10));
+      expect(await backup.backupIfChanged('u1'), isTrue);
+      expect(remote.writes, 3);
+    },
+  );
+
+  test('empreinte stable', () {
+    expect(backupHash(['abc']), backupHash(['a', 'bc']));
+    expect(backupHash(['abc']), isNot(backupHash(['abd'])));
+  });
 }

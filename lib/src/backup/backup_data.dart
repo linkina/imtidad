@@ -98,3 +98,16 @@ Map<String, Map<String, Object?>> decodeBackup(List<String> chunks) {
         e.key as String: Map<String, Object?>.from(e.value as Map),
   };
 }
+
+/// Empreinte stable d'une sauvegarde (FNV-1a 32 bits), pour savoir si
+/// l'avancement a changé depuis le dernier envoi.
+String backupHash(List<String> chunks) {
+  var h = 0x811c9dc5;
+  for (final c in chunks) {
+    for (final u in c.codeUnits) {
+      h ^= u;
+      h = (h * 0x01000193) & 0xffffffff;
+    }
+  }
+  return h.toRadixString(16);
+}
