@@ -20,7 +20,10 @@ import 'settings_screen.dart';
 /// Menu « Plus » : mon avancement, Coran complet, réglages, signaler une
 /// erreur, à propos et sources (et le suivi admin pour l'administratrice).
 class MoreScreen extends StatelessWidget {
-  const MoreScreen({super.key});
+  const MoreScreen({super.key, this.asSheet = false});
+
+  /// Ouvert en panneau depuis la barre du bas : bouton Fermer.
+  final bool asSheet;
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +33,18 @@ class MoreScreen extends StatelessWidget {
             .push(MaterialPageRoute<void>(builder: (_) => page));
     final sync = ReviewSync.instance;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.more)),
+      appBar: AppBar(
+        title: Text(l10n.more),
+        automaticallyImplyLeading: !asSheet,
+        actions: [
+          if (asSheet)
+            IconButton(
+              icon: const Icon(Icons.close),
+              tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+              onPressed: () => Navigator.of(context).pop(),
+            ),
+        ],
+      ),
       body: ListView(
         children: [
           ListenableBuilder(
