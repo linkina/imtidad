@@ -107,7 +107,7 @@ class _HomeTabState extends State<HomeTab> {
                     border: Border.all(color: theme.colorScheme.outline),
                   ),
                   child: Text(
-                    DateFormat.MMMEd(lang).format(now),
+                    latinDigits(DateFormat.MMMEd(lang).format(now)),
                     style: theme.textTheme.labelMedium?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
@@ -135,7 +135,7 @@ class _HomeTabState extends State<HomeTab> {
                     const SizedBox(width: 4),
                     Flexible(
                       child: Text(
-                        '${city?.label(lang) ?? l10n.cityNone} · '
+                        '${city?.label(lang) ?? l10n.cityNone}${lang == 'ar' ? '، ' : ' · '}'
                         '${hijriDateLabel(now, lang, appSettings.hijriAdjust)}',
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,

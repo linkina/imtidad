@@ -1,13 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
-import '../app/hijri_date.dart';
 import '../app/settings.dart';
 import '../app/theme.dart';
 import '../quran/quran_repository.dart';
 import 'moroccan_pattern.dart';
 
-/// En-tête commun : « امتداد » (ou « Imtidad » en fr/en) en or, date hégirienne et choix de riwaya
+/// En-tête commun : « امتداد » (ou « Imtidad » en fr/en) en or, slogan et choix de riwaya
 /// (حفص / ورش), toujours accessibles en haut de l'écran.
 PreferredSizeWidget buildTopBar(
   BuildContext context, {
@@ -33,7 +32,7 @@ PreferredSizeWidget buildTopBar(
           ),
         ),
         Text(
-          hijriDateLabel(DateTime.now(), lang, appSettings.hijriAdjust),
+          l10n.appSlogan,
           style: TextStyle(
             fontSize: 12,
             color: Theme.of(context).colorScheme.onSurfaceVariant,

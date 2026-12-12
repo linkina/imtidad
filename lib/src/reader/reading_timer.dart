@@ -16,7 +16,7 @@ class ReadingTimeTracker extends StatefulWidget {
   final ValueNotifier<Duration>? session;
 
   static const idleLimit = Duration(minutes: 3);
-  static const tick = Duration(seconds: 5);
+  static const tick = Duration(seconds: 1);
 
   @override
   State<ReadingTimeTracker> createState() => _ReadingTimeTrackerState();
@@ -45,7 +45,7 @@ class _ReadingTimeTrackerState extends State<ReadingTimeTracker>
     _pending += ReadingTimeTracker.tick;
     final s = widget.session;
     if (s != null) s.value += ReadingTimeTracker.tick;
-    if (++_ticks % 6 == 0) _flush();
+    if (++_ticks % 30 == 0) _flush();
   }
 
   void _flush() {

@@ -562,5 +562,6 @@
   "groupsHomeTitle": "ختمة جماعية",
   "groupsHomeNone": "اقرأ القرآن مع غيرك: أنشئ حلقة أو انضمّ إليها.",
   "groupsHomePending": "للقراءة: {parts}",
-  "groupsHomeAllDone": "قرأت أجزاءك. يمكنك أخذ جزء آخر."
+  "groupsHomeAllDone": "قرأت أجزاءك. يمكنك أخذ جزء آخر.",
+  "appSlogan": "امتدادُ صلتك بالله"
 }

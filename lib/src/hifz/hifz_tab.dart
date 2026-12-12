@@ -1,6 +1,7 @@
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
+import '../app/hijri_date.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../app/settings.dart';
 import '../app/theme.dart';
@@ -509,7 +510,7 @@ class _HifzCalendar extends StatelessWidget {
                         style: theme.textTheme.labelMedium,
                       ),
                       Text(
-                        DateFormat.yMMMM(lang).format(month),
+                        latinDigits(DateFormat.yMMMM(lang).format(month)),
                         style: theme.textTheme.titleMedium,
                       ),
                     ],
