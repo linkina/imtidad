@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
 import '../app/theme.dart';
+import '../legal/legal_links.dart';
 import 'account_service.dart';
 
 /// Relie le compte invité à Google, avec les messages et la question
@@ -99,6 +100,8 @@ class AccountScreen extends StatefulWidget {
 }
 
 class _AccountScreenState extends State<AccountScreen> {
+  bool _deleting = false;
+
   @override
   void initState() {
     super.initState();
@@ -196,6 +199,41 @@ class _AccountScreenState extends State<AccountScreen> {
               ),
               const SizedBox(height: 12),
               Text(l10n.accountLocalNote, style: theme.textTheme.bodySmall),
+              const SizedBox(height: 24),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.privacy_tip_outlined),
+                title: Text(l10n.privacyPolicy),
+                trailing: const Icon(Icons.open_in_new, size: 18),
+                onTap: () => openLink(privacyUrl(langOf(context))),
+              ),
+              const Divider(),
+              const SizedBox(height: 8),
+              Text(
+                l10n.accountDeleteTitle,
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(l10n.accountDeleteHelp, style: theme.textTheme.bodySmall),
+              const SizedBox(height: 8),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: theme.colorScheme.error,
+                  ),
+                  onPressed: _deleting ? null : () => _delete(context),
+                  icon: _deleting
+                      ? const SizedBox.square(
+                          dimension: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.delete_forever_outlined),
+                  label: Text(l10n.accountDeleteTitle),
+                ),
+              ),
             ],
           );
         },
@@ -224,5 +262,52 @@ class _AccountScreenState extends State<AccountScreen> {
         ) ??
         false;
     if (ok) await account.signOut();
+  }
+
+  Future<void> _delete(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final google = account.isGoogle;
+    final ok =
+        await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: Text(l10n.accountDeleteTitle),
+            content: Text(
+              google
+                  ? '${l10n.accountDeleteConfirm}\n\n${l10n.accountDeleteGoogleNote}'
+                  : l10n.accountDeleteConfirm,
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: Text(l10n.cancel),
+              ),
+              FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: Theme.of(context).colorScheme.error,
+                  foregroundColor: Theme.of(context).colorScheme.onError,
+                ),
+                onPressed: () => Navigator.pop(context, true),
+                child: Text(l10n.accountDeleteAction),
+              ),
+            ],
+          ),
+        ) ??
+        false;
+    if (!ok) return;
+    setState(() => _deleting = true);
+    final outcome = await account.deleteAccount();
+    if (mounted) setState(() => _deleting = false);
+    switch (outcome) {
+      case DeleteOutcome.deleted:
+        messenger.showSnackBar(SnackBar(content: Text(l10n.accountDeleteDone)));
+      case DeleteOutcome.cancelled:
+        break;
+      case DeleteOutcome.failed:
+        messenger.showSnackBar(
+          SnackBar(content: Text(l10n.accountDeleteError)),
+        );
+    }
   }
 }

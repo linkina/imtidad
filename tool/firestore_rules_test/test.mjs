@@ -124,6 +124,26 @@ await t('lire les messages refusé (non admin)', assertFails(getDoc(doc(B, 'mess
 await t('admin lit les messages', assertSucceeds(getDoc(doc(Z, 'messages/m1'))));
 // testeurs toujours OK
 await t('testeur', assertSucceeds(setDoc(doc(A, 'testers/a'), { name: 'A', updatedAt: new Date(), hafs: {}, warsh: {} })));
+// suppression du compte
+await t('B ne supprime pas la fiche testeur de A', assertFails(deleteDoc(doc(B, 'testers/a'))));
+await t('supprimer sa fiche testeur', assertSucceeds(deleteDoc(doc(A, 'testers/a'))));
+const D = db('d'), E = db('e');
+await t('D crée un cercle', assertSucceeds(runTransaction(D, async (tr) => {
+  const c = doc(D, 'codes/DELETE'); await tr.get(c);
+  tr.set(doc(D, 'groups/g9'), { ...group, code: 'DELETE', ownerUid: 'd', memberUids: ['d'], createdAt: new Date() });
+  tr.set(c, { gid: 'g9' });
+  tr.set(doc(D, 'groups/g9/members/d'), { name: 'Dounia', doneCount: 0 });
+})));
+bt = writeBatch(E); bt.update(doc(E, 'groups/g9'), { memberUids: arrayUnion('e') }); bt.set(doc(E, 'groups/g9/members/e'), { name: 'E', doneCount: 0 });
+await t('E rejoint', assertSucceeds(bt.commit()));
+await t('D prend une part', assertSucceeds(setDoc(doc(D, 'groups/g9/parts/1_1'), { number: 1, round: 1, uid: 'd', name: 'Dounia', done: false })));
+await t('D coche sa part', assertSucceeds(updateDoc(doc(D, 'groups/g9/parts/1_1'), { done: true })));
+await t('D prend une autre part', assertSucceeds(setDoc(doc(D, 'groups/g9/parts/1_2'), { number: 2, round: 1, uid: 'd', name: 'Dounia', done: false })));
+await t('suppression : retirer son nom des parts', assertSucceeds(updateDoc(doc(D, 'groups/g9/parts/1_1'), { name: '—' })));
+await t('suppression : confier le cercle', assertSucceeds(updateDoc(doc(D, 'groups/g9'), { ownerUid: 'e' })));
+bt = writeBatch(D); bt.delete(doc(D, 'groups/g9/parts/1_2')); bt.delete(doc(D, 'groups/g9/members/d')); bt.update(doc(D, 'groups/g9'), { memberUids: arrayRemove('d') });
+await t('suppression : quitter le cercle', assertSucceeds(bt.commit()));
+await t('E reste créatrice', assertSucceeds(updateDoc(doc(E, 'groups/g9'), { name: 'Suite' })));
 console.log(`\n${ok} OK, ${ko} échecs`);
 await env.cleanup();
 process.exit(ko ? 1 : 0);

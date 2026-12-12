@@ -1618,5 +1618,14 @@
   "accountSwitch": "Passer sur ce compte",
   "accountError": "La connexion avec Google a échoué. Vérifie ta connexion Internet et réessaie.",
   "accountUnavailable": "La connexion avec Google arrive bientôt sur cet appareil.",
-  "retry": "Réessayer"
+  "retry": "Réessayer",
+  "privacyPolicy": "Politique de confidentialité",
+  "accountDeleteTitle": "Supprimer mon compte",
+  "accountDeleteHelp": "Efface ton compte et tes données en ligne : tu quittes tes cercles et ton nom est retiré de tes parts. Les données enregistrées sur ce téléphone (wird, hifz, siyam…) ne sont pas envoyées en ligne : pour les effacer, désinstalle l'app ou efface ses données dans les réglages Android.",
+  "accountDeleteConfirm": "Supprimer définitivement ton compte ? Tu quitteras tous tes cercles (un cercle que tu as créé est confié au membre suivant, ou supprimé si tu es seule ou seul). Cette action est irréversible.",
+  "accountDeleteGoogleNote": "Pour confirmer, Google va te demander de choisir à nouveau ton compte.",
+  "accountDeleteAction": "Supprimer",
+  "accountDeleteDone": "Ton compte a été supprimé. Tu continues en invité.",
+  "accountDeleteError": "La suppression n'a pas abouti. Vérifie ta connexion Internet et réessaie, ou écris-nous à contact@imtidad.com.",
+  "aboutPrivacy": "Pas de publicité, pas de statistiques d'usage, aucune donnée vendue. Détails dans la politique de confidentialité."
 }

@@ -1,0 +1,38 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Ruqaa;src:url(../../assets/fonts/aref-ruqaa-bold.ttf)}
+@font-face{font-family:AmiriL;src:url(../../assets/fonts/amiri-regular.ttf)}
+html,body{margin:0;width:1024px;height:500px;overflow:hidden}
+</style></head><body>
+<svg id="s" xmlns="http://www.w3.org/2000/svg" width="1024" height="500" viewBox="0 0 1024 500"></svg>
+<script>
+// Image de présentation Google Play (1024×500) : logo ruqʿa choisi par Sarah,
+// slogan validé, motif d'étoiles à huit branches en fond. Aucun texte coranique.
+const lang=new URLSearchParams(location.search).get('lang')||'fr';
+const slogans={fr:['Prolonge ton lien avec Allah','Coran · Wird · Hifz · Adhkar · Siyam'],
+ en:['Extend your bond with Allah','Quran · Wird · Hifz · Adhkar · Fasting'],
+ ar:['امتدادُ صلتك بالله','القرآن · الورد · الحفظ · الأذكار · الصيام']};
+const [s1,s2]=slogans[lang];
+const rtl=lang==='ar';
+// motif : étoiles à 8 branches (deux carrés tournés)
+let stars='';
+for(let y=-20;y<=540;y+=80)for(let x=-20;x<=1060;x+=80){
+ const sq=(r)=>`<rect x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" />`;
+ stars+=`<g transform="translate(0 0)">${sq(18)}<rect x="${x-18}" y="${y-18}" width="36" height="36" transform="rotate(45 ${x} ${y})"/></g>`;
+}
+// Logo à gauche (ou à droite en arabe), texte de l'autre côté.
+const logoX= rtl? 790: 245, textX= rtl? 300: 735;
+const anchor= 'middle';
+const logo=`<g transform="translate(${logoX} 250) scale(.8) translate(-256 -270)">
+<text x="256" y="292" text-anchor="middle" font-family="Ruqaa" font-weight="700" font-size="168" fill="#E9C46A" direction="rtl">امتداد</text>
+<path d="M126 342 H436" stroke="#E9C46A" stroke-width="8" stroke-linecap="round"/><circle cx="442" cy="342" r="12" fill="#E9C46A"/>
+<circle cx="102" cy="342" r="7" fill="#E9C46A"/><circle cx="80" cy="342" r="7" fill="#E9C46A"/><circle cx="58" cy="342" r="7" fill="#E9C46A"/></g>`;
+const f1= rtl? 'AmiriL':'system-ui, Roboto, sans-serif';
+document.getElementById('s').innerHTML=`
+<defs><radialGradient id="g" cx="35%" cy="40%" r="90%"><stop offset="0" stop-color="#127a62"/><stop offset=".65" stop-color="#0B5D4B"/><stop offset="1" stop-color="#073f33"/></radialGradient></defs>
+<rect width="1024" height="500" fill="url(#g)"/>
+<g fill="none" stroke="#E9C46A" stroke-opacity=".09" stroke-width="1.5">${stars}</g>
+${logo}
+<line x1="${rtl?575:470}" y1="160" x2="${rtl?575:470}" y2="350" stroke="#E9C46A" stroke-opacity=".35" stroke-width="2"/>
+<text x="${textX}" y="${rtl?235:232}" text-anchor="${anchor}" font-family="${f1}" font-size="${rtl?56:36}" font-weight="${rtl?400:600}" fill="#fff" direction="${rtl?'rtl':'ltr'}">${s1}</text>
+<text x="${textX}" y="${rtl?300:292}" text-anchor="${anchor}" font-family="${f1}" font-size="${rtl?28:22}" fill="#E9C46A" direction="${rtl?'rtl':'ltr'}">${s2}</text>`;
+</script></body></html>

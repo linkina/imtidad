@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
+import '../legal/legal_links.dart';
 
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
@@ -29,6 +30,17 @@ class AboutScreen extends StatelessWidget {
           const SizedBox(height: 12),
           const SelectableText(
             'https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB',
+          ),
+          const Divider(height: 32),
+          Text(l10n.aboutPrivacy),
+          const SizedBox(height: 8),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              onPressed: () => openLink(privacyUrl(langOf(context))),
+              icon: const Icon(Icons.privacy_tip_outlined),
+              label: Text(l10n.privacyPolicy),
+            ),
           ),
         ],
       ),
