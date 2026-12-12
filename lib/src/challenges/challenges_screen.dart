@@ -18,6 +18,8 @@ import '../siyam/siyam_tab.dart';
 import '../wird/wird_store.dart';
 import '../wird/wird_tab.dart';
 import 'challenges.dart';
+import 'laylat_qadr.dart';
+import 'laylat_qadr_screen.dart';
 
 export '../ramadan/ramadan_ui.dart' show RamadanWirdCard;
 
@@ -25,6 +27,7 @@ String challengeName(AppLocalizations l10n, ChallengeId id) => switch (id) {
   ChallengeId.kahf => l10n.challengeKahf,
   ChallengeId.mulk => l10n.challengeMulk,
   ChallengeId.ramadanKhatma => l10n.challengeRamadanKhatma,
+  ChallengeId.laylatQadr => l10n.challengeLaylatQadr,
   ChallengeId.hifzWeek => l10n.challengeHifzWeek,
   ChallengeId.hifzDay => l10n.challengeHifzDay,
   ChallengeId.adhkarWeek => l10n.challengeAdhkarWeek,
@@ -40,6 +43,7 @@ String challengeWhen(AppLocalizations l10n, ChallengeId id) => switch (id) {
   ChallengeId.kahf => l10n.challengeKahfWhen,
   ChallengeId.mulk => l10n.challengeMulkWhen,
   ChallengeId.ramadanKhatma => l10n.challengeRamadanKhatmaWhen,
+  ChallengeId.laylatQadr => l10n.challengeLaylatQadrWhen,
   ChallengeId.hifzWeek => l10n.challengeHifzWeekWhen,
   ChallengeId.hifzDay => l10n.challengeHifzDayWhen,
   ChallengeId.adhkarWeek => l10n.challengeAdhkarWeekWhen,
@@ -61,6 +65,12 @@ String tabTitle(AppLocalizations l10n, ChallengeTab tab) => switch (tab) {
 /// Ouvre le mushaf au début de la sourate du défi. La lecture est comptée
 /// dans les statistiques sans déplacer la position du wird.
 Future<void> openChallenge(BuildContext context, ChallengeId id) async {
+  if (id.qadr) {
+    await Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => const LaylatQadrScreen()));
+    return;
+  }
   if (id.ramadan) {
     final period = currentRamadan();
     if (ramadanWird.needsQuestion(period)) {
@@ -139,6 +149,10 @@ ChallengeProgress? challengeProgressNow(
       appSettings.hijriAdjust,
     );
   }
+  if (id.qadr) {
+    final night = qadrNight(now, appSettings.hijriAdjust);
+    return night == null ? null : qadrStore.progress(night);
+  }
   if (id.ramadan) {
     final days = ramadanDays(now, appSettings.hijriAdjust);
     if (days == null || text == null) return null;
@@ -165,6 +179,8 @@ String progressLabel(
     ? l10n.challengePages(p.read, p.total)
     : id.adhkar
     ? l10n.challengeFastDays(p.read, p.total)
+    : id.qadr
+    ? l10n.qadrNightsDone(p.read, p.total)
     : id.ramadan && ramadanWird.goal > 0 && ramadanWird.active(currentRamadan())
     ? l10n.ramadanKhatmaCount(
         roundedKhatmas(p.ratio * ramadanWird.goal),
@@ -188,6 +204,7 @@ class _WithText extends StatelessWidget {
         hifzStore,
         adhkarStore,
         ramadanWird,
+        qadrStore,
       ]),
       builder: (context, _) => FutureBuilder<QuranText>(
         future: quranRepository.load(appSettings.riwaya),
@@ -309,6 +326,8 @@ class _ChallengeCard extends StatelessWidget {
                       child: Icon(
                         id == ChallengeId.mulk
                             ? Icons.nightlight_round
+                            : id.qadr
+                            ? Icons.star
                             : id.ramadan
                             ? Icons.menu_book
                             : id.fasting

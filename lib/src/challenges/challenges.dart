@@ -4,6 +4,7 @@ import '../quran/kfgqpc_document.dart';
 import '../quran/quran_repository.dart';
 import '../siyam/siyam_store.dart';
 import '../wird/wird_store.dart';
+import 'laylat_qadr.dart';
 
 /// Onglet auquel appartient un défi.
 enum ChallengeTab { wird, hifz, adhkar, siyam }
@@ -14,6 +15,7 @@ enum ChallengeId {
   kahf(ChallengeTab.wird, sura: 18),
   mulk(ChallengeTab.wird, sura: 67),
   ramadanKhatma(ChallengeTab.wird, ramadan: true),
+  laylatQadr(ChallengeTab.wird, qadr: true),
   hifzWeek(ChallengeTab.hifz, hifz: true),
   hifzDay(ChallengeTab.hifz, hifz: true),
   adhkarWeek(ChallengeTab.adhkar, adhkar: true),
@@ -31,6 +33,7 @@ enum ChallengeId {
     this.hifz = false,
     this.adhkar = false,
     this.ramadan = false,
+    this.qadr = false,
   });
 
   final ChallengeTab tab;
@@ -50,10 +53,13 @@ enum ChallengeId {
   /// Défi de lecture sur tout le mois de Ramadan (khatma).
   final bool ramadan;
 
+  /// Défi des dix dernières nuits de Ramadan (Laylat al-Qadr).
+  final bool qadr;
+
   /// Suivi dans un onglet, toujours en cours.
   bool get ongoing => hifz || adhkar;
 
-  bool get active => sura != null || fasting || ongoing || ramadan;
+  bool get active => sura != null || fasting || ongoing || ramadan || qadr;
 }
 
 /// Heure à partir de laquelle commence « le soir » (jeudi soir pour
@@ -151,6 +157,7 @@ bool challengeOpen(ChallengeId id, DateTime now, int hijriAdjust) =>
     challengeDays(id, now) != null ||
     (id.fasting && fastingChallengeOpen(id, now, hijriAdjust)) ||
     (id.ramadan && ramadanDays(now, hijriAdjust) != null) ||
+    (id.qadr && qadrNight(now, hijriAdjust) != null) ||
     id.ongoing;
 
 /// Le défi de jeûne [id] est-il en cours à [now] (dates hégiriennes avec
@@ -237,6 +244,7 @@ List<ChallengeId> currentChallenges(
     if (challengeDays(id, now) != null ||
         (id.fasting && fastingChallengeOpen(id, now, hijriAdjust)) ||
         (id.ramadan && ramadanDays(now, hijriAdjust) != null) ||
+        (id.qadr && qadrNight(now, hijriAdjust) != null) ||
         (id.hifz && withHifz) ||
         (id.adhkar && withAdhkar))
       id,

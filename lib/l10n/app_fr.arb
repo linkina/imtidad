@@ -588,6 +588,44 @@
   },
   "ramadanDecor": "Décor de Ramadan",
   "ramadanDecorHelp": "Fanous et lumières en haut de l'écran pendant le mois",
+  "challengeLaylatQadr": "Les dix dernières nuits",
+  "challengeLaylatQadrWhen": "Fin de Ramadan",
+  "qadrIntro": "Pour chacune des dix dernières nuits de Ramadan, coche ce que tu as fait. Les nuits impaires sont mises en avant.",
+  "qadrNotYet": "Ce défi s'ouvre pour les dix dernières nuits de Ramadan.",
+  "qadrNightsDone": "{done} nuits sur {total}",
+  "@qadrNightsDone": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "qadrNight": "Nuit {night}",
+  "@qadrNight": {
+    "placeholders": {
+      "night": {
+        "type": "int"
+      }
+    }
+  },
+  "qadrTonight": "Cette nuit : nuit {night}",
+  "@qadrTonight": {
+    "placeholders": {
+      "night": {
+        "type": "int"
+      }
+    }
+  },
+  "qadrOddNight": "Nuit impaire",
+  "qadrComing": "À venir",
+  "qadrQiyam": "Prière de nuit",
+  "qadrQuran": "Coran",
+  "qadrDhikr": "Dhikr et invocations",
+  "qadrReadSura": "Lire sourate Al-Qadr",
+  "qadrOpenAdhkar": "Ouvrir les adhkar",
   "challengeHifzWeek": "Mémoriser 5 nouveaux versets",
   "challengeHifzWeekWhen": "Chaque semaine",
   "challengeHifzDay": "Réciter 2 pages sans faute",
