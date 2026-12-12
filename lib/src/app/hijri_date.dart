@@ -1,12 +1,12 @@
 import 'package:hijri/hijri_calendar.dart';
 
-/// Date hégirienne du jour (calendrier Umm al-Qura calculé), avec le
-/// décalage manuel choisi dans les réglages.
-///
-/// Niveau 1 du cahier des charges. Les niveaux 2 (annonces officielles par
-/// pays pour Ramadan, Shawwal, Dhul-Hijja) viendront avec le lot Siyam.
+import '../siyam/siyam_store.dart' show hijriOf;
+
+/// Date hégirienne du jour : date officielle du pays quand elle est connue
+/// (niveau 2, voir official_hijri.dart), sinon calendrier Umm al-Qura
+/// calculé avec le décalage manuel choisi dans les réglages (niveaux 1 et 3).
 String hijriDateLabel(DateTime now, String languageCode, int adjustDays) {
-  final h = HijriCalendar.fromDate(now.add(Duration(days: adjustDays)));
+  final HijriCalendar h = hijriOf(now, adjustDays);
   switch (languageCode) {
     case 'ar':
       return '${_arabicDigits(h.hDay)} ${_monthsAr[h.hMonth - 1]} '

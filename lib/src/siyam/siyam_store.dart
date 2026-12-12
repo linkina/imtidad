@@ -2,16 +2,22 @@ import 'package:flutter/foundation.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:sembast/sembast.dart';
 
+import '../app/official_hijri.dart';
+
 /// Type d'un jour jeûné.
 enum FastKind { ramadan, qada, bid, mondayThursday, voluntary }
 
 /// Moment des rappels de jeûne.
 enum ReminderTime { eve, suhoor, both }
 
-/// Date hégirienne d'un jour, avec le décalage manuel des réglages.
-HijriCalendar hijriOf(DateTime day, int adjustDays) => HijriCalendar.fromDate(
-  DateTime(day.year, day.month, day.day + adjustDays, 12),
-);
+/// Date hégirienne d'un jour : date officielle du pays si elle est connue
+/// (le décalage manuel ne s'applique pas alors), sinon calendrier calculé
+/// avec le décalage manuel des réglages.
+HijriCalendar hijriOf(DateTime day, int adjustDays) =>
+    officialHijri.lookup(day) ??
+    HijriCalendar.fromDate(
+      DateTime(day.year, day.month, day.day + adjustDays, 12),
+    );
 
 bool isMondayOrThursday(DateTime d) =>
     d.weekday == DateTime.monday || d.weekday == DateTime.thursday;
@@ -169,6 +175,10 @@ class SiyamStore extends ChangeNotifier {
         h.hDay >= fromDay &&
         h.hDay <= toDay;
   }).length;
+
+  /// Les dates hégiriennes officielles ont changé : les écrans et les
+  /// rappels qui suivent ce store se recalculent.
+  void calendarChanged() => notifyListeners();
 
   // ---- Rappels ----
 

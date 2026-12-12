@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
+import '../app/official_hijri.dart';
 import '../app/settings.dart';
 import '../prayer/prayer_settings_screen.dart';
 
@@ -54,7 +55,14 @@ class SettingsScreen extends StatelessWidget {
                 l10n.hijriAdjust,
                 style: Theme.of(context).textTheme.titleMedium,
               ),
-              subtitle: Text(l10n.hijriAdjustHelp),
+              subtitle: ListenableBuilder(
+                listenable: officialHijri,
+                builder: (context, _) => Text(
+                  officialHijri.lookup(DateTime.now()) == null
+                      ? l10n.hijriAdjustHelp
+                      : '${l10n.hijriAdjustHelp}\n${l10n.hijriOfficialActive}',
+                ),
+              ),
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),

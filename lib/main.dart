@@ -1,10 +1,12 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 
 import 'src/audio/recitation_player.dart';
 import 'src/app/imtidad_app.dart';
+import 'src/app/official_hijri.dart';
 import 'src/app/settings.dart';
 import 'src/firebase/review_sync.dart';
 import 'src/prayer/prayer_settings.dart';
@@ -13,6 +15,7 @@ import 'src/storage/local_db.dart';
 import 'src/storage/local_stores.dart';
 import 'src/wird/wird_store.dart';
 import 'src/review/review_progress.dart';
+import 'src/siyam/siyam_store.dart';
 import 'src/quran/sura_names.dart';
 
 Future<void> main() async {
@@ -21,8 +24,14 @@ Future<void> main() async {
   appSettings = await AppSettings.open();
   await SuraNames.load();
   prayerSettings = await PrayerSettings.open();
+  // Dates hégiriennes officielles du pays (gardées sur le téléphone).
+  officialHijri
+    ..countryOf = (() => prayerSettings.city?.country)
+    ..loadCache(await SharedPreferences.getInstance());
   reviewProgress = await ReviewProgress.open();
   await openLocalStores(await openLocalDb());
+  officialHijri.addListener(() => siyamStore.calendarChanged());
+  unawaited(refreshOfficialHijri().catchError((_) {}));
   // Sans attendre : le texte du Coran se charge en arrière-plan.
   unawaited(refreshKhatmaPlan().catchError((_) {}));
   // Pas plus de quelques secondes d'attente si le réseau manque.

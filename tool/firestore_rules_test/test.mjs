@@ -155,6 +155,10 @@ await t('écrire chez autrui refusé', assertFails(setDoc(doc(B, 'backups/a/part
 await t('champ inconnu refusé', assertFails(setDoc(doc(A, 'backups/a'), { format: 1, savedAt: new Date(), records: 3, parts: [], extra: 1 })));
 await t('morceau trop gros refusé', assertFails(setDoc(doc(A, 'backups/a/parts/x_1'), { data: 'x'.repeat(300001), index: 1 })));
 await t('supprimer sa sauvegarde', assertSucceeds(deleteDoc(doc(A, 'backups/a/parts/x_0'))));
+// dates hégiriennes officielles
+await env.withSecurityRulesDisabled(async (c) => { await setDoc(doc(c.firestore(), 'config/hijri'), { format: 1, countries: {} }); });
+await t('lire les dates officielles', assertSucceeds(getDoc(doc(A, 'config/hijri'))));
+await t('modifier les dates officielles refusé', assertFails(setDoc(doc(A, 'config/hijri'), { format: 1, countries: { MA: { '1400-01': '2000-01-01' } } })));
 console.log(`\n${ok} OK, ${ko} échecs`);
 await env.cleanup();
 process.exit(ko ? 1 : 0);
