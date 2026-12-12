@@ -1097,6 +1097,15 @@
   "tasbihConfirmReset": "Confirmer avant de remettre à zéro",
   "tasbihHistory": "Historique",
   "tasbihHistoryEmpty": "Pas encore de tasbih enregistré.",
+  "tasbihFree": "Tasbih libre",
+  "tasbihMyDhikr": "Mes dhikr",
+  "tasbihAddVerified": "Ajouter depuis la liste vérifiée",
+  "tasbihAddOwn": "Ajouter le mien",
+  "tasbihOwnLabel": "Ton dhikr",
+  "tasbihGoalField": "Objectif (0 : sans limite)",
+  "tasbihAddedByMe": "Ajouté par moi",
+  "tasbihRemove": "Retirer",
+  "tasbihEvery33": "Vibrer plus fort tous les 33",
   "tasbihRounds": "{count, plural, one{{count} tour} other{{count} tours}}",
   "@tasbihRounds": {
     "placeholders": {
