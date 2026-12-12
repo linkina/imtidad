@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
-import '../groups/groups_screen.dart' show partLabel;
+import '../groups/groups_screen.dart' show itemLabel;
 import '../groups/groups_store.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../adhkar/adhkar_store.dart';
@@ -108,7 +108,7 @@ class _MainShellState extends State<MainShell> {
           siyam: siyamStore,
           adhkar: adhkarStore,
           groups: groupsStore,
-          partLabel: (p) => partLabel(l10n, p.split, p.number),
+          partLabel: (p) => itemLabel(l10n, p.item),
           now: DateTime.now(),
           texts: ReminderTexts(
             fastTitle: (r) => r.eve

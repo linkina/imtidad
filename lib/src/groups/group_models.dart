@@ -14,6 +14,27 @@ enum KhatmaSplit {
       v == 'hizb' ? KhatmaSplit.hizb : KhatmaSplit.juz;
 }
 
+/// Type de cercle.
+enum GroupKind {
+  /// Parts juz'/hizb prises librement (fonctionnement d'origine).
+  free,
+
+  /// Khatma du jour : 60 hizb répartis, avant le Fajr du lendemain.
+  daily,
+
+  /// Khatma de la semaine : 60 hizb répartis, en 7 jours.
+  weekly,
+
+  /// Entrée libre : pages réparties selon le nombre de membres.
+  open;
+
+  static GroupKind parse(Object? v) =>
+      values.where((k) => k.name == v).firstOrNull ?? free;
+
+  /// Répartition automatique des parts (tous sauf [free]).
+  bool get assigned => this != free;
+}
+
 /// Un cercle (famille, amies, halaqa).
 class Group {
   const Group({
@@ -26,7 +47,38 @@ class Group {
     required this.round,
     required this.memberUids,
     this.leaderboard = false,
+    this.kind = GroupKind.free,
+    this.target = 0,
+    this.delayDays = 0,
+    this.total = 60,
+    this.roundMembers = const [],
+    this.roundStart,
+    this.deadline,
   });
+
+  final GroupKind kind;
+
+  /// Khatma du jour ou de la semaine : nombre de personnes pour démarrer.
+  final int target;
+
+  /// Entrée libre : délai en jours (0 = sans limite).
+  final int delayDays;
+
+  /// Nombre d'unités à répartir : 60 hizb, ou les pages du mushaf.
+  final int total;
+
+  /// Membres de la khatma en cours, dans l'ordre de répartition.
+  final List<String> roundMembers;
+
+  /// Début et échéance de la khatma en cours (millisecondes).
+  final int? roundStart;
+  final int? deadline;
+
+  /// En attente du nombre de personnes (khatma du jour ou de la semaine).
+  bool get waiting => kind.assigned && round == 0;
+
+  bool lateAt(DateTime now) =>
+      deadline != null && now.millisecondsSinceEpoch > deadline!;
 
   final String id;
   final String name;
@@ -48,7 +100,7 @@ class Group {
   /// Classement facultatif, désactivé par défaut.
   final bool leaderboard;
 
-  int get completedKhatmas => round - 1;
+  int get completedKhatmas => round <= 1 ? 0 : round - 1;
 
   bool isOwner(String uid) => uid == ownerUid;
 
@@ -61,6 +113,13 @@ class Group {
     'round': round,
     'memberUids': memberUids,
     'leaderboard': leaderboard,
+    'kind': kind.name,
+    'target': target,
+    'delayDays': delayDays,
+    'total': total,
+    'roundMembers': roundMembers,
+    'roundStart': roundStart,
+    'deadline': deadline,
   };
 
   factory Group.fromMap(String id, Map<String, dynamic> m) => Group(
@@ -73,23 +132,44 @@ class Group {
     round: (m['round'] as num?)?.toInt() ?? 1,
     memberUids: [for (final u in (m['memberUids'] as List?) ?? const []) '$u'],
     leaderboard: (m['leaderboard'] as bool?) ?? false,
+    kind: GroupKind.parse(m['kind']),
+    target: (m['target'] as num?)?.toInt() ?? 0,
+    delayDays: (m['delayDays'] as num?)?.toInt() ?? 0,
+    total: (m['total'] as num?)?.toInt() ?? 60,
+    roundMembers: [
+      for (final u in (m['roundMembers'] as List?) ?? const []) '$u',
+    ],
+    roundStart: (m['roundStart'] as num?)?.toInt(),
+    deadline: (m['deadline'] as num?)?.toInt(),
   );
 
   Group copyWith({
     String? name,
+    String? ownerUid,
     int? round,
     List<String>? memberUids,
     bool? leaderboard,
+    List<String>? roundMembers,
+    int? roundStart,
+    int? deadline,
+    bool clearDeadline = false,
   }) => Group(
     id: id,
     name: name ?? this.name,
     code: code,
-    ownerUid: ownerUid,
+    ownerUid: ownerUid ?? this.ownerUid,
     split: split,
     riwaya: riwaya,
     round: round ?? this.round,
     memberUids: memberUids ?? this.memberUids,
     leaderboard: leaderboard ?? this.leaderboard,
+    kind: kind,
+    target: target,
+    delayDays: delayDays,
+    total: total,
+    roundMembers: roundMembers ?? this.roundMembers,
+    roundStart: roundStart ?? this.roundStart,
+    deadline: clearDeadline ? null : deadline ?? this.deadline,
   );
 }
 
@@ -119,9 +199,14 @@ class Part {
     required this.uid,
     required this.name,
     this.done = false,
+    this.takenFrom,
   });
 
-  /// 1 à 30 (juz') ou 1 à 60 (hizb).
+  /// Part reprise : uid de la personne à qui elle était confiée.
+  final String? takenFrom;
+
+  /// 1 à 30 (juz') ou 1 à 60 (hizb) ; pour une répartition automatique,
+  /// numéro de la tranche.
   final int number;
   final int round;
   final String uid;
@@ -138,6 +223,7 @@ class Part {
     'uid': uid,
     'name': name,
     'done': done,
+    'takenFrom': ?takenFrom,
   };
 
   factory Part.fromMap(Map<String, dynamic> m) => Part(
@@ -146,14 +232,16 @@ class Part {
     uid: (m['uid'] as String?) ?? '',
     name: (m['name'] as String?) ?? '?',
     done: (m['done'] as bool?) ?? false,
+    takenFrom: m['takenFrom'] as String?,
   );
 
-  Part copyWith({bool? done}) => Part(
+  Part copyWith({bool? done, String? name}) => Part(
     number: number,
     round: round,
     uid: uid,
-    name: name,
+    name: name ?? this.name,
     done: done ?? this.done,
+    takenFrom: takenFrom,
   );
 }
 
@@ -232,4 +320,212 @@ String? cleanName(String input, {int max = maxNameLength}) {
   final n = input.trim().replaceAll(RegExp(r'\s+'), ' ');
   if (n.isEmpty) return null;
   return n.length > max ? n.substring(0, max) : n;
+}
+
+// ---- Répartition automatique ----
+
+/// Découpe [total] unités en [n] tranches contiguës (les premières ont une
+/// unité de plus si besoin). Au plus [total] tranches.
+List<(int, int)> chunks(int total, int n) {
+  final k = n.clamp(1, total);
+  final base = total ~/ k, extra = total % k;
+  final out = <(int, int)>[];
+  var from = 1;
+  for (var i = 0; i < k; i++) {
+    final size = base + (i < extra ? 1 : 0);
+    out.add((from, from + size - 1));
+    from += size;
+  }
+  return out;
+}
+
+/// Une tranche de la khatma en cours et la personne à qui elle est confiée.
+class Slot {
+  const Slot(this.number, this.from, this.to, this.assignee);
+
+  final int number;
+  final int from, to;
+  final String assignee;
+}
+
+/// Tranches de la khatma en cours : chaque membre de la khatma reçoit une
+/// tranche, qui tourne d'une khatma à l'autre.
+List<Slot> slotsOf(Group g) {
+  final members = g.roundMembers;
+  if (!g.kind.assigned || g.round < 1 || members.isEmpty) return const [];
+  final cs = chunks(g.total, members.length);
+  return [
+    for (var i = 0; i < cs.length; i++)
+      Slot(
+        i + 1,
+        cs[i].$1,
+        cs[i].$2,
+        members[(i + g.round - 1) % members.length],
+      ),
+  ];
+}
+
+/// État d'une tranche, d'après les documents de parts.
+class SlotState {
+  SlotState(this.slot, this.part, this.group, this.now);
+
+  final Slot slot;
+  final Part? part;
+  final Group group;
+  final DateTime now;
+
+  bool get done => part?.done ?? false;
+
+  /// Personne qui lit la tranche : celle qui l'a reprise, sinon celle à qui
+  /// elle est confiée.
+  String get reader => part?.uid ?? slot.assignee;
+
+  bool get takenOver => part?.takenFrom != null;
+
+  /// La personne prévue n'est plus dans le cercle.
+  bool get orphan => !group.memberUids.contains(slot.assignee);
+
+  /// En retard (échéance passée) ou sans lecteur : un autre membre peut la
+  /// lire à la place.
+  bool get available => part == null && (group.lateAt(now) || orphan);
+
+  bool get late => !done && group.lateAt(now);
+}
+
+List<SlotState> slotStates(Group g, Iterable<Part> parts, DateTime now) {
+  final byNumber = {for (final p in parts) p.number: p};
+  return [for (final s in slotsOf(g)) SlotState(s, byNumber[s.number], g, now)];
+}
+
+/// La khatma suivante peut-elle démarrer ?
+/// - khatma du jour ou de la semaine pas encore lancée : quand le nombre de
+///   personnes est atteint ;
+/// - ensuite : quand toutes les tranches sont lues et, pour le jour et la
+///   semaine, l'échéance de la précédente arrivée.
+bool canStartNext(Group g, Iterable<Part> parts, DateTime now) {
+  if (!g.kind.assigned) return false;
+  if (g.round == 0) return g.memberUids.length >= g.target;
+  final states = slotStates(g, parts, now);
+  if (states.isEmpty || !states.every((s) => s.done)) return false;
+  if (g.kind == GroupKind.open) return true;
+  return g.deadline == null || now.millisecondsSinceEpoch >= g.deadline!;
+}
+
+/// Début et échéance de la khatma suivante. [nextFajr] donne le Fajr qui
+/// suit un instant (selon la ville de la personne qui lance la khatma).
+(DateTime start, DateTime? deadline) nextRoundTimes(
+  Group g,
+  DateTime now,
+  DateTime Function(DateTime after) nextFajr,
+) {
+  final prev = g.deadline == null
+      ? null
+      : DateTime.fromMillisecondsSinceEpoch(g.deadline!);
+  final start = prev != null && prev.isAfter(now) ? prev : now;
+  return switch (g.kind) {
+    // Avant le Fajr qui suit la prochaine nuit (au moins 6 h de lecture).
+    GroupKind.daily => (start, nextFajr(start.add(const Duration(hours: 6)))),
+    GroupKind.weekly => (start, start.add(const Duration(days: 7))),
+    GroupKind.open => (
+      start,
+      g.delayDays == 0 ? null : start.add(Duration(days: g.delayDays)),
+    ),
+    GroupKind.free => (start, null),
+  };
+}
+
+/// Nombre de personnes proposé pour la khatma du jour ou de la semaine
+/// (diviseurs de 60 : tranches égales).
+const targetChoices = [5, 6, 10, 12, 15, 20, 30, 60];
+const delayChoices = [3, 7, 14, 0];
+
+/// Unité de lecture d'une part.
+enum PartUnit { juz, hizb, page }
+
+PartUnit slotUnit(Group g) => switch (g.kind) {
+  GroupKind.free => g.split == KhatmaSplit.juz ? PartUnit.juz : PartUnit.hizb,
+  GroupKind.open => PartUnit.page,
+  _ => PartUnit.hizb,
+};
+
+/// Ce qu'il reste à lire à une personne dans un cercle.
+class PendingItem {
+  const PendingItem(
+    this.unit,
+    this.from,
+    this.to, [
+    this.deadline,
+    this.remindBefore = 24 * 60,
+  ]);
+
+  final PartUnit unit;
+  final int from, to;
+
+  /// Échéance (millisecondes), ou null.
+  final int? deadline;
+
+  /// Rappel avant l'échéance, en minutes : 3 h pour la khatma du jour,
+  /// la veille sinon.
+  final int remindBefore;
+
+  Map<String, Object?> toMap() => {
+    'unit': unit.name,
+    'from': from,
+    'to': to,
+    'deadline': deadline,
+    'remindBefore': remindBefore,
+  };
+
+  static PendingItem? fromMap(Map<Object?, Object?> m) {
+    // Ancien format : {split, number}.
+    final unit = PartUnit.values
+        .where((u) => u.name == (m['unit'] ?? m['split']))
+        .firstOrNull;
+    final from = (m['from'] ?? m['number']) as num?;
+    if (unit == null || from == null) return null;
+    return PendingItem(
+      unit,
+      from.toInt(),
+      ((m['to'] ?? from) as num).toInt(),
+      (m['deadline'] as num?)?.toInt(),
+      (m['remindBefore'] as num?)?.toInt() ?? 24 * 60,
+    );
+  }
+}
+
+/// Parts encore à lire par [uid] dans le cercle [g].
+List<PendingItem> pendingFor(
+  Group g,
+  Iterable<Part> parts,
+  String uid,
+  DateTime now,
+) {
+  final unit = slotUnit(g);
+  if (!g.kind.assigned) {
+    return [
+      for (final p in KhatmaProgress(g.split, parts).pendingOf(uid))
+        PendingItem(unit, p.number, p.number),
+    ];
+  }
+  return [
+    for (final st in slotStates(g, parts, now))
+      if (st.reader == uid && !st.done)
+        PendingItem(
+          unit,
+          st.slot.from,
+          st.slot.to,
+          g.deadline,
+          g.kind == GroupKind.daily ? 180 : 24 * 60,
+        ),
+  ];
+}
+
+/// Parts lues et nombre de parts de la khatma en cours.
+(int, int) groupProgress(Group g, Iterable<Part> parts, DateTime now) {
+  if (!g.kind.assigned) {
+    final p = KhatmaProgress(g.split, parts);
+    return (p.done, p.total);
+  }
+  final states = slotStates(g, parts, now);
+  return (states.where((s) => s.done).length, states.length);
 }

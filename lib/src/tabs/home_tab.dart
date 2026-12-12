@@ -562,7 +562,7 @@ class _GroupsHomeCard extends StatelessWidget {
     final String sub;
     if (pending.isNotEmpty) {
       sub = l10n.groupsHomePending(
-        pending.map((p) => partLabel(l10n, p.split, p.number)).join(', '),
+        pending.map((p) => itemLabel(l10n, p.item)).join(', '),
       );
     } else if (groupsStore.joinedOnce) {
       sub = l10n.groupsHomeAllDone;

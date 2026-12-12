@@ -27,12 +27,28 @@ abstract class GroupBackend {
   /// Parts prises dans la khatma numéro [round].
   Stream<List<Part>> parts(String id, int round);
 
+  /// [kind] : type de cercle. Pour une répartition automatique, la khatma
+  /// démarre plus tard ([startRound]).
   Future<Group> create({
     required String name,
     required KhatmaSplit split,
     required String riwaya,
     required String memberName,
+    GroupKind kind = GroupKind.free,
+    int target = 0,
+    int delayDays = 0,
+    int total = 60,
   });
+
+  /// Lance la khatma suivante avec les membres actuels, si personne ne l'a
+  /// fait entre-temps (la khatma en cours est toujours [g.round]).
+  Future<void> startRound(Group g, DateTime start, DateTime? deadline);
+
+  /// Tranche lue par la personne à qui elle était confiée.
+  Future<void> completeSlot(Group g, Slot slot, String memberName);
+
+  /// Lire à la place : reprend une tranche en retard ou sans lecteur.
+  Future<void> takeOver(Group g, Slot slot, String memberName);
 
   /// Rejoint le cercle du [code] ; [GroupException] si le code n'existe pas
   /// ou si le cercle est plein.
@@ -115,6 +131,10 @@ class MemoryGroupBackend implements GroupBackend {
     required KhatmaSplit split,
     required String riwaya,
     required String memberName,
+    GroupKind kind = GroupKind.free,
+    int target = 0,
+    int delayDays = 0,
+    int total = 60,
   }) async {
     String code;
     do {
@@ -127,8 +147,12 @@ class MemoryGroupBackend implements GroupBackend {
       ownerUid: uid,
       split: split,
       riwaya: riwaya,
-      round: 1,
+      round: kind.assigned ? 0 : 1,
       memberUids: [uid],
+      kind: kind,
+      target: target,
+      delayDays: delayDays,
+      total: total,
     );
     groups[g.id] = g;
     membersOf[g.id] = {uid: Member(uid: uid, name: memberName)};
@@ -150,6 +174,65 @@ class MemoryGroupBackend implements GroupBackend {
     membersOf[g.id]![uid] = Member(uid: uid, name: memberName);
     _changed();
     return j;
+  }
+
+  @override
+  Future<void> startRound(Group g, DateTime start, DateTime? deadline) async {
+    final cur = groups[g.id]!;
+    if (cur.round != g.round) return;
+    groups[g.id] = cur.copyWith(
+      round: cur.round + 1,
+      roundMembers: cur.memberUids,
+      roundStart: start.millisecondsSinceEpoch,
+      deadline: deadline?.millisecondsSinceEpoch,
+      clearDeadline: deadline == null,
+    );
+    _changed();
+  }
+
+  @override
+  Future<void> completeSlot(Group g, Slot slot, String memberName) async {
+    final parts = partsOf[g.id]!;
+    final id = Part.docId(g.round, slot.number);
+    if (parts.containsKey(id)) {
+      throw const GroupException(GroupError.partTaken);
+    }
+    parts[id] = Part(
+      number: slot.number,
+      round: g.round,
+      uid: uid,
+      name: memberName,
+      done: true,
+    );
+    _bump(g.id, uid, 1);
+    _changed();
+  }
+
+  @override
+  Future<void> takeOver(Group g, Slot slot, String memberName) async {
+    final parts = partsOf[g.id]!;
+    final id = Part.docId(g.round, slot.number);
+    if (parts.containsKey(id)) {
+      throw const GroupException(GroupError.partTaken);
+    }
+    parts[id] = Part(
+      number: slot.number,
+      round: g.round,
+      uid: uid,
+      name: memberName,
+      takenFrom: slot.assignee,
+    );
+    _changed();
+  }
+
+  void _bump(String gid, String who, int by) {
+    final m = membersOf[gid]![who];
+    if (m == null) return;
+    membersOf[gid]![who] = Member(
+      uid: m.uid,
+      name: m.name,
+      doneCount: max(0, m.doneCount + by),
+    );
   }
 
   @override
@@ -178,14 +261,7 @@ class MemoryGroupBackend implements GroupBackend {
   Future<void> setDone(Group g, Part p, bool done) async {
     if (p.done == done) return;
     partsOf[g.id]![Part.docId(p.round, p.number)] = p.copyWith(done: done);
-    final m = membersOf[g.id]![p.uid];
-    if (m != null) {
-      membersOf[g.id]![p.uid] = Member(
-        uid: m.uid,
-        name: m.name,
-        doneCount: max(0, m.doneCount + (done ? 1 : -1)),
-      );
-    }
+    _bump(g.id, p.uid, done ? 1 : -1);
     _changed();
   }
 
@@ -201,17 +277,7 @@ class MemoryGroupBackend implements GroupBackend {
     final others = cur.memberUids.where((u) => u != uid).toList();
     if (others.isEmpty) return delete(g);
     if (cur.isOwner(uid)) {
-      groups[g.id] = Group(
-        id: cur.id,
-        name: cur.name,
-        code: cur.code,
-        ownerUid: others.first,
-        split: cur.split,
-        riwaya: cur.riwaya,
-        round: cur.round,
-        memberUids: cur.memberUids,
-        leaderboard: cur.leaderboard,
-      );
+      groups[g.id] = cur.copyWith(ownerUid: others.first);
     }
     await _remove(g, uid);
   }
@@ -260,15 +326,7 @@ class MemoryGroupBackend implements GroupBackend {
       doneCount: m.doneCount,
     );
     partsOf[g.id]!.updateAll(
-      (_, p) => p.uid == uid
-          ? Part(
-              number: p.number,
-              round: p.round,
-              uid: uid,
-              name: name,
-              done: p.done,
-            )
-          : p,
+      (_, p) => p.uid == uid ? p.copyWith(name: name) : p,
     );
     _changed();
   }

@@ -10,7 +10,7 @@ import 'group_models.dart';
 
 /// Part en attente, gardée sur le téléphone pour les rappels (qui sont
 /// programmés sans réseau).
-typedef PendingPart = ({String group, KhatmaSplit split, int number});
+typedef PendingPart = ({String group, PendingItem item});
 
 /// Réglages locaux des groupes et lien avec le serveur.
 ///
@@ -66,28 +66,19 @@ class GroupsStore extends ChangeNotifier {
   List<PendingPart> get pending => [
     for (final e in (_state['pending'] as List?) ?? const [])
       if (e is Map)
-        (
-          group: '${e['group']}',
-          split: KhatmaSplit.parse(e['split']),
-          number: (e['number'] as num).toInt(),
-        ),
+        if (PendingItem.fromMap(e) case final item?)
+          (group: '${e['group']}', item: item),
   ];
 
   /// Met à jour les parts en attente du cercle [g].
-  Future<void> updatePending(Group g, List<Part> mine) {
+  Future<void> updatePending(Group g, List<PendingItem> mine) {
     final others = [
       for (final e in (_state['pending'] as List?) ?? const [])
         if (e is Map && e['gid'] != g.id) e,
     ];
     final next = [
       ...others,
-      for (final p in mine.where((p) => !p.done))
-        {
-          'gid': g.id,
-          'group': g.name,
-          'split': g.split.name,
-          'number': p.number,
-        },
+      for (final p in mine) {'gid': g.id, 'group': g.name, ...p.toMap()},
     ];
     if (listEquals(
       [for (final e in next) e.toString()],

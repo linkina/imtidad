@@ -72,6 +72,13 @@ service cloud.firestore {
     function validName(n, max) {
       return n is string && n.size() > 0 && n.size() <= max;
     }
+    // Type de cercle (les anciens cercles n'ont pas de champ « kind »).
+    function kindOf(g) { return g.get('kind', 'free'); }
+    // Personne à qui la tranche n de la khatma en cours est confiée.
+    function slotAssignee(g, n) {
+      return g.roundMembers[(n - 1 + g.round - 1) % g.roundMembers.size()];
+    }
+    function intOrNull(v) { return v == null || v is int; }
 
     // Code d'invitation → cercle. On peut lire un code qu'on connaît, pas
     // lister les codes.
@@ -93,11 +100,22 @@ service cloud.firestore {
       allow create: if signedIn()
         && request.resource.data.ownerUid == request.auth.uid
         && request.resource.data.memberUids == [request.auth.uid]
-        && request.resource.data.round == 1
         && request.resource.data.leaderboard == false
         && validName(request.resource.data.name, 40)
         && request.resource.data.split in ['juz', 'hizb']
-        && request.resource.data.riwaya in ['hafs', 'warsh'];
+        && request.resource.data.riwaya in ['hafs', 'warsh']
+        && kindOf(request.resource.data) in ['free', 'daily', 'weekly', 'open']
+        // Libre : khatma 1 tout de suite ; réparti : 0 = en attente.
+        && request.resource.data.round == (kindOf(request.resource.data) == 'free' ? 1 : 0)
+        && request.resource.data.get('target', 0) is int
+        && request.resource.data.get('target', 0) >= 0
+        && request.resource.data.get('target', 0) <= 60
+        && request.resource.data.get('delayDays', 0) in [0, 3, 7, 14]
+        && request.resource.data.get('total', 60) is int
+        && request.resource.data.get('total', 60) >= 1
+        && request.resource.data.get('total', 60) <= 700
+        && request.resource.data.get('roundMembers', []) == []
+        && request.resource.data.get('deadline', null) == null;
 
       allow update: if signedIn() && (
         // La créatrice : nom, classement, membres, transmission du cercle.
@@ -119,8 +137,17 @@ service cloud.firestore {
           && resource.data.ownerUid != request.auth.uid)
         // Khatma suivante : n'importe quel membre, une khatma à la fois.
         || (changedOnly(['round'])
+          && kindOf(resource.data) == 'free'
           && request.auth.uid in resource.data.memberUids
           && request.resource.data.round == resource.data.round + 1)
+        // Cercle réparti : lancer la khatma suivante avec les membres actuels.
+        || (changedOnly(['round', 'roundMembers', 'roundStart', 'deadline'])
+          && kindOf(resource.data) != 'free'
+          && request.auth.uid in resource.data.memberUids
+          && request.resource.data.round == resource.data.round + 1
+          && request.resource.data.roundMembers == resource.data.memberUids
+          && intOrNull(request.resource.data.roundStart)
+          && intOrNull(request.resource.data.deadline))
       );
 
       allow delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
@@ -142,7 +169,10 @@ service cloud.firestore {
 
       match /parts/{part} {
         allow read: if isMember(gid);
+        // Cercle libre : prendre une part libre (non lue).
         allow create: if isMember(gid)
+          && kindOf(groupData(gid)) == 'free'
+          && request.resource.data.keys().hasOnly(['number', 'round', 'uid', 'name', 'done'])
           && request.resource.data.uid == request.auth.uid
           && request.resource.data.round == groupData(gid).round
           && request.resource.data.done == false
@@ -151,6 +181,29 @@ service cloud.firestore {
           && request.resource.data.number <= (groupData(gid).split == 'hizb' ? 60 : 30)
           && part == string(request.resource.data.round) + '_' + string(request.resource.data.number)
           && validName(request.resource.data.name, 30);
+        // Cercle réparti : marquer lue sa propre tranche, ou reprendre celle
+        // d'une autre personne après l'échéance (ou si elle est partie).
+        allow create: if isMember(gid)
+          && kindOf(groupData(gid)) != 'free'
+          && groupData(gid).round >= 1
+          && request.resource.data.keys().hasOnly(['number', 'round', 'uid', 'name', 'done', 'takenFrom'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.round == groupData(gid).round
+          && request.resource.data.done is bool
+          && request.resource.data.number is int
+          && request.resource.data.number >= 1
+          && request.resource.data.number <= groupData(gid).roundMembers.size()
+          && part == string(request.resource.data.round) + '_' + string(request.resource.data.number)
+          && validName(request.resource.data.name, 30)
+          && (
+            (!('takenFrom' in request.resource.data)
+              && slotAssignee(groupData(gid), request.resource.data.number) == request.auth.uid)
+            || ('takenFrom' in request.resource.data
+              && request.resource.data.takenFrom == slotAssignee(groupData(gid), request.resource.data.number)
+              && request.resource.data.takenFrom != request.auth.uid
+              && ((groupData(gid).deadline != null && groupData(gid).deadline < request.time.toMillis())
+                || !(request.resource.data.takenFrom in groupData(gid).memberUids)))
+          );
         allow update: if isMember(gid) && resource.data.uid == request.auth.uid
           && changedOnly(['done', 'name']);
         allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isGroupOwner(gid));
