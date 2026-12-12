@@ -402,6 +402,13 @@ class TasbihScreen extends StatelessWidget {
                 title: Text(l10n.tasbihConfirmReset),
                 onChanged: (v) => adhkarStore.setTasbihOptions(confirmReset: v),
               ),
+              SwitchListTile(
+                value: adhkarStore.tasbihEvery33,
+                activeThumbColor: SectionColors.adhkar,
+                secondary: const Icon(Icons.notifications_active_outlined),
+                title: Text(l10n.tasbihEvery33),
+                onChanged: (v) => adhkarStore.setTasbihOptions(every33: v),
+              ),
             ],
           ),
         ),
@@ -482,6 +489,8 @@ class TasbihScreen extends StatelessWidget {
             padding: const EdgeInsets.all(16),
             child: Column(
               children: [
+                const _TasbihDhikrHeader(),
+                const SizedBox(height: 12),
                 Wrap(
                   spacing: 8,
                   runSpacing: 4,
@@ -540,12 +549,15 @@ class TasbihScreen extends StatelessWidget {
                               child: InkWell(
                                 customBorder: const CircleBorder(),
                                 onTap: () async {
-                                  final hit = await adhkarStore.tasbihTap();
+                                  final tap = await adhkarStore.tasbihTap();
                                   if (!adhkarStore.tasbihVibrate) return;
-                                  if (hit) {
-                                    await HapticFeedback.heavyImpact();
-                                  } else {
-                                    await HapticFeedback.selectionClick();
+                                  switch (tap) {
+                                    case TasbihTap.goal:
+                                      await HapticFeedback.heavyImpact();
+                                    case TasbihTap.mark33:
+                                      await HapticFeedback.mediumImpact();
+                                    case TasbihTap.normal:
+                                      await HapticFeedback.selectionClick();
                                   }
                                 },
                                 child: Center(
@@ -600,4 +612,250 @@ class TasbihScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Dhikr en cours sur le tasbih, et accès à la liste personnelle.
+class _TasbihDhikrHeader extends StatelessWidget {
+  const _TasbihDhikrHeader();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final item = adhkarStore.tasbihItem;
+    return FutureBuilder<AdhkarData>(
+      future: AdhkarData.load(),
+      builder: (context, snap) {
+        final title = switch (item) {
+          null => Text(l10n.tasbihFree),
+          TasbihItem(addedByMe: true) => Text(
+            item.label ?? '',
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.titleMedium,
+          ),
+          _ => Text(
+            _verified(snap.data, item.dhikrKey)?.ar ?? '',
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+            textDirection: TextDirection.rtl,
+            style: const TextStyle(fontFamily: dhikrFontFamily, fontSize: 18),
+          ),
+        };
+        return Card(
+          child: ListTile(
+            title: title,
+            subtitle: item != null && item.addedByMe
+                ? Text(l10n.tasbihAddedByMe)
+                : null,
+            trailing: TextButton.icon(
+              icon: const Icon(Icons.format_list_bulleted, size: 18),
+              label: Text(l10n.tasbihMyDhikr),
+              onPressed: () => _showTasbihList(context, snap.data),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+Dhikr? _verified(AdhkarData? data, String? key) =>
+    data?.items.where((d) => d.key == key).firstOrNull;
+
+/// Liste personnelle : tasbih libre, dhikr choisis, ajouts.
+Future<void> _showTasbihList(BuildContext context, AdhkarData? data) {
+  final l10n = AppLocalizations.of(context);
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    builder: (sheet) => ListenableBuilder(
+      listenable: adhkarStore,
+      builder: (sheet, _) {
+        final current = adhkarStore.tasbihItem;
+        return SafeArea(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.sizeOf(sheet).height * 0.8,
+            ),
+            child: ListView(
+              shrinkWrap: true,
+              children: [
+                ListTile(
+                  title: Text(
+                    l10n.tasbihMyDhikr,
+                    style: Theme.of(sheet).textTheme.titleMedium,
+                  ),
+                ),
+                ListTile(
+                  leading: Icon(
+                    current == null
+                        ? Icons.radio_button_checked
+                        : Icons.radio_button_unchecked,
+                    color: SectionColors.adhkar,
+                  ),
+                  title: Text(l10n.tasbihFree),
+                  onTap: () {
+                    adhkarStore.selectTasbihItem(null);
+                    Navigator.pop(sheet);
+                  },
+                ),
+                for (final item in adhkarStore.tasbihItems)
+                  ListTile(
+                    leading: Icon(
+                      current?.id == item.id
+                          ? Icons.radio_button_checked
+                          : Icons.radio_button_unchecked,
+                      color: SectionColors.adhkar,
+                    ),
+                    title: item.addedByMe
+                        ? Text(item.label ?? '')
+                        : Text(
+                            _verified(data, item.dhikrKey)?.ar ?? '',
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            textDirection: TextDirection.rtl,
+                            style: const TextStyle(
+                              fontFamily: dhikrFontFamily,
+                              fontSize: 17,
+                            ),
+                          ),
+                    subtitle: Text(
+                      [
+                        if (item.addedByMe) l10n.tasbihAddedByMe,
+                        item.goal == 0 ? '∞' : '${item.goal}',
+                      ].join(' · '),
+                    ),
+                    trailing: IconButton(
+                      tooltip: l10n.tasbihRemove,
+                      icon: const Icon(Icons.delete_outline),
+                      onPressed: () => adhkarStore.removeTasbihItem(item.id),
+                    ),
+                    onTap: () {
+                      adhkarStore.selectTasbihItem(item);
+                      Navigator.pop(sheet);
+                    },
+                  ),
+                const Divider(),
+                if (data != null)
+                  ListTile(
+                    leading: const Icon(Icons.verified_outlined),
+                    title: Text(l10n.tasbihAddVerified),
+                    onTap: () async {
+                      final added = await _pickVerified(sheet, data);
+                      if (added && sheet.mounted) Navigator.pop(sheet);
+                    },
+                  ),
+                ListTile(
+                  leading: const Icon(Icons.edit_outlined),
+                  title: Text(l10n.tasbihAddOwn),
+                  onTap: () async {
+                    final added = await _addOwn(sheet);
+                    if (added && sheet.mounted) Navigator.pop(sheet);
+                  },
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    ),
+  );
+}
+
+/// Choix dans la base vérifiée (adhkar qui ne sont pas des versets).
+Future<bool> _pickVerified(BuildContext context, AdhkarData data) async {
+  final l10n = AppLocalizations.of(context);
+  final ar = Localizations.localeOf(context).languageCode == 'ar';
+  final dhikr = await showModalBottomSheet<Dhikr>(
+    context: context,
+    isScrollControlled: true,
+    builder: (sheet) => SafeArea(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(sheet).height * 0.85,
+        ),
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            ListTile(
+              title: Text(
+                l10n.tasbihAddVerified,
+                style: Theme.of(sheet).textTheme.titleMedium,
+              ),
+            ),
+            for (final d in data.items)
+              if (d.quran == null)
+                ListTile(
+                  title: Text(
+                    d.ar,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    textDirection: TextDirection.rtl,
+                    style: const TextStyle(
+                      fontFamily: dhikrFontFamily,
+                      fontSize: 17,
+                    ),
+                  ),
+                  subtitle: Text(ar ? d.countAr : d.countEn),
+                  onTap: () => Navigator.pop(sheet, d),
+                ),
+          ],
+        ),
+      ),
+    ),
+  );
+  if (dhikr == null) return false;
+  await adhkarStore.addTasbihItem(dhikrKey: dhikr.key, goal: dhikr.count);
+  return true;
+}
+
+/// Ajout d'un dhikr écrit par l'utilisateur, avec son objectif.
+Future<bool> _addOwn(BuildContext context) async {
+  final l10n = AppLocalizations.of(context);
+  final label = TextEditingController();
+  final goal = TextEditingController(text: '33');
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(l10n.tasbihAddOwn),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            controller: label,
+            autofocus: true,
+            maxLength: 120,
+            decoration: InputDecoration(labelText: l10n.tasbihOwnLabel),
+          ),
+          TextField(
+            controller: goal,
+            keyboardType: TextInputType.number,
+            inputFormatters: [
+              FilteringTextInputFormatter.digitsOnly,
+              LengthLimitingTextInputFormatter(6),
+            ],
+            decoration: InputDecoration(labelText: l10n.tasbihGoalField),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, label.text.trim().isNotEmpty),
+          child: Text(l10n.ok),
+        ),
+      ],
+    ),
+  );
+  final text = label.text.trim();
+  final g = int.tryParse(goal.text) ?? 0;
+  label.dispose();
+  goal.dispose();
+  if (ok != true || text.isEmpty) return false;
+  await adhkarStore.addTasbihItem(label: text, goal: g);
+  return true;
 }
