@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
 import '../app/settings.dart';
+import '../audio/listen_sheet.dart';
+import '../audio/recitation_player.dart';
 import '../app/theme.dart';
 import '../challenges/challenges.dart';
 import '../quran/divisions.dart';
@@ -76,7 +78,28 @@ class _VerseReaderScreenState extends State<VerseReaderScreen> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    RecitationPlayer.instance.addListener(_followAudio);
+  }
+
+  /// La page suit le verset récité.
+  void _followAudio() {
+    final i = RecitationPlayer.instance.currentVerse;
+    final c = _controller;
+    if (i == null || c == null || !c.hasClients || i == _index) return;
+    if (i < _first || i >= _first + _count) return;
+    c.animateToPage(
+      i - _first,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeOut,
+    );
+  }
+
+  @override
   void dispose() {
+    RecitationPlayer.instance.removeListener(_followAudio);
+    RecitationPlayer.instance.stop();
     _controller?.dispose();
     _session.dispose();
     _sessionHasanat.dispose();
@@ -264,6 +287,17 @@ class _VerseReaderScreenState extends State<VerseReaderScreen> {
         ),
         actions: [
           IconButton(
+            tooltip: l10n.audioTitle,
+            icon: const Icon(Icons.headphones),
+            onPressed: () => showListenSheet(
+              context,
+              riwaya: widget.riwaya,
+              text: text,
+              start: _index,
+              end: widget.challenge == null ? null : _first + _count - 1,
+            ),
+          ),
+          IconButton(
             tooltip: l10n.displayPage,
             icon: const Icon(Icons.menu_book),
             onPressed: _switchToPages,
@@ -356,6 +390,7 @@ class _VerseReaderScreenState extends State<VerseReaderScreen> {
                 ),
               ),
             ),
+            RecitationBar(text: text),
             SafeArea(
               top: false,
               child: Padding(

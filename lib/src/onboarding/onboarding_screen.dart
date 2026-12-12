@@ -197,28 +197,24 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       icon: Icons.psychology_alt_outlined,
       title: l10n.tabHifz,
       chips: [l10n.onbHifzChip1, l10n.onbHifzChip2],
-      soon: true,
       body: l10n.onbHifzBody,
     ),
     _Slide(
       icon: Icons.radio_button_checked,
       title: l10n.tabAdhkar,
       chips: [l10n.onbAdhkarChip1, l10n.onbAdhkarChip2],
-      soon: true,
       body: l10n.onbAdhkarBody,
     ),
     _Slide(
       icon: Icons.nightlight_outlined,
       title: l10n.tabSiyam,
       chips: [l10n.onbSiyamChip1, l10n.onbSiyamChip2, l10n.onbSiyamChip3],
-      soon: true,
       body: l10n.onbSiyamBody,
     ),
     _Slide(
       icon: Icons.emoji_events_outlined,
       title: l10n.onbChallengesTitle,
       chips: [l10n.onbChallengesChip1, l10n.onbChallengesChip2],
-      soon: true,
       body: l10n.onbChallengesBody,
     ),
   ];
@@ -277,26 +273,19 @@ class _Emblem extends StatelessWidget {
 }
 
 class _Chip extends StatelessWidget {
-  const _Chip(this.label, {this.soon = false});
+  const _Chip(this.label);
 
   final String label;
-  final bool soon;
 
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
     decoration: BoxDecoration(
-      color: soon ? const Color(0x33C9A227) : _C.card,
+      color: _C.card,
       borderRadius: BorderRadius.circular(20),
-      border: Border.all(color: soon ? ImtidadColors.gold : _C.cardBorder),
+      border: Border.all(color: _C.cardBorder),
     ),
-    child: Text(
-      label,
-      style: TextStyle(
-        fontSize: 13,
-        color: soon ? ImtidadColors.lightGold : _C.text,
-      ),
-    ),
+    child: Text(label, style: const TextStyle(fontSize: 13, color: _C.text)),
   );
 }
 
@@ -307,7 +296,6 @@ class _Slide extends StatelessWidget {
     required this.title,
     required this.chips,
     required this.body,
-    this.soon = false,
   });
 
   final IconData? icon;
@@ -315,11 +303,9 @@ class _Slide extends StatelessWidget {
   final String title;
   final List<String> chips;
   final String body;
-  final bool soon;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
       child: Column(
@@ -341,10 +327,7 @@ class _Slide extends StatelessWidget {
             alignment: WrapAlignment.center,
             spacing: 6,
             runSpacing: 6,
-            children: [
-              for (final c in chips) _Chip(c),
-              if (soon) _Chip(l10n.onbSoon, soon: true),
-            ],
+            children: [for (final c in chips) _Chip(c)],
           ),
           const SizedBox(height: 18),
           Text(

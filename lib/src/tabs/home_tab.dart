@@ -6,6 +6,14 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../challenges/challenges_screen.dart';
 import '../quran/text_tools.dart';
+import '../adhkar/adhkar_data.dart';
+import '../adhkar/adhkar_session_screen.dart';
+import '../adhkar/adhkar_store.dart';
+import '../adhkar/adhkar_tab.dart';
+import '../groups/groups_screen.dart';
+import '../groups/groups_store.dart';
+import '../hifz/hifz_store.dart';
+import '../hifz/hifz_tab.dart';
 import '../siyam/siyam_store.dart';
 import '../siyam/siyam_tab.dart';
 import '../app/hijri_date.dart';
@@ -63,10 +71,13 @@ class _HomeTabState extends State<HomeTab> {
     final now = _now();
     return ListenableBuilder(
       listenable: Listenable.merge([
+        groupsStore,
         prayerSettings,
         appSettings,
         wirdStore,
         siyamStore,
+        hifzStore,
+        adhkarStore,
       ]),
       builder: (context, _) {
         final city = prayerSettings.city;
@@ -141,11 +152,15 @@ class _HomeTabState extends State<HomeTab> {
             const _WirdHero(),
             const SizedBox(height: 8),
             _StreakCard(now: now),
+            const SizedBox(height: 8),
+            const _HifzHomeCard(),
+            const SizedBox(height: 8),
+            _AdhkarHomeCard(now: now),
+            const SizedBox(height: 8),
+            const _GroupsHomeCard(),
             const SizedBox(height: 16),
             HomeChallenges(now: now),
             const SizedBox(height: 16),
-            _SectionTitle(l10n.quickAccess),
-            const SizedBox(height: 8),
             _Shortcuts(now: now),
             const SizedBox(height: 16),
             _SectionTitle(l10n.myStats),
@@ -420,6 +435,157 @@ class _WirdPosition extends StatelessWidget {
   }
 }
 
+/// Hifz du jour : ce qu'il reste à apprendre et à réviser.
+class _HifzHomeCard extends StatelessWidget {
+  const _HifzHomeCard();
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([hifzStore, appSettings]),
+    builder: (context, _) => _build(context),
+  );
+
+  Widget _build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final riwaya = appSettings.riwaya;
+    return FutureBuilder(
+      future: quranRepository.load(riwaya),
+      builder: (context, snapshot) {
+        final text = snapshot.data;
+        final String sub;
+        if (!hifzStore.isSetUp(riwaya)) {
+          sub = l10n.hifzNotSetUpHome;
+        } else if (text == null) {
+          sub = '';
+        } else {
+          final plan = hifzStore.plan(riwaya, text);
+          sub = plan.isEmpty
+              ? l10n.hifzPlanDone
+              : l10n.homeHifzLine(plan.sabaq.length, plan.reviewCount);
+        }
+        return Card(
+          margin: EdgeInsets.zero,
+          child: ListTile(
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 6,
+            ),
+            leading: const TintedIcon(
+              Icons.psychology_outlined,
+              SectionColors.hifz,
+            ),
+            title: Text(
+              l10n.hifzToday,
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
+            subtitle: Text(sub),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) =>
+                    Scaffold(appBar: AppBar(), body: const HifzTab()),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Adhkar du matin ou du soir, selon l'heure.
+class _AdhkarHomeCard extends StatelessWidget {
+  const _AdhkarHomeCard({required this.now});
+
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final m = currentMoment(now);
+    return FutureBuilder(
+      future: AdhkarData.load(),
+      builder: (context, snapshot) {
+        final items = snapshot.data?.forMoment(m) ?? const <Dhikr>[];
+        final done = adhkarStore.done(adhkarStore.today, m);
+        final n = adhkarStore.doneCount(m, items);
+        return Card(
+          margin: EdgeInsets.zero,
+          child: ListTile(
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 6,
+            ),
+            leading: TintedIcon(
+              m == AdhkarMoment.morning
+                  ? Icons.wb_sunny_outlined
+                  : Icons.nights_stay_outlined,
+              SectionColors.adhkar,
+            ),
+            title: Text(
+              momentTitle(l10n, m),
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
+            subtitle: Text(
+              done
+                  ? l10n.adhkarCompleted
+                  : n == 0
+                  ? l10n.adhkarCount(items.length)
+                  : l10n.adhkarDoneOf(n, items.length),
+            ),
+            trailing: Icon(
+              done ? Icons.check_circle : Icons.chevron_right,
+              color: done ? SectionColors.adhkar : null,
+            ),
+            onTap: () => openAdhkarSession(context, m),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Khatma de groupe : parts à lire (d'après le dernier état reçu), ou
+/// invitation à créer un cercle.
+class _GroupsHomeCard extends StatelessWidget {
+  const _GroupsHomeCard();
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: groupsStore,
+    builder: (context, _) => _build(context),
+  );
+
+  Widget _build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final pending = groupsStore.pending;
+    final String sub;
+    if (pending.isNotEmpty) {
+      sub = l10n.groupsHomePending(
+        pending.map((p) => partLabel(l10n, p.split, p.number)).join(', '),
+      );
+    } else if (groupsStore.joinedOnce) {
+      sub = l10n.groupsHomeAllDone;
+    } else {
+      sub = l10n.groupsHomeNone;
+    }
+    return Card(
+      margin: EdgeInsets.zero,
+      child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+        leading: const TintedIcon(Icons.groups, SectionColors.groups),
+        title: Text(
+          l10n.groupsHomeTitle,
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
+        subtitle: Text(sub),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => openGroups(context),
+      ),
+    );
+  }
+}
+
 /// Série de jours et points de la semaine.
 class _StreakCard extends StatelessWidget {
   const _StreakCard({required this.now});
@@ -690,18 +856,23 @@ class StatTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text(
-                  value,
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    value,
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
                 Text(
                   label,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
+                    height: 1.15,
                   ),
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
               ],
@@ -779,10 +950,10 @@ class _Shortcuts extends StatelessWidget {
         SectionColors.siyam,
       ),
       (
-        Icons.radio_button_checked,
-        l10n.tabAdhkar,
-        l10n.onbSoon,
-        null,
+        Icons.touch_app_outlined,
+        l10n.tasbihTitle,
+        l10n.tasbihSub,
+        () => push(const TasbihScreen()),
         SectionColors.adhkar,
       ),
     ];

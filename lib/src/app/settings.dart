@@ -69,6 +69,49 @@ class AppSettings extends ChangeNotifier {
   }
 
   /// Vrai une fois la présentation et la configuration terminées.
+  /// Premier jour d'utilisation (« Mon avancement »), noté à la première
+  /// ouverture.
+  DateTime get startDate {
+    final s = _prefs.getString('settings.startDate');
+    if (s != null) return DateTime.parse(s);
+    final n = DateTime.now();
+    final d = DateTime(n.year, n.month, n.day);
+    _prefs.setString('settings.startDate', d.toIso8601String());
+    return d;
+  }
+
+  // ---- Rappels (hors prières) ----
+
+  /// Mode calme : au plus [calmMax] rappels par jour (les prières ne
+  /// comptent pas).
+  bool get calm => _prefs.getBool('remind.calm') ?? false;
+  int get calmMax => _prefs.getInt('remind.calmMax') ?? 2;
+  bool get remindKahf => _prefs.getBool('remind.kahf') ?? false;
+  int get kahfMinutes => _prefs.getInt('remind.kahfMinutes') ?? 10 * 60;
+  bool get remindMulk => _prefs.getBool('remind.mulk') ?? false;
+  int get mulkMinutes => _prefs.getInt('remind.mulkMinutes') ?? 22 * 60;
+
+  Future<void> setReminderPrefs({
+    bool? calm,
+    int? calmMax,
+    bool? kahf,
+    int? kahfMinutes,
+    bool? mulk,
+    int? mulkMinutes,
+  }) async {
+    if (calm != null) await _prefs.setBool('remind.calm', calm);
+    if (calmMax != null) await _prefs.setInt('remind.calmMax', calmMax);
+    if (kahf != null) await _prefs.setBool('remind.kahf', kahf);
+    if (kahfMinutes != null) {
+      await _prefs.setInt('remind.kahfMinutes', kahfMinutes);
+    }
+    if (mulk != null) await _prefs.setBool('remind.mulk', mulk);
+    if (mulkMinutes != null) {
+      await _prefs.setInt('remind.mulkMinutes', mulkMinutes);
+    }
+    notifyListeners();
+  }
+
   bool get onboarded => _prefs.getBool('settings.onboarded') ?? false;
 
   Future<void> setOnboarded() async {

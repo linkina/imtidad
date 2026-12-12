@@ -1,0 +1,138 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:sembast/sembast.dart';
+
+import '../firebase/firebase_boot.dart';
+import 'firestore_group_backend.dart';
+import 'group_backend.dart';
+import 'group_models.dart';
+
+/// Part en attente, gardée sur le téléphone pour les rappels (qui sont
+/// programmés sans réseau).
+typedef PendingPart = ({String group, KhatmaSplit split, int number});
+
+/// Réglages locaux des groupes et lien avec le serveur.
+///
+/// Rien n'est envoyé tant que l'utilisatrice ne crée ou ne rejoint pas un
+/// cercle : le serveur n'est même pas contacté avant l'ouverture de l'écran
+/// Groupes.
+class GroupsStore extends ChangeNotifier {
+  GroupsStore._(this._db, this._state);
+
+  final Database _db;
+  final Map<String, Object?> _state;
+
+  static final _store = stringMapStoreFactory.store('groups_state');
+  static const _key = 'state';
+
+  static Future<GroupsStore> open(Database db) async => GroupsStore._(
+    db,
+    Map<String, Object?>.of(await _store.record(_key).get(db) ?? const {}),
+  );
+
+  Future<void> _save() async {
+    notifyListeners();
+    await _store.record(_key).put(_db, _state);
+  }
+
+  // ---- Réglages ----
+
+  /// Nom affiché dans les cercles (proposé en créant ou rejoignant).
+  String? get myName => _state['name'] as String?;
+  Future<void> setMyName(String name) {
+    _state['name'] = name;
+    return _save();
+  }
+
+  bool get remind => (_state['remind'] as bool?) ?? true;
+  Future<void> setRemind(bool v) {
+    _state['remind'] = v;
+    return _save();
+  }
+
+  /// Heure du rappel « ta part de la khatma » (minutes depuis minuit).
+  int get remindMinutes => (_state['remindMinutes'] as int?) ?? 20 * 60;
+  Future<void> setRemindMinutes(int v) {
+    _state['remindMinutes'] = v;
+    return _save();
+  }
+
+  /// A déjà ouvert un cercle : on peut se connecter au démarrage.
+  bool get joinedOnce => (_state['joinedOnce'] as bool?) ?? false;
+
+  // ---- Parts en attente (pour les rappels et l'Accueil) ----
+
+  List<PendingPart> get pending => [
+    for (final e in (_state['pending'] as List?) ?? const [])
+      if (e is Map)
+        (
+          group: '${e['group']}',
+          split: KhatmaSplit.parse(e['split']),
+          number: (e['number'] as num).toInt(),
+        ),
+  ];
+
+  /// Met à jour les parts en attente du cercle [g].
+  Future<void> updatePending(Group g, List<Part> mine) {
+    final others = [
+      for (final e in (_state['pending'] as List?) ?? const [])
+        if (e is Map && e['gid'] != g.id) e,
+    ];
+    final next = [
+      ...others,
+      for (final p in mine.where((p) => !p.done))
+        {
+          'gid': g.id,
+          'group': g.name,
+          'split': g.split.name,
+          'number': p.number,
+        },
+    ];
+    if (listEquals(
+      [for (final e in next) e.toString()],
+      [for (final e in (_state['pending'] as List?) ?? const []) e.toString()],
+    )) {
+      return Future.value();
+    }
+    _state['pending'] = next;
+    return _save();
+  }
+
+  /// Oublie les cercles quittés.
+  Future<void> keepPendingFor(Iterable<String> groupIds) {
+    final ids = groupIds.toSet();
+    final list = (_state['pending'] as List?) ?? const [];
+    final kept = [
+      for (final e in list)
+        if (e is Map && ids.contains(e['gid'])) e,
+    ];
+    if (kept.length == list.length) return Future.value();
+    _state['pending'] = kept;
+    return _save();
+  }
+
+  // ---- Serveur ----
+
+  GroupBackend? _backend;
+
+  /// Serveur imposé (tests, aperçu).
+  set backend(GroupBackend? b) => _backend = b;
+
+  /// Connexion au serveur ; null hors ligne ou sur le web.
+  Future<GroupBackend?> connect() async {
+    if (_backend case final b?) return b;
+    if (!await FirebaseBoot.ensure()) return null;
+    return _backend = FirestoreGroupBackend();
+  }
+
+  GroupBackend? get backendIfConnected => _backend;
+
+  Future<void> markJoined() {
+    if (joinedOnce) return Future.value();
+    _state['joinedOnce'] = true;
+    return _save();
+  }
+}
+
+late GroupsStore groupsStore;

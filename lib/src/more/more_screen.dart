@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../groups/groups_screen.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../app/settings.dart';
 import '../firebase/review_sync.dart';
@@ -8,6 +9,8 @@ import '../reader/mushaf_reader_screen.dart';
 import '../wird/wird_tab.dart';
 import '../review/admin_screen.dart';
 import '../onboarding/onboarding_screen.dart';
+import '../progress/progress_screen.dart';
+import '../reminders/notifications_screen.dart';
 import 'about_screen.dart';
 import 'settings_screen.dart';
 
@@ -30,8 +33,12 @@ class MoreScreen extends StatelessWidget {
           ListTile(
             leading: const Icon(Icons.insights),
             title: Text(l10n.myProgress),
-            subtitle: Text(l10n.sectionSoon),
-            enabled: false,
+            onTap: () => open(const ProgressScreen()),
+          ),
+          ListTile(
+            leading: const Icon(Icons.groups),
+            title: Text(l10n.groupsTitle),
+            onTap: () => openGroups(context),
           ),
           ListTile(
             leading: const Icon(Icons.auto_stories),
@@ -52,6 +59,11 @@ class MoreScreen extends StatelessWidget {
             leading: const Icon(Icons.slideshow_outlined),
             title: Text(l10n.onbReplay),
             onTap: () => open(const OnboardingScreen(replay: true)),
+          ),
+          ListTile(
+            leading: const Icon(Icons.notifications_outlined),
+            title: Text(l10n.notificationsTitle),
+            onTap: () => open(const NotificationsScreen()),
           ),
           ListTile(
             leading: const Icon(Icons.settings),

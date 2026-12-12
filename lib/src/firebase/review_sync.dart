@@ -1,11 +1,10 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 
 import '../quran/quran_repository.dart';
 import '../review/review_progress.dart';
-import 'firebase_config.dart';
+import 'firebase_boot.dart';
 
 /// Envoi du suivi des vérifications vers Firestore (collection `testers`),
 /// et lecture du tableau admin. Connexion anonyme : aucune donnée personnelle
@@ -22,12 +21,12 @@ class ReviewSync {
   static Future<void> start(ReviewProgress progress) async {
     // Version web : il faudra enregistrer une app web dans Firebase.
     // En attendant, le suivi reste local dans le navigateur.
-    if (kIsWeb) return;
+    if (!await FirebaseBoot.ensure()) return;
     try {
-      await Firebase.initializeApp(options: imtidadFirebaseOptions);
-      final auth = FirebaseAuth.instance;
-      if (auth.currentUser == null) await auth.signInAnonymously();
-      final sync = ReviewSync._(auth, FirebaseFirestore.instance);
+      final sync = ReviewSync._(
+        FirebaseAuth.instance,
+        FirebaseFirestore.instance,
+      );
       instance = sync;
       progress.addListener(() => sync.push(progress));
     } catch (e) {

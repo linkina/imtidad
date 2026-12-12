@@ -1,3 +1,5 @@
+import '../adhkar/adhkar_store.dart';
+import '../hifz/hifz_store.dart';
 import '../quran/kfgqpc_document.dart';
 import '../quran/quran_repository.dart';
 import '../siyam/siyam_store.dart';
@@ -12,8 +14,9 @@ enum ChallengeId {
   kahf(ChallengeTab.wird, sura: 18),
   mulk(ChallengeTab.wird, sura: 67),
   ramadanKhatma(ChallengeTab.wird),
-  hifzWeek(ChallengeTab.hifz),
-  hifzDay(ChallengeTab.hifz),
+  hifzWeek(ChallengeTab.hifz, hifz: true),
+  hifzDay(ChallengeTab.hifz, hifz: true),
+  adhkarWeek(ChallengeTab.adhkar, adhkar: true),
   salawat(ChallengeTab.adhkar),
   kursi(ChallengeTab.adhkar),
   dhulHijja(ChallengeTab.adhkar),
@@ -21,7 +24,13 @@ enum ChallengeId {
   arafa(ChallengeTab.siyam, fasting: true),
   ashura(ChallengeTab.siyam, fasting: true);
 
-  const ChallengeId(this.tab, {this.sura, this.fasting = false});
+  const ChallengeId(
+    this.tab, {
+    this.sura,
+    this.fasting = false,
+    this.hifz = false,
+    this.adhkar = false,
+  });
 
   final ChallengeTab tab;
 
@@ -31,7 +40,16 @@ enum ChallengeId {
   /// Défi de jeûne : suivi dans l'onglet Siyam.
   final bool fasting;
 
-  bool get active => sura != null || fasting;
+  /// Défi de hifz : suivi dans l'onglet Hifz, toujours en cours.
+  final bool hifz;
+
+  /// Défi d'adhkar : suivi dans l'onglet Adhkar, toujours en cours.
+  final bool adhkar;
+
+  /// Suivi dans un onglet, toujours en cours.
+  bool get ongoing => hifz || adhkar;
+
+  bool get active => sura != null || fasting || ongoing;
 }
 
 /// Heure à partir de laquelle commence « le soir » (jeudi soir pour
@@ -126,10 +144,57 @@ ChallengeProgress fastingChallengeProgress(
   };
 }
 
-/// Défis à afficher sur l'Accueil, le plus important d'abord.
-List<ChallengeId> currentChallenges(DateTime now, {int hijriAdjust = 0}) => [
+/// Objectifs des défis de hifz.
+const hifzWeekGoal = 5;
+const hifzDayGoalPages = 2;
+
+/// Défis de hifz : nouveaux versets appris depuis lundi, ou pages révisées
+/// « bien su » aujourd'hui.
+ChallengeProgress hifzChallengeProgress(ChallengeId id, HifzStore store) {
+  final today = store.today;
+  return switch (id) {
+    ChallengeId.hifzWeek => ChallengeProgress(
+      store
+          .learnedBetween(
+            today.subtract(Duration(days: today.weekday - 1)),
+            today,
+          )
+          .clamp(0, hifzWeekGoal),
+      hifzWeekGoal,
+    ),
+    ChallengeId.hifzDay => ChallengeProgress(
+      ((store.day(today)?.goodPages ?? 0) + 1e-9).floor().clamp(
+        0,
+        hifzDayGoalPages,
+      ),
+      hifzDayGoalPages,
+    ),
+    _ => const ChallengeProgress(0, 0),
+  };
+}
+
+/// Jours de suite pour le défi des adhkar.
+const adhkarWeekGoal = 7;
+
+/// Jours de suite avec les adhkar du matin et du soir.
+ChallengeProgress adhkarChallengeProgress(AdhkarStore store) =>
+    ChallengeProgress(
+      store.fullStreak.clamp(0, adhkarWeekGoal),
+      adhkarWeekGoal,
+    );
+
+/// Défis à afficher sur l'Accueil, le plus important d'abord. Les défis de
+/// hifz n'y paraissent qu'une fois le hifz configuré ([withHifz]).
+List<ChallengeId> currentChallenges(
+  DateTime now, {
+  int hijriAdjust = 0,
+  bool withHifz = false,
+  bool withAdhkar = false,
+}) => [
   for (final id in ChallengeId.values)
     if (challengeDays(id, now) != null ||
-        (id.fasting && fastingChallengeOpen(id, now, hijriAdjust)))
+        (id.fasting && fastingChallengeOpen(id, now, hijriAdjust)) ||
+        (id.hifz && withHifz) ||
+        (id.adhkar && withAdhkar))
       id,
 ];

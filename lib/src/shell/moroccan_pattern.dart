@@ -37,9 +37,8 @@ class _BannerPainter extends CustomPainter {
       case BannerPattern.stars:
         _stars(canvas, size, _dark ? 0.16 : 0.22);
       case BannerPattern.zellige:
-        const band = 12.0;
-        _stars(canvas, Size(size.width, size.height - band), 0.07);
-        _frieze(canvas, size, band);
+        // Choix de Sarah : motifs seulement en fond, sans frise en bas.
+        _stars(canvas, size, _dark ? 0.13 : 0.18);
       case BannerPattern.arches:
         _arches(canvas, size, _dark ? 0.28 : 0.35);
     }
@@ -70,45 +69,6 @@ class _BannerPainter extends CustomPainter {
         canvas.drawLine(Offset(c.dx, y), Offset(c.dx, y + 4.7), p);
         canvas.drawLine(Offset(c.dx, y + 27.3), Offset(c.dx, y + 32), p);
       }
-    }
-  }
-
-  /// Frise de zellige : étoiles dorées et losanges ivoire sur émeraude.
-  void _frieze(Canvas canvas, Size size, double band) {
-    final top = size.height - band;
-    canvas.drawRect(
-      Rect.fromLTWH(0, top, size.width, band),
-      Paint()..color = ImtidadColors.emerald,
-    );
-    final gold = Paint()..color = ImtidadColors.gold;
-    final ivory = Paint()..color = ImtidadColors.ivory;
-    final dot = Paint()..color = ImtidadColors.emerald;
-    final s = band; // une tuile carrée par motif
-    for (var x = 0.0; x < size.width; x += s) {
-      final c = Offset(x + s / 2, top + s / 2);
-      final r = s * 0.45, k = s * 0.125;
-      final star = Path()
-        ..moveTo(c.dx, c.dy - r)
-        ..lineTo(c.dx + k, c.dy - k)
-        ..lineTo(c.dx + r, c.dy)
-        ..lineTo(c.dx + k, c.dy + k)
-        ..lineTo(c.dx, c.dy + r)
-        ..lineTo(c.dx - k, c.dy + k)
-        ..lineTo(c.dx - r, c.dy)
-        ..lineTo(c.dx - k, c.dy - k)
-        ..close();
-      canvas.drawPath(star, gold);
-      final d = s * 0.2;
-      canvas.drawPath(
-        Path()
-          ..moveTo(c.dx, c.dy - d)
-          ..lineTo(c.dx + d, c.dy)
-          ..lineTo(c.dx, c.dy + d)
-          ..lineTo(c.dx - d, c.dy)
-          ..close(),
-        ivory,
-      );
-      canvas.drawCircle(c, s * 0.08, dot);
     }
   }
 

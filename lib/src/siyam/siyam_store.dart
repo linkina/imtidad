@@ -74,6 +74,11 @@ class SiyamStore extends ChangeNotifier {
   // ---- Jours jeûnés ----
 
   FastKind? kindOn(DateTime d) => _days[dayKey(d)];
+
+  /// Tous les jours jeûnés (pour « Mon avancement »).
+  Map<DateTime, FastKind> get history => {
+    for (final e in _days.entries) _parse(e.key): e.value,
+  };
   bool fasted(DateTime d) => _days.containsKey(dayKey(d));
 
   /// Note [d] comme jeûné. Un jour de qada fait baisser le compteur.

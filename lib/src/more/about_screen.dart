@@ -22,6 +22,14 @@ class AboutScreen extends StatelessWidget {
           Text(l10n.aboutGeo),
           const SizedBox(height: 12),
           const SelectableText('https://tanzil.net'),
+          const SizedBox(height: 16),
+          Text(l10n.aboutAudio),
+          const SizedBox(height: 16),
+          Text(l10n.aboutAdhkar),
+          const SizedBox(height: 12),
+          const SelectableText(
+            'https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB',
+          ),
         ],
       ),
     );

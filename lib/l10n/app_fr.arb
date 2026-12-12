@@ -759,5 +759,621 @@
         "type": "String"
       }
     }
-  }
+  },
+  "challengeGo": "Ouvrir",
+  "challengePages": "{read} / {total} pages",
+  "@challengePages": {
+    "placeholders": {
+      "read": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "hifzAddPassage": "Ajouter un passage",
+  "hifzAgain": "À revoir",
+  "hifzCalendar": "Calendrier du hifz",
+  "hifzCorrect": "Bonne réponse",
+  "hifzErrorTimes": "{count, plural, one{À revoir {count} fois} other{À revoir {count} fois}}",
+  "@hifzErrorTimes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hifzErrors": "Journal des erreurs",
+  "hifzErrorsCount": "{count, plural, one{{count} verset à corriger} other{{count} versets à corriger}}",
+  "@hifzErrorsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hifzFinish": "Terminer",
+  "hifzFromVerse": "Du verset :",
+  "hifzGood": "Bien su",
+  "hifzGradeTitle": "Comment s'est passée ta révision ?",
+  "hifzHelpNote": "Une aide à la pratique, qui ne remplace pas un professeur.",
+  "hifzHesitant": "Hésitant",
+  "hifzHideAll": "Tout masquer",
+  "hifzHideEnd": "Masquer la fin",
+  "hifzHideNone": "Tout voir",
+  "hifzJuzGrid": "Les 30 juz'",
+  "hifzKnownCount": "{count, plural, one{{count} verset déjà su} other{{count} versets déjà sus}}",
+  "@hifzKnownCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hifzKnownHint": "Coche les sourates que tu connais déjà par cœur, ou ajoute un passage. Tu pourras compléter plus tard.",
+  "hifzLearn": "Apprendre",
+  "hifzLearned": "J'ai mémorisé ces versets",
+  "hifzLegendBoth": "Les deux",
+  "hifzLegendNew": "Nouveau",
+  "hifzLegendReview": "Révision",
+  "hifzManual": "Saisie manuelle (avec ton professeur, par exemple)",
+  "hifzManualLearned": "J'ai mémorisé",
+  "hifzManualReviewed": "J'ai révisé",
+  "hifzManzil": "Révision ancienne (manzil)",
+  "hifzMemorized": "Versets mémorisés",
+  "hifzNewPerDay": "{count, plural, one{Nouveaux versets par jour : {count}} other{Nouveaux versets par jour : {count}}}",
+  "@hifzNewPerDay": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hifzNextQuestion": "Question suivante",
+  "hifzNoErrors": "Aucune erreur à corriger",
+  "hifzNoReview": "Rien à réviser",
+  "hifzNotSetUpHome": "Configure ton hifz pour avoir un plan chaque jour",
+  "hifzNotYet": "Pas encore, je continue demain",
+  "hifzNothingNew": "Tout est mémorisé, macha'Allah",
+  "hifzOrderBackward": "Juz' Amma d'abord",
+  "hifzOrderForward": "Depuis Al-Fatiha",
+  "hifzOrderTitle": "Ordre d'apprentissage",
+  "hifzPassage": "{name} ({sura}) · versets {from}–{to}",
+  "@hifzPassage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "sura": {
+        "type": "int"
+      },
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "hifzPassageOne": "{name} ({sura}) · verset {verse}",
+  "@hifzPassageOne": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "sura": {
+        "type": "int"
+      },
+      "verse": {
+        "type": "int"
+      }
+    }
+  },
+  "hifzPlanDone": "Plan du jour terminé",
+  "hifzQuiz": "Quiz du jour",
+  "hifzQuizComplete": "Complète le verset",
+  "hifzQuizEmpty": "Mémorise d'abord quelques versets pour avoir un quiz.",
+  "hifzQuizNext": "Quel verset vient ensuite ?",
+  "hifzQuizProgress": "Question {n} / {total}",
+  "@hifzQuizProgress": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "hifzQuizScore": "{ok} bonnes réponses sur {total}",
+  "@hifzQuizScore": {
+    "placeholders": {
+      "ok": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "hifzQuizSub": "15 questions sur ce que tu as mémorisé",
+  "hifzQuizSura": "De quelle sourate vient ce verset ?",
+  "hifzRemaining": "{count, plural, one{{count} verset restant} other{{count} versets restants}}",
+  "@hifzRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hifzReminder": "Rappel de révision",
+  "hifzReminderAt": "Chaque jour à {time}",
+  "@hifzReminderAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "hifzReminderBody": "Ton plan de hifz du jour t'attend.",
+  "hifzReminderChange": "Changer l'heure",
+  "hifzReminderTitle": "Révision du hifz",
+  "hifzReview": "Réviser",
+  "hifzReviewPages": "{count, plural, one{Pages à réviser par jour : {count}} other{Pages à réviser par jour : {count}}}",
+  "@hifzReviewPages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hifzRhythmTitle": "Mon rythme",
+  "hifzSabaq": "Nouveau (sabaq)",
+  "hifzSabqi": "Révision récente (sabqi)",
+  "hifzSeeResult": "Voir le résultat",
+  "hifzSettings": "Rythme et rappel",
+  "hifzSetupIntro": "Indique ce que tu sais déjà et ton rythme : l'app te prépare chaque jour une nouvelle portion et tes révisions.",
+  "hifzSetupStart": "Commencer",
+  "hifzSetupTitle": "Configurer mon hifz",
+  "hifzTapToReveal": "Touche un mot caché pour le voir",
+  "hifzThisMonth": "Appris ce mois-ci",
+  "hifzToVerse": "Au verset :",
+  "hifzToday": "Hifz du jour",
+  "hifzTodayPlan": "Plan du jour",
+  "hifzTomorrow": "Plan de demain",
+  "hifzWrong": "À revoir : la bonne réponse est en vert",
+  "homeHifzLine": "Nouveau : {fresh} · À réviser : {review}",
+  "@homeHifzLine": {
+    "placeholders": {
+      "fresh": {
+        "type": "int"
+      },
+      "review": {
+        "type": "int"
+      }
+    }
+  },
+  "progressAll": "Depuis le début",
+  "progressYears": "{count, plural, one{{count} an} other{{count} ans}}",
+  "@progressYears": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "progressMonths": "{count} mois",
+  "@progressMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "progressSince": "Depuis le {date}",
+  "@progressSince": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "progressSeniority": "{years, plural, =0{} one{{years} an} other{{years} ans}}{years, plural, =0{} other{ et }}{months} mois",
+  "@progressSeniority": {
+    "placeholders": {
+      "years": {
+        "type": "int"
+      },
+      "months": {
+        "type": "int"
+      }
+    }
+  },
+  "progressReadingDays": "Jours de lecture",
+  "progressLongestStreak": "Plus longue série",
+  "progressLast7": "Versets lus : 7 derniers jours",
+  "progressMonthly": "Versets lus par mois",
+  "progressPace": "Versets appris par mois (moyenne)",
+  "progressQuiz": "Réussite au quiz",
+  "progressFasts": "Jours jeûnés",
+  "progressMondayThursday": "Lundis et jeudis",
+  "progressQada": "Qada restant",
+  "progressChallengesDone": "Défis réussis",
+  "progressKahfFridays": "Vendredis avec Al-Kahf",
+  "wirdReminder": "Rappel du wird",
+  "wirdReminderTitle": "Ton wird du jour",
+  "wirdReminderBody": "Prends un moment pour lire ton wird.",
+  "streakReminder": "Série en danger",
+  "streakReminderSub": "Le soir à {time}, si l'objectif du jour n'est pas atteint",
+  "@streakReminderSub": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "streakReminderTitle": "Ta série est en danger",
+  "streakReminderBody": "Il te reste un peu de wird pour garder ta série aujourd'hui.",
+  "notificationsTitle": "Notifications",
+  "notificationsAllow": "Autoriser les notifications",
+  "notificationsCalm": "Mode calme",
+  "notificationsCalmSub": "Limite les rappels chaque jour (les prières ne comptent pas)",
+  "notificationsCalmMax": "Rappels par jour au plus : {count}",
+  "@notificationsCalmMax": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationsStreakSub": "Seulement si l'objectif du jour n'est pas atteint",
+  "kahfReminder": "Sourate Al-Kahf, le vendredi",
+  "kahfReminderTitle": "Vendredi : sourate Al-Kahf",
+  "kahfReminderBody": "C'est le moment de lire Al-Kahf.",
+  "mulkReminder": "Sourate Al-Mulk, avant de dormir",
+  "mulkReminderTitle": "Avant de dormir : Al-Mulk",
+  "mulkReminderBody": "Lis la sourate Al-Mulk avant de dormir.",
+  "adhkarMorning": "Adhkar du matin",
+  "adhkarEvening": "Adhkar du soir",
+  "adhkarFavorite": "Favori",
+  "adhkarDoneOf": "{done} / {total} faits",
+  "@adhkarDoneOf": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "adhkarPosition": "{n} / {total}",
+  "@adhkarPosition": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "adhkarSessionDone": "Séance terminée",
+  "adhkarTimes": "{count, plural, one{{count} fois} other{{count} fois}}",
+  "@adhkarTimes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adhkarVirtueSource": "Mérite et source",
+  "adhkarQuranOfficial": "Texte des versets : document officiel du Complexe Roi Fahd.",
+  "adhkarDisplay": "Affichage",
+  "adhkarShowTranslit": "Lecture en lettres latines",
+  "adhkarShowTranslation": "Traduction anglaise",
+  "adhkarTextSize": "Taille du texte",
+  "adhkarStreak": "Série d'adhkar",
+  "tasbihTitle": "Tasbih",
+  "tasbihSub": "Compteur libre avec objectif",
+  "tasbihTotal": "Tasbih au total",
+  "tasbihTotalLine": "Total : {count}",
+  "@tasbihTotalLine": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tasbihReset": "Remettre à zéro",
+  "tasbihHint": "Touche le cercle à chaque dhikr. Le téléphone vibre quand l'objectif est atteint.",
+  "adhkarFavorites": "Mes favoris",
+  "adhkarOtherMoments": "Autres moments",
+  "adhkarOtherMomentsList": "Réveil, après la prière, coucher",
+  "adhkarSourceNote": "Textes du matin et du soir : base ouverte Morning-And-Evening-Adhkar-DB (licence MIT), reprise sans modification. Versets : texte officiel du Complexe Roi Fahd.",
+  "adhkarCompleted": "Terminés aujourd'hui",
+  "adhkarCount": "{count, plural, one{{count} dhikr} other{{count} adhkar}}",
+  "@adhkarCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aboutAdhkar": "Adhkar du matin et du soir (arabe, anglais, lecture latine, mérite et source) : Morning-And-Evening-Adhkar-DB de Seen Arabic, licence MIT, repris tels quels. Police Amiri (licence SIL OFL 1.1).",
+  "challengeAdhkarWeek": "Matin et soir pendant 7 jours",
+  "challengeAdhkarWeekWhen": "Jours de suite",
+  "adhkarMorningReminderTitle": "Adhkar du matin",
+  "adhkarEveningReminderTitle": "Adhkar du soir",
+  "adhkarReminderBody": "Quelques minutes pour tes adhkar.",
+  "adhkarRemindMorningSub": "20 minutes après le Fajr, sauf si c'est déjà fait",
+  "adhkarRemindEveningSub": "20 minutes après l'Asr, sauf si c'est déjà fait",
+  "progressAdhkarBoth": "Matin et soir",
+  "audioTitle": "Écouter",
+  "audioNoSource": "L'écoute arrive bientôt : nous attendons l'autorisation écrite de la source des récitations avant de les proposer.",
+  "audioReciter": "Récitateur",
+  "audioRange": "Versets",
+  "audioVerseRepeat": "Répéter chaque verset",
+  "audioRangeRepeat": "Répéter le passage",
+  "audioPause": "Pause entre les versets",
+  "audioSpeed": "Vitesse",
+  "audioPlay": "Lancer l'écoute",
+  "audioNow": "Verset {verse}",
+  "@audioNow": {
+    "placeholders": {
+      "verse": {
+        "type": "int"
+      }
+    }
+  },
+  "audioNowRepeat": "Verset {verse} · {n} / {total}",
+  "@audioNowRepeat": {
+    "placeholders": {
+      "verse": {
+        "type": "int"
+      },
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "tasmi3Title": "Tasmi3 (réciter de mémoire)",
+  "tasmi3ModeRecord": "M'enregistrer",
+  "tasmi3ModeSpeech": "Reconnaissance",
+  "tasmi3RecordHelp": "Récite le passage de mémoire en t'enregistrant. Ensuite, réécoute-toi en suivant le texte, compare avec le récitateur, puis note-toi.",
+  "tasmi3SpeechHelp": "Récite à voix haute : les mots reconnus s'affichent en vert au fur et à mesure.",
+  "tasmi3SpeechWarning": "Mode expérimental : la reconnaissance vocale du téléphone comprend mal la récitation psalmodiée, surtout en Warsh. Un mot en rouge n'est pas forcément une erreur. Sur certains téléphones, la voix est envoyée au service de reconnaissance de Google.",
+  "tasmi3MicDenied": "Le micro n'est pas autorisé. Autorise-le dans les réglages du téléphone.",
+  "tasmi3SpeechUnavailable": "La reconnaissance vocale n'est pas disponible sur ce téléphone.",
+  "tasmi3NoArabic": "La reconnaissance vocale du téléphone ne propose pas l'arabe.",
+  "tasmi3Recording": "Enregistrement",
+  "tasmi3TapToRecord": "Touche le micro pour commencer",
+  "tasmi3Recorded": "Récitation enregistrée ({time})",
+  "@tasmi3Recorded": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "tasmi3PlayMine": "Réécouter ma récitation",
+  "tasmi3ShowText": "Voir le texte pour vérifier",
+  "tasmi3WordsFound": "Mots reconnus : {found} / {total}",
+  "@tasmi3WordsFound": {
+    "placeholders": {
+      "found": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "tasmi3SpeechError": "Erreur de reconnaissance : {error}",
+  "@tasmi3SpeechError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "audioDownloadSura": "Télécharger la sourate (hors ligne)",
+  "audioOffline": "Sourate disponible hors ligne",
+  "audioDelete": "Supprimer",
+  "audioUsed": "Audio téléchargé : {mb} Mo",
+  "@audioUsed": {
+    "placeholders": {
+      "mb": {
+        "type": "String"
+      }
+    }
+  },
+  "audioDownloadError": "Téléchargement impossible. Vérifie la connexion.",
+  "aboutAudio": "Récitations Hafs : Quran Foundation (quran.foundation), avec ses conditions pour les développeurs. Récitateur : Mishary Rashid Alafasy.",
+  "groupsTitle": "Groupes",
+  "groupsIntro": "Lisez le Coran à plusieurs : une khatma partagée entre la famille, les amies ou la halaqa. Chacun prend une part et la coche quand elle est lue.",
+  "groupsPrivacy": "Seuls le nom que tu choisis et les parts que tu prends sont visibles par les membres du cercle. Rien d'autre n'est partagé.",
+  "groupsCreate": "Créer un cercle",
+  "groupsJoin": "Rejoindre avec un code",
+  "groupsEmpty": "Tu n'as encore aucun cercle.",
+  "groupsOffline": "Connexion impossible. Vérifie ta connexion internet puis réessaie.",
+  "groupsWebOnly": "Les groupes sont disponibles dans l'application Android.",
+  "groupsRetry": "Réessayer",
+  "groupsName": "Nom du cercle",
+  "groupsNameHint": "Ex. : Famille, Halaqa du jeudi",
+  "groupsMyName": "Ton nom dans le cercle",
+  "groupsMyNameHint": "Prénom ou surnom",
+  "groupsSplit": "Partager le Coran par",
+  "groupsSplitJuz": "Juz' (30 parts)",
+  "groupsSplitHizb": "Hizb (60 parts)",
+  "groupsRiwaya": "Riwaya : {riwaya}",
+  "@groupsRiwaya": {
+    "placeholders": {
+      "riwaya": {
+        "type": "String"
+      }
+    }
+  },
+  "groupsCode": "Code d'invitation",
+  "groupsCodeHint": "6 caractères",
+  "groupsCodeCopied": "Invitation copiée",
+  "groupsShareText": "Rejoins mon cercle « {name} » dans l'app Imtidad pour lire le Coran ensemble. Code : {code}",
+  "@groupsShareText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "groupsCopyInvite": "Copier l'invitation",
+  "groupsCreated": "Cercle créé. Envoie le code aux personnes que tu veux inviter.",
+  "groupsErrUnknownCode": "Ce code ne correspond à aucun cercle.",
+  "groupsErrFull": "Ce cercle est complet.",
+  "groupsErrPartTaken": "Cette part vient d'être prise par quelqu'un d'autre.",
+  "groupsErrGeneric": "L'opération n'a pas abouti. Réessaie.",
+  "groupsKhatmaN": "Khatma n° {n}",
+  "@groupsKhatmaN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "groupsDoneOf": "{done} / {total} parts lues",
+  "@groupsDoneOf": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "groupsFreeParts": "Parts libres : {n}",
+  "@groupsFreeParts": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "groupsCompletedKhatmas": "Khatmas terminées : {n}",
+  "@groupsCompletedKhatmas": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "groupsMyParts": "Mes parts",
+  "groupsNoPart": "Tu n'as pas encore de part dans cette khatma.",
+  "groupsTakeNext": "Prendre la prochaine part libre",
+  "groupsAllParts": "Toutes les parts",
+  "groupsRead": "Lire",
+  "groupsMarkDone": "Marquer comme lue",
+  "groupsMarkUndone": "Pas encore lue",
+  "groupsRelease": "Rendre la part",
+  "groupsTakePart": "Prendre {part} ?",
+  "@groupsTakePart": {
+    "placeholders": {
+      "part": {
+        "type": "String"
+      }
+    }
+  },
+  "groupsTake": "Prendre",
+  "groupsTakenBy": "Prise par {name}",
+  "@groupsTakenBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "groupsDoneBy": "Lue par {name}",
+  "@groupsDoneBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "groupsReadInMushaf": "Les limites des parts ne sont pas encore vérifiées en Warsh : lis cette part dans ton mushaf.",
+  "groupsKhatmaDone": "Khatma terminée, الحمد لله !",
+  "groupsNextKhatma": "Commencer la khatma suivante",
+  "groupsMembers": "Membres ({n})",
+  "@groupsMembers": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "groupsOwner": "Gère le cercle",
+  "groupsYou": "toi",
+  "groupsMemberParts": "Parts dans cette khatma : {n}",
+  "@groupsMemberParts": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "groupsLeaderboard": "Classement",
+  "groupsLeaderboardOn": "Afficher le classement",
+  "groupsLeaderboardHelp": "Par parts lues, toutes khatmas confondues. Désactivé par défaut.",
+  "groupsPartsRead": "Parts lues : {n}",
+  "@groupsPartsRead": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "groupsRename": "Renommer le cercle",
+  "groupsChangeMyName": "Changer mon nom",
+  "groupsRemoveMember": "Retirer du cercle",
+  "groupsRemoveConfirm": "Retirer {name} du cercle ? Ses parts non lues redeviendront libres.",
+  "@groupsRemoveConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "groupsLeave": "Quitter le cercle",
+  "groupsLeaveConfirm": "Quitter ce cercle ? Tes parts non lues redeviendront libres.",
+  "groupsDelete": "Supprimer le cercle",
+  "groupsDeleteConfirm": "Supprimer ce cercle pour tous les membres ? C'est définitif.",
+  "groupsRemoved": "Tu ne fais plus partie de ce cercle.",
+  "groupsRemindTitle": "Rappel de ma part",
+  "groupsRemindSub": "Chaque jour, tant qu'une de mes parts n'est pas lue",
+  "groupsReminderTitle": "Ta part de la khatma",
+  "groupsReminderBody": "Il te reste à lire : {parts}",
+  "@groupsReminderBody": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "groupsHomeTitle": "Khatma de groupe",
+  "groupsHomeNone": "Lire le Coran à plusieurs : crée ou rejoins un cercle.",
+  "groupsHomePending": "À lire : {parts}",
+  "@groupsHomePending": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "groupsHomeAllDone": "Tes parts sont lues. Tu peux en prendre une autre."
 }

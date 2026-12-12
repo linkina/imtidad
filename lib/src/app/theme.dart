@@ -24,6 +24,7 @@ abstract final class SectionColors {
   static const challenges = Color(0xFFC9A227);
   static const prayers = Color(0xFF3B82F6);
   static const streak = Color(0xFFF59E0B);
+  static const groups = Color(0xFF0EA5E9);
 }
 
 /// Couleurs du nouveau style : fond bleu nuit et cartes ardoise en sombre,

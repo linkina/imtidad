@@ -3,6 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../app/settings.dart';
 import '../app/theme.dart';
+import '../adhkar/adhkar_store.dart';
+import '../adhkar/adhkar_tab.dart';
+import '../hifz/hifz_store.dart';
+import '../hifz/hifz_tab.dart';
 import '../quran/kfgqpc_document.dart';
 import '../quran/quran_repository.dart';
 import '../reader/mushaf_reader_screen.dart';
@@ -18,6 +22,7 @@ String challengeName(AppLocalizations l10n, ChallengeId id) => switch (id) {
   ChallengeId.ramadanKhatma => l10n.challengeRamadanKhatma,
   ChallengeId.hifzWeek => l10n.challengeHifzWeek,
   ChallengeId.hifzDay => l10n.challengeHifzDay,
+  ChallengeId.adhkarWeek => l10n.challengeAdhkarWeek,
   ChallengeId.salawat => l10n.challengeSalawat,
   ChallengeId.kursi => l10n.challengeKursi,
   ChallengeId.dhulHijja => l10n.challengeDhulHijja,
@@ -32,6 +37,7 @@ String challengeWhen(AppLocalizations l10n, ChallengeId id) => switch (id) {
   ChallengeId.ramadanKhatma => l10n.challengeRamadanKhatmaWhen,
   ChallengeId.hifzWeek => l10n.challengeHifzWeekWhen,
   ChallengeId.hifzDay => l10n.challengeHifzDayWhen,
+  ChallengeId.adhkarWeek => l10n.challengeAdhkarWeekWhen,
   ChallengeId.salawat => l10n.challengeSalawatWhen,
   ChallengeId.kursi => l10n.challengeKursiWhen,
   ChallengeId.dhulHijja => l10n.challengeDhulHijjaWhen,
@@ -50,10 +56,17 @@ String tabTitle(AppLocalizations l10n, ChallengeTab tab) => switch (tab) {
 /// Ouvre le mushaf au début de la sourate du défi. La lecture est comptée
 /// dans les statistiques sans déplacer la position du wird.
 Future<void> openChallenge(BuildContext context, ChallengeId id) async {
-  if (id.fasting) {
+  if (id.fasting || id.ongoing) {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => Scaffold(appBar: AppBar(), body: const SiyamTab()),
+        builder: (_) => Scaffold(
+          appBar: AppBar(),
+          body: id.hifz
+              ? const HifzTab()
+              : id.adhkar
+              ? const AdhkarTab()
+              : const SiyamTab(),
+        ),
       ),
     );
     return;
@@ -92,6 +105,8 @@ ChallengeProgress? challengeProgressNow(
   DateTime now,
   QuranText? text,
 ) {
+  if (id.hifz) return hifzChallengeProgress(id, hifzStore);
+  if (id.adhkar) return adhkarChallengeProgress(adhkarStore);
   if (id.fasting) {
     if (!fastingChallengeOpen(id, now, appSettings.hijriAdjust)) return null;
     return fastingChallengeProgress(
@@ -112,6 +127,10 @@ String progressLabel(
   ChallengeProgress p,
 ) => id.fasting
     ? l10n.challengeFastDays(p.read, p.total)
+    : id == ChallengeId.hifzDay
+    ? l10n.challengePages(p.read, p.total)
+    : id.adhkar
+    ? l10n.challengeFastDays(p.read, p.total)
     : l10n.challengeVerses(p.read, p.total);
 
 /// Charge le texte de la riwaya choisie et reconstruit à chaque lecture.
@@ -123,7 +142,13 @@ class _WithText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: Listenable.merge([appSettings, wirdStore, siyamStore]),
+      listenable: Listenable.merge([
+        appSettings,
+        wirdStore,
+        siyamStore,
+        hifzStore,
+        adhkarStore,
+      ]),
       builder: (context, _) => FutureBuilder<QuranText>(
         future: quranRepository.load(appSettings.riwaya),
         builder: (context, snap) => builder(context, snap.data),
@@ -145,6 +170,8 @@ class HomeChallenges extends StatelessWidget {
     final current = currentChallenges(
       now,
       hijriAdjust: appSettings.hijriAdjust,
+      withHifz: hifzStore.isSetUp(appSettings.riwaya),
+      withAdhkar: adhkarStore.started,
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -230,6 +257,10 @@ class _ChallengeCard extends StatelessWidget {
                             ? Icons.nightlight_round
                             : id.fasting
                             ? Icons.dark_mode_outlined
+                            : id.hifz
+                            ? Icons.psychology_outlined
+                            : id.adhkar
+                            ? Icons.wb_twilight
                             : Icons.auto_awesome,
                         size: 90,
                         color: Colors.white.withValues(alpha: 0.18),
@@ -280,7 +311,9 @@ class _ChallengeCard extends StatelessWidget {
                                 const Icon(Icons.check_circle, color: _ink)
                               else
                                 Text(
-                                  l10n.challengeRead,
+                                  id.sura != null
+                                      ? l10n.challengeRead
+                                      : l10n.challengeGo,
                                   style: const TextStyle(
                                     color: _ink,
                                     fontWeight: FontWeight.bold,
@@ -371,7 +404,9 @@ class ChallengesScreen extends StatelessWidget {
   ) {
     final open =
         challengeDays(id, now) != null ||
-        (id.fasting && fastingChallengeOpen(id, now, appSettings.hijriAdjust));
+        (id.fasting &&
+            fastingChallengeOpen(id, now, appSettings.hijriAdjust)) ||
+        id.ongoing;
     final p = challengeProgressNow(id, now, text);
     String status;
     Widget? trailing;

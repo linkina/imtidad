@@ -1,0 +1,254 @@
+import '../challenges/challenges.dart';
+import '../hifz/hifz_store.dart';
+import '../quran/kfgqpc_document.dart';
+import '../quran/quran_repository.dart';
+import '../adhkar/adhkar_data.dart';
+import '../adhkar/adhkar_store.dart';
+import '../siyam/siyam_store.dart';
+import '../wird/wird_store.dart';
+
+/// Période de « Mon avancement ».
+enum ProgressPeriod { all, years3, years2, year1, months3 }
+
+DateTime _date(DateTime d) => DateTime(d.year, d.month, d.day);
+
+/// Premier jour compté pour [period] : jamais avant le début d'utilisation.
+DateTime periodStart(ProgressPeriod period, DateTime today, DateTime start) {
+  final t = _date(today);
+  final from = switch (period) {
+    ProgressPeriod.all => start,
+    ProgressPeriod.years3 => DateTime(t.year - 3, t.month, t.day),
+    ProgressPeriod.years2 => DateTime(t.year - 2, t.month, t.day),
+    ProgressPeriod.year1 => DateTime(t.year - 1, t.month, t.day),
+    ProgressPeriod.months3 => DateTime(t.year, t.month - 3, t.day),
+  };
+  return from.isBefore(start) ? _date(start) : _date(from);
+}
+
+/// Ancienneté en années et mois entiers.
+(int, int) seniority(DateTime start, DateTime today) {
+  var months = (today.year - start.year) * 12 + today.month - start.month;
+  if (today.day < start.day) months--;
+  if (months < 0) months = 0;
+  return (months ~/ 12, months % 12);
+}
+
+/// Premier jour d'utilisation : la date notée à la première ouverture, ou
+/// un jour d'activité plus ancien s'il y en a un.
+DateTime firstDay(
+  DateTime start,
+  WirdStore wird,
+  HifzStore hifz,
+  SiyamStore siyam,
+) {
+  var first = _date(start);
+  for (final d in [
+    ...wird.history.keys,
+    ...hifz.history.keys,
+    ...siyam.history.keys,
+  ]) {
+    if (d.isBefore(first)) first = d;
+  }
+  return first;
+}
+
+bool _inRange(DateTime d, DateTime from, DateTime to) =>
+    !d.isBefore(from) && !d.isAfter(to);
+
+class WirdReport {
+  int verses = 0;
+  int readingDays = 0;
+  int longestStreak = 0;
+  int seconds = 0;
+  int hasanat = 0;
+  int khatmas = 0;
+}
+
+class HifzReport {
+  int memorized = 0;
+  int total = 0;
+  int learned = 0;
+  double monthlyPace = 0;
+  int quiz = 0;
+  int quizOk = 0;
+  int tasmi3 = 0;
+}
+
+class SiyamReport {
+  int fasts = 0;
+  int mondayThursday = 0;
+  int whiteDays = 0;
+  int qadaRemaining = 0;
+}
+
+class ChallengesReport {
+  int kahfFridays = 0;
+  int mulkNights = 0;
+  int hifzWeeks = 0;
+  int hifzDays = 0;
+  int fasting = 0;
+
+  int get total => kahfFridays + mulkNights + hifzWeeks + hifzDays + fasting;
+}
+
+WirdReport wirdReport(WirdStore store, DateTime from, DateTime to) {
+  final r = WirdReport();
+  for (final e in store.history.entries) {
+    if (!_inRange(e.key, from, to)) continue;
+    final d = e.value;
+    r.verses += d.verses;
+    r.seconds += d.seconds;
+    r.hasanat += d.hasanat;
+    if (d.verses > 0) r.readingDays++;
+  }
+  var run = 0;
+  for (var d = from; !d.isAfter(to); d = DateTime(d.year, d.month, d.day + 1)) {
+    if (store.reachedOn(d)) {
+      run++;
+      if (run > r.longestStreak) r.longestStreak = run;
+    } else {
+      run = 0;
+    }
+  }
+  r.khatmas = Riwaya.values.fold(0, (n, x) => n + store.khatmas(x));
+  return r;
+}
+
+HifzReport hifzReport(
+  HifzStore store,
+  Riwaya riwaya,
+  int totalVerses,
+  DateTime from,
+  DateTime to,
+) {
+  final r = HifzReport()
+    ..memorized = store.memorizedCount(riwaya)
+    ..total = totalVerses;
+  for (final e in store.history.entries) {
+    if (!_inRange(e.key, from, to)) continue;
+    r.learned += e.value.learned;
+    r.quiz += e.value.quiz;
+    r.quizOk += e.value.quizOk;
+  }
+  for (final e in store.tasmi3History.entries) {
+    if (_inRange(e.key, from, to)) r.tasmi3 += e.value;
+  }
+  final months = (to.difference(from).inDays + 1) / 30.44;
+  r.monthlyPace = r.learned / (months < 1 ? 1 : months);
+  return r;
+}
+
+class AdhkarReport {
+  int morning = 0;
+  int evening = 0;
+  int both = 0;
+}
+
+/// Séances d'adhkar faites pendant la période.
+AdhkarReport adhkarReport(AdhkarStore store, DateTime from, DateTime to) {
+  final r = AdhkarReport();
+  for (final e in store.history.entries) {
+    if (!_inRange(e.key, from, to)) continue;
+    if (e.value.contains(AdhkarMoment.morning)) r.morning++;
+    if (e.value.contains(AdhkarMoment.evening)) r.evening++;
+    if (e.value.length == AdhkarMoment.values.length) r.both++;
+  }
+  return r;
+}
+
+SiyamReport siyamReport(SiyamStore store, DateTime from, DateTime to) {
+  final r = SiyamReport()..qadaRemaining = store.qadaRemaining;
+  for (final e in store.history.entries) {
+    if (!_inRange(e.key, from, to)) continue;
+    r.fasts++;
+    if (e.value == FastKind.mondayThursday) r.mondayThursday++;
+    if (e.value == FastKind.bid) r.whiteDays++;
+  }
+  return r;
+}
+
+/// Défis réussis pendant la période, recalculés d'après les lectures,
+/// le hifz et les jours jeûnés enregistrés.
+ChallengesReport challengesReport({
+  required WirdStore wird,
+  required HifzStore hifz,
+  required SiyamStore siyam,
+  required Map<Riwaya, QuranText> texts,
+  required int hijriAdjust,
+  required DateTime from,
+  required DateTime to,
+}) {
+  final r = ChallengesReport();
+  bool readSura(ChallengeId id, List<DateTime> days) {
+    for (final e in texts.entries) {
+      if (challengeProgress(id, wird, e.key, e.value, days).done) return true;
+    }
+    return false;
+  }
+
+  for (var d = from; !d.isAfter(to); d = DateTime(d.year, d.month, d.day + 1)) {
+    if (d.weekday == DateTime.friday &&
+        readSura(ChallengeId.kahf, [d.subtract(const Duration(days: 1)), d])) {
+      r.kahfFridays++;
+    }
+    if (readSura(ChallengeId.mulk, [d])) r.mulkNights++;
+    if ((hifz.day(d)?.goodPages ?? 0) + 1e-9 >= hifzDayGoalPages) r.hifzDays++;
+    if (d.weekday == DateTime.sunday || d == to) {
+      final monday = d.subtract(Duration(days: d.weekday - 1));
+      if (hifz.learnedBetween(monday, d) >= hifzWeekGoal) r.hifzWeeks++;
+    }
+  }
+
+  // Jeûnes : Shawwal (6 jours), Arafa (9 Dhul-Hijja), Achoura (9 et 10
+  // Muharram), par année hégirienne.
+  final byYear = <int, Map<(int, int), int>>{};
+  for (final d in siyam.history.keys) {
+    if (!_inRange(d, from, to)) continue;
+    final h = hijriOf(d, hijriAdjust);
+    final m = byYear.putIfAbsent(h.hYear, () => {});
+    m[(h.hMonth, h.hDay)] = 1;
+  }
+  for (final m in byYear.values) {
+    final shawwal = m.keys.where((k) => k.$1 == 10 && k.$2 >= 2).length;
+    if (shawwal >= 6) r.fasting++;
+    if (m.containsKey((12, 9))) r.fasting++;
+    if (m.containsKey((1, 9)) && m.containsKey((1, 10))) r.fasting++;
+  }
+  return r;
+}
+
+/// Versets lus et versets appris pour chacun des [days] derniers jours.
+List<(DateTime, int, int)> lastDays(
+  WirdStore wird,
+  HifzStore hifz,
+  DateTime today, {
+  int days = 7,
+}) => [
+  for (var k = days - 1; k >= 0; k--)
+    () {
+      final d = DateTime(today.year, today.month, today.day - k);
+      return (d, wird.day(d)?.verses ?? 0, hifz.day(d)?.learned ?? 0);
+    }(),
+];
+
+/// Versets lus par mois, de [from] à [to] (au plus les 12 derniers mois).
+List<(DateTime, int)> monthlyVerses(
+  WirdStore wird,
+  DateTime from,
+  DateTime to,
+) {
+  var first = DateTime(from.year, from.month);
+  final last = DateTime(to.year, to.month);
+  final limit = DateTime(last.year, last.month - 11);
+  if (first.isBefore(limit)) first = limit;
+  final totals = <DateTime, int>{};
+  for (final e in wird.history.entries) {
+    if (!_inRange(e.key, from, to)) continue;
+    final m = DateTime(e.key.year, e.key.month);
+    totals[m] = (totals[m] ?? 0) + e.value.verses;
+  }
+  return [
+    for (var m = first; !m.isAfter(last); m = DateTime(m.year, m.month + 1))
+      (m, totals[m] ?? 0),
+  ];
+}

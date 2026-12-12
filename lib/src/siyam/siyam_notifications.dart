@@ -1,7 +1,5 @@
-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 
-import '../prayer/prayer_notifications.dart';
 import '../prayer/prayer_settings.dart';
 import '../prayer/prayer_times.dart';
 import 'siyam_store.dart';
@@ -73,55 +71,4 @@ List<FastReminder> planFastReminders(
     }
   }
   return result;
-}
-
-/// Notifications des rappels de jeûne (Android), numéros 1000 à 1099.
-abstract final class SiyamNotifications {
-  static const _firstId = 1000;
-  static const _count = 100;
-
-  static Future<void> reschedule(
-    SiyamStore store,
-    PrayerSettings prayers,
-    int hijriAdjust,
-    String Function(FastReminder r) titleFor,
-    String Function(FastReminder r) bodyFor,
-  ) async {
-    if (!PrayerNotifications.supported) return;
-    await PrayerNotifications.init();
-    final plugin = PrayerNotifications.plugin;
-    for (var i = 0; i < _count; i++) {
-      await plugin.cancel(id: _firstId + i);
-    }
-    final reminders = planFastReminders(
-      store,
-      prayers,
-      hijriAdjust,
-      DateTime.now(),
-    );
-    final exact =
-        await PrayerNotifications.android?.canScheduleExactNotifications() ??
-        false;
-    const details = NotificationDetails(
-      android: AndroidNotificationDetails(
-        'fasting',
-        'Jeûne',
-        importance: Importance.high,
-        priority: Priority.high,
-      ),
-    );
-    for (var i = 0; i < reminders.length && i < _count; i++) {
-      final r = reminders[i];
-      await plugin.zonedSchedule(
-        id: _firstId + i,
-        scheduledDate: r.time,
-        notificationDetails: details,
-        androidScheduleMode: exact
-            ? AndroidScheduleMode.exactAllowWhileIdle
-            : AndroidScheduleMode.inexactAllowWhileIdle,
-        title: titleFor(r),
-        body: bodyFor(r),
-      );
-    }
-  }
 }

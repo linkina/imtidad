@@ -30,6 +30,11 @@ dependencies:
   geolocator: ^14.2.0
   timezone: ^0.11.2
   sensors_plus: ^7.1.1
+  home_widget: ^0.10.0
+  just_audio: ^0.10.6
+  just_audio_background: ^0.0.1-beta.17
+  record: ^7.2.0
+  speech_to_text: ^7.5.0
 
 dev_dependencies:
   flutter_test:
@@ -50,6 +55,8 @@ flutter:
     - assets/images/
     # Villes GeoNames (CC BY 4.0) pour les heures de prière.
     - assets/geo/
+    # Adhkar du matin et du soir (Morning-And-Evening-Adhkar-DB, licence MIT).
+    - assets/adhkar/
 
   fonts:
     - family: KFGQPC Hafs
@@ -58,3 +65,7 @@ flutter:
     - family: KFGQPC Warsh
       fonts:
         - asset: assets/fonts/kfgqpc-warsh-3.0.ttf
+    # Amiri (licence SIL OFL 1.1) pour les adhkar qui ne sont pas des versets.
+    - family: Amiri
+      fonts:
+        - asset: assets/fonts/amiri-regular.ttf

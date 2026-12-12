@@ -114,7 +114,7 @@ class WirdTab extends StatelessWidget {
               crossAxisCount: 2,
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              childAspectRatio: 1.9,
+              childAspectRatio: 1.7,
               mainAxisSpacing: 8,
               crossAxisSpacing: 8,
               padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -160,6 +160,8 @@ class WirdTab extends StatelessWidget {
                 onTap: () => openLikedVerses(context),
               ),
             ),
+            const SizedBox(height: 8),
+            const _WirdReminders(),
             const SizedBox(height: 24),
             Text(l10n.challengesWird, style: theme.textTheme.titleMedium),
             const SizedBox(height: 8),
@@ -401,6 +403,70 @@ class _GoalCard extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Rappel quotidien du wird et rappel du soir « série en danger ».
+class _WirdReminders extends StatelessWidget {
+  const _WirdReminders();
+
+  Future<int?> _pick(BuildContext context, int minutes) async {
+    final t = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60),
+    );
+    return t == null ? null : t.hour * 60 + t.minute;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    String at(int m) =>
+        TimeOfDay(hour: m ~/ 60, minute: m % 60).format(context);
+    return Card(
+      child: Column(
+        children: [
+          SwitchListTile(
+            value: wirdStore.remind,
+            activeThumbColor: SectionColors.wird,
+            secondary: const Icon(Icons.notifications_outlined),
+            title: Text(l10n.wirdReminder),
+            subtitle: Text(l10n.hifzReminderAt(at(wirdStore.remindMinutes))),
+            onChanged: (v) => wirdStore.setReminders(remind: v),
+          ),
+          if (wirdStore.remind)
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: TextButton(
+                onPressed: () async {
+                  final m = await _pick(context, wirdStore.remindMinutes);
+                  if (m != null) await wirdStore.setReminders(remindMinutes: m);
+                },
+                child: Text(l10n.hifzReminderChange),
+              ),
+            ),
+          SwitchListTile(
+            value: wirdStore.remindStreak,
+            activeThumbColor: SectionColors.wird,
+            secondary: const Icon(Icons.local_fire_department_outlined),
+            title: Text(l10n.streakReminder),
+            subtitle: Text(l10n.streakReminderSub(at(wirdStore.streakMinutes))),
+            onChanged: (v) => wirdStore.setReminders(remindStreak: v),
+          ),
+          if (wirdStore.remindStreak)
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: TextButton(
+                onPressed: () async {
+                  final m = await _pick(context, wirdStore.streakMinutes);
+                  if (m != null) await wirdStore.setReminders(streakMinutes: m);
+                },
+                child: Text(l10n.hifzReminderChange),
+              ),
+            ),
+        ],
       ),
     );
   }
