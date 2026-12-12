@@ -356,6 +356,7 @@ class WirdStore extends ChangeNotifier {
     QuranText text,
     Iterable<int> indexes, {
     bool advance = true,
+    DateTime? on,
   }) async {
     final list = indexes.toList()..sort();
     if (list.isEmpty) return;
@@ -363,7 +364,7 @@ class WirdStore extends ChangeNotifier {
       riwaya,
       () => text.allVerses.fold(0, (n, v) => n + letterCount(v.text)),
     );
-    final key = dayKey(_clock());
+    final key = dayKey(on ?? _clock());
     final d = _days.putIfAbsent(key, WirdDay.new);
     final set = d.read[riwaya]!;
     for (final i in list) {
@@ -387,6 +388,14 @@ class WirdStore extends ChangeNotifier {
     } else {
       notifyListeners();
     }
+  }
+
+  /// Versets de [indexes] déjà comptés le jour [on] (saisie manuelle :
+  /// un verset n'est jamais compté deux fois le même jour).
+  int alreadyCounted(Riwaya riwaya, DateTime on, Iterable<int> indexes) {
+    final set = _days[dayKey(on)]?.read[riwaya];
+    if (set == null) return 0;
+    return indexes.toSet().where(set.contains).length;
   }
 
   Future<void> _saveState() async {

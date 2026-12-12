@@ -16,6 +16,7 @@ import '../reader/bookmarks_screen.dart';
 import '../reader/mushaf_reader_screen.dart';
 import '../reader/verse_reader_screen.dart';
 import '../tabs/home_tab.dart';
+import 'manual_entry_screen.dart';
 import 'wird_store.dart';
 
 /// Onglet Wird : objectif du jour, reprise, lecture libre, saisie manuelle,
@@ -263,62 +264,15 @@ const goalOptions = <WirdUnit, List<double>>{
 
 /// Saisie manuelle « j'ai lu de… à… » (par exemple sur un mushaf papier).
 Future<void> showManualEntry(BuildContext context, Riwaya riwaya) async {
-  final l10n = AppLocalizations.of(context);
   final text = await quranRepository.load(riwaya);
+  final divisions = await QuranDivisions.load(riwaya, text);
   if (!context.mounted) return;
-  final start = text.allVerses[wirdStore.position(riwaya)];
-  var from = (start.sura, start.number);
-  var to = from;
-  final ok = await showDialog<bool>(
-    context: context,
-    builder: (context) => StatefulBuilder(
-      builder: (context, setState) => AlertDialog(
-        title: Text(l10n.wirdManual),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(l10n.manualFrom),
-            VersePicker(
-              riwaya: riwaya,
-              text: text,
-              sura: from.$1,
-              verse: from.$2,
-              onChanged: (s, v) => setState(() => from = (s, v)),
-            ),
-            const SizedBox(height: 12),
-            Text(l10n.manualTo),
-            VersePicker(
-              riwaya: riwaya,
-              text: text,
-              sura: to.$1,
-              verse: to.$2,
-              onChanged: (s, v) => setState(() => to = (s, v)),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(l10n.ok),
-          ),
-        ],
-      ),
+  await Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) =>
+          ManualEntryScreen(riwaya: riwaya, text: text, divisions: divisions),
     ),
   );
-  if (ok != true) return;
-  var a = text.indexOf(from.$1, from.$2);
-  var b = text.indexOf(to.$1, to.$2);
-  if (a > b) (a, b) = (b, a);
-  await wirdStore.recordRead(riwaya, text, [for (var i = a; i <= b; i++) i]);
-  if (context.mounted) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(l10n.wirdSaved)));
-  }
 }
 
 /// Liste des versets aimés ; un appui ouvre le verset dans le Coran.

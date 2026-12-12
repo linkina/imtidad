@@ -1812,5 +1812,68 @@
         "type": "String"
       }
     }
-  }
+  },
+  "manualDate": "Date de la lecture",
+  "manualToday": "Aujourd'hui",
+  "manualYesterday": "Hier",
+  "manualDaysAgo": "Il y a {n} jours",
+  "@manualDaysAgo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "manualPassages": "Passages lus",
+  "manualAddPassage": "Ajouter un passage",
+  "manualByVerses": "Par versets",
+  "manualByPages": "Par pages",
+  "manualByJuz": "Par juz'",
+  "manualFromPage": "De la page",
+  "manualToPage": "À la page",
+  "manualFromJuz": "Du juz'",
+  "manualToJuz": "Au juz'",
+  "manualPageRange": "Pages {from} à {to}",
+  "@manualPageRange": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "manualJuzRange": "Juz' {from} à {to}",
+  "@manualJuzRange": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "manualEmpty": "Ajoute au moins un passage.",
+  "manualCount": "{count} versets au total",
+  "@manualCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "manualDuplicate": "{count} versets de cette saisie sont déjà comptés ce jour-là. Ils ne seront pas comptés deux fois.",
+  "@manualDuplicate": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "manualSaveAnyway": "Enregistrer quand même",
+  "manualHint": "Pour ce que tu as lu hors de l'app, par exemple dans un mushaf papier. Ta position de wird passe à la fin du dernier passage.",
+  "quickTasmi3Sub": "Réciter de mémoire",
+  "quickGroupsSub": "Khatma en groupe"
 }
