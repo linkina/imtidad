@@ -657,5 +657,6 @@
   "accountAlreadyUsed": "This Google account is already linked to another Imtidad profile. Switch to that profile? Circles joined as a guest on this device will no longer be visible.",
   "accountSwitch": "Switch to this account",
   "accountError": "Google sign-in failed. Check your internet connection and try again.",
-  "accountUnavailable": "Google sign-in is coming soon on this device."
+  "accountUnavailable": "Google sign-in is coming soon on this device.",
+  "retry": "Try again"
 }

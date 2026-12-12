@@ -1617,5 +1617,6 @@
   "accountAlreadyUsed": "Ce compte Google est déjà relié à un autre profil Imtidad. Passer sur ce profil ? Les cercles rejoints en invité sur cet appareil ne seront plus visibles.",
   "accountSwitch": "Passer sur ce compte",
   "accountError": "La connexion avec Google a échoué. Vérifie ta connexion Internet et réessaie.",
-  "accountUnavailable": "La connexion avec Google arrive bientôt sur cet appareil."
+  "accountUnavailable": "La connexion avec Google arrive bientôt sur cet appareil.",
+  "retry": "Réessayer"
 }

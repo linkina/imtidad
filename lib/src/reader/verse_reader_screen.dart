@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'load_error_view.dart';
+
 import '../quran/sura_names.dart';
 import '../reports/reports.dart';
 import '../../l10n/gen/app_localizations.dart';
@@ -52,10 +54,12 @@ class VerseReaderScreen extends StatefulWidget {
 }
 
 class _VerseReaderScreenState extends State<VerseReaderScreen> {
-  late final Future<(QuranText, QuranDivisions?)> _data = () async {
+  late Future<(QuranText, QuranDivisions?)> _data = _loadData();
+
+  Future<(QuranText, QuranDivisions?)> _loadData() async {
     final text = await quranRepository.load(widget.riwaya);
     return (text, await QuranDivisions.load(widget.riwaya, text));
-  }();
+  }
 
   PageController? _controller;
   int _index = 0;
@@ -252,12 +256,19 @@ class _VerseReaderScreenState extends State<VerseReaderScreen> {
     return FutureBuilder(
       future: _data,
       builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return Scaffold(
+            appBar: AppBar(),
+            body: LoadErrorView(
+              error: snapshot.error,
+              onRetry: () => setState(() => _data = _loadData()),
+            ),
+          );
+        }
         if (!snapshot.hasData) {
           return Scaffold(
             appBar: AppBar(),
-            body: Center(
-              child: Text(snapshot.hasError ? l10n.loadError : l10n.loading),
-            ),
+            body: Center(child: Text(l10n.loading)),
           );
         }
         final (text, divisions) = snapshot.data!;

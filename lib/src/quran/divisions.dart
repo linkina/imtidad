@@ -56,11 +56,24 @@ class QuranDivisions {
     Riwaya riwaya,
     QuranText text, {
     AssetBundle? bundle,
-  }) => _cache.putIfAbsent(riwaya, () async {
+  }) => _cache.putIfAbsent(
+    riwaya,
+    () => _load(riwaya, text, bundle).catchError((Object e, StackTrace st) {
+      // Pas de cache pour un échec : on réessaiera à la prochaine ouverture.
+      _cache.remove(riwaya);
+      Error.throwWithStackTrace(e, st);
+    }),
+  );
+
+  static Future<QuranDivisions?> _load(
+    Riwaya riwaya,
+    QuranText text,
+    AssetBundle? bundle,
+  ) async {
     if (riwaya != Riwaya.hafs) return null;
     final xml = await (bundle ?? rootBundle).loadString(tanzilMetadataAsset);
     return fromTanzilXml(xml, text);
-  });
+  }
 
   /// Quarts de hizb : chaque verset du texte officiel qui porte le signe ۞,
   /// plus les quarts que Tanzil fait commencer au début d'une sourate (le
