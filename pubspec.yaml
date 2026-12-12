@@ -72,3 +72,8 @@ flutter:
     - family: Amiri
       fonts:
         - asset: assets/fonts/amiri-regular.ttf
+    # Aref Ruqaa (licence SIL OFL 1.1) pour le nom de l'app dans la barre du haut.
+    - family: Aref Ruqaa
+      fonts:
+        - asset: assets/fonts/aref-ruqaa-bold.ttf
+          weight: 700

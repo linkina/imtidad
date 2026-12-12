@@ -450,7 +450,7 @@
   "adhkarSourceNote": "نصوص الصباح والمساء: قاعدة البيانات المفتوحة Morning-And-Evening-Adhkar-DB (رخصة MIT) دون تعديل. الآيات: النص الرسمي لمجمع الملك فهد.",
   "adhkarCompleted": "أُنجزت اليوم",
   "adhkarCount": "{count, plural, one{ذكر واحد} two{ذكران} few{{count} أذكار} other{{count} ذكرًا}}",
-  "aboutAdhkar": "أذكار الصباح والمساء (العربية، الإنجليزية، النطق، الفضل والمصدر): Morning-And-Evening-Adhkar-DB من Seen Arabic، رخصة MIT، دون تعديل. خط أميري (رخصة SIL OFL 1.1).",
+  "aboutAdhkar": "أذكار الصباح والمساء (العربية، الإنجليزية، النطق، الفضل والمصدر): Morning-And-Evening-Adhkar-DB من Seen Arabic، رخصة MIT، دون تعديل. خط أميري (رخصة SIL OFL 1.1). اسم التطبيق بخط الرقعة: خط عارف رقعة (رخصة SIL OFL 1.1).",
   "challengeAdhkarWeek": "الصباح والمساء 7 أيام",
   "challengeAdhkarWeekWhen": "أيام متتالية",
   "adhkarMorningReminderTitle": "أذكار الصباح",

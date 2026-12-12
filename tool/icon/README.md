@@ -1,10 +1,11 @@
 # Icône de l'app
 
-Proposition C, « l'étoile coufique » : « امتداد » en coufique (police Reem Kufi,
-licence SIL OFL, sous-ensemble limité aux lettres du nom) dans une étoile à
-huit branches, or sur émeraude.
+Choix de Sarah (2026-12-12) : « امتداد » en ruqʿa (police Aref Ruqaa, licence
+SIL OFL 1.1, assets/fonts/) posé sur un trait doré, avec un point au début, qui se prolonge en trois
+points, pour la continuité. Or sur émeraude. Le nom dans la barre du haut
+utilise la même police.
 
-Régénérer les icônes Android et l'icône Play Store (512 px) :
+Régénérer les icônes Android, web et Play Store (512 px) :
 
 ```
 node tool/icon/icons.js

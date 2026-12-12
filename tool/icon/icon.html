@@ -1,22 +1,23 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><style>
-@font-face{font-family:Kufi;src:url(ReemKufi.ttf)}
+@font-face{font-family:Ruqaa;src:url(../../assets/fonts/aref-ruqaa-bold.ttf)}
 html,body{margin:0;background:transparent}svg{display:block}
 </style></head><body>
 <svg id="s" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"></svg>
 <script>
+// Logo choisi par Sarah : « امتداد » en ruqʿa (Aref Ruqaa, OFL) posé sur un
+// trait doré (un point au début) qui se prolonge en trois points (continuité), or sur émeraude.
 const p=new URLSearchParams(location.search);const mode=p.get('mode');const size=+p.get('size');
 const s=document.getElementById('s');s.setAttribute('width',size);s.setAttribute('height',size);
-// scale of the star+text group: full icon=1, adaptive foreground = 0.62 (safe zone)
+// Icône adaptative : le dessin tient dans la zone sûre (62 %).
 const k= mode==='fg'?0.62:1;
+const grad='<defs><radialGradient id="g" cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="#127a62"/><stop offset=".7" stop-color="#0B5D4B"/><stop offset="1" stop-color="#08473a"/></radialGradient></defs>';
 let bg='';
-if(mode==='full') bg='<rect width="512" height="512" rx="112" fill="#0B5D4B"/>';
-if(mode==='square') bg='<rect width="512" height="512" fill="#0B5D4B"/>';
-if(mode==='round') bg='<circle cx="256" cy="256" r="256" fill="#0B5D4B"/>';
-if(mode==='bg') bg='<rect width="512" height="512" fill="#0B5D4B"/>';
-const g = mode==='bg'?'':`<g transform="translate(256 256) scale(${k})">
-<g fill="none" stroke="#C9A227" stroke-width="15" stroke-linejoin="miter">
-<rect x="-140" y="-140" width="280" height="280"/><rect x="-140" y="-140" width="280" height="280" transform="rotate(45)"/></g>
-<rect x="-140" y="-140" width="280" height="280" fill="#0B5D4B" opacity="0"/>
-<text x="0" y="26" text-anchor="middle" font-family="Kufi" font-size="74" font-weight="700" fill="#E9C46A" direction="rtl">امتداد</text></g>`;
+if(mode==='full') bg=grad+'<rect width="512" height="512" rx="112" fill="url(#g)"/>';
+if(mode==='square'||mode==='bg') bg=grad+'<rect width="512" height="512" fill="url(#g)"/>';
+if(mode==='round') bg=grad+'<circle cx="256" cy="256" r="256" fill="url(#g)"/>';
+const g = mode==='bg'?'':`<defs><linearGradient id="gold" gradientUnits="userSpaceOnUse" x1="0" y1="170" x2="0" y2="360"><stop offset="0" stop-color="#E9C46A"/><stop offset="1" stop-color="#E9C46A"/></linearGradient></defs><g transform="translate(256 256) scale(${k}) translate(-256 -256)">
+<text x="256" y="292" text-anchor="middle" font-family="Ruqaa" font-weight="700" font-size="168" fill="url(#gold)" direction="rtl">امتداد</text>
+<path d="M126 342 H436" stroke="url(#gold)" stroke-width="8" stroke-linecap="round"/><circle cx="442" cy="342" r="12" fill="url(#gold)"/>
+<circle cx="102" cy="342" r="7" fill="url(#gold)"/><circle cx="80" cy="342" r="7" fill="url(#gold)"/><circle cx="58" cy="342" r="7" fill="url(#gold)"/></g>`;
 s.innerHTML=bg+g;
 </script></body></html>
