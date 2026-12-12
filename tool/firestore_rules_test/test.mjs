@@ -144,6 +144,17 @@ await t('suppression : confier le cercle', assertSucceeds(updateDoc(doc(D, 'grou
 bt = writeBatch(D); bt.delete(doc(D, 'groups/g9/parts/1_2')); bt.delete(doc(D, 'groups/g9/members/d')); bt.update(doc(D, 'groups/g9'), { memberUids: arrayRemove('d') });
 await t('suppression : quitter le cercle', assertSucceeds(bt.commit()));
 await t('E reste créatrice', assertSucceeds(updateDoc(doc(E, 'groups/g9'), { name: 'Suite' })));
+// sauvegarde en ligne
+const part = { data: '{"format":1,"stores":{}}', index: 0 };
+await t('écrire un morceau de sa sauvegarde', assertSucceeds(setDoc(doc(A, 'backups/a/parts/x_0'), part)));
+await t('écrire sa fiche de sauvegarde', assertSucceeds(setDoc(doc(A, 'backups/a'), { format: 1, savedAt: new Date(), records: 3, parts: ['x_0'] })));
+await t('lire sa sauvegarde', assertSucceeds(getDoc(doc(A, 'backups/a/parts/x_0'))));
+await t('lire la sauvegarde d\'autrui refusé', assertFails(getDoc(doc(B, 'backups/a'))));
+await t('lire un morceau d\'autrui refusé', assertFails(getDoc(doc(B, 'backups/a/parts/x_0'))));
+await t('écrire chez autrui refusé', assertFails(setDoc(doc(B, 'backups/a/parts/y_0'), part)));
+await t('champ inconnu refusé', assertFails(setDoc(doc(A, 'backups/a'), { format: 1, savedAt: new Date(), records: 3, parts: [], extra: 1 })));
+await t('morceau trop gros refusé', assertFails(setDoc(doc(A, 'backups/a/parts/x_1'), { data: 'x'.repeat(300001), index: 1 })));
+await t('supprimer sa sauvegarde', assertSucceeds(deleteDoc(doc(A, 'backups/a/parts/x_0'))));
 console.log(`\n${ok} OK, ${ko} échecs`);
 await env.cleanup();
 process.exit(ko ? 1 : 0);

@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
 import '../app/theme.dart';
+import '../backup/backup_card.dart';
+import '../backup/cloud_backup.dart';
 import '../legal/legal_links.dart';
 import 'account_service.dart';
 
@@ -14,6 +16,7 @@ Future<bool> connectGoogle(BuildContext context) async {
   switch (await account.linkGoogle()) {
     case LinkOutcome.linked:
       say(l10n.accountLinkedDone);
+      if (context.mounted) await offerRestore(context);
       return true;
     case LinkOutcome.cancelled:
       return false;
@@ -49,6 +52,7 @@ Future<bool> connectGoogle(BuildContext context) async {
       }
       final switched = await account.switchToPending();
       if (!switched) say(l10n.accountError);
+      if (switched && context.mounted) await offerRestore(context);
       return switched;
   }
 }
@@ -198,6 +202,8 @@ class _AccountScreenState extends State<AccountScreen> {
                 ),
               ),
               const SizedBox(height: 12),
+              const BackupCard(),
+              const SizedBox(height: 12),
               Text(l10n.accountLocalNote, style: theme.textTheme.bodySmall),
               const SizedBox(height: 24),
               ListTile(
@@ -261,7 +267,9 @@ class _AccountScreenState extends State<AccountScreen> {
           ),
         ) ??
         false;
-    if (ok) await account.signOut();
+    if (!ok) return;
+    await cloudBackup?.forget();
+    await account.signOut();
   }
 
   Future<void> _delete(BuildContext context) async {
@@ -301,6 +309,7 @@ class _AccountScreenState extends State<AccountScreen> {
     if (mounted) setState(() => _deleting = false);
     switch (outcome) {
       case DeleteOutcome.deleted:
+        await cloudBackup?.forget();
         messenger.showSnackBar(SnackBar(content: Text(l10n.accountDeleteDone)));
       case DeleteOutcome.cancelled:
         break;
