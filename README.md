@@ -2,6 +2,7 @@
 
 App Coran (wird, hifz, adhkar, siyam) en Flutter, Android d'abord.
 Le cahier des charges est dans [docs/cahier-des-charges.md](docs/cahier-des-charges.md).
+Les dates hégiriennes officielles par pays se saisissent comme expliqué dans [docs/hijri-officiel.md](docs/hijri-officiel.md).
 
 ## Règle absolue
 
