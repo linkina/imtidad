@@ -14,6 +14,7 @@ import '../reader/verse_reader_screen.dart';
 import '../siyam/siyam_store.dart';
 import '../siyam/siyam_tab.dart';
 import '../wird/wird_store.dart';
+import '../wird/wird_tab.dart';
 import 'challenges.dart';
 
 String challengeName(AppLocalizations l10n, ChallengeId id) => switch (id) {
@@ -56,6 +57,15 @@ String tabTitle(AppLocalizations l10n, ChallengeTab tab) => switch (tab) {
 /// Ouvre le mushaf au début de la sourate du défi. La lecture est comptée
 /// dans les statistiques sans déplacer la position du wird.
 Future<void> openChallenge(BuildContext context, ChallengeId id) async {
+  if (id.ramadan) {
+    // La khatma se lit dans l'onglet Wird (reprise, planificateur).
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => Scaffold(appBar: AppBar(), body: const WirdTab()),
+      ),
+    );
+    return;
+  }
   if (id.fasting || id.ongoing) {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -115,6 +125,11 @@ ChallengeProgress? challengeProgressNow(
       now,
       appSettings.hijriAdjust,
     );
+  }
+  if (id.ramadan) {
+    final days = ramadanDays(now, appSettings.hijriAdjust);
+    if (days == null || text == null) return null;
+    return ramadanKhatmaProgress(wirdStore, appSettings.riwaya, text, days);
   }
   final days = challengeDays(id, now);
   if (days == null || text == null || id.sura == null) return null;
@@ -255,6 +270,8 @@ class _ChallengeCard extends StatelessWidget {
                       child: Icon(
                         id == ChallengeId.mulk
                             ? Icons.nightlight_round
+                            : id.ramadan
+                            ? Icons.menu_book
                             : id.fasting
                             ? Icons.dark_mode_outlined
                             : id.hifz
@@ -311,7 +328,7 @@ class _ChallengeCard extends StatelessWidget {
                                 const Icon(Icons.check_circle, color: _ink)
                               else
                                 Text(
-                                  id.sura != null
+                                  id.sura != null || id.ramadan
                                       ? l10n.challengeRead
                                       : l10n.challengeGo,
                                   style: const TextStyle(
@@ -402,11 +419,7 @@ class ChallengesScreen extends StatelessWidget {
     DateTime now,
     QuranText? text,
   ) {
-    final open =
-        challengeDays(id, now) != null ||
-        (id.fasting &&
-            fastingChallengeOpen(id, now, appSettings.hijriAdjust)) ||
-        id.ongoing;
+    final open = challengeOpen(id, now, appSettings.hijriAdjust);
     final p = challengeProgressNow(id, now, text);
     String status;
     Widget? trailing;
