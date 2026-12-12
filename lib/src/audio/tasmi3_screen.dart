@@ -18,6 +18,7 @@ import '../quran/kfgqpc_document.dart';
 import '../quran/quran_repository.dart';
 import 'listen_sheet.dart';
 import 'recitation_player.dart';
+import 'speech_locale.dart';
 import 'tasmi3.dart';
 
 enum _Mode { live, record }
@@ -140,6 +141,14 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
             e.errorMsg == 'error_speech_timeout') {
           return;
         }
+        if (isLanguageError(e.errorMsg)) {
+          // Le téléphone refuse vraiment l'arabe : on arrête et on le dit.
+          if (mounted) {
+            setState(() => _listening = false);
+            _snack(AppLocalizations.of(context).tasmi3NoArabic);
+          }
+          return;
+        }
         if (mounted) setState(() => _speechError = e.errorMsg);
       },
       onStatus: (s) {
@@ -159,18 +168,16 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
       _snack(l10n.tasmi3SpeechUnavailable);
       return false;
     }
-    final locales = await _speech.locales();
-    final ar = locales
-        .where((l) => l.localeId.toLowerCase().startsWith('ar'))
-        .map((l) => l.localeId)
-        .toList();
-    if (ar.isEmpty) {
-      _snack(l10n.tasmi3NoArabic);
-      return false;
-    }
-    _localeId = ar.contains('ar-SA') || ar.contains('ar_SA')
-        ? ar.firstWhere((l) => l == 'ar-SA' || l == 'ar_SA')
-        : ar.first;
+    // La liste peut être vide ou incomplète (Android 13 et plus) : elle
+    // sert seulement à choisir la variante d'arabe, jamais à bloquer.
+    var ids = const <String>[];
+    try {
+      final locales = await _speech.locales().timeout(
+        const Duration(seconds: 3),
+      );
+      ids = [for (final l in locales) l.localeId];
+    } catch (_) {}
+    _localeId = pickArabicLocale(ids);
     _speechReady = true;
     return true;
   }
