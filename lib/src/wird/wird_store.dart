@@ -27,6 +27,8 @@ class WirdDay {
     this.juz = 0,
     this.hasanat = 0,
     this.seconds = 0,
+    this.goalUnit,
+    this.goal,
   }) : read = read ?? {for (final r in Riwaya.values) r: <int>{}};
 
   /// Versets lus (index globaux) par riwaya.
@@ -45,6 +47,11 @@ class WirdDay {
   /// Temps de lecture, en secondes.
   int seconds;
 
+  /// Objectif en vigueur ce jour-là (le planificateur de khatma le change
+  /// chaque jour) : un jour passé garde l'objectif qu'il avait.
+  WirdUnit? goalUnit;
+  double? goal;
+
   double amountIn(WirdUnit unit) => switch (unit) {
     WirdUnit.pages => pages,
     WirdUnit.hizb => juz * 2,
@@ -59,6 +66,8 @@ class WirdDay {
     'juz': juz,
     'hasanat': hasanat,
     'seconds': seconds,
+    if (goalUnit != null) 'goalUnit': goalUnit!.name,
+    if (goal != null) 'goal': goal,
   };
 
   static WirdDay fromMap(Map<String, Object?> m) => WirdDay(
@@ -71,6 +80,8 @@ class WirdDay {
     juz: (m['juz'] as num?)?.toDouble() ?? 0,
     hasanat: (m['hasanat'] as int?) ?? 0,
     seconds: (m['seconds'] as int?) ?? 0,
+    goalUnit: WirdUnit.values.where((u) => u.name == m['goalUnit']).firstOrNull,
+    goal: (m['goal'] as num?)?.toDouble(),
   );
 }
 
@@ -115,9 +126,91 @@ class WirdStore extends ChangeNotifier {
   /// Quantité par jour dans [unit] (2 pages par défaut).
   double get amount => (_state['amount'] as num?)?.toDouble() ?? 2;
 
+  /// Objectif choisi à la main : il remplace le planificateur de khatma.
   Future<void> setGoal(WirdUnit unit, double amount) async {
+    _clearPlan();
     _state['unit'] = unit.name;
     _state['amount'] = amount <= 0 ? 1 : amount;
+    await _saveState();
+  }
+
+  // ---- Planificateur de khatma ----
+
+  /// Date à laquelle finir la khatma, ou null sans planificateur.
+  DateTime? get planEnd {
+    final s = _state['plan_end'] as String?;
+    return s == null ? null : DateTime.parse(s);
+  }
+
+  /// Riwaya de la khatma planifiée.
+  Riwaya? get planRiwaya =>
+      Riwaya.values.where((r) => r.name == _state['plan_riwaya']).firstOrNull;
+
+  /// Khatma planifiée terminée (une khatma a été comptée depuis le début du
+  /// plan).
+  bool get planDone {
+    final r = planRiwaya;
+    final start = _state['plan_khatmas'] as int?;
+    return r != null && start != null && khatmas(r) > start;
+  }
+
+  /// Jours restants jusqu'à [planEnd], aujourd'hui compris (0 si dépassé).
+  int get planDaysLeft {
+    final end = planEnd;
+    if (end == null) return 0;
+    return khatmaDaysLeft(_clock(), end);
+  }
+
+  /// Lance le planificateur : finir la khatma de [riwaya] le jour [end].
+  /// L'objectif passe en pages par jour, calculé par [refreshPlan].
+  Future<void> setPlan(Riwaya riwaya, DateTime end, QuranText text) async {
+    _state['plan_end'] = dayKey(end);
+    _state['plan_riwaya'] = riwaya.name;
+    _state['plan_khatmas'] = khatmas(riwaya);
+    _state.remove('plan_day');
+    await refreshPlan(text);
+  }
+
+  /// L'objectif du planificateur n'a pas encore été calculé aujourd'hui.
+  bool get planNeedsRefresh =>
+      planEnd != null &&
+      planRiwaya != null &&
+      !planDone &&
+      planDaysLeft > 0 &&
+      _state['plan_day'] != dayKey(_clock());
+
+  Future<void> clearPlan() async {
+    _clearPlan();
+    await _saveState();
+  }
+
+  void _clearPlan() {
+    for (final k in ['plan_end', 'plan_riwaya', 'plan_khatmas', 'plan_day']) {
+      _state.remove(k);
+    }
+  }
+
+  /// Recalcule une fois par jour l'objectif du planificateur : pages qui
+  /// restent jusqu'à la fin du Coran, réparties sur les jours restants.
+  /// [text] est le texte de [planRiwaya].
+  Future<void> refreshPlan(QuranText text) async {
+    final end = planEnd;
+    final riwaya = planRiwaya;
+    if (end == null || riwaya == null || planDone) return;
+    final today = dayKey(_clock());
+    if (_state['plan_day'] == today) return;
+    // Date dépassée : l'objectif reste tel quel, l'écran propose une
+    // nouvelle date.
+    if (khatmaDaysLeft(_clock(), end) == 0) return;
+    // Ce qui a déjà été lu aujourd'hui fait partie de l'objectif du jour.
+    final remaining = remainingPages(text, position(riwaya)) + this.today.pages;
+    _state['unit'] = WirdUnit.pages.name;
+    _state['amount'] = khatmaDailyPages(
+      remainingPages: remaining,
+      today: _clock(),
+      end: end,
+    );
+    _state['plan_day'] = today;
     await _saveState();
   }
 
@@ -175,15 +268,31 @@ class WirdStore extends ChangeNotifier {
     return r >= 1 - 1e-9 ? 1 : r.clamp(0, 1).toDouble();
   }
 
-  bool _reached(WirdDay? d) => d != null && d.amountIn(unit) >= amount - 1e-9;
+  /// Objectif atteint ce jour-là : avec l'objectif du jour pour un jour
+  /// passé, l'objectif actuel pour aujourd'hui.
+  bool _reached(WirdDay? d, DateTime date) {
+    if (d == null) return false;
+    final isToday = dayKey(date) == dayKey(_clock());
+    final u = isToday ? unit : (d.goalUnit ?? unit);
+    final goal = isToday ? amount : (d.goal ?? amount);
+    return d.amountIn(u) >= goal - 1e-9;
+  }
+
+  /// Écrit le jour [key] avec l'objectif en vigueur.
+  Future<void> _putDay(String key, WirdDay day) async {
+    day
+      ..goalUnit = unit
+      ..goal = amount;
+    await _dayStore.record(key).put(_db, day.toMap());
+  }
 
   /// Jours consécutifs avec l'objectif atteint, en comptant aujourd'hui
   /// s'il est déjà atteint, sinon à partir d'hier.
   int get streak {
     var d = _clock();
-    if (!_reached(day(d))) d = d.subtract(const Duration(days: 1));
+    if (!_reached(day(d), d)) d = d.subtract(const Duration(days: 1));
     var n = 0;
-    while (_reached(day(d))) {
+    while (_reached(day(d), d)) {
       n++;
       d = DateTime(d.year, d.month, d.day - 1);
     }
@@ -198,12 +307,12 @@ class WirdStore extends ChangeNotifier {
     final key = dayKey(_clock());
     final day = _days.putIfAbsent(key, WirdDay.new);
     day.seconds += d.inSeconds;
-    await _dayStore.record(key).put(_db, day.toMap());
+    await _putDay(key, day);
     notifyListeners();
   }
 
   /// Objectif atteint le jour [d] ?
-  bool reachedOn(DateTime d) => _reached(day(d));
+  bool reachedOn(DateTime d) => _reached(day(d), d);
 
   /// Totaux sur une période.
   WirdTotals totals(StatsPeriod period) {
@@ -266,7 +375,7 @@ class WirdStore extends ChangeNotifier {
       d.juz += letters / total * 30;
       d.hasanat += letters * 10;
     }
-    await _dayStore.record(key).put(_db, d.toMap());
+    await _putDay(key, d);
     if (advance) {
       var next = list.last + 1;
       if (next >= text.allVerses.length) {
@@ -287,3 +396,42 @@ class WirdStore extends ChangeNotifier {
 }
 
 late WirdStore wirdStore;
+
+/// Recalcule l'objectif du planificateur de khatma s'il ne l'a pas encore
+/// été aujourd'hui (au lancement et à l'ouverture de l'onglet Wird).
+Future<void> refreshKhatmaPlan() async {
+  final riwaya = wirdStore.planRiwaya;
+  if (riwaya == null || !wirdStore.planNeedsRefresh) return;
+  await wirdStore.refreshPlan(await quranRepository.load(riwaya));
+}
+
+/// Pages du mushaf qui restent à lire à partir du verset [position] : chaque
+/// verset compte pour une part de sa page, comme dans le journal.
+double remainingPages(QuranText text, int position) {
+  var pages = 0.0;
+  for (var i = position; i < text.allVerses.length; i++) {
+    pages += 1 / text.versesOnPage(text.allVerses[i].page).length;
+  }
+  return pages;
+}
+
+/// Jours de [today] à [end] compris (0 si [end] est passé).
+int khatmaDaysLeft(DateTime today, DateTime end) {
+  final a = DateTime.utc(today.year, today.month, today.day);
+  final b = DateTime.utc(end.year, end.month, end.day);
+  final n = b.difference(a).inDays + 1;
+  return n < 0 ? 0 : n;
+}
+
+/// Pages par jour pour finir [remainingPages] le jour [end] : arrondi à la
+/// page entière supérieure (les pages s'affichent sans virgule), au moins 1.
+double khatmaDailyPages({
+  required double remainingPages,
+  required DateTime today,
+  required DateTime end,
+}) {
+  final days = khatmaDaysLeft(today, end);
+  final perDay = remainingPages / (days == 0 ? 1 : days);
+  final pages = (perDay - 1e-6).ceilToDouble();
+  return pages < 1 ? 1 : pages;
+}
