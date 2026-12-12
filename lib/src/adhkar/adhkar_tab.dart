@@ -1,7 +1,9 @@
 import 'package:flutter/services.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
+import '../app/hijri_date.dart' show latinDigits;
 import '../app/settings.dart';
 import '../app/theme.dart';
 import '../challenges/challenges.dart';
@@ -310,11 +312,144 @@ class _MomentCard extends StatelessWidget {
   }
 }
 
-/// Tasbih libre : un compteur sans texte, avec un objectif.
+/// Tasbih libre : un compteur sans texte, avec un objectif au choix,
+/// des tours, un bouton -1 et l'historique par jour.
 class TasbihScreen extends StatelessWidget {
   const TasbihScreen({super.key});
 
-  static const goals = [33, 99, 100, 0];
+  /// Objectifs proposés (0 : sans objectif) ; « Autre » en ajoute un libre.
+  static const goals = [33, 99, 100, 313, 1000, 0];
+
+  Future<void> _reset(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    if (adhkarStore.tasbihConfirmReset && adhkarStore.tasbihCount > 0) {
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(l10n.tasbihResetConfirm),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(l10n.cancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(l10n.tasbihReset),
+            ),
+          ],
+        ),
+      );
+      if (ok != true) return;
+    }
+    await adhkarStore.tasbihReset();
+  }
+
+  Future<void> _customGoal(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    final controller = TextEditingController();
+    final goal = await showDialog<int>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.tasbihGoalOther),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          keyboardType: TextInputType.number,
+          inputFormatters: [
+            FilteringTextInputFormatter.digitsOnly,
+            LengthLimitingTextInputFormatter(6),
+          ],
+          decoration: InputDecoration(hintText: l10n.tasbihGoalHint),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () =>
+                Navigator.pop(context, int.tryParse(controller.text)),
+            child: Text(l10n.ok),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (goal != null && goal > 0) await adhkarStore.setTasbihGoal(goal);
+  }
+
+  void _options(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (context) => ListenableBuilder(
+        listenable: adhkarStore,
+        builder: (context, _) => SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SwitchListTile(
+                value: adhkarStore.tasbihVibrate,
+                activeThumbColor: SectionColors.adhkar,
+                secondary: const Icon(Icons.vibration),
+                title: Text(l10n.tasbihVibrate),
+                onChanged: (v) => adhkarStore.setTasbihOptions(vibrate: v),
+              ),
+              SwitchListTile(
+                value: adhkarStore.tasbihConfirmReset,
+                activeThumbColor: SectionColors.adhkar,
+                secondary: const Icon(Icons.restart_alt),
+                title: Text(l10n.tasbihConfirmReset),
+                onChanged: (v) => adhkarStore.setTasbihOptions(confirmReset: v),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _history(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final lang = Localizations.localeOf(context).languageCode;
+    final history = adhkarStore.tasbihHistory;
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) => SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(context).height * 0.7,
+          ),
+          child: ListView(
+            shrinkWrap: true,
+            children: [
+              ListTile(
+                title: Text(
+                  l10n.tasbihHistory,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
+              if (history.isEmpty)
+                ListTile(title: Text(l10n.tasbihHistoryEmpty))
+              else
+                for (final (day, count) in history)
+                  ListTile(
+                    dense: true,
+                    title: Text(
+                      latinDigits(DateFormat.yMMMMEEEEd(lang).format(day)),
+                    ),
+                    trailing: Text(
+                      '$count',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                  ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -325,9 +460,14 @@ class TasbihScreen extends StatelessWidget {
         title: Text(l10n.tasbihTitle),
         actions: [
           IconButton(
-            tooltip: l10n.tasbihReset,
-            icon: const Icon(Icons.restart_alt),
-            onPressed: adhkarStore.tasbihReset,
+            tooltip: l10n.tasbihHistory,
+            icon: const Icon(Icons.history),
+            onPressed: () => _history(context),
+          ),
+          IconButton(
+            tooltip: l10n.tasbihOptions,
+            icon: const Icon(Icons.tune),
+            onPressed: () => _options(context),
           ),
         ],
       ),
@@ -337,22 +477,39 @@ class TasbihScreen extends StatelessWidget {
           final goal = adhkarStore.tasbihGoal;
           final count = adhkarStore.tasbihCount;
           final reached = goal > 0 && count >= goal;
+          final custom = goal > 0 && !goals.contains(goal);
           return Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
               children: [
-                SegmentedButton<int>(
-                  showSelectedIcon: false,
-                  segments: [
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  alignment: WrapAlignment.center,
+                  children: [
                     for (final g in goals)
-                      ButtonSegment(value: g, label: Text(g == 0 ? '∞' : '$g')),
+                      ChoiceChip(
+                        label: Text(g == 0 ? '∞' : '$g'),
+                        selected: goal == g,
+                        onSelected: (_) => adhkarStore.setTasbihGoal(g),
+                      ),
+                    ChoiceChip(
+                      label: Text(custom ? '$goal' : l10n.tasbihGoalOther),
+                      selected: custom,
+                      onSelected: (_) => _customGoal(context),
+                    ),
                   ],
-                  selected: {goal},
-                  onSelectionChanged: (s) => adhkarStore.setTasbihGoal(s.first),
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  l10n.tasbihTotalLine(adhkarStore.tasbihTotal),
+                  [
+                    if (goal > 0) l10n.tasbihRounds(adhkarStore.tasbihRounds),
+                    l10n.tasbihTodayLine(
+                      adhkarStore.tasbihOn(adhkarStore.today),
+                    ),
+                    l10n.tasbihTotalLine(adhkarStore.tasbihTotal),
+                  ].join(' · '),
+                  textAlign: TextAlign.center,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
@@ -383,9 +540,9 @@ class TasbihScreen extends StatelessWidget {
                               child: InkWell(
                                 customBorder: const CircleBorder(),
                                 onTap: () async {
-                                  await adhkarStore.tasbihTap();
-                                  if (goal > 0 &&
-                                      adhkarStore.tasbihCount == goal) {
+                                  final hit = await adhkarStore.tasbihTap();
+                                  if (!adhkarStore.tasbihVibrate) return;
+                                  if (hit) {
                                     await HapticFeedback.heavyImpact();
                                   } else {
                                     await HapticFeedback.selectionClick();
@@ -410,6 +567,25 @@ class TasbihScreen extends StatelessWidget {
                     ),
                   ),
                 ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    OutlinedButton.icon(
+                      icon: const Icon(Icons.undo),
+                      label: Text(l10n.tasbihUndo),
+                      onPressed: count > 0 ? adhkarStore.tasbihUndo : null,
+                    ),
+                    const SizedBox(width: 12),
+                    OutlinedButton.icon(
+                      icon: const Icon(Icons.restart_alt),
+                      label: Text(l10n.tasbihReset),
+                      onPressed: count > 0 || adhkarStore.tasbihRounds > 0
+                          ? () => _reset(context)
+                          : null,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
                 Text(
                   l10n.tasbihHint,
                   textAlign: TextAlign.center,
