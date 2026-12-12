@@ -658,5 +658,14 @@
   "accountSwitch": "Switch to this account",
   "accountError": "Google sign-in failed. Check your internet connection and try again.",
   "accountUnavailable": "Google sign-in is coming soon on this device.",
-  "retry": "Try again"
+  "retry": "Try again",
+  "privacyPolicy": "Privacy policy",
+  "accountDeleteTitle": "Delete my account",
+  "accountDeleteHelp": "Erases your account and your online data: you leave your circles and your name is removed from your portions. Data saved on this phone (wird, hifz, siyam…) is never sent online: to erase it, uninstall the app or clear its data in Android settings.",
+  "accountDeleteConfirm": "Permanently delete your account? You will leave all your circles (a circle you created is handed to the next member, or deleted if you are alone). This cannot be undone.",
+  "accountDeleteGoogleNote": "To confirm, Google will ask you to choose your account again.",
+  "accountDeleteAction": "Delete",
+  "accountDeleteDone": "Your account has been deleted. You continue as a guest.",
+  "accountDeleteError": "Deletion failed. Check your Internet connection and try again, or write to contact@imtidad.com.",
+  "aboutPrivacy": "No ads, no usage analytics, no data sold. Details in the privacy policy."
 }

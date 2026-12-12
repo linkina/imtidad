@@ -1,0 +1,474 @@
+"""Fabrique les pages légales statiques (web/privacy, web/delete-account).
+
+Lancer depuis la racine du dépôt : python3 tool/legal/build_pages.py
+"""
+
+import html
+import pathlib
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+CONTACT = "contact@imtidad.com"
+UPDATED = {
+    "fr": "Dernière mise à jour : 12 décembre 2026",
+    "en": "Last updated: December 12, 2026",
+    "ar": "آخر تحديث: 12 ديسمبر 2026",
+}
+LANG_NAMES = {"fr": "Français", "en": "English", "ar": "العربية"}
+FILES = {"fr": "index.html", "en": "en.html", "ar": "ar.html"}
+
+# Chaque section : (titre, [paragraphes ou listes]). Une liste = list de str.
+PRIVACY = {
+    "fr": {
+        "title": "Politique de confidentialité",
+        "intro": (
+            "Imtidad (امتداد) est une application de lecture du Coran, de wird, "
+            "de hifz, d'adhkar et de suivi du jeûne. Cette page explique quelles "
+            "données l'application utilise, pourquoi, et comment les supprimer. "
+            "Elle s'applique à l'application Android et au site web d'Imtidad."
+        ),
+        "sections": [
+            ("En bref", [[
+                "Pas de publicité, pas de statistiques d'usage, pas de suivi publicitaire.",
+                "Aucune donnée n'est vendue ni partagée à des fins commerciales.",
+                "Ton wird, ton hifz, ton jeûne et tes statistiques restent sur ton téléphone.",
+                "Seules les fonctions en ligne (compte, cercles, signalements, messages) envoient des données, sur des serveurs Google Firebase.",
+                "Tu peux supprimer ton compte à tout moment dans l'application.",
+            ]]),
+            ("Données qui restent sur ton téléphone", [
+                "Ces données ne sont jamais envoyées : progression de lecture et de wird, "
+                "marque-pages et versets aimés, hifz et révisions, jours de jeûne, "
+                "compteurs d'adhkar, statistiques et défis, réglages, ville choisie, "
+                "enregistrements de tasmi3 et récitations téléchargées. Elles sont "
+                "effacées si tu désinstalles l'application ou si tu effaces ses données "
+                "dans les réglages Android.",
+            ]),
+            ("Compte", [
+                "Au premier lancement, l'application crée un compte invité anonyme "
+                "(Firebase Authentication) : un identifiant technique, sans nom ni e-mail.",
+                "Si tu choisis « Continuer avec Google », nous recevons de Google ton nom, "
+                "ton adresse e-mail, ta photo de profil et l'identifiant de ton compte Google. "
+                "Ils servent uniquement à retrouver ton compte et tes cercles sur un autre "
+                "appareil ou sur le web.",
+                "Pour la sécurité et la lutte contre les abus, Firebase traite aussi "
+                "l'adresse IP et des informations techniques (système, version de "
+                "l'application) lors de la connexion.",
+            ]),
+            ("Données enregistrées en ligne (Cloud Firestore)", [[
+                "Cercles (khatma en groupe) : nom du cercle, code d'invitation, nom que tu "
+                "affiches, parts prises et lues, dates de la khatma. Ces informations sont "
+                "visibles par les membres du cercle.",
+                "Signalements : le contenu signalé (par exemple un verset), la raison, ton "
+                "commentaire et l'identifiant de ton compte. Seule l'administratrice les lit.",
+                "Messages « Nous contacter » : sujet, message, adresse e-mail si tu la donnes, "
+                "langue et version de l'application. Seule l'administratrice les lit.",
+                "Testeurs uniquement : prénom choisi et versets vérifiés pendant la relecture.",
+            ]]),
+            ("Autorisations du téléphone", [[
+                "Localisation : sert à calculer les heures de prière et la direction de la "
+                "qibla, directement sur le téléphone. Ta position n'est jamais envoyée. "
+                "Tu peux aussi choisir une ville à la main.",
+                "Micro : sert au tasmi3. L'enregistrement reste sur ton téléphone. Le mode "
+                "« reconnaissance vocale » utilise le service de reconnaissance vocale de ton "
+                "téléphone (par exemple Google), selon les règles de ce service.",
+                "Notifications, alarmes exactes et démarrage : servent aux rappels (prières, "
+                "wird, défis) que tu actives.",
+            ]]),
+            ("Services tiers", [[
+                "Google Firebase (Authentication, Cloud Firestore, Hosting), fourni par Google : "
+                "https://policies.google.com/privacy",
+                "Connexion Google (Google Sign-In), si tu la choisis.",
+                "Récitations audio : les fichiers sont téléchargés depuis les serveurs de Quran "
+                "Foundation (quran.foundation) ; comme pour toute page web, ces serveurs voient "
+                "ton adresse IP. Aucune autre donnée ne leur est envoyée.",
+            ]]),
+            ("Sécurité", [
+                "Les échanges avec les serveurs sont chiffrés (HTTPS). L'accès aux données en "
+                "ligne est limité par des règles : chacun ne lit que ses cercles, et seule "
+                "l'administratrice lit les signalements et les messages.",
+            ]),
+            ("Conservation et suppression", [
+                "Les données du compte et des cercles sont gardées tant que le compte existe. "
+                "Dans l'application, Menu → Compte → « Supprimer mon compte » supprime le "
+                "compte, te retire de tes cercles et efface ton nom de tes parts. Tu peux aussi "
+                f"demander la suppression par e-mail à {CONTACT} ; elle est faite sous 30 jours.",
+                "Les signalements et messages sont gardés le temps de les traiter, au plus "
+                "12 mois, puis supprimés, ou plus tôt sur demande.",
+            ]),
+            ("Tes droits", [
+                "Tu peux demander l'accès à tes données, leur correction ou leur suppression, "
+                f"en écrivant à {CONTACT}. Nous répondons sous 30 jours.",
+            ]),
+            ("Enfants", [
+                "L'application ne s'adresse pas aux enfants de moins de 13 ans et ne leur "
+                "demande sciemment aucune donnée personnelle.",
+            ]),
+            ("Modifications", [
+                "Cette politique peut être mise à jour. La date en haut de la page indique la "
+                "dernière version.",
+            ]),
+            ("Contact", [f"{CONTACT}"]),
+        ],
+    },
+    "en": {
+        "title": "Privacy policy",
+        "intro": (
+            "Imtidad (امتداد) is an app for reading the Quran, keeping a daily wird, "
+            "memorising (hifz), adhkar and tracking fasts. This page explains which data "
+            "the app uses, why, and how to delete it. It applies to the Android app and "
+            "to the Imtidad website."
+        ),
+        "sections": [
+            ("In short", [[
+                "No ads, no usage analytics, no ad tracking.",
+                "No data is sold or shared for commercial purposes.",
+                "Your wird, hifz, fasts and statistics stay on your phone.",
+                "Only online features (account, circles, reports, messages) send data, to Google Firebase servers.",
+                "You can delete your account at any time in the app.",
+            ]]),
+            ("Data that stays on your phone", [
+                "This data is never sent: reading and wird progress, bookmarks and liked "
+                "verses, hifz and reviews, fasting days, adhkar counters, statistics and "
+                "challenges, settings, chosen city, tasmi3 recordings and downloaded "
+                "recitations. It is erased if you uninstall the app or clear its data in "
+                "Android settings.",
+            ]),
+            ("Account", [
+                "On first launch, the app creates an anonymous guest account (Firebase "
+                "Authentication): a technical identifier, with no name or e-mail.",
+                "If you choose \"Continue with Google\", we receive from Google your name, "
+                "e-mail address, profile photo and Google account identifier. They are only "
+                "used to find your account and circles on another device or on the web.",
+                "For security and abuse prevention, Firebase also processes your IP address "
+                "and technical information (system, app version) when you sign in.",
+            ]),
+            ("Data stored online (Cloud Firestore)", [[
+                "Circles (group khatma): circle name, invitation code, the name you display, "
+                "portions taken and read, khatma dates. This is visible to circle members.",
+                "Reports: the reported content (for example a verse), the reason, your comment "
+                "and your account identifier. Only the administrator reads them.",
+                "\"Contact us\" messages: topic, message, your e-mail if you give it, app "
+                "language and version. Only the administrator reads them.",
+                "Testers only: chosen first name and verses checked during proofreading.",
+            ]]),
+            ("Phone permissions", [[
+                "Location: used to compute prayer times and the qibla direction, on the phone "
+                "itself. Your location is never sent. You can also pick a city manually.",
+                "Microphone: used for tasmi3. The recording stays on your phone. The \"speech "
+                "recognition\" mode uses your phone's speech recognition service (for example "
+                "Google), under that service's terms.",
+                "Notifications, exact alarms and start-up: used for the reminders (prayers, "
+                "wird, challenges) you turn on.",
+            ]]),
+            ("Third-party services", [[
+                "Google Firebase (Authentication, Cloud Firestore, Hosting), provided by Google: "
+                "https://policies.google.com/privacy",
+                "Google Sign-In, if you choose it.",
+                "Audio recitations: files are downloaded from Quran Foundation servers "
+                "(quran.foundation); as with any web page, these servers see your IP address. "
+                "No other data is sent to them.",
+            ]]),
+            ("Security", [
+                "Exchanges with the servers are encrypted (HTTPS). Access to online data is "
+                "restricted by rules: everyone reads only their own circles, and only the "
+                "administrator reads reports and messages.",
+            ]),
+            ("Retention and deletion", [
+                "Account and circle data are kept as long as the account exists. In the app, "
+                "Menu → Account → \"Delete my account\" deletes the account, removes you from "
+                "your circles and erases your name from your portions. You can also request "
+                f"deletion by e-mail at {CONTACT}; it is done within 30 days.",
+                "Reports and messages are kept while they are handled, at most 12 months, "
+                "then deleted, or earlier on request.",
+            ]),
+            ("Your rights", [
+                "You can ask to access, correct or delete your data by writing to "
+                f"{CONTACT}. We reply within 30 days.",
+            ]),
+            ("Children", [
+                "The app is not directed at children under 13 and does not knowingly collect "
+                "personal data from them.",
+            ]),
+            ("Changes", [
+                "This policy may be updated. The date at the top of the page shows the latest "
+                "version.",
+            ]),
+            ("Contact", [f"{CONTACT}"]),
+        ],
+    },
+    "ar": {
+        "title": "سياسة الخصوصية",
+        "intro": (
+            "امتداد (Imtidad) تطبيق لقراءة القرآن والورد اليومي والحفظ والأذكار ومتابعة "
+            "الصيام. توضّح هذه الصفحة البيانات التي يستعملها التطبيق، ولماذا، وكيف تحذفها. "
+            "وتنطبق على تطبيق أندرويد وعلى موقع امتداد."
+        ),
+        "sections": [
+            ("باختصار", [[
+                "لا إعلانات، ولا إحصاءات استخدام، ولا تتبّع إعلاني.",
+                "لا تُباع أي بيانات ولا تُشارك لأغراض تجارية.",
+                "وردك وحفظك وصيامك وإحصاءاتك تبقى على هاتفك.",
+                "الميزات المتصلة بالإنترنت فقط (الحساب، الحلقات، البلاغات، الرسائل) ترسل بيانات إلى خوادم Google Firebase.",
+                "يمكنك حذف حسابك في أي وقت من داخل التطبيق.",
+            ]]),
+            ("بيانات تبقى على هاتفك", [
+                "لا تُرسل هذه البيانات أبدًا: تقدّم القراءة والورد، والعلامات والآيات المفضلة، "
+                "والحفظ والمراجعة، وأيام الصيام، وعدّادات الأذكار، والإحصاءات والتحديات، "
+                "والإعدادات، والمدينة المختارة، وتسجيلات التسميع، والتلاوات المحمّلة. "
+                "وتُحذف إذا أزلت التطبيق أو مسحت بياناته من إعدادات أندرويد.",
+            ]),
+            ("الحساب", [
+                "عند أول تشغيل، ينشئ التطبيق حساب ضيف مجهول الهوية (Firebase Authentication): "
+                "معرّف تقني بلا اسم ولا بريد إلكتروني.",
+                "إذا اخترت «المتابعة بحساب Google»، نتلقّى من Google اسمك وبريدك الإلكتروني "
+                "وصورة ملفك ومعرّف حسابك. ولا تُستعمل إلا لاسترجاع حسابك وحلقاتك على جهاز آخر "
+                "أو على الموقع.",
+                "لأغراض الأمان ومنع إساءة الاستخدام، تعالج Firebase أيضًا عنوان IP ومعلومات "
+                "تقنية (النظام، إصدار التطبيق) عند تسجيل الدخول.",
+            ]),
+            ("بيانات محفوظة على الإنترنت (Cloud Firestore)", [[
+                "الحلقات (الختمة الجماعية): اسم الحلقة، ورمز الدعوة، والاسم الذي تعرضه، "
+                "والأجزاء المأخوذة والمقروءة، وتواريخ الختمة. يراها أعضاء الحلقة.",
+                "البلاغات: المحتوى المُبلّغ عنه (آية مثلًا)، والسبب، وتعليقك، ومعرّف حسابك. "
+                "لا تطّلع عليها إلا المشرفة.",
+                "رسائل «تواصل معنا»: الموضوع، والرسالة، وبريدك إن ذكرته، ولغة التطبيق وإصداره. "
+                "لا تطّلع عليها إلا المشرفة.",
+                "للمختبِرين فقط: الاسم المختار والآيات التي تمت مراجعتها.",
+            ]]),
+            ("أذونات الهاتف", [[
+                "الموقع: لحساب مواقيت الصلاة واتجاه القبلة على الهاتف نفسه. لا يُرسل موقعك أبدًا. "
+                "ويمكنك أيضًا اختيار مدينة يدويًا.",
+                "الميكروفون: للتسميع. يبقى التسجيل على هاتفك. ويستعمل وضع «التعرّف على الكلام» "
+                "خدمة التعرّف على الكلام في هاتفك (مثل Google) وفق شروط تلك الخدمة.",
+                "الإشعارات والمنبّهات الدقيقة والتشغيل عند الإقلاع: للتذكيرات التي تفعّلها "
+                "(الصلاة، الورد، التحديات).",
+            ]]),
+            ("خدمات خارجية", [[
+                "Google Firebase (Authentication وCloud Firestore وHosting) من Google: "
+                "https://policies.google.com/privacy",
+                "تسجيل الدخول بحساب Google، إن اخترته.",
+                "التلاوات الصوتية: تُحمّل الملفات من خوادم Quran Foundation (quran.foundation)، "
+                "وترى هذه الخوادم عنوان IP كأي صفحة ويب. ولا تُرسل إليها أي بيانات أخرى.",
+            ]]),
+            ("الأمان", [
+                "الاتصال بالخوادم مشفّر (HTTPS). والوصول إلى البيانات على الإنترنت محدود بقواعد: "
+                "لا يقرأ كلٌّ إلا حلقاته، ولا تقرأ البلاغات والرسائل إلا المشرفة.",
+            ]),
+            ("مدة الحفظ والحذف", [
+                "تُحفظ بيانات الحساب والحلقات ما دام الحساب قائمًا. في التطبيق: القائمة ← الحساب "
+                "← «حذف حسابي» يحذف الحساب ويخرجك من حلقاتك ويمحو اسمك من أجزائك. ويمكنك أيضًا "
+                f"طلب الحذف بالبريد الإلكتروني على {CONTACT}، ويتم خلال 30 يومًا.",
+                "تُحفظ البلاغات والرسائل مدة معالجتها، 12 شهرًا على الأكثر، ثم تُحذف، أو قبل ذلك "
+                "عند الطلب.",
+            ]),
+            ("حقوقك", [
+                "يمكنك طلب الاطلاع على بياناتك أو تصحيحها أو حذفها بمراسلتنا على "
+                f"{CONTACT}. نردّ خلال 30 يومًا.",
+            ]),
+            ("الأطفال", [
+                "التطبيق غير موجّه للأطفال دون 13 سنة، ولا يجمع منهم عن علم أي بيانات شخصية.",
+            ]),
+            ("التعديلات", [
+                "قد تُحدَّث هذه السياسة. ويدلّ التاريخ أعلى الصفحة على آخر نسخة.",
+            ]),
+            ("التواصل", [f"{CONTACT}"]),
+        ],
+    },
+}
+
+DELETE = {
+    "fr": {
+        "title": "Supprimer ton compte Imtidad",
+        "intro": (
+            "Imtidad est publiée sur Google Play. Tu peux supprimer ton compte et tes "
+            "données en ligne de deux façons."
+        ),
+        "sections": [
+            ("1. Dans l'application", [[
+                "Ouvre le menu ☰, puis « Compte ».",
+                "Touche « Supprimer mon compte », puis confirme.",
+                "Si ton compte est relié à Google, choisis à nouveau ton compte Google pour confirmer.",
+            ]]),
+            ("2. Par e-mail", [
+                f"Écris à {CONTACT} depuis l'adresse de ton compte Google (ou indique le nom "
+                "affiché dans tes cercles) avec l'objet « Supprimer mon compte ». La "
+                "suppression est faite sous 30 jours et nous te le confirmons.",
+            ]),
+            ("Ce qui est supprimé", [[
+                "Ton compte (identifiant, et nom, e-mail et photo du compte Google s'il est relié).",
+                "Ta présence dans les cercles : tu en sors, ton nom est retiré de tes parts, et un cercle que tu as créé passe au membre suivant (ou est supprimé si tu es seul ou seule).",
+                "Ta fiche de testeur, si tu en as une.",
+                "Sur demande par e-mail : tes signalements et tes messages.",
+            ]]),
+            ("Ce qui est gardé", [
+                "Les parts déjà lues restent comptées dans la khatma du cercle, sans ton nom. "
+                "Les signalements et messages sont gardés au plus 12 mois s'ils ne sont pas "
+                "supprimés sur demande. Les données enregistrées sur ton téléphone (wird, hifz, "
+                "jeûne…) n'ont jamais été envoyées : désinstalle l'application ou efface ses "
+                "données dans les réglages Android pour les effacer.",
+            ]),
+        ],
+        "privacy_link": "Politique de confidentialité",
+    },
+    "en": {
+        "title": "Delete your Imtidad account",
+        "intro": (
+            "Imtidad is published on Google Play. You can delete your account and your "
+            "online data in two ways."
+        ),
+        "sections": [
+            ("1. In the app", [[
+                "Open the ☰ menu, then \"Account\".",
+                "Tap \"Delete my account\", then confirm.",
+                "If your account is linked to Google, choose your Google account again to confirm.",
+            ]]),
+            ("2. By e-mail", [
+                f"Write to {CONTACT} from your Google account address (or give the name you "
+                "display in your circles) with the subject \"Delete my account\". Deletion is "
+                "done within 30 days and we confirm it to you.",
+            ]),
+            ("What is deleted", [[
+                "Your account (identifier, and the name, e-mail and photo of your Google account if linked).",
+                "Your presence in circles: you leave them, your name is removed from your portions, and a circle you created is handed to the next member (or deleted if you are alone).",
+                "Your tester record, if you have one.",
+                "On request by e-mail: your reports and messages.",
+            ]]),
+            ("What is kept", [
+                "Portions already read still count in the circle's khatma, without your name. "
+                "Reports and messages are kept at most 12 months unless deleted on request. "
+                "Data saved on your phone (wird, hifz, fasts…) was never sent: uninstall the app "
+                "or clear its data in Android settings to erase it.",
+            ]),
+        ],
+        "privacy_link": "Privacy policy",
+    },
+    "ar": {
+        "title": "حذف حسابك في امتداد",
+        "intro": (
+            "تطبيق امتداد منشور على Google Play. يمكنك حذف حسابك وبياناتك على الإنترنت "
+            "بطريقتين."
+        ),
+        "sections": [
+            ("1. من داخل التطبيق", [[
+                "افتح القائمة ☰ ثم «الحساب».",
+                "اضغط «حذف حسابي» ثم أكّد.",
+                "إذا كان حسابك مرتبطًا بـ Google، اختر حسابك من جديد للتأكيد.",
+            ]]),
+            ("2. بالبريد الإلكتروني", [
+                f"راسلنا على {CONTACT} من عنوان حسابك في Google (أو اذكر الاسم الذي تعرضه في "
+                "حلقاتك) بعنوان «حذف حسابي». يتم الحذف خلال 30 يومًا ونؤكّده لك.",
+            ]),
+            ("ما الذي يُحذف", [[
+                "حسابك (المعرّف، واسم حساب Google وبريده وصورته إن كان مرتبطًا).",
+                "وجودك في الحلقات: تخرج منها، ويُزال اسمك من أجزائك، وتنتقل الحلقة التي أنشأتها إلى العضو التالي (أو تُحذف إن كنت وحدك).",
+                "بطاقة المختبِر إن وُجدت.",
+                "عند الطلب بالبريد: بلاغاتك ورسائلك.",
+            ]]),
+            ("ما الذي يبقى", [
+                "الأجزاء المقروءة تبقى محسوبة في ختمة الحلقة دون اسمك. وتُحفظ البلاغات والرسائل "
+                "12 شهرًا على الأكثر ما لم تُحذف بطلب. أما البيانات المحفوظة على هاتفك (الورد، "
+                "الحفظ، الصيام…) فلم تُرسل أبدًا: أزل التطبيق أو امسح بياناته من إعدادات أندرويد "
+                "لحذفها.",
+            ]),
+        ],
+        "privacy_link": "سياسة الخصوصية",
+    },
+}
+
+CSS = """
+:root { color-scheme: light dark; --gold: #9A7712; --green: #1F6B4F; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto,
+  "Noto Sans Arabic", Tahoma, sans-serif; background: #FBF8F1; color: #1d1d1b; }
+@media (prefers-color-scheme: dark) { body { background: #12161A; color: #ECE8DF; } }
+header { background: var(--green); color: #fff; padding: 20px 16px; }
+header .wrap { display: flex; align-items: center; gap: 14px; }
+header img { width: 48px; height: 48px; border-radius: 12px; }
+header .brand { font-size: 1.25rem; font-weight: 700; }
+.wrap { max-width: 760px; margin: 0 auto; }
+main { padding: 8px 16px 48px; }
+h1 { font-size: 1.6rem; margin: 24px 0 4px; }
+h2 { font-size: 1.15rem; margin: 28px 0 8px; color: var(--gold); }
+.updated { opacity: .7; font-size: .9rem; margin: 0 0 16px; }
+.langs { margin-top: 8px; font-size: .9rem; }
+.langs a { color: #fff; margin-inline-end: 12px; }
+.langs a[aria-current] { font-weight: 700; text-decoration: none; }
+a { color: var(--green); }
+@media (prefers-color-scheme: dark) { a { color: #6FC9A0; } }
+ul, ol { padding-inline-start: 22px; }
+li { margin: 4px 0; }
+footer { opacity: .7; font-size: .85rem; padding: 24px 16px; text-align: center; }
+"""
+
+
+def linkify(text: str) -> str:
+    out = html.escape(text)
+    out = out.replace(CONTACT, f'<a href="mailto:{CONTACT}">{CONTACT}</a>')
+    url = "https://policies.google.com/privacy"
+    out = out.replace(url, f'<a href="{url}">{url}</a>')
+    return out
+
+
+def render(kind: str, lang: str, data: dict) -> str:
+    rtl = lang == "ar"
+    folder = "privacy" if kind == "privacy" else "delete-account"
+    langs = " ".join(
+        f'<a href="/{folder}/{FILES[l] if l != "fr" else ""}" lang="{l}"'
+        + (' aria-current="page"' if l == lang else "")
+        + f">{LANG_NAMES[l]}</a>"
+        for l in ("ar", "fr", "en")
+    )
+    body = []
+    for title, blocks in data["sections"]:
+        body.append(f"<h2>{html.escape(title)}</h2>")
+        for b in blocks:
+            if isinstance(b, list):
+                tag = "ol" if kind == "delete" and title[:2] in ("1.",) else "ul"
+                items = "".join(f"<li>{linkify(i)}</li>" for i in b)
+                body.append(f"<{tag}>{items}</{tag}>")
+            else:
+                body.append(f"<p>{linkify(b)}</p>")
+    if kind == "delete":
+        href = f"/privacy/{FILES[lang] if lang != 'fr' else ''}"
+        body.append(f'<p><a href="{href}">{html.escape(data["privacy_link"])}</a></p>')
+    name = "امتداد" if rtl else "Imtidad"
+    return f"""<!DOCTYPE html>
+<html lang="{lang}" dir="{'rtl' if rtl else 'ltr'}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{html.escape(data['title'])} · Imtidad</title>
+<link rel="icon" href="/favicon.png">
+<style>{CSS}</style>
+</head>
+<body>
+<header><div class="wrap">
+<img src="/icons/Icon-192.png" alt="">
+<div><div class="brand">{name}</div>
+<nav class="langs">{langs}</nav></div>
+</div></header>
+<main class="wrap">
+<h1>{html.escape(data['title'])}</h1>
+<p class="updated">{UPDATED[lang]}</p>
+<p>{linkify(data['intro'])}</p>
+{''.join(body)}
+</main>
+<footer>Imtidad · <a href="mailto:{CONTACT}">{CONTACT}</a></footer>
+</body>
+</html>
+"""
+
+
+def main() -> None:
+    for kind, folder, content in (
+        ("privacy", "privacy", PRIVACY),
+        ("delete", "delete-account", DELETE),
+    ):
+        out = ROOT / "web" / folder
+        out.mkdir(parents=True, exist_ok=True)
+        for lang, data in content.items():
+            (out / FILES[lang]).write_text(render(kind, lang, data), encoding="utf-8")
+            print("écrit", out / FILES[lang])
+
+
+if __name__ == "__main__":
+    main()

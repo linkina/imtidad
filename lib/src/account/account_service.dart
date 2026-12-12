@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 import '../firebase/firebase_boot.dart';
+import 'account_deletion.dart';
 
 /// « Web client ID » OAuth du projet Firebase (Authentication → Google →
 /// Web SDK configuration). Nécessaire pour la connexion Google sur Android.
@@ -153,6 +154,61 @@ class AccountService extends ChangeNotifier {
     await FirebaseAuth.instance.signInAnonymously();
   }
 
+  /// Supprime le compte : données en ligne (cercles, fiche testeur) puis le
+  /// compte Firebase. Un compte Google doit d'abord confirmer son identité
+  /// (Firebase exige une connexion récente).
+  Future<DeleteOutcome> deleteAccount() async {
+    if (!await FirebaseBoot.ensure()) return DeleteOutcome.failed;
+    await start();
+    final auth = FirebaseAuth.instance;
+    final current = auth.currentUser;
+    if (current == null) return DeleteOutcome.failed;
+    try {
+      if (isGoogle) {
+        if (kIsWeb) {
+          await current.reauthenticateWithPopup(GoogleAuthProvider());
+        } else {
+          final credential = await _androidCredential();
+          if (credential == null) return DeleteOutcome.cancelled;
+          await current.reauthenticateWithCredential(credential);
+        }
+      }
+      await AccountCloudData(current.uid).erase();
+      await current.delete();
+    } on GoogleSignInException catch (e) {
+      if (e.code == GoogleSignInExceptionCode.canceled ||
+          e.code == GoogleSignInExceptionCode.interrupted) {
+        return DeleteOutcome.cancelled;
+      }
+      debugPrint('Suppression : $e');
+      return DeleteOutcome.failed;
+    } on FirebaseAuthException catch (e) {
+      if (e.code == 'popup-closed-by-user' ||
+          e.code == 'cancelled-popup-request' ||
+          e.code == 'web-context-cancelled') {
+        return DeleteOutcome.cancelled;
+      }
+      debugPrint('Suppression : ${e.code} ${e.message}');
+      return DeleteOutcome.failed;
+    } catch (e) {
+      debugPrint('Suppression : $e');
+      return DeleteOutcome.failed;
+    }
+    if (!kIsWeb && _googleReady) {
+      try {
+        await GoogleSignIn.instance.signOut();
+      } catch (_) {}
+    }
+    try {
+      await auth.signInAnonymously();
+    } catch (e) {
+      debugPrint('Connexion invitée : $e');
+    }
+    _user = auth.currentUser;
+    notifyListeners();
+    return DeleteOutcome.deleted;
+  }
+
   Future<AuthCredential?> _androidCredential() async {
     final google = GoogleSignIn.instance;
     if (!_googleReady) {
@@ -164,6 +220,17 @@ class AccountService extends ChangeNotifier {
     if (idToken == null) return null;
     return GoogleAuthProvider.credential(idToken: idToken);
   }
+}
+
+enum DeleteOutcome {
+  /// Compte et données en ligne supprimés ; l'appareil repasse en invité.
+  deleted,
+
+  /// Annulé (reconnexion Google refusée).
+  cancelled,
+
+  /// Échec (réseau…) : rien n'est perdu côté compte, réessayer.
+  failed,
 }
 
 final account = AccountService.instance;
