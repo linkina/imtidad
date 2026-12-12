@@ -18,6 +18,7 @@ import '../quran/kfgqpc_document.dart';
 import '../quran/quran_repository.dart';
 import 'listen_sheet.dart';
 import 'recitation_player.dart';
+import 'recording_source.dart';
 import 'speech_locale.dart';
 import 'tasmi3.dart';
 
@@ -47,7 +48,12 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
 
   // ---- Enregistrement ----
   final _recorder = AudioRecorder();
-  final _mine = AudioPlayer();
+
+  /// Réécoute de l'enregistrement : sur le lecteur unique de l'app.
+  AudioPlayer get _mine => RecitationPlayer.instance.sharedPlayer;
+
+  /// Identifiant de l'enregistrement en cours (change à chaque prise).
+  String? _recordId;
   bool _recording = false;
   String? _recordPath;
   Duration _elapsed = Duration.zero;
@@ -87,7 +93,6 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
   void dispose() {
     _timer?.cancel();
     _recorder.dispose();
-    _mine.dispose();
     _listening = false;
     _speech.cancel();
     RecitationPlayer.instance.stop();
@@ -100,7 +105,7 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
       _snack(l10n.tasmi3MicDenied);
       return;
     }
-    await _mine.stop();
+    await RecitationPlayer.instance.stop();
     final path = kIsWeb
         ? ''
         : '${(await getTemporaryDirectory()).path}/tasmi3.m4a';
@@ -122,11 +127,28 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
     setState(() {
       _recording = false;
       _recordPath = path;
+      _recordId = 'tasmi3:${DateTime.now().millisecondsSinceEpoch}';
       _showText = true;
     });
-    if (path != null) {
-      await (kIsWeb ? _mine.setUrl(path) : _mine.setFilePath(path));
+  }
+
+  /// L'enregistrement est-il la source chargée dans le lecteur ?
+  bool get _mineLoaded => isRecordingLoaded(_mine.sequence, _recordId);
+
+  Future<void> _playMine(String title) async {
+    final path = _recordPath;
+    final id = _recordId;
+    if (path == null || id == null) return;
+    if (!_mineLoaded) {
+      // Arrête la récitation éventuelle, puis charge l'enregistrement.
+      await RecitationPlayer.instance.stop();
+      await _mine.setAudioSource(
+        recordingSource(path, id: id, title: title, web: kIsWeb),
+      );
+    } else if (_mine.processingState == ProcessingState.completed) {
+      await _mine.seek(Duration.zero);
     }
+    await _mine.play();
   }
 
   // ---- Détection en direct ----
@@ -530,7 +552,11 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
       StreamBuilder<PlayerState>(
         stream: _mine.playerStateStream,
         builder: (context, snap) {
-          final playing = snap.data?.playing ?? false;
+          final s = snap.data;
+          final playing =
+              _mineLoaded &&
+              (s?.playing ?? false) &&
+              s?.processingState != ProcessingState.completed;
           return OutlinedButton.icon(
             icon: Icon(playing ? Icons.pause : Icons.play_arrow),
             label: Text(l10n.tasmi3PlayMine),
@@ -538,10 +564,7 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
               if (playing) {
                 await _mine.pause();
               } else {
-                if (_mine.processingState == ProcessingState.completed) {
-                  await _mine.seek(Duration.zero);
-                }
-                await _mine.play();
+                await _playMine(l10n.tasmi3PlayMine);
               }
             },
           );
