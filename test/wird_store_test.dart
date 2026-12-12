@@ -31,6 +31,20 @@ void main() {
     expect(store.position(Riwaya.hafs), text.firstIndexOnPage(3));
   });
 
+  test('saisie manuelle pour un jour passé, sans doublon', () async {
+    final (store, _) = await open();
+    final yesterday = DateTime(2026, 12, 10);
+    await store.recordRead(Riwaya.hafs, text, page(5), on: yesterday);
+    expect(store.today.verses, 0);
+    expect(store.day(yesterday)!.pages, closeTo(1, 1e-9));
+    expect(
+      store.alreadyCounted(Riwaya.hafs, yesterday, page(5)),
+      page(5).length,
+    );
+    expect(store.alreadyCounted(Riwaya.hafs, yesterday, page(6)), 0);
+    expect(store.position(Riwaya.hafs), text.firstIndexOnPage(6));
+  });
+
   test('verset par verset est l\'affichage par défaut', () async {
     final (store, _) = await open();
     expect(store.versePerVerse, isTrue);

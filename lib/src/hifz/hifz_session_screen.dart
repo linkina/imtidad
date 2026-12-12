@@ -10,6 +10,7 @@ import '../app/theme.dart';
 import '../quran/kfgqpc_document.dart';
 import '../quran/quran_repository.dart';
 import 'hifz_store.dart';
+import 'learn_screen.dart';
 
 /// Ce que l'on fait dans une séance de hifz.
 enum HifzSessionKind { learn, review }
@@ -156,9 +157,26 @@ class _HifzSessionScreenState extends State<HifzSessionScreen> {
               : l10n.hifzReview,
         ),
         actions: [
-          IconButton(
-            tooltip: l10n.tasmi3Title,
+          TextButton.icon(
+            icon: const Icon(Icons.headphones),
+            label: Text(l10n.hifzLearn),
+            onPressed: () async {
+              await RecitationPlayer.instance.stop();
+              if (!context.mounted) return;
+              await Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => LearnScreen(
+                    riwaya: widget.riwaya,
+                    text: widget.text,
+                    indexes: widget.indexes,
+                  ),
+                ),
+              );
+            },
+          ),
+          TextButton.icon(
             icon: const Icon(Icons.mic_none),
+            label: Text(l10n.hifzTasmi3Card),
             onPressed: () async {
               await RecitationPlayer.instance.stop();
               if (!context.mounted) return;
@@ -173,17 +191,6 @@ class _HifzSessionScreenState extends State<HifzSessionScreen> {
               );
               if (done == true && context.mounted) Navigator.pop(context);
             },
-          ),
-          IconButton(
-            tooltip: l10n.audioTitle,
-            icon: const Icon(Icons.headphones),
-            onPressed: () => showListenSheet(
-              context,
-              riwaya: widget.riwaya,
-              text: widget.text,
-              start: widget.indexes[_page],
-              end: widget.indexes[_page],
-            ),
           ),
         ],
       ),
@@ -235,7 +242,7 @@ class _HifzSessionScreenState extends State<HifzSessionScreen> {
                 onPageChanged: (p) => setState(() => _page = p),
                 itemBuilder: (context, p) {
                   final i = widget.indexes[p];
-                  return _HifzVerseCard(
+                  return HifzVerseCard(
                     riwaya: widget.riwaya,
                     text: widget.text,
                     index: i,
@@ -320,8 +327,9 @@ class _HifzSessionScreenState extends State<HifzSessionScreen> {
   }
 }
 
-class _HifzVerseCard extends StatelessWidget {
-  const _HifzVerseCard({
+class HifzVerseCard extends StatelessWidget {
+  const HifzVerseCard({
+    super.key,
     required this.riwaya,
     required this.text,
     required this.index,

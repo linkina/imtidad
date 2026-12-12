@@ -1,10 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
+import 'package:speech_to_text/speech_recognition_result.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
 import '../../l10n/gen/app_localizations.dart';
@@ -18,9 +20,11 @@ import 'listen_sheet.dart';
 import 'recitation_player.dart';
 import 'tasmi3.dart';
 
-enum _Mode { record, speech }
+enum _Mode { live, record }
 
-/// Tasmi3 : réciter un passage de mémoire, puis vérifier et se noter.
+/// Tasmi3 : réciter un passage de mémoire. En direct, l'app suit la
+/// récitation mot par mot et vibre à chaque erreur sans montrer le bon
+/// mot ; on peut aussi s'enregistrer pour se réécouter.
 class Tasmi3Screen extends StatefulWidget {
   const Tasmi3Screen({
     super.key,
@@ -38,7 +42,7 @@ class Tasmi3Screen extends StatefulWidget {
 }
 
 class _Tasmi3ScreenState extends State<Tasmi3Screen> {
-  _Mode _mode = _Mode.record;
+  _Mode _mode = _Mode.live;
 
   // ---- Enregistrement ----
   final _recorder = AudioRecorder();
@@ -49,22 +53,41 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
   Timer? _timer;
   bool _showText = false;
 
-  // ---- Reconnaissance vocale ----
+  // ---- Détection en direct ----
   final _speech = SpeechToText();
+  bool _speechReady = false;
+  String? _localeId;
   bool _listening = false;
-  bool _speechDone = false;
-  String _heard = '';
+  bool _finished = false;
+  bool _showAll = false;
   String? _speechError;
 
   late final List<String> _words = [
     for (final i in widget.indexes) ...widget.text.allVerses[i].text.split(' '),
   ];
 
+  /// Verset de chaque mot (index dans [Tasmi3Screen.indexes]).
+  late final List<int> _wordVerse = [
+    for (var k = 0; k < widget.indexes.length; k++)
+      for (final _ in widget.text.allVerses[widget.indexes[k]].text.split(' '))
+        k,
+  ];
+
+  /// Ce qui est sûr (résultats définitifs) et ce qui est affiché (avec la
+  /// phrase en cours).
+  late Tasmi3Tracker _base = Tasmi3Tracker(_words);
+  late Tasmi3Tracker _view = _base.copy();
+
+  /// Erreurs déjà signalées (vibration), gardées même si la reconnaissance
+  /// corrige ensuite sa phrase.
+  final _signaled = <int>{};
+
   @override
   void dispose() {
     _timer?.cancel();
     _recorder.dispose();
     _mine.dispose();
+    _listening = false;
     _speech.cancel();
     RecitationPlayer.instance.stop();
     super.dispose();
@@ -105,35 +128,36 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
     }
   }
 
-  Future<void> _toggleSpeech() async {
+  // ---- Détection en direct ----
+
+  Future<bool> _prepareSpeech() async {
+    if (_speechReady) return true;
     final l10n = AppLocalizations.of(context);
-    if (_listening) {
-      await _speech.stop();
-      setState(() {
-        _listening = false;
-        _speechDone = true;
-      });
-      return;
-    }
     final ok = await _speech.initialize(
-      onError: (e) => setState(() {
-        _speechError = e.errorMsg;
-        _listening = false;
-      }),
+      onError: (e) {
+        // « pas de parole » ou délai : on relance tant que l'élève récite.
+        if (e.errorMsg == 'error_no_match' ||
+            e.errorMsg == 'error_speech_timeout') {
+          return;
+        }
+        if (mounted) setState(() => _speechError = e.errorMsg);
+      },
       onStatus: (s) {
-        if (s == 'done' || s == 'notListening') {
-          if (mounted && _listening) {
-            setState(() {
-              _listening = false;
-              _speechDone = true;
-            });
-          }
+        if ((s == 'done' || s == 'notListening') &&
+            mounted &&
+            _listening &&
+            !_finished) {
+          Future.delayed(const Duration(milliseconds: 250), () {
+            if (mounted && _listening && !_finished && !_speech.isListening) {
+              _listenOnce();
+            }
+          });
         }
       },
     );
     if (!ok) {
       _snack(l10n.tasmi3SpeechUnavailable);
-      return;
+      return false;
     }
     final locales = await _speech.locales();
     final ar = locales
@@ -142,25 +166,109 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
         .toList();
     if (ar.isEmpty) {
       _snack(l10n.tasmi3NoArabic);
-      return;
+      return false;
     }
-    setState(() {
-      _heard = '';
-      _speechError = null;
-      _speechDone = false;
-      _listening = true;
-    });
+    _localeId = ar.contains('ar-SA') || ar.contains('ar_SA')
+        ? ar.firstWhere((l) => l == 'ar-SA' || l == 'ar_SA')
+        : ar.first;
+    _speechReady = true;
+    return true;
+  }
+
+  Future<void> _listenOnce() async {
     await _speech.listen(
       listenOptions: SpeechListenOptions(
-        localeId: ar.contains('ar-SA') ? 'ar-SA' : ar.first,
-        listenFor: const Duration(minutes: 5),
-        pauseFor: const Duration(seconds: 8),
+        localeId: _localeId,
+        listenFor: const Duration(minutes: 2),
+        pauseFor: const Duration(seconds: 6),
         partialResults: true,
         listenMode: ListenMode.dictation,
-        cancelOnError: true,
+        cancelOnError: false,
       ),
-      onResult: (r) => setState(() => _heard = r.recognizedWords),
+      onResult: _onResult,
     );
+  }
+
+  Future<void> _toggleLive() async {
+    if (_listening) {
+      setState(() => _listening = false);
+      await _speech.stop();
+      return;
+    }
+    if (!await _prepareSpeech()) return;
+    setState(() {
+      _listening = true;
+      _speechError = null;
+    });
+    await _listenOnce();
+  }
+
+  void _onResult(SpeechRecognitionResult r) {
+    if (!mounted || _finished) return;
+    final heard = r.recognizedWords
+        .split(RegExp(r'\s+'))
+        .where((w) => w.isNotEmpty)
+        .toList();
+    if (r.finalResult) {
+      _base.feed(heard);
+      _view = _base.copy();
+    } else {
+      // Le dernier mot d'une phrase en cours peut encore changer.
+      _view = _base.copy()
+        ..feed(heard.isEmpty ? heard : heard.sublist(0, heard.length - 1));
+    }
+    final fresh = _view.errors.difference(_signaled);
+    if (fresh.isNotEmpty) {
+      _signaled.addAll(fresh);
+      HapticFeedback.vibrate();
+      HapticFeedback.heavyImpact();
+    }
+    setState(() {});
+    if (_view.done) _finish();
+  }
+
+  void _hint() {
+    _base.hint();
+    _view.hint();
+    setState(() {});
+  }
+
+  Future<void> _finish() async {
+    _listening = false;
+    await _speech.stop();
+    if (!mounted) return;
+    setState(() {
+      _finished = true;
+      _base = _view;
+    });
+  }
+
+  void _restartLive() {
+    setState(() {
+      _finished = false;
+      _showAll = false;
+      _base = Tasmi3Tracker(_words);
+      _view = _base.copy();
+      _signaled.clear();
+    });
+  }
+
+  /// Mots en erreur, y compris ceux signalés puis corrigés par la
+  /// reconnaissance.
+  Set<int> get _errors => {..._view.errors, ..._signaled};
+
+  int get _correct => [
+    for (var i = 0; i < _view.cursor; i++)
+      if (!_errors.contains(i) && !_view.hints.contains(i)) i,
+  ].length;
+
+  HifzGrade get _suggested {
+    final ratio = _words.isEmpty ? 1.0 : _correct / _words.length;
+    return ratio >= 0.95
+        ? HifzGrade.good
+        : ratio >= 0.8
+        ? HifzGrade.hesitant
+        : HifzGrade.again;
   }
 
   void _snack(String msg) {
@@ -168,11 +276,37 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
   }
 
+  List<int> get _memorized => [
+    for (final i in widget.indexes)
+      if (hifzStore.isMemorized(widget.riwaya, i)) i,
+  ];
+
   Future<void> _grade(HifzGrade g) async {
-    await hifzStore.grade(widget.riwaya, widget.text, widget.indexes, g);
-    await hifzStore.recordTasmi3();
+    final mem = _memorized;
+    if (_mode == _Mode.live) {
+      // Les versets avec une erreur vont dans le journal.
+      final withErrors = {
+        for (final w in _errors) widget.indexes[_wordVerse[w]],
+      };
+      for (final i in withErrors) {
+        if (mem.contains(i)) await hifzStore.addError(widget.riwaya, i);
+      }
+    }
+    if (mem.isNotEmpty) {
+      await hifzStore.grade(widget.riwaya, widget.text, mem, g);
+    }
+    await _recordTasmi3();
     if (mounted) Navigator.pop(context, true);
   }
+
+  /// Enregistre le tasmi3 ; en détection directe, avec le nombre de mots
+  /// vérifiés et d'erreurs (pour le taux d'erreurs de « Mon avancement »).
+  Future<void> _recordTasmi3() => _mode == _Mode.live && _finished
+      ? hifzStore.recordTasmi3(
+          words: _words.length,
+          errors: _words.length - _correct,
+        )
+      : hifzStore.recordTasmi3();
 
   @override
   Widget build(BuildContext context) {
@@ -180,10 +314,10 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
     final theme = Theme.of(context);
     final finished =
         (_mode == _Mode.record && _recordPath != null) ||
-        (_mode == _Mode.speech && _speechDone);
+        (_mode == _Mode.live && _finished);
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.tasmi3Title),
+        title: Text(l10n.hifzTasmi3Card),
         actions: [
           IconButton(
             tooltip: l10n.audioTitle,
@@ -217,14 +351,14 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
               showSelectedIcon: false,
               segments: [
                 ButtonSegment(
+                  value: _Mode.live,
+                  icon: const Icon(Icons.hearing),
+                  label: Text(l10n.tasmi3ModeLive),
+                ),
+                ButtonSegment(
                   value: _Mode.record,
                   icon: const Icon(Icons.mic_none),
                   label: Text(l10n.tasmi3ModeRecord),
-                ),
-                ButtonSegment(
-                  value: _Mode.speech,
-                  icon: const Icon(Icons.science_outlined),
-                  label: Text(l10n.tasmi3ModeSpeech),
                 ),
               ],
               selected: {_mode},
@@ -237,57 +371,114 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
             child: ListView(
               padding: const EdgeInsets.all(16),
               children: [
-                Text(
-                  _mode == _Mode.record
-                      ? l10n.tasmi3RecordHelp
-                      : l10n.tasmi3SpeechHelp,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
+                if (_mode == _Mode.record) ...[
+                  Text(
+                    l10n.tasmi3RecordHelp,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 16),
-                if (_mode == _Mode.record) ..._recordBody(l10n, theme),
-                if (_mode == _Mode.speech) ..._speechBody(l10n, theme),
+                  const SizedBox(height: 16),
+                  ..._recordBody(l10n, theme),
+                ] else
+                  ..._liveBody(l10n, theme),
               ],
             ),
           ),
           RecitationBar(text: widget.text),
-          if (finished)
-            SafeArea(
-              top: false,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                child: Row(
-                  children: [
-                    for (final (g, label, color) in [
-                      (HifzGrade.again, l10n.hifzAgain, SectionColors.siyam),
-                      (
-                        HifzGrade.hesitant,
-                        l10n.hifzHesitant,
-                        SectionColors.streak,
+          if (finished) _gradeBar(l10n, theme),
+        ],
+      ),
+    );
+  }
+
+  Widget _gradeBar(AppLocalizations l10n, ThemeData theme) {
+    final mem = _memorized;
+    final suggested = _mode == _Mode.live ? _suggested : null;
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+        child: mem.isEmpty
+            ? Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    l10n.tasmi3NotInReview,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodySmall,
+                  ),
+                  const SizedBox(height: 8),
+                  FilledButton(
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(48),
+                      backgroundColor: SectionColors.hifz,
+                      foregroundColor: Colors.white,
+                    ),
+                    onPressed: () async {
+                      await _recordTasmi3();
+                      if (mounted) Navigator.pop(context, true);
+                    },
+                    child: Text(l10n.tasmi3Close),
+                  ),
+                ],
+              )
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (suggested != null)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: Text(
+                        l10n.tasmi3Suggested,
+                        style: theme.textTheme.labelMedium,
                       ),
-                      (HifzGrade.good, l10n.hifzGood, StyleColors.accentDark),
-                    ])
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 4),
-                          child: FilledButton(
-                            style: FilledButton.styleFrom(
-                              backgroundColor: color,
-                              foregroundColor: Colors.white,
-                              minimumSize: const Size(0, 48),
-                            ),
-                            onPressed: () => _grade(g),
-                            child: Text(label, textAlign: TextAlign.center),
+                    ),
+                  Row(
+                    children: [
+                      for (final (g, label, color) in [
+                        (HifzGrade.again, l10n.hifzAgain, SectionColors.siyam),
+                        (
+                          HifzGrade.hesitant,
+                          l10n.hifzHesitant,
+                          SectionColors.streak,
+                        ),
+                        (HifzGrade.good, l10n.hifzGood, StyleColors.accentDark),
+                      ])
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                            child: suggested == null || suggested == g
+                                ? FilledButton(
+                                    style: FilledButton.styleFrom(
+                                      backgroundColor: color,
+                                      foregroundColor: Colors.white,
+                                      minimumSize: const Size(0, 48),
+                                    ),
+                                    onPressed: () => _grade(g),
+                                    child: Text(
+                                      label,
+                                      textAlign: TextAlign.center,
+                                    ),
+                                  )
+                                : OutlinedButton(
+                                    style: OutlinedButton.styleFrom(
+                                      foregroundColor: color,
+                                      minimumSize: const Size(0, 48),
+                                    ),
+                                    onPressed: () => _grade(g),
+                                    child: Text(
+                                      label,
+                                      textAlign: TextAlign.center,
+                                    ),
+                                  ),
                           ),
                         ),
-                      ),
-                  ],
-                ),
+                    ],
+                  ),
+                ],
               ),
-            ),
-        ],
       ),
     );
   }
@@ -356,28 +547,51 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
       title: Text(l10n.tasmi3ShowText),
       onChanged: (v) => setState(() => _showText = v),
     ),
-    if (_showText) _passageText(theme, null),
+    if (_showText) _passageText(theme),
   ];
 
-  List<Widget> _speechBody(AppLocalizations l10n, ThemeData theme) {
-    final matched = matchWords(
-      _words,
-      _heard.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList(),
-    );
-    final found = matched.where((m) => m).length;
+  List<Widget> _liveBody(AppLocalizations l10n, ThemeData theme) {
+    if (_finished) {
+      return [
+        Text(
+          l10n.tasmi3Score(_correct, _words.length),
+          textAlign: TextAlign.center,
+          style: theme.textTheme.titleLarge?.copyWith(
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          l10n.tasmi3Legend,
+          textAlign: TextAlign.center,
+          style: theme.textTheme.bodySmall,
+        ),
+        const SizedBox(height: 12),
+        _liveText(theme),
+        const SizedBox(height: 12),
+        Center(
+          child: TextButton.icon(
+            icon: const Icon(Icons.replay),
+            label: Text(l10n.retry),
+            onPressed: _restartLive,
+          ),
+        ),
+      ];
+    }
+    final errorNow = _errors.contains(_view.cursor) && !_view.done;
     return [
-      Card(
-        color: SectionColors.streak.withValues(alpha: 0.12),
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Text(l10n.tasmi3SpeechWarning),
+      Text(
+        l10n.tasmi3LiveHelp,
+        textAlign: TextAlign.center,
+        style: theme.textTheme.bodyMedium?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
         ),
       ),
       const SizedBox(height: 12),
       Center(
         child: SizedBox(
-          width: 120,
-          height: 120,
+          width: 110,
+          height: 110,
           child: FilledButton(
             style: FilledButton.styleFrom(
               shape: const CircleBorder(),
@@ -386,17 +600,28 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
                   : SectionColors.hifz,
               foregroundColor: Colors.white,
             ),
-            onPressed: _toggleSpeech,
-            child: Icon(_listening ? Icons.stop : Icons.mic, size: 48),
+            onPressed: _toggleLive,
+            child: Icon(_listening ? Icons.pause : Icons.mic, size: 46),
           ),
         ),
       ),
-      const SizedBox(height: 8),
+      const SizedBox(height: 6),
       Text(
-        l10n.tasmi3WordsFound(found, _words.length),
+        _listening ? l10n.tasmi3Listening : l10n.tasmi3TapToRecord,
         textAlign: TextAlign.center,
-        style: theme.textTheme.titleMedium,
       ),
+      if (errorNow)
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Text(
+            l10n.tasmi3ErrorHere,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: theme.colorScheme.error,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
       if (_speechError != null)
         Text(
           l10n.tasmi3SpeechError(_speechError!),
@@ -404,49 +629,149 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
           style: TextStyle(color: theme.colorScheme.error),
         ),
       const SizedBox(height: 12),
-      _passageText(theme, matched),
+      Card(
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: _liveText(theme),
+        ),
+      ),
+      const SizedBox(height: 8),
+      Wrap(
+        alignment: WrapAlignment.center,
+        spacing: 8,
+        runSpacing: 4,
+        children: [
+          OutlinedButton.icon(
+            icon: Icon(_showAll ? Icons.visibility_off : Icons.visibility),
+            label: Text(_showAll ? l10n.tasmi3HideAll : l10n.tasmi3ShowAll),
+            onPressed: () => setState(() => _showAll = !_showAll),
+          ),
+          OutlinedButton.icon(
+            icon: const Icon(Icons.lightbulb_outline),
+            label: Text(l10n.tasmi3NextWord),
+            onPressed: _view.done ? null : _hint,
+          ),
+          FilledButton.icon(
+            style: FilledButton.styleFrom(
+              backgroundColor: SectionColors.hifz,
+              foregroundColor: Colors.white,
+            ),
+            icon: const Icon(Icons.flag_outlined),
+            label: Text(l10n.tasmi3Finish),
+            onPressed: _finish,
+          ),
+        ],
+      ),
+      const SizedBox(height: 12),
+      Card(
+        color: SectionColors.streak.withValues(alpha: 0.12),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Text(l10n.tasmi3LiveWarning, style: theme.textTheme.bodySmall),
+        ),
+      ),
     ];
   }
 
-  /// Texte du passage. Avec [matched] : les mots reconnus en vert ; les
-  /// autres restent cachés pendant l'écoute, puis s'affichent en rouge.
-  Widget _passageText(ThemeData theme, List<bool>? matched) {
+  /// Texte officiel du passage, dévoilé au fil de la récitation. Un mot
+  /// faux ou sauté reste caché (case rouge) tant que l'élève ne l'a pas
+  /// retrouvé, sauf s'il choisit d'afficher le texte.
+  Widget _liveText(ThemeData theme) {
     final style = TextStyle(
       fontFamily: widget.riwaya.fontFamily,
       fontSize: 26 * appSettings.quranScale,
       height: 2,
       color: theme.colorScheme.onSurface,
     );
+    final errorColor = theme.colorScheme.error;
+    const hintColor = SectionColors.streak;
+    final hiddenBox = style.copyWith(
+      color: Colors.transparent,
+      backgroundColor: errorColor.withValues(alpha: 0.25),
+    );
+    final v = _view;
+    final errors = _errors;
     final spans = <InlineSpan>[];
     var w = 0;
     for (final i in widget.indexes) {
-      final v = widget.text.allVerses[i];
-      for (final word in v.text.split(' ')) {
-        final m = matched?[w];
-        w++;
-        final TextStyle s;
-        if (m == null) {
-          s = style;
-        } else if (m) {
-          s = style.copyWith(color: StyleColors.accentDark);
-        } else if (_speechDone) {
-          s = style.copyWith(color: theme.colorScheme.error);
-        } else {
+      final verse = widget.text.allVerses[i];
+      final words = verse.text.split(' ');
+      final firstWord = w;
+      for (final word in words) {
+        final k = w++;
+        TextStyle? s;
+        if (_finished && v.hints.contains(k) && !errors.contains(k)) {
+          s = style.copyWith(color: hintColor);
+        } else if (_finished) {
+          s = k >= v.cursor
+              ? (errors.contains(k)
+                    ? style.copyWith(color: errorColor)
+                    : style.copyWith(
+                        color: theme.colorScheme.onSurface.withValues(
+                          alpha: 0.35,
+                        ),
+                      ))
+              : errors.contains(k)
+              ? style.copyWith(color: errorColor)
+              : v.hints.contains(k)
+              ? style.copyWith(color: hintColor)
+              : style.copyWith(color: StyleColors.accentDark);
+        } else if (k < v.cursor) {
+          if (v.skipped.contains(k) && !_showAll) {
+            s = hiddenBox;
+          } else if (errors.contains(k)) {
+            s = style.copyWith(color: errorColor);
+          } else if (v.hints.contains(k)) {
+            s = style.copyWith(color: hintColor);
+          } else {
+            s = style.copyWith(color: StyleColors.accentDark);
+          }
+        } else if (k == v.cursor && v.hints.contains(k)) {
+          s = style.copyWith(color: hintColor);
+        } else if (k == v.cursor && errors.contains(k) && !_showAll) {
+          s = hiddenBox;
+        } else if (_showAll) {
           s = style.copyWith(
-            color: Colors.transparent,
-            backgroundColor: theme.colorScheme.onSurface.withValues(
-              alpha: 0.08,
-            ),
+            color: theme.colorScheme.onSurface.withValues(alpha: 0.45),
           );
         }
+        if (s == null) continue;
         spans
           ..add(TextSpan(text: word, style: s))
           ..add(const TextSpan(text: ' '));
       }
-      spans.add(TextSpan(text: '${v.endMarker} ', style: style));
+      // Le numéro du verset apparaît une fois le verset récité.
+      if (_finished || _showAll || v.cursor >= firstWord + words.length) {
+        spans.add(TextSpan(text: '${verse.endMarker} ', style: style));
+      }
     }
     return Text.rich(
       TextSpan(children: spans),
+      textAlign: TextAlign.center,
+      textDirection: TextDirection.rtl,
+    );
+  }
+
+  /// Texte du passage, pour vérifier après l'enregistrement.
+  Widget _passageText(ThemeData theme) {
+    final style = TextStyle(
+      fontFamily: widget.riwaya.fontFamily,
+      fontSize: 26 * appSettings.quranScale,
+      height: 2,
+      color: theme.colorScheme.onSurface,
+    );
+    return Text.rich(
+      TextSpan(
+        style: style,
+        children: [
+          for (final i in widget.indexes)
+            TextSpan(
+              text:
+                  '${widget.text.allVerses[i].text}'
+                  '${widget.text.allVerses[i].endMarker} ',
+            ),
+        ],
+      ),
       textAlign: TextAlign.center,
       textDirection: TextDirection.rtl,
     );
