@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../groups/groups_screen.dart' show partLabel;
+import '../groups/groups_store.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../adhkar/adhkar_store.dart';
 import '../adhkar/adhkar_tab.dart';
@@ -79,6 +81,7 @@ class _MainShellState extends State<MainShell> {
     hifzStore,
     wirdStore,
     adhkarStore,
+    groupsStore,
   ];
 
   Timer? _reminderTimer;
@@ -104,6 +107,8 @@ class _MainShellState extends State<MainShell> {
           hifz: hifzStore,
           siyam: siyamStore,
           adhkar: adhkarStore,
+          groups: groupsStore,
+          partLabel: (p) => partLabel(l10n, p.split, p.number),
           now: DateTime.now(),
           texts: ReminderTexts(
             fastTitle: (r) => r.eve
@@ -123,6 +128,8 @@ class _MainShellState extends State<MainShell> {
             adhkarMorningTitle: l10n.adhkarMorningReminderTitle,
             adhkarEveningTitle: l10n.adhkarEveningReminderTitle,
             adhkarBody: l10n.adhkarReminderBody,
+            groupTitle: l10n.groupsReminderTitle,
+            groupBody: l10n.groupsReminderBody,
           ),
         ),
       );

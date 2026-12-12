@@ -23,5 +23,107 @@ service cloud.firestore {
       allow read: if request.auth != null && request.auth.uid == uid;
       allow write: if false;
     }
+
+    // ---- Cercles (groupes) ----
+    function signedIn() { return request.auth != null; }
+    function groupData(gid) {
+      return get(/databases/$(database)/documents/groups/$(gid)).data;
+    }
+    function isMember(gid) {
+      return signedIn() && request.auth.uid in groupData(gid).memberUids;
+    }
+    function isGroupOwner(gid) {
+      return signedIn() && groupData(gid).ownerUid == request.auth.uid;
+    }
+    function changedOnly(keys) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
+    }
+    function validName(n, max) {
+      return n is string && n.size() > 0 && n.size() <= max;
+    }
+
+    // Code d'invitation → cercle. On peut lire un code qu'on connaît, pas
+    // lister les codes.
+    match /codes/{code} {
+      allow get: if signedIn();
+      allow list: if false;
+      // Créé en même temps que le cercle : on vérifie l'état après écriture.
+      allow create: if signedIn()
+        && getAfter(/databases/$(database)/documents/groups/$(request.resource.data.gid)).data.ownerUid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/groups/$(request.resource.data.gid)).data.code == code;
+      allow delete: if signedIn() && isGroupOwner(resource.data.gid);
+      allow update: if false;
+    }
+
+    match /groups/{gid} {
+      allow get: if signedIn() && request.auth.uid in resource.data.memberUids;
+      allow list: if signedIn() && request.auth.uid in resource.data.memberUids;
+
+      allow create: if signedIn()
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.memberUids == [request.auth.uid]
+        && request.resource.data.round == 1
+        && request.resource.data.leaderboard == false
+        && validName(request.resource.data.name, 40)
+        && request.resource.data.split in ['juz', 'hizb']
+        && request.resource.data.riwaya in ['hafs', 'warsh'];
+
+      allow update: if signedIn() && (
+        // La créatrice : nom, classement, membres, transmission du cercle.
+        (resource.data.ownerUid == request.auth.uid
+          && changedOnly(['name', 'leaderboard', 'memberUids', 'ownerUid', 'round'])
+          && validName(request.resource.data.name, 40)
+          && request.resource.data.ownerUid in request.resource.data.memberUids
+          && request.resource.data.memberUids.size() <= 60)
+        // Rejoindre : s'ajouter soi-même (le gid ne se trouve que par le code).
+        || (changedOnly(['memberUids'])
+          && !(request.auth.uid in resource.data.memberUids)
+          && request.resource.data.memberUids.hasAll(resource.data.memberUids)
+          && request.resource.data.memberUids.removeAll(resource.data.memberUids) == [request.auth.uid]
+          && request.resource.data.memberUids.size() <= 60)
+        // Quitter : se retirer soi-même.
+        || (changedOnly(['memberUids'])
+          && request.auth.uid in resource.data.memberUids
+          && resource.data.memberUids.removeAll([request.auth.uid]) == request.resource.data.memberUids
+          && resource.data.ownerUid != request.auth.uid)
+        // Khatma suivante : n'importe quel membre, une khatma à la fois.
+        || (changedOnly(['round'])
+          && request.auth.uid in resource.data.memberUids
+          && request.resource.data.round == resource.data.round + 1)
+      );
+
+      allow delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
+
+      match /members/{uid} {
+        allow read: if isMember(gid);
+        // Sa propre fiche (en rejoignant, le cercle n'est pas encore à jour :
+        // on vérifie l'état après l'écriture).
+        allow create: if signedIn() && request.auth.uid == uid
+          && request.auth.uid in getAfter(/databases/$(database)/documents/groups/$(gid)).data.memberUids
+          && request.resource.data.keys().hasOnly(['name', 'doneCount'])
+          && validName(request.resource.data.name, 30)
+          && request.resource.data.doneCount == 0;
+        allow update: if isMember(gid) && request.auth.uid == uid
+          && changedOnly(['name', 'doneCount'])
+          && validName(request.resource.data.name, 30);
+        allow delete: if signedIn() && (request.auth.uid == uid || isGroupOwner(gid));
+      }
+
+      match /parts/{part} {
+        allow read: if isMember(gid);
+        allow create: if isMember(gid)
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.round == groupData(gid).round
+          && request.resource.data.done == false
+          && request.resource.data.number is int
+          && request.resource.data.number >= 1
+          && request.resource.data.number <= (groupData(gid).split == 'hizb' ? 60 : 30)
+          && part == string(request.resource.data.round) + '_' + string(request.resource.data.number)
+          && validName(request.resource.data.name, 30);
+        allow update: if isMember(gid) && resource.data.uid == request.auth.uid
+          && changedOnly(['done', 'name']);
+        allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isGroupOwner(gid));
+      }
+    }
   }
 }

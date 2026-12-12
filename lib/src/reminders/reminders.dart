@@ -1,6 +1,7 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 
+import '../groups/groups_store.dart';
 import '../adhkar/adhkar_data.dart';
 import '../adhkar/adhkar_store.dart';
 import '../app/settings.dart';
@@ -15,7 +16,7 @@ import '../wird/wird_store.dart';
 
 /// Sortes de rappels, de la plus importante à la moins importante : en mode
 /// calme, ce sont les premières qui restent.
-enum ReminderKind { fasting, adhkar, hifz, wird, streak, kahf, mulk }
+enum ReminderKind { fasting, adhkar, hifz, wird, groups, streak, kahf, mulk }
 
 /// Un rappel à programmer.
 class PlannedReminder {
@@ -56,7 +57,11 @@ class ReminderTexts {
     required this.adhkarMorningTitle,
     required this.adhkarEveningTitle,
     required this.adhkarBody,
+    this.groupTitle = '',
+    this.groupBody = _noBody,
   });
+
+  static String _noBody(String parts) => parts;
 
   final String Function(FastReminder r) fastTitle;
   final String Function(FastReminder r) fastBody;
@@ -66,6 +71,10 @@ class ReminderTexts {
   final String kahfTitle, kahfBody;
   final String mulkTitle, mulkBody;
   final String adhkarMorningTitle, adhkarEveningTitle, adhkarBody;
+  final String groupTitle;
+
+  /// Texte du rappel de groupe, avec la liste des parts à lire.
+  final String Function(String parts) groupBody;
 }
 
 /// Minutes après le Fajr et l'Asr pour le rappel des adhkar.
@@ -149,7 +158,12 @@ List<PlannedReminder> planReminders({
   required AdhkarStore adhkar,
   required ReminderTexts texts,
   required DateTime now,
+  GroupsStore? groups,
+  String Function(PendingPart p)? partLabel,
 }) {
+  final groupPending = groups == null || !groups.remind
+      ? const <PendingPart>[]
+      : groups.pending;
   final city = prayers.city;
   final location = city == null ? tz.local : tz.getLocation(city.timezone);
   final out = <PlannedReminder>[
@@ -181,6 +195,18 @@ List<PlannedReminder> planReminders({
     if (wird.remind)
       for (final t in dailyTimes(location, wird.remindMinutes, now))
         PlannedReminder(ReminderKind.wird, t, texts.wirdTitle, texts.wirdBody),
+    if (groupPending.isNotEmpty)
+      for (final t in dailyTimes(location, groups!.remindMinutes, now))
+        PlannedReminder(
+          ReminderKind.groups,
+          t,
+          texts.groupTitle,
+          texts.groupBody(
+            groupPending
+                .map((p) => partLabel?.call(p) ?? '${p.number}')
+                .join(', '),
+          ),
+        ),
     for (final t in streakReminderTimes(
       wird,
       location,
@@ -236,6 +262,7 @@ abstract final class Reminders {
     ReminderKind.fasting => 'fasting',
     ReminderKind.hifz => 'hifz',
     ReminderKind.adhkar => 'adhkar',
+    ReminderKind.groups => 'groups',
     _ => 'wird',
   };
 
@@ -243,6 +270,7 @@ abstract final class Reminders {
     ReminderKind.fasting => 'Jeûne',
     ReminderKind.hifz => 'Hifz',
     ReminderKind.adhkar => 'Adhkar',
+    ReminderKind.groups => 'Groupes',
     _ => 'Wird',
   };
 

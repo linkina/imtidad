@@ -4,6 +4,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../adhkar/adhkar_store.dart';
 import '../app/settings.dart';
 import '../app/theme.dart';
+import '../groups/groups_store.dart';
 import '../hifz/hifz_store.dart';
 import '../prayer/prayer_labels.dart';
 import '../prayer/prayer_notifications.dart';
@@ -40,6 +41,7 @@ class NotificationsScreen extends StatelessWidget {
           hifzStore,
           siyamStore,
           adhkarStore,
+          groupsStore,
         ]),
         builder: (context, _) => ListView(
           padding: const EdgeInsets.only(bottom: 24),
@@ -146,6 +148,15 @@ class NotificationsScreen extends StatelessWidget {
               minutes: hifzStore.reminderMinutes,
               onChanged: (v) => hifzStore.setReminder(on: v),
               onTime: (m) => hifzStore.setReminder(minutes: m),
+            ),
+            section(l10n.groupsTitle, SectionColors.groups),
+            _TimedSwitch(
+              title: l10n.groupsRemindTitle,
+              subtitle: l10n.groupsRemindSub,
+              value: groupsStore.remind,
+              minutes: groupsStore.remindMinutes,
+              onChanged: groupsStore.setRemind,
+              onTime: groupsStore.setRemindMinutes,
             ),
             section(l10n.tabSiyam, SectionColors.siyam),
             SwitchListTile(

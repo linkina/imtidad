@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sembast/sembast_memory.dart';
 
+import 'package:imtidad/src/groups/groups_store.dart';
 import 'package:imtidad/src/adhkar/adhkar_store.dart';
 import 'package:imtidad/src/hifz/hifz_store.dart';
 import 'package:imtidad/src/siyam/siyam_store.dart';
@@ -25,6 +26,7 @@ void main() {
     siyamStore = await SiyamStore.open(db);
     hifzStore = await HifzStore.open(db);
     adhkarStore = await AdhkarStore.open(db);
+    groupsStore = await GroupsStore.open(db);
   });
 
   testWidgets('première ouverture : présentation puis configuration', (

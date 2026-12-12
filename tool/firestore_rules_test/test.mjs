@@ -1,0 +1,68 @@
+import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
+import { readFileSync } from 'fs';
+import { doc, setDoc, getDoc, updateDoc, deleteDoc, writeBatch, collection, query, where, getDocs, arrayUnion, arrayRemove, increment, runTransaction } from 'firebase/firestore';
+
+const env = await initializeTestEnvironment({ projectId: 'demo-imtidad', firestore: { rules: readFileSync('../../firestore.rules', 'utf8'), host: '127.0.0.1', port: 8085 } });
+const db = (uid) => env.authenticatedContext(uid).firestore();
+let ok = 0, ko = 0;
+async function t(name, p) { try { await p; ok++; console.log('OK ', name); } catch (e) { ko++; console.log('FAIL', name, e.message); } }
+
+const A = db('a'), B = db('b'), C = db('c');
+const group = { name: 'Famille', code: 'ABCDEF', ownerUid: 'a', split: 'juz', riwaya: 'hafs', round: 1, memberUids: ['a'], leaderboard: false };
+// création (comme dans l'app : transaction)
+await t('create group+code+member', assertSucceeds(runTransaction(A, async (tr) => {
+  const c = doc(A, 'codes/ABCDEF'); await tr.get(c);
+  tr.set(doc(A, 'groups/g1'), { ...group, createdAt: new Date() });
+  tr.set(c, { gid: 'g1' });
+  tr.set(doc(A, 'groups/g1/members/a'), { name: 'Amina', doneCount: 0 });
+})));
+await t('code pris par autrui refusé', assertFails(setDoc(doc(B, 'codes/ABCDEF'), { gid: 'gx' })));
+await t('lire code', assertSucceeds(getDoc(doc(B, 'codes/ABCDEF'))));
+await t('lister codes refusé', assertFails(getDocs(collection(B, 'codes'))));
+await t('non-membre ne lit pas le cercle', assertFails(getDoc(doc(B, 'groups/g1'))));
+// rejoindre
+let bt = writeBatch(B); bt.update(doc(B, 'groups/g1'), { memberUids: arrayUnion('b') }); bt.set(doc(B, 'groups/g1/members/b'), { name: 'Bilal', doneCount: 0 });
+await t('rejoindre', assertSucceeds(bt.commit()));
+await t('membre lit', assertSucceeds(getDoc(doc(B, 'groups/g1'))));
+await t('liste mes cercles', assertSucceeds(getDocs(query(collection(B, 'groups'), where('memberUids', 'array-contains', 'b')))));
+await t('ajouter quelqu\'un d\'autre refusé', assertFails(updateDoc(doc(C, 'groups/g1'), { memberUids: arrayUnion('c', 'd') })));
+await t('membre ne renomme pas', assertFails(updateDoc(doc(B, 'groups/g1'), { name: 'X' })));
+await t('créatrice renomme', assertSucceeds(updateDoc(doc(A, 'groups/g1'), { name: 'Famille 2' })));
+await t('créatrice classement', assertSucceeds(updateDoc(doc(A, 'groups/g1'), { leaderboard: true })));
+// parts
+await t('prendre part', assertSucceeds(runTransaction(B, async (tr) => { const r = doc(B, 'groups/g1/parts/1_1'); await tr.get(r); tr.set(r, { number: 1, round: 1, uid: 'b', name: 'Bilal', done: false }); })));
+await t('prendre part au nom d\'autrui refusé', assertFails(setDoc(doc(B, 'groups/g1/parts/1_2'), { number: 2, round: 1, uid: 'a', name: 'A', done: false })));
+await t('mauvais id refusé', assertFails(setDoc(doc(B, 'groups/g1/parts/1_9'), { number: 2, round: 1, uid: 'b', name: 'B', done: false })));
+await t('part 31 refusée (juz)', assertFails(setDoc(doc(B, 'groups/g1/parts/1_31'), { number: 31, round: 1, uid: 'b', name: 'B', done: false })));
+await t('reprendre une part prise refusé', assertFails(setDoc(doc(A, 'groups/g1/parts/1_1'), { number: 1, round: 1, uid: 'a', name: 'A', done: false })));
+bt = writeBatch(B); bt.update(doc(B, 'groups/g1/parts/1_1'), { done: true }); bt.update(doc(B, 'groups/g1/members/b'), { doneCount: increment(1) });
+await t('cocher sa part', assertSucceeds(bt.commit()));
+await t('cocher la part d\'autrui refusé', assertFails(updateDoc(doc(A, 'groups/g1/parts/1_1'), { done: false })));
+await t('lire parts du tour', assertSucceeds(getDocs(query(collection(B, 'groups/g1/parts'), where('round', '==', 1)))));
+await t('non-membre ne lit pas les parts', assertFails(getDocs(query(collection(C, 'groups/g1/parts'), where('round', '==', 1)))));
+await t('khatma suivante', assertSucceeds(updateDoc(doc(B, 'groups/g1'), { round: 2 })));
+await t('sauter une khatma refusé', assertFails(updateDoc(doc(B, 'groups/g1'), { round: 4 })));
+// changer son nom
+bt = writeBatch(B); bt.update(doc(B, 'groups/g1/members/b'), { name: 'Bilal B' }); bt.update(doc(B, 'groups/g1/parts/1_1'), { name: 'Bilal B' });
+await t('changer mon nom', assertSucceeds(bt.commit()));
+// C rejoint puis la créatrice le retire
+bt = writeBatch(C); bt.update(doc(C, 'groups/g1'), { memberUids: arrayUnion('c') }); bt.set(doc(C, 'groups/g1/members/c'), { name: 'C', doneCount: 0 });
+await t('C rejoint', assertSucceeds(bt.commit()));
+await t('C prend une part', assertSucceeds(setDoc(doc(C, 'groups/g1/parts/2_3'), { number: 3, round: 2, uid: 'c', name: 'C', done: false })));
+const pend = await getDocs(query(collection(A, 'groups/g1/parts'), where('round', '==', 2), where('uid', '==', 'c')));
+bt = writeBatch(A); pend.docs.forEach(d => bt.delete(d.ref)); bt.delete(doc(A, 'groups/g1/members/c')); bt.update(doc(A, 'groups/g1'), { memberUids: arrayRemove('c') });
+await t('créatrice retire C', assertSucceeds(bt.commit()));
+await t('B ne peut pas retirer A', assertFails(updateDoc(doc(B, 'groups/g1'), { memberUids: arrayRemove('a') })));
+// la créatrice part : transmet puis se retire
+await t('transmettre', assertSucceeds(updateDoc(doc(A, 'groups/g1'), { ownerUid: 'b' })));
+bt = writeBatch(A); bt.delete(doc(A, 'groups/g1/members/a')); bt.update(doc(A, 'groups/g1'), { memberUids: arrayRemove('a') });
+await t('A quitte', assertSucceeds(bt.commit()));
+// B supprime
+for (const sub of ['parts', 'members']) { const s = await getDocs(collection(B, 'groups/g1/' + sub)); const b2 = writeBatch(B); s.docs.forEach(d => b2.delete(d.ref)); await t('suppr ' + sub, assertSucceeds(b2.commit())); }
+bt = writeBatch(B); bt.delete(doc(B, 'codes/ABCDEF')); bt.delete(doc(B, 'groups/g1'));
+await t('supprimer cercle + code', assertSucceeds(bt.commit()));
+// testeurs toujours OK
+await t('testeur', assertSucceeds(setDoc(doc(A, 'testers/a'), { name: 'A', updatedAt: new Date(), hafs: {}, warsh: {} })));
+console.log(`\n${ok} OK, ${ko} échecs`);
+await env.cleanup();
+process.exit(ko ? 1 : 0);

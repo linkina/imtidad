@@ -10,6 +10,8 @@ import '../adhkar/adhkar_data.dart';
 import '../adhkar/adhkar_session_screen.dart';
 import '../adhkar/adhkar_store.dart';
 import '../adhkar/adhkar_tab.dart';
+import '../groups/groups_screen.dart';
+import '../groups/groups_store.dart';
 import '../hifz/hifz_store.dart';
 import '../hifz/hifz_tab.dart';
 import '../siyam/siyam_store.dart';
@@ -69,6 +71,7 @@ class _HomeTabState extends State<HomeTab> {
     final now = _now();
     return ListenableBuilder(
       listenable: Listenable.merge([
+        groupsStore,
         prayerSettings,
         appSettings,
         wirdStore,
@@ -153,6 +156,8 @@ class _HomeTabState extends State<HomeTab> {
             const _HifzHomeCard(),
             const SizedBox(height: 8),
             _AdhkarHomeCard(now: now),
+            const SizedBox(height: 8),
+            const _GroupsHomeCard(),
             const SizedBox(height: 16),
             HomeChallenges(now: now),
             const SizedBox(height: 16),
@@ -536,6 +541,47 @@ class _AdhkarHomeCard extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// Khatma de groupe : parts à lire (d'après le dernier état reçu), ou
+/// invitation à créer un cercle.
+class _GroupsHomeCard extends StatelessWidget {
+  const _GroupsHomeCard();
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: groupsStore,
+    builder: (context, _) => _build(context),
+  );
+
+  Widget _build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final pending = groupsStore.pending;
+    final String sub;
+    if (pending.isNotEmpty) {
+      sub = l10n.groupsHomePending(
+        pending.map((p) => partLabel(l10n, p.split, p.number)).join(', '),
+      );
+    } else if (groupsStore.joinedOnce) {
+      sub = l10n.groupsHomeAllDone;
+    } else {
+      sub = l10n.groupsHomeNone;
+    }
+    return Card(
+      margin: EdgeInsets.zero,
+      child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+        leading: const TintedIcon(Icons.groups, SectionColors.groups),
+        title: Text(
+          l10n.groupsHomeTitle,
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
+        subtitle: Text(sub),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => openGroups(context),
+      ),
     );
   }
 }
