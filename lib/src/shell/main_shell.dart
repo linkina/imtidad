@@ -173,19 +173,7 @@ class _MainShellState extends State<MainShell> {
     return ListenableBuilder(
       listenable: appSettings,
       builder: (context, _) => Scaffold(
-        appBar: buildTopBar(
-          context,
-          // Menu visible sur les cinq onglets.
-          actions: [
-            IconButton(
-              icon: const Icon(Icons.menu),
-              tooltip: l10n.more,
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const MoreScreen()),
-              ),
-            ),
-          ],
-        ),
+        appBar: buildTopBar(context),
         body: IndexedStack(
           index: _index,
           children: [
@@ -201,7 +189,7 @@ class _MainShellState extends State<MainShell> {
           data: NavigationBarTheme.of(context).copyWith(
             labelTextStyle: WidgetStateProperty.resolveWith(
               (s) => TextStyle(
-                fontSize: 12,
+                fontSize: 11,
                 color: s.contains(WidgetState.selected)
                     ? _tabColor(context, _index)
                     : Theme.of(context).colorScheme.onSurfaceVariant,
@@ -213,7 +201,14 @@ class _MainShellState extends State<MainShell> {
           ),
           child: NavigationBar(
             selectedIndex: _index,
-            onDestinationSelected: (i) => setState(() => _index = i),
+            onDestinationSelected: (i) {
+              // Le 6e onglet ouvre le menu « Plus » sans changer d'onglet.
+              if (i == 5) {
+                _openMore(context);
+              } else {
+                setState(() => _index = i);
+              }
+            },
             destinations: [
               NavigationDestination(
                 icon: const Icon(Icons.home_outlined),
@@ -252,9 +247,28 @@ class _MainShellState extends State<MainShell> {
                 ),
                 label: l10n.tabSiyam,
               ),
+              NavigationDestination(
+                icon: const Icon(Icons.menu),
+                label: l10n.more,
+              ),
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  /// Menu « Plus » en panneau qui monte depuis le bas.
+  static void _openMore(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: false,
+      clipBehavior: Clip.antiAlias,
+      builder: (context) => FractionallySizedBox(
+        heightFactor: 0.9,
+        child: const MoreScreen(asSheet: true),
       ),
     );
   }
