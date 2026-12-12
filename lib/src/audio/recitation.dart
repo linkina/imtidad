@@ -51,7 +51,8 @@ const List<Reciter> reciters = [
     urlPattern: 'https://verses.quran.foundation/Alafasy/mp3/{sss}{vvv}.mp3',
     credit: '$_qfCredit Récitateur : Mishary Rashid Alafasy.',
   ),
-  // Warsh : prêts, en attente d'une autorisation écrite.
+  // Warsh : fichiers d'EveryAyah, publiés le 2026-12-12 à la demande de
+  // Sarah sans attendre de réponse écrite (aucune licence affichée).
   Reciter(
     id: 'warsh-dosary',
     nameAr: 'إبراهيم الدوسري',
@@ -60,8 +61,7 @@ const List<Reciter> reciters = [
     urlPattern:
         'https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/'
         '{sss}{vvv}.mp3',
-    credit: 'Récitateur : Ibrahim Al-Dosary (riwaya Warsh).',
-    approved: false,
+    credit: 'Récitateur : Ibrahim Al-Dosary (riwaya Warsh). Source : EveryAyah.com.',
   ),
   Reciter(
     id: 'warsh-jazairi',
@@ -71,8 +71,7 @@ const List<Reciter> reciters = [
     urlPattern:
         'https://everyayah.com/data/warsh/warsh_yassin_al_jazaery_64kbps/'
         '{sss}{vvv}.mp3',
-    credit: 'Récitateur : Yassin Al-Jazairi (riwaya Warsh).',
-    approved: false,
+    credit: 'Récitateur : Yassin Al-Jazairi (riwaya Warsh). Source : EveryAyah.com.',
   ),
 ];
 
