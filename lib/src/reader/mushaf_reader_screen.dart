@@ -2,6 +2,8 @@ import 'package:flutter/gestures.dart';
 
 import 'package:material_ui/material_ui.dart';
 
+import 'load_error_view.dart';
+
 import '../reports/reports.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../app/settings.dart';
@@ -84,11 +86,13 @@ class MushafReaderScreen extends StatefulWidget {
 }
 
 class _MushafReaderScreenState extends State<MushafReaderScreen> {
-  late final Future<(QuranText, QuranDivisions?)> _data = () async {
+  late Future<(QuranText, QuranDivisions?)> _data = _loadData();
+
+  Future<(QuranText, QuranDivisions?)> _loadData() async {
     final text = await quranRepository.load(widget.riwaya);
     final divisions = await QuranDivisions.load(widget.riwaya, text);
     return (text, divisions);
-  }();
+  }
 
   PageController? _controller;
   int _page = 1;
@@ -301,7 +305,10 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
         if (snapshot.hasError) {
           return Scaffold(
             appBar: AppBar(),
-            body: Center(child: Text(l10n.loadError)),
+            body: LoadErrorView(
+              error: snapshot.error,
+              onRetry: () => setState(() => _data = _loadData()),
+            ),
           );
         }
         if (!snapshot.hasData) {

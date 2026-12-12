@@ -25,8 +25,15 @@ class QuranRepository {
   final AssetBundle _bundle;
   final _loaded = <Riwaya, Future<QuranText>>{};
 
-  Future<QuranText> load(Riwaya riwaya) =>
-      _loaded.putIfAbsent(riwaya, () => _load(riwaya));
+  /// Un échec n'est pas gardé en mémoire : la prochaine ouverture réessaie.
+  Future<QuranText> load(Riwaya riwaya) => _loaded.putIfAbsent(
+    riwaya,
+    () => _load(riwaya).catchError((Object e, StackTrace st) {
+      _loaded.remove(riwaya);
+      debugPrint('Texte officiel ${riwaya.name} illisible : $e\n$st');
+      Error.throwWithStackTrace(e, st);
+    }),
+  );
 
   Future<QuranText> _load(Riwaya riwaya) async {
     final data = await _bundle.load(riwaya.asset);
