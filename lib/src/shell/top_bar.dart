@@ -25,8 +25,11 @@ PreferredSizeWidget buildTopBar(
         Text(
           lang == 'ar' ? 'امتداد' : 'Imtidad',
           textDirection: lang == 'ar' ? TextDirection.rtl : TextDirection.ltr,
+          // Logo : écriture ruqʿa (Aref Ruqaa, licence OFL).
           style: const TextStyle(
-            fontSize: 24,
+            fontFamily: 'Aref Ruqaa',
+            fontSize: 28,
+            height: 1.1,
             fontWeight: FontWeight.bold,
             color: ImtidadColors.gold,
           ),

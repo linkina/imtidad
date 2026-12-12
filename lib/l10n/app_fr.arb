@@ -1101,7 +1101,7 @@
       }
     }
   },
-  "aboutAdhkar": "Adhkar du matin et du soir (arabe, anglais, lecture latine, mérite et source) : Morning-And-Evening-Adhkar-DB de Seen Arabic, licence MIT, repris tels quels. Police Amiri (licence SIL OFL 1.1).",
+  "aboutAdhkar": "Adhkar du matin et du soir (arabe, anglais, lecture latine, mérite et source) : Morning-And-Evening-Adhkar-DB de Seen Arabic, licence MIT, repris tels quels. Police Amiri (licence SIL OFL 1.1). Nom de l'app en écriture ruqʿa : police Aref Ruqaa (licence SIL OFL 1.1).",
   "challengeAdhkarWeek": "Matin et soir pendant 7 jours",
   "challengeAdhkarWeekWhen": "Jours de suite",
   "adhkarMorningReminderTitle": "Adhkar du matin",

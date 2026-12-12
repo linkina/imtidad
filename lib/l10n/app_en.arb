@@ -450,7 +450,7 @@
   "adhkarSourceNote": "Morning and evening texts: open Morning-And-Evening-Adhkar-DB (MIT license), used unchanged. Verses: official text of the King Fahd Complex.",
   "adhkarCompleted": "Done today",
   "adhkarCount": "{count, plural, one{{count} dhikr} other{{count} adhkar}}",
-  "aboutAdhkar": "Morning and evening adhkar (Arabic, English, transliteration, virtue and source): Morning-And-Evening-Adhkar-DB by Seen Arabic, MIT license, used as is. Amiri font (SIL OFL 1.1 license).",
+  "aboutAdhkar": "Morning and evening adhkar (Arabic, English, transliteration, virtue and source): Morning-And-Evening-Adhkar-DB by Seen Arabic, MIT license, used as is. Amiri font (SIL OFL 1.1 license). App name in ruqʿa script: Aref Ruqaa font (SIL OFL 1.1).",
   "challengeAdhkarWeek": "Morning and evening for 7 days",
   "challengeAdhkarWeekWhen": "Days in a row",
   "adhkarMorningReminderTitle": "Morning adhkar",
