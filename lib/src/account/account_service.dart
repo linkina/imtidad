@@ -12,6 +12,8 @@ import '../firebase/firebase_boot.dart';
 /// --dart-define=IMTIDAD_GOOGLE_WEB_CLIENT_ID=...
 const googleWebClientId = String.fromEnvironment(
   'IMTIDAD_GOOGLE_WEB_CLIENT_ID',
+  defaultValue:
+      '14681798231-to8cb15jhesdptc9pi2g60k8b1n3igt0.apps.googleusercontent.com',
 );
 
 enum LinkOutcome {
