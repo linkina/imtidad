@@ -2016,5 +2016,26 @@
       }
     }
   },
-  "progressTasmi3Errors": "Erreurs en tasmi3"
+  "progressTasmi3Errors": "Erreurs en tasmi3",
+  "challengePrayers": "{read} / {total} prières",
+  "@challengePrayers": {
+    "placeholders": {
+      "read": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "kursiHelp": "Après chaque prière obligatoire, lis Ayat al-Kursi puis coche la prière. Une case s'ouvre à l'heure de sa prière.",
+  "kursiToday": "Aujourd'hui",
+  "kursiNotYet": "pas encore l'heure",
+  "salawatHelp": "Touche le cercle à chaque salawat.",
+  "salawatReached": "Objectif atteint : 100 salawat.",
+  "salawatNotNow": "Ce défi s'ouvre le jeudi à 16 h et dure jusqu'à la fin du vendredi.",
+  "progressKursiDays": "Jours Ayat al-Kursi (5 prières)",
+  "progressSalawatFridays": "Vendredis à 100 salawat",
+  "kursiTitle": "Ayat al-Kursi",
+  "salawatTitle": "Salawat du vendredi"
 }
