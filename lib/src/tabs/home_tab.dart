@@ -439,7 +439,7 @@ class _WirdHero extends StatelessWidget {
 /// Endroit du Coran où la lecture du wird s'est arrêtée : titre officiel
 /// de la sourate (tel qu'il figure dans le document du Complexe) et verset.
 class WirdPosition extends StatelessWidget {
-  const WirdPosition({required this.riwaya, required this.pos});
+  const WirdPosition({super.key, required this.riwaya, required this.pos});
 
   final Riwaya riwaya;
   final int pos;
