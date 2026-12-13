@@ -100,11 +100,16 @@ class _DownloadDialogState extends State<_DownloadDialog> {
         if (mounted) setState(() => _done++);
       }
       if (mounted) Navigator.of(context).pop(true);
-    } catch (_) {
+    } catch (e) {
       if (!mounted) return;
       final l10n = AppLocalizations.of(context);
-      ScaffoldMessenger.maybeOf(context)
-          ?.showSnackBar(SnackBar(content: Text(l10n.audioDownloadError)));
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(
+          content: Text(
+            '${l10n.audioDownloadError} (${AudioDownloads.errorReason(e)})',
+          ),
+        ),
+      );
       Navigator.of(context).pop(false);
     }
   }
