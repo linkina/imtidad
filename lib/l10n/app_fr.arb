@@ -268,7 +268,7 @@
   "wirdPauseToday": "Aujourd'hui",
   "wirdPauseYesterday": "Hier",
   "wirdPausedToday": "en pause aujourd'hui",
-  "wirdPauseNone": "Ton objectif est atteint sur tous les derniers jours : rien à mettre en pause.",
+  "wirdPauseNone": "Tu as lu tous les derniers jours : rien à mettre en pause.",
   "wirdGoalTitle": "Objectif quotidien",
   "wirdContinue": "Continuer mon wird",
   "wirdManual": "Saisie manuelle",
@@ -1162,7 +1162,7 @@
   "wirdReminderTitle": "Ton wird du jour",
   "wirdReminderBody": "Prends un moment pour lire ton wird.",
   "streakReminder": "Série en danger",
-  "streakReminderSub": "Le soir à {time}, si l'objectif du jour n'est pas atteint",
+  "streakReminderSub": "Le soir à {time}, si tu n'as rien lu ce jour-là",
   "@streakReminderSub": {
     "placeholders": {
       "time": {
@@ -1171,7 +1171,7 @@
     }
   },
   "streakReminderTitle": "Ta série est en danger",
-  "streakReminderBody": "Il te reste un peu de wird pour garder ta série aujourd'hui.",
+  "streakReminderBody": "Lis au moins un verset pour garder ta série aujourd'hui.",
   "notificationsTitle": "Notifications",
   "notificationsAllow": "Autoriser les notifications",
   "notificationsCalm": "Mode calme",
@@ -1184,7 +1184,7 @@
       }
     }
   },
-  "notificationsStreakSub": "Seulement si l'objectif du jour n'est pas atteint",
+  "notificationsStreakSub": "Seulement si tu n'as rien lu aujourd'hui",
   "kahfReminder": "Sourate Al-Kahf, le vendredi",
   "kahfReminderTitle": "Vendredi : sourate Al-Kahf",
   "kahfReminderBody": "C'est le moment de lire Al-Kahf.",

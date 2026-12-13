@@ -641,7 +641,7 @@ class _StreakCard extends StatelessWidget {
                 for (var i = 0; i < 7; i++)
                   _DayDot(
                     label: loc.narrowWeekdays[(first + i) % 7],
-                    done: wirdStore.reachedOn(start.add(Duration(days: i))),
+                    done: wirdStore.readOn(start.add(Duration(days: i))),
                     today: start.add(Duration(days: i)) == today,
                   ),
               ],
