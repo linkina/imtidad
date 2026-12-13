@@ -177,6 +177,50 @@ class AppSettings extends ChangeNotifier {
     );
   }
 
+  // ---- Widgets d'écran d'accueil ----
+
+  /// Options du grand widget, et objectifs de l'app sur le widget des
+  /// objectifs : `hijri`, `today`, `streak`, `goalWird`, `goalMorning`,
+  /// `goalEvening` (tous affichés par défaut).
+  bool widgetOption(String name) => _prefs.getBool('widget.$name') ?? true;
+
+  Future<void> setWidgetOption(String name, bool value) async {
+    await _prefs.setBool('widget.$name', value);
+    notifyListeners();
+  }
+
+  static const _widgetGoalsKey = 'widget.goals';
+
+  /// Objectifs écrits par l'utilisateur pour le widget : (identifiant,
+  /// texte).
+  List<(String, String)> get widgetGoals => [
+    for (final line in _prefs.getStringList(_widgetGoalsKey) ?? const [])
+      if (line.contains('\t'))
+        (
+          line.substring(0, line.indexOf('\t')),
+          line.substring(line.indexOf('\t') + 1),
+        ),
+  ];
+
+  Future<void> _saveWidgetGoals(List<(String, String)> goals) async {
+    await _prefs.setStringList(_widgetGoalsKey, [
+      for (final (id, label) in goals) '$id\t$label',
+    ]);
+    notifyListeners();
+  }
+
+  /// Ajoute un objectif (texte sur une ligne, sans tabulation).
+  Future<void> addWidgetGoal(String label) async {
+    final text = label.replaceAll(RegExp(r'[\t\n\r]+'), ' ').trim();
+    if (text.isEmpty) return;
+    final next = _prefs.getInt('widget.goalNext') ?? 1;
+    await _prefs.setInt('widget.goalNext', next + 1);
+    await _saveWidgetGoals([...widgetGoals, ('c$next', text)]);
+  }
+
+  Future<void> removeWidgetGoal(String id) =>
+      _saveWidgetGoals([...widgetGoals.where((g) => g.$1 != id)]);
+
   bool get onboarded => _prefs.getBool('settings.onboarded') ?? false;
 
   Future<void> setOnboarded() async {

@@ -2,5 +2,16 @@
 <resources>
     <string name="app_name">Imtidad</string>
     <string name="app_name_ar" translatable="false">امتداد</string>
-    <string name="widget_description">Prochaine prière et wird du jour</string>
+    <string name="widget_label">Imtidad · Ma journée</string>
+    <string name="widget_description">Prochaine prière, prières du jour, wird et série</string>
+    <string name="widget_small_label">Imtidad · Prière</string>
+    <string name="widget_small_description">Prochaine prière et compte à rebours</string>
+    <string name="widget_medium_label">Imtidad · Prière et wird</string>
+    <string name="widget_medium_description">Prochaine prière et wird du jour</string>
+    <string name="widget_adhkar_label">Imtidad · Adhkar du moment</string>
+    <string name="widget_adhkar_description">Adhkar du matin ou du soir selon l\'heure</string>
+    <string name="widget_tasbih_label">Imtidad · Compteur de dhikr</string>
+    <string name="widget_tasbih_description">Touche le widget pour compter</string>
+    <string name="widget_goals_label">Imtidad · Objectifs du jour</string>
+    <string name="widget_goals_description">Objectifs du jour à cocher</string>
 </resources>
