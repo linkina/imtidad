@@ -112,6 +112,14 @@ class AppSettings extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Décor de Ramadan (fanous et lumières), affiché pendant le mois.
+  bool get ramadanDecor => _prefs.getBool('settings.ramadanDecor') ?? true;
+
+  Future<void> setRamadanDecor(bool value) async {
+    await _prefs.setBool('settings.ramadanDecor', value);
+    notifyListeners();
+  }
+
   bool get onboarded => _prefs.getBool('settings.onboarded') ?? false;
 
   Future<void> setOnboarded() async {

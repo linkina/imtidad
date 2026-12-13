@@ -69,6 +69,7 @@ class MushafReaderScreen extends StatefulWidget {
     required this.mode,
     this.initialVerseIndex,
     this.challenge,
+    this.onRead,
   });
 
   final Riwaya riwaya;
@@ -80,6 +81,10 @@ class MushafReaderScreen extends StatefulWidget {
 
   /// Défi en cours (mode challenge).
   final ChallengeId? challenge;
+
+  /// Lecture d'un autre wird (Ramadan, en mode challenge sans défi) : les
+  /// versets lus sont comptés dans la journée, puis passés ici.
+  final ValueChanged<List<int>>? onRead;
 
   @override
   State<MushafReaderScreen> createState() => _MushafReaderScreenState();
@@ -140,12 +145,9 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
     setState(() => _page = newPage);
     if (_counted && newPage == old + 1) {
       // Page tournée vers l'avant : la page quittée compte comme lue.
-      await wirdStore.recordRead(
-        widget.riwaya,
-        text,
-        _pageIndexes(text, old),
-        advance: _wird,
-      );
+      final read = _pageIndexes(text, old).toList();
+      await wirdStore.recordRead(widget.riwaya, text, read, advance: _wird);
+      widget.onRead?.call(read);
     } else if (widget.mode == ReaderMode.free) {
       await appSettings.setLastFreePage(widget.riwaya, newPage);
     }
@@ -161,6 +163,7 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
           riwaya: widget.riwaya,
           challenge: widget.challenge,
           initialIndex: _wird ? null : text.firstIndexOnPage(_page),
+          onRead: widget.onRead,
         ),
       ),
     );
@@ -236,10 +239,12 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
       await likedStore.toggle(widget.riwaya, v.sura, v.number);
     } else if (action == 'read') {
       final first = text.firstIndexOnPage(v.page);
-      await wirdStore.recordRead(widget.riwaya, text, [
+      final read = [
         for (var i = first; i <= index; i++)
           if (_onlySura == null || text.allVerses[i].sura == _onlySura) i,
-      ], advance: _wird);
+      ];
+      await wirdStore.recordRead(widget.riwaya, text, read, advance: _wird);
+      widget.onRead?.call(read);
       if (mounted) {
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(l10n.wirdSaved)));

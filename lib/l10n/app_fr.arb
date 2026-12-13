@@ -546,6 +546,48 @@
   "challengeMulkWhen": "Chaque soir",
   "challengeRamadanKhatma": "Khatma pendant Ramadan",
   "challengeRamadanKhatmaWhen": "Ramadan",
+  "ramadanSetupTitle": "Wird de Ramadan",
+  "ramadanSetupIntro": "Combien de khatmas veux-tu faire pendant le mois ? Ce wird s'ajoute à ton wird habituel, sans le déplacer, et commence au début du Coran. Ta lecture compte aussi dans ton objectif du jour.",
+  "ramadanSetupPages": "Environ {pages} pages par jour",
+  "@ramadanSetupPages": {
+    "placeholders": {
+      "pages": {
+        "type": "int"
+      }
+    }
+  },
+  "ramadanSetupNo": "Pas cette année",
+  "ramadanSetupLater": "Plus tard",
+  "ramadanSetupStart": "Commencer",
+  "ramadanSetupCard": "Choisis combien de khatmas tu veux faire ce mois-ci",
+  "ramadanChangeGoal": "Changer le nombre de khatmas",
+  "ramadanWirdTitle": "Wird de Ramadan",
+  "ramadanKhatmaCount": "{done} sur {goal} khatmas",
+  "@ramadanKhatmaCount": {
+    "placeholders": {
+      "done": {
+        "type": "double",
+        "format": "decimalPattern"
+      },
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "ramadanWirdFinished": "Objectif atteint, qu'Allah l'accepte",
+  "ramadanWirdToday": "Aujourd'hui : {read} pages sur {goal}",
+  "@ramadanWirdToday": {
+    "placeholders": {
+      "read": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "ramadanDecor": "Décor de Ramadan",
+  "ramadanDecorHelp": "Fanous et lumières en haut de l'écran pendant le mois",
   "challengeHifzWeek": "Mémoriser 5 nouveaux versets",
   "challengeHifzWeekWhen": "Chaque semaine",
   "challengeHifzDay": "Réciter 2 pages sans faute",

@@ -57,6 +57,7 @@ class WirdTab extends StatelessWidget {
             _GoalCard(onEditGoal: () => _editGoal(context)),
             const SizedBox(height: 8),
             const _KhatmaPlanCard(),
+            const RamadanWirdCard(),
             const SizedBox(height: 8),
             SegmentedButton<bool>(
               segments: [

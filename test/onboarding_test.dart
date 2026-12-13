@@ -6,6 +6,7 @@ import 'package:sembast/sembast_memory.dart';
 import 'package:imtidad/src/groups/groups_store.dart';
 import 'package:imtidad/src/adhkar/adhkar_store.dart';
 import 'package:imtidad/src/hifz/hifz_store.dart';
+import 'package:imtidad/src/ramadan/ramadan_wird.dart';
 import 'package:imtidad/src/siyam/siyam_store.dart';
 import 'package:imtidad/src/app/imtidad_app.dart';
 import 'package:imtidad/src/app/settings.dart';
@@ -27,6 +28,7 @@ void main() {
     hifzStore = await HifzStore.open(db);
     adhkarStore = await AdhkarStore.open(db);
     groupsStore = await GroupsStore.open(db);
+    ramadanWird = await RamadanWird.open(db);
   });
 
   testWidgets('première ouverture : présentation puis configuration', (

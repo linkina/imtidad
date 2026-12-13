@@ -9,6 +9,8 @@ import '../hifz/hifz_store.dart';
 import '../hifz/hifz_tab.dart';
 import '../quran/kfgqpc_document.dart';
 import '../quran/quran_repository.dart';
+import '../ramadan/ramadan_ui.dart';
+import '../ramadan/ramadan_wird.dart';
 import '../reader/mushaf_reader_screen.dart';
 import '../reader/verse_reader_screen.dart';
 import '../siyam/siyam_store.dart';
@@ -18,6 +20,8 @@ import '../wird/wird_tab.dart';
 import 'challenges.dart';
 import 'dhikr_challenge_screens.dart';
 import 'dhikr_challenges.dart';
+
+export '../ramadan/ramadan_ui.dart' show RamadanWirdCard;
 
 String challengeName(AppLocalizations l10n, ChallengeId id) => switch (id) {
   ChallengeId.kahf => l10n.challengeKahf,
@@ -70,7 +74,16 @@ Future<void> openChallenge(BuildContext context, ChallengeId id) async {
     return;
   }
   if (id.ramadan) {
-    // La khatma se lit dans l'onglet Wird (reprise, planificateur).
+    final period = currentRamadan();
+    if (ramadanWird.needsQuestion(period)) {
+      await showRamadanSetup(context);
+      return;
+    }
+    if (ramadanWird.active(period)) {
+      await openRamadanWird(context);
+      return;
+    }
+    // Wird de Ramadan refusé : la khatma se lit dans l'onglet Wird.
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => Scaffold(appBar: AppBar(), body: const WirdTab()),
@@ -145,6 +158,12 @@ ChallengeProgress? challengeProgressNow(
   if (id.ramadan) {
     final days = ramadanDays(now, appSettings.hijriAdjust);
     if (days == null || text == null) return null;
+    if (ramadanWird.active(ramadanPeriod(now, appSettings.hijriAdjust))) {
+      return ChallengeProgress(
+        ramadanWird.versesRead(text),
+        ramadanWird.goal * text.verseCount,
+      );
+    }
     return ramadanKhatmaProgress(wirdStore, appSettings.riwaya, text, days);
   }
   final days = challengeDays(id, now);
@@ -162,6 +181,11 @@ String progressLabel(
     ? l10n.challengePages(p.read, p.total)
     : id.adhkar
     ? l10n.challengeFastDays(p.read, p.total)
+    : id.ramadan && ramadanWird.goal > 0 && ramadanWird.active(currentRamadan())
+    ? l10n.ramadanKhatmaCount(
+        roundedKhatmas(p.ratio * ramadanWird.goal),
+        ramadanWird.goal,
+      )
     : id == ChallengeId.kursi
     ? l10n.challengePrayers(p.read, p.total)
     : id == ChallengeId.salawat
@@ -183,6 +207,7 @@ class _WithText extends StatelessWidget {
         siyamStore,
         hifzStore,
         adhkarStore,
+        ramadanWird,
         dhikrChallengeStore,
       ]),
       builder: (context, _) => FutureBuilder<QuranText>(
@@ -199,8 +224,22 @@ class HomeChallenges extends StatelessWidget {
 
   final DateTime now;
 
+  /// La question du wird de Ramadan est proposée une fois par lancement.
+  static bool _askedRamadan = false;
+
+  void _askRamadan(BuildContext context) {
+    if (_askedRamadan) return;
+    final period = ramadanPeriod(now, appSettings.hijriAdjust);
+    if (period == null || !ramadanWird.needsQuestion(period)) return;
+    _askedRamadan = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (context.mounted) showRamadanSetup(context);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
+    _askRamadan(context);
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final current = currentChallenges(
