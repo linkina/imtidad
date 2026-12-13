@@ -69,8 +69,11 @@ class _MainShellState extends State<MainShell> {
         (p, t) => '${prayerLabel(l10n, p)} · ${hhmm(t)}',
         l10n.prayerNotificationBody,
       );
-    } catch (_) {
-      // Pas de notification plutôt qu'un plantage.
+      PrayerNotifications.lastError = null;
+    } catch (e) {
+      // Pas de notification plutôt qu'un plantage, mais l'erreur est
+      // affichée dans Notifications.
+      PrayerNotifications.lastError = '$e';
     }
     await _rescheduleReminders();
   }
@@ -133,8 +136,9 @@ class _MainShellState extends State<MainShell> {
           ),
         ),
       );
-    } catch (_) {
+    } catch (e) {
       // Pas de rappel plutôt qu'un plantage.
+      PrayerNotifications.lastError = '$e';
     }
     await _updateWidget();
   }

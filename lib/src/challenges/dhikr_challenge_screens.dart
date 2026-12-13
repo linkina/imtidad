@@ -1,4 +1,5 @@
-import 'package:flutter/services.dart';
+import '../app/device.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
@@ -181,7 +182,7 @@ class _PrayerRow extends StatelessWidget {
             ? null
             : Text(subtitle, textDirection: TextDirection.ltr),
         onChanged: (v) {
-          HapticFeedback.selectionClick();
+          Device.tap();
           onChanged(v ?? false);
         },
       ),
@@ -273,9 +274,9 @@ class SalawatChallengeScreen extends StatelessWidget {
                         onTap: () {
                           final next = count + 1;
                           if (next == salawatGoal) {
-                            HapticFeedback.heavyImpact();
+                            Device.alert();
                           } else {
-                            HapticFeedback.lightImpact();
+                            Device.tap();
                           }
                           dhikrChallengeStore.setSalawat(friday, next);
                         },

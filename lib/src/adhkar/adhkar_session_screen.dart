@@ -1,4 +1,5 @@
-import 'package:flutter/services.dart';
+import '../app/device.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../reports/reports.dart';
@@ -74,7 +75,7 @@ class _AdhkarSessionScreenState extends State<AdhkarSessionScreen> {
       widget.items,
     );
     if (finished) {
-      await HapticFeedback.mediumImpact();
+      await Device.strong();
       await Future<void>.delayed(const Duration(milliseconds: 350));
       if (mounted && _index < widget.items.length - 1) {
         await _pages.nextPage(
@@ -83,7 +84,7 @@ class _AdhkarSessionScreenState extends State<AdhkarSessionScreen> {
         );
       }
     } else {
-      await HapticFeedback.selectionClick();
+      await Device.tap();
     }
   }
 

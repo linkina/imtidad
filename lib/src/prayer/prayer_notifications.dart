@@ -16,6 +16,13 @@ class PrayerNotifications {
   /// numéros de notification.
   static FlutterLocalNotificationsPlugin get plugin => _plugin;
   static bool _ready = false;
+  static bool _asked = false;
+
+  /// Dernière erreur de programmation (affichée dans Notifications).
+  static String? lastError;
+
+  /// Notifications programmées lors du dernier calcul.
+  static int lastScheduled = 0;
 
   static bool get supported =>
       !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
@@ -45,6 +52,53 @@ class PrayerNotifications {
     await _android?.requestExactAlarmsPermission();
   }
 
+  /// État pour l'écran Notifications : autorisation, alarmes exactes,
+  /// notifications en attente.
+  static Future<NotificationStatus> status() async {
+    await init();
+    return NotificationStatus(
+      enabled: await _android?.areNotificationsEnabled(),
+      exact: await _android?.canScheduleExactNotifications(),
+      pending: (await _plugin.pendingNotificationRequests()).length,
+    );
+  }
+
+  static const _testDetails = NotificationDetails(
+    android: AndroidNotificationDetails(
+      'prayers',
+      'Prières',
+      importance: Importance.high,
+      priority: Priority.high,
+    ),
+  );
+
+  /// Notification de test, tout de suite.
+  static Future<void> showTest(String title, String body) async {
+    await init();
+    await _plugin.show(
+      id: 1999,
+      title: title,
+      body: body,
+      notificationDetails: _testDetails,
+    );
+  }
+
+  /// Notification de test programmée dans une minute (comme une prière).
+  static Future<void> scheduleTest(String title, String body) async {
+    await init();
+    final exact = await _android?.canScheduleExactNotifications() ?? false;
+    await _plugin.zonedSchedule(
+      id: 1998,
+      scheduledDate: tz.TZDateTime.now(tz.UTC).add(const Duration(minutes: 1)),
+      notificationDetails: _testDetails,
+      androidScheduleMode: exact
+          ? AndroidScheduleMode.exactAllowWhileIdle
+          : AndroidScheduleMode.inexactAllowWhileIdle,
+      title: title,
+      body: body,
+    );
+  }
+
   /// Reprogramme les notifications des 7 prochains jours.
   /// [titleFor] donne le texte de la notification (« Dhuhr — 12:29 »…).
   static Future<void> reschedule(
@@ -60,7 +114,16 @@ class PrayerNotifications {
     }
     final city = settings.city;
     if (city == null) return;
+    // Android 13+ : sans autorisation, rien ne s'affiche. On la redemande
+    // une fois par lancement si des prières sont cochées.
+    if (!_asked &&
+        PrayerName.values.any(settings.notifies) &&
+        await _android?.areNotificationsEnabled() == false) {
+      _asked = true;
+      await _android?.requestNotificationsPermission();
+    }
     final exact = await _android?.canScheduleExactNotifications() ?? false;
+    lastScheduled = 0;
     final now = DateTime.now();
     final today = todayIn(city, now);
     const details = NotificationDetails(
@@ -91,7 +154,21 @@ class PrayerNotifications {
           title: titleFor(p, t),
           body: body,
         );
+        lastScheduled++;
       }
     }
   }
+}
+
+class NotificationStatus {
+  const NotificationStatus({this.enabled, this.exact, this.pending = 0});
+
+  /// Notifications autorisées pour l'app (null si inconnu).
+  final bool? enabled;
+
+  /// Alarmes exactes autorisées (null si inconnu).
+  final bool? exact;
+
+  /// Notifications programmées en attente.
+  final int pending;
 }

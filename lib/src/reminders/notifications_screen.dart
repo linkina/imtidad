@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
 import '../adhkar/adhkar_store.dart';
+import '../app/device.dart';
 import '../app/settings.dart';
 import '../app/theme.dart';
 import '../groups/groups_store.dart';
@@ -52,14 +53,7 @@ class NotificationsScreen extends StatelessWidget {
                 child: Text(l10n.notificationsAndroidOnly),
               )
             else
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                child: OutlinedButton.icon(
-                  icon: const Icon(Icons.notifications_active_outlined),
-                  label: Text(l10n.notificationsAllow),
-                  onPressed: PrayerNotifications.requestPermissions,
-                ),
-              ),
+              const _NotificationCheck(),
             section(l10n.notificationsCalm, ImtidadColors.gold),
             SwitchListTile(
               value: appSettings.calm,
@@ -248,6 +242,180 @@ class _TimedSwitch extends StatelessWidget {
           ),
           Switch(value: value, onChanged: onChanged),
         ],
+      ),
+    );
+  }
+}
+
+/// État des notifications sur le téléphone, avec les réglages à corriger
+/// et des notifications de test.
+class _NotificationCheck extends StatefulWidget {
+  const _NotificationCheck();
+
+  @override
+  State<_NotificationCheck> createState() => _NotificationCheckState();
+}
+
+class _NotificationCheckState extends State<_NotificationCheck>
+    with WidgetsBindingObserver {
+  NotificationStatus? _status;
+  bool? _battery;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _refresh();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  // Au retour des réglages du téléphone.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _refresh();
+  }
+
+  Future<void> _refresh() async {
+    final s = await PrayerNotifications.status();
+    final b = await Device.batteryOptimized();
+    if (!mounted) return;
+    setState(() {
+      _status = s;
+      _battery = b;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final s = _status;
+    Widget row(bool? ok, String label, String? fix, VoidCallback? onFix) =>
+        ListTile(
+          dense: true,
+          leading: Icon(
+            ok == null
+                ? Icons.help_outline
+                : ok
+                ? Icons.check_circle
+                : Icons.error,
+            color: ok == null
+                ? null
+                : ok
+                ? Colors.green
+                : theme.colorScheme.error,
+          ),
+          title: Text(label),
+          trailing: ok == false && onFix != null
+              ? TextButton(onPressed: onFix, child: Text(fix!))
+              : null,
+        );
+    return Card(
+      margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+              child: Text(
+                l10n.notifCheckTitle,
+                style: theme.textTheme.titleMedium,
+              ),
+            ),
+            row(
+              s?.enabled,
+              l10n.notifCheckAllowed,
+              l10n.notifCheckFix,
+              () async {
+                await PrayerNotifications.requestPermissions();
+                final after = await PrayerNotifications.status();
+                // Refusée deux fois : Android ne redemande plus, on ouvre
+                // les réglages de l'app.
+                if (after.enabled == false) await Device.openAppSettings();
+                await _refresh();
+              },
+            ),
+            row(s?.exact, l10n.notifCheckExact, l10n.notifCheckFix, () async {
+              await PrayerNotifications.requestPermissions();
+              await _refresh();
+            }),
+            row(
+              _battery == null ? null : !_battery!,
+              l10n.notifCheckBattery,
+              l10n.notifCheckFix,
+              () async {
+                await Device.openBatterySettings();
+              },
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+              child: Text(
+                l10n.notifCheckPending(s?.pending ?? 0),
+                style: theme.textTheme.bodySmall,
+              ),
+            ),
+            if (PrayerNotifications.lastError != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+                child: Text(
+                  l10n.notifCheckError(PrayerNotifications.lastError!),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.error,
+                  ),
+                ),
+              ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  OutlinedButton.icon(
+                    icon: const Icon(Icons.notifications_active_outlined),
+                    label: Text(l10n.notifTestNow),
+                    onPressed: () async {
+                      await PrayerNotifications.showTest(
+                        l10n.notifTestTitle,
+                        l10n.notifTestBody,
+                      );
+                      await _refresh();
+                    },
+                  ),
+                  OutlinedButton.icon(
+                    icon: const Icon(Icons.schedule),
+                    label: Text(l10n.notifTestLater),
+                    onPressed: () async {
+                      final messenger = ScaffoldMessenger.of(context);
+                      final text = l10n.notifTestLaterDone;
+                      await PrayerNotifications.scheduleTest(
+                        l10n.notifTestTitle,
+                        l10n.notifTestBody,
+                      );
+                      messenger.showSnackBar(SnackBar(content: Text(text)));
+                      await _refresh();
+                    },
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+              child: Text(
+                l10n.notifCheckHelp,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
