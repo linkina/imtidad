@@ -801,6 +801,8 @@
   "khatmaPlanChange": "Change the date",
   "khatmaPlanStop": "Stop",
   "khatmaPlanGoalNote": "Choosing a goal by hand stops the khatma planner.",
+  "wirdGoalModeDaily": "Per day",
+  "wirdGoalModeKhatma": "Finish a khatma",
   "khatmaPlanDays": "{count, plural, one{{count} day} other{{count} days}}",
   "khatmaPlanDaysLeft": "{count, plural, one{Last day} other{{count} days left, including today}}",
   "hifzLearnCardSub": "Listen to each verse several times to memorize it",

@@ -1921,6 +1921,8 @@
   "khatmaPlanChange": "Changer la date",
   "khatmaPlanStop": "Arrêter",
   "khatmaPlanGoalNote": "Choisir un objectif à la main arrête le planificateur de khatma.",
+  "wirdGoalModeDaily": "Par jour",
+  "wirdGoalModeKhatma": "Finir une khatma",
   "khatmaPlanDays": "{count, plural, one{{count} jour} other{{count} jours}}",
   "@khatmaPlanDays": {
     "placeholders": {
