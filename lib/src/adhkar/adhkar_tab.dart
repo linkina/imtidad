@@ -74,6 +74,8 @@ class AdhkarTab extends StatelessWidget {
                   const SizedBox(height: 8),
                 ],
                 const MyMomentCards(),
+                const MyAdhkarCard(),
+                const SizedBox(height: 8),
                 GridView.count(
                   crossAxisCount: 2,
                   shrinkWrap: true,
@@ -113,7 +115,6 @@ class AdhkarTab extends StatelessWidget {
                     ),
                   ),
                 ),
-                const MyAdhkarSection(),
                 if (favorites.isNotEmpty) ...[
                   Padding(
                     padding: const EdgeInsets.fromLTRB(4, 16, 4, 4),

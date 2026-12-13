@@ -1246,6 +1246,14 @@
       }
     }
   },
+  "myAdhkarCardSub": "{count, plural, =1{1 dhikr} other{{count} adkar}}",
+  "@myAdhkarCardSub": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "myAdhkarPrevious": "Dhikr précédent",
   "myAdhkarNext": "Dhikr suivant",
   "myAdhkarPlace": "Où le placer",
