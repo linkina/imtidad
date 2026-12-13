@@ -245,11 +245,33 @@ class _PrayerCard extends StatelessWidget {
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                      Text(
-                        l10n.prayerIn(remaining(l10n, at.difference(now))),
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: muted,
-                        ),
+                      // Temps écoulé depuis la prière précédente, puis
+                      // temps restant avant la suivante.
+                      Row(
+                        children: [
+                          Expanded(
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(3),
+                              child: LinearProgressIndicator(
+                                value: prayerProgress(compute, today, at, now),
+                                minHeight: 5,
+                                color: SectionColors.prayers,
+                                backgroundColor: tint(
+                                  SectionColors.prayers,
+                                  theme.brightness,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            remaining(l10n, at.difference(now)),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: muted,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
@@ -314,6 +336,34 @@ class _PrayerCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Part écoulée (0 à 1) entre la prière précédente (hors lever du
+/// soleil, quitte à prendre l'Isha de la veille) et la prochaine, à [next].
+@visibleForTesting
+double prayerProgress(
+  DayPrayers Function(DateTime day) compute,
+  DayPrayers today,
+  DateTime next,
+  DateTime now,
+) {
+  DateTime? previous;
+  for (final d in [
+    compute(today.date.subtract(const Duration(days: 1))),
+    today,
+  ]) {
+    for (final p in PrayerName.values) {
+      if (p == PrayerName.sunrise) continue;
+      final t = d[p];
+      if (!t.isAfter(now) && (previous == null || t.isAfter(previous))) {
+        previous = t;
+      }
+    }
+  }
+  if (previous == null) return 0;
+  final total = next.difference(previous).inSeconds;
+  if (total <= 0) return 1;
+  return (now.difference(previous).inSeconds / total).clamp(0, 1).toDouble();
 }
 
 /// Grande carte verte : wird du jour, progression et bouton principal.
