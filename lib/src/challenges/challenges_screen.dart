@@ -17,6 +17,7 @@ import '../siyam/siyam_store.dart';
 import '../siyam/siyam_tab.dart';
 import '../wird/wird_store.dart';
 import '../wird/wird_tab.dart';
+import 'challenge_art.dart';
 import 'challenges.dart';
 import 'laylat_qadr.dart';
 import 'laylat_qadr_screen.dart';
@@ -283,28 +284,48 @@ class HomeChallenges extends StatelessWidget {
           ],
         ),
         if (current.isNotEmpty)
-          SizedBox(
-            height: 150,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: current.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 12),
-              itemBuilder: (context, i) => _ChallengeCard(
-                id: current[i],
-                now: now,
-                width: current.length == 1
-                    ? MediaQuery.sizeOf(context).width - 32
-                    : 260,
-              ),
-            ),
+          _WithText(
+            builder: (context, text) {
+              // Défis terminés à la fin du slider.
+              final sorted = doneLast(
+                current,
+                (id) => challengeProgressNow(id, now, text)?.done ?? false,
+              );
+              return SizedBox(
+                height: 150,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: sorted.length,
+                  separatorBuilder: (_, _) => const SizedBox(width: 12),
+                  itemBuilder: (context, i) => _ChallengeCard(
+                    id: sorted[i],
+                    now: now,
+                    width: sorted.length == 1
+                        ? MediaQuery.sizeOf(context).width - 32
+                        : 260,
+                  ),
+                ),
+              );
+            },
           ),
       ],
     );
   }
 }
 
-/// Texte blanc sur l'or foncé des cartes de défi.
+/// Texte blanc sur le fond foncé des cartes de défi.
 const _ink = Colors.white;
+
+/// Garde l'ordre, avec les défis terminés à la fin.
+List<ChallengeId> doneLast(
+  List<ChallengeId> ids,
+  bool Function(ChallengeId id) done,
+) => [
+  for (final id in ids)
+    if (!done(id)) id,
+  for (final id in ids)
+    if (done(id)) id,
+];
 
 class _ChallengeCard extends StatelessWidget {
   const _ChallengeCard({
@@ -324,46 +345,41 @@ class _ChallengeCard extends StatelessWidget {
     return _WithText(
       builder: (context, text) {
         final progress = challengeProgressNow(id, now, text);
+        final done = progress?.done ?? false;
+        final colors = challengeColors(id);
         return SizedBox(
           width: width,
           child: Material(
-            borderRadius: BorderRadius.circular(16),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+              side: done
+                  ? const BorderSide(color: challengeDoneGreen, width: 2)
+                  : BorderSide.none,
+            ),
             clipBehavior: Clip.antiAlias,
             child: Ink(
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [Color(0xFFB08A16), Color(0xFF85660C)],
+                  colors: done
+                      ? [
+                          Color.lerp(colors[0], challengeDoneGreen, 0.22)!,
+                          Color.lerp(colors[1], challengeDoneGreen, 0.12)!,
+                        ]
+                      : colors,
                 ),
               ),
               child: InkWell(
                 onTap: () => openChallenge(context, id),
                 child: Stack(
                   children: [
-                    PositionedDirectional(
-                      end: -10,
-                      top: -10,
-                      child: Icon(
-                        id == ChallengeId.mulk
-                            ? Icons.nightlight_round
-                            : id.qadr
-                            ? Icons.star
-                            : id.ramadan
-                            ? Icons.menu_book
-                            : id.fasting
-                            ? Icons.dark_mode_outlined
-                            : id.hifz
-                            ? Icons.psychology_outlined
-                            : id == ChallengeId.salawat
-                            ? Icons.favorite_outline
-                            : id == ChallengeId.kursi
-                            ? Icons.menu_book_outlined
-                            : id.adhkar
-                            ? Icons.wb_twilight
-                            : Icons.auto_awesome,
-                        size: 90,
-                        color: Colors.white.withValues(alpha: 0.18),
+                    Positioned.fill(
+                      child: CustomPaint(
+                        painter: ChallengeArtPainter(
+                          challengeArt(id),
+                          rtl: Directionality.of(context) == TextDirection.rtl,
+                        ),
                       ),
                     ),
                     Padding(
@@ -390,7 +406,7 @@ class _ChallengeCard extends StatelessWidget {
                             child: LinearProgressIndicator(
                               minHeight: 6,
                               value: progress?.ratio ?? 0,
-                              color: Colors.white,
+                              color: done ? challengeDoneGreen : Colors.white,
                               backgroundColor: Colors.white30,
                             ),
                           ),
@@ -407,8 +423,11 @@ class _ChallengeCard extends StatelessWidget {
                                   style: const TextStyle(color: _ink),
                                 ),
                               ),
-                              if (progress?.done ?? false)
-                                const Icon(Icons.check_circle, color: _ink)
+                              if (done)
+                                const Icon(
+                                  Icons.check_circle,
+                                  color: challengeDoneGreen,
+                                )
                               else
                                 Text(
                                   id.sura != null || id.ramadan
