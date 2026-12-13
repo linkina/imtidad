@@ -12,3 +12,11 @@ node tool/icon/icons.js
 ```
 
 (Playwright avec Chromium doit être installé.)
+
+Logo or seul de l'écran d'ouverture animé (`assets/images/logo_gold.png`, fond
+transparent) et logo de la présentation (`assets/images/logo.png`), même
+dessin rendu par Flutter (Playwright n'est pas nécessaire) :
+
+```
+flutter test tool/icon/render_splash_test.dart
+```
