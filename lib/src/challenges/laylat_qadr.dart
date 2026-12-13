@@ -42,6 +42,12 @@ QadrNight? qadrNight(DateTime now, int hijriAdjust) {
   return QadrNight(h.hYear, h.hDay, last);
 }
 
+/// Du'a des dix dernières nuits : seule exception à la règle du dépôt
+/// (aucun dhikr tapé ici), validée par la propriétaire du projet le
+/// 13 déc. 2026. Texte de Tirmidhi n° 3513, d'après Aïcha, sans le mot
+/// « كريم » que la narration n'établit pas. Voir README.
+const qadrDua = 'اللهم إنك عفو تحب العفو فاعف عني';
+
 /// Nuits impaires, mises en avant dans l'écran du défi.
 bool qadrOdd(int night) => night.isOdd;
 

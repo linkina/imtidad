@@ -64,4 +64,9 @@ void main() {
     expect(again.deeds(night.hYear, 21), {QadrDeed.qiyam});
     expect(again.nightsDone(night.hYear), 2);
   });
+
+  test("du'a des dix dernières nuits : texte validé, sans « كريم »", () {
+    expect(qadrDua, 'اللهم إنك عفو تحب العفو فاعف عني');
+    expect(qadrDua.contains('كريم'), isFalse);
+  });
 }

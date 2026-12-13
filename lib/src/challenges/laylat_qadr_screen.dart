@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
+import '../adhkar/adhkar_data.dart' show dhikrFontFamily;
 import '../adhkar/adhkar_tab.dart';
 import '../app/settings.dart';
 import '../app/theme.dart';
@@ -88,6 +89,8 @@ class LaylatQadrScreen extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 16),
+              const _QadrDuaCard(),
+              const SizedBox(height: 8),
               for (var n = 21; n <= tonight.last; n++)
                 _NightCard(night: n, tonight: tonight),
             ],
@@ -185,6 +188,41 @@ class _NightCard extends StatelessWidget {
                     ),
                 ],
               ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Du'a des dix dernières nuits, avec sa source.
+class _QadrDuaCard extends StatelessWidget {
+  const _QadrDuaCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            Text(l10n.qadrDuaTitle, style: theme.textTheme.titleSmall),
+            const SizedBox(height: 8),
+            Text(
+              qadrDua,
+              textAlign: TextAlign.center,
+              textDirection: TextDirection.rtl,
+              style: TextStyle(
+                fontFamily: dhikrFontFamily,
+                fontSize: 24,
+                height: 1.8,
+                color: theme.colorScheme.onSurface,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(l10n.qadrDuaSource, style: theme.textTheme.bodySmall),
           ],
         ),
       ),
