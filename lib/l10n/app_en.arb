@@ -601,6 +601,8 @@
   "audioNeedDownload": "To listen, first download the surah: {suras}. It stays on your phone, even offline.",
   "audioDownloadAction": "Download",
   "audioUnreadable": "This audio file can't be played. Delete the surah, then start listening again to download it again.",
+  "audioDownloadQuran": "Whole Quran",
+  "audioQuranSize": "You can also download the whole Quran at once (about 1 GB, best over Wi-Fi).",
   "aboutAudio": "Hafs recitations: Quran Foundation (quran.foundation), under its developer terms. Reciter: Mishary Rashid Alafasy.",
   "groupsTitle": "Groups",
   "groupsIntro": "Read the Quran together: one khatma shared by family, friends or a halaqa. Everyone takes a part and ticks it once read.",

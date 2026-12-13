@@ -68,38 +68,57 @@ class AudioDownloads extends ChangeNotifier {
   }
 
   /// Télécharge tous les versets de [sura] qui manquent.
-  Future<void> downloadSura(Reciter r, Sura sura) async {
+  Future<void> downloadSura(Reciter r, Sura sura) =>
+      _download(r, '${r.id}:${sura.number}', [sura]);
+
+  /// Télécharge tout le Coran (les versets qui manquent), sourate par
+  /// sourate. [cancelDownload] l'arrête ; ce qui est déjà là reste.
+  Future<void> downloadQuran(Reciter r, QuranText text) =>
+      _download(r, '${r.id}:all', text.suras);
+
+  bool _cancel = false;
+
+  /// Arrête le téléchargement en cours après le verset en cours.
+  void cancelDownload() => _cancel = true;
+
+  Future<void> _download(Reciter r, String id, List<Sura> suras) async {
     if (!supported || downloading != null) return;
-    downloading = '${r.id}:${sura.number}';
+    downloading = id;
     progress = 0;
+    _cancel = false;
     notifyListeners();
+    final total = suras.fold<int>(0, (n, s) => n + s.verses.length);
     final client = HttpClient();
     try {
       var done = 0;
-      for (final v in sura.verses) {
-        final f = await fileFor(r, sura.number, v.number);
-        if (!await f.exists()) {
-          await f.parent.create(recursive: true);
-          final req = await client.getUrl(r.verseUrl(sura.number, v.number));
-          final res = await req.close();
-          if (res.statusCode != 200) {
-            throw HttpException('HTTP ${res.statusCode}');
+      for (final sura in suras) {
+        for (final v in sura.verses) {
+          if (_cancel) return;
+          final f = await fileFor(r, sura.number, v.number);
+          if (!await f.exists()) {
+            await f.parent.create(recursive: true);
+            final req = await client.getUrl(r.verseUrl(sura.number, v.number));
+            final res = await req.close();
+            if (res.statusCode != 200) {
+              throw HttpException('HTTP ${res.statusCode}');
+            }
+            final tmp = File('${f.path}.part');
+            await res.pipe(tmp.openWrite());
+            if (!looksLikeMp3(await _head(tmp))) {
+              await tmp.delete();
+              throw const FormatException('fichier audio invalide');
+            }
+            await tmp.rename(f.path);
           }
-          final tmp = File('${f.path}.part');
-          await res.pipe(tmp.openWrite());
-          if (!looksLikeMp3(await _head(tmp))) {
-            await tmp.delete();
-            throw const FormatException('fichier audio invalide');
-          }
-          await tmp.rename(f.path);
+          done++;
+          progress = done / total;
+          notifyListeners();
         }
-        done++;
-        progress = done / sura.verses.length;
-        notifyListeners();
       }
     } finally {
       client.close();
       downloading = null;
+      _cancel = false;
       notifyListeners();
     }
   }

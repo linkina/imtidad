@@ -26,7 +26,8 @@ Future<bool> startRecitation(
     final ok = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
-      builder: (context) => _DownloadDialog(reciter: reciter, suras: missing),
+      builder: (context) =>
+          _DownloadDialog(reciter: reciter, text: text, suras: missing),
     );
     if (ok != true) return false;
   }
@@ -57,9 +58,14 @@ Future<bool> startRecitation(
 
 /// Demande de téléchargement, avec l'avancement.
 class _DownloadDialog extends StatefulWidget {
-  const _DownloadDialog({required this.reciter, required this.suras});
+  const _DownloadDialog({
+    required this.reciter,
+    required this.text,
+    required this.suras,
+  });
 
   final Reciter reciter;
+  final QuranText text;
   final List<Sura> suras;
 
   @override
@@ -68,14 +74,26 @@ class _DownloadDialog extends StatefulWidget {
 
 class _DownloadDialogState extends State<_DownloadDialog> {
   bool _busy = false;
+  bool _all = false;
+  bool _stopped = false;
   int _done = 0;
 
-  Future<void> _download() async {
+  Future<void> _download({required bool all}) async {
     final dl = AudioDownloads.instance;
-    setState(() => _busy = true);
+    setState(() {
+      _busy = true;
+      _all = all;
+    });
     try {
+      if (all) {
+        await dl.downloadQuran(widget.reciter, widget.text);
+        if (_stopped) {
+          if (mounted) Navigator.of(context).pop(false);
+          return;
+        }
+      }
       for (final s in widget.suras) {
-        await dl.downloadSura(widget.reciter, s);
+        if (!all) await dl.downloadSura(widget.reciter, s);
         if (!await dl.hasSura(widget.reciter, s)) {
           throw StateError('sourate incomplète');
         }
@@ -103,29 +121,63 @@ class _DownloadDialogState extends State<_DownloadDialog> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(l10n.audioNeedDownload(names)),
-          if (_busy) ...[
-            const SizedBox(height: 16),
-            ListenableBuilder(
-              listenable: AudioDownloads.instance,
-              builder: (context, _) => LinearProgressIndicator(
-                value:
-                    ((_done + AudioDownloads.instance.progress) /
-                            widget.suras.length)
-                        .clamp(0.0, 1.0),
+          const SizedBox(height: 8),
+          Text(l10n.audioQuranSize),
+          if (!_busy)
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(44),
+                ),
+                icon: const Icon(Icons.menu_book_outlined),
+                label: Text(l10n.audioDownloadQuran),
+                onPressed: () => _download(all: true),
               ),
             ),
-          ],
+          if (_busy)
+            ListenableBuilder(
+              listenable: AudioDownloads.instance,
+              builder: (context, _) {
+                final p = AudioDownloads.instance.progress;
+                final value = _all
+                    ? p
+                    : ((_done + p) / widget.suras.length).clamp(0.0, 1.0);
+                return Padding(
+                  padding: const EdgeInsets.only(top: 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      LinearProgressIndicator(value: value),
+                      if (_all) Text('${(value * 100).floor()} %'),
+                    ],
+                  ),
+                );
+              },
+            ),
         ],
       ),
       actions: [
-        TextButton(
-          onPressed: _busy ? null : () => Navigator.of(context).pop(false),
-          child: Text(l10n.cancel),
-        ),
-        FilledButton(
-          onPressed: _busy ? null : _download,
-          child: Text(l10n.audioDownloadAction),
-        ),
+        if (_busy && _all)
+          TextButton(
+            onPressed: _stopped
+                ? null
+                : () {
+                    setState(() => _stopped = true);
+                    AudioDownloads.instance.cancelDownload();
+                  },
+            child: Text(l10n.soundStop),
+          )
+        else ...[
+          TextButton(
+            onPressed: _busy ? null : () => Navigator.of(context).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: _busy ? null : () => _download(all: false),
+            child: Text(l10n.audioDownloadAction),
+          ),
+        ],
       ],
     );
   }

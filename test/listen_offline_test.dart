@@ -88,6 +88,7 @@ void main() {
       final l10n = await AppLocalizations.delegate.load(locale);
       expect(find.text(l10n.audioNeedDownloadTitle), findsOneWidget);
       expect(find.text(l10n.audioDownloadAction), findsOneWidget);
+      expect(find.text(l10n.audioDownloadQuran), findsOneWidget);
       await t.tap(find.text(l10n.cancel));
       await t.pumpAndSettle();
       await t.runAsync(
