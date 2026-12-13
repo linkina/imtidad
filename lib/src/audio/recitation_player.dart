@@ -25,6 +25,10 @@ class RecitationPlayer extends ChangeNotifier {
   int? _current;
 
   bool get playing => _player?.playing ?? false;
+
+  /// Le lecteur unique de l'app. just_audio_background n'accepte qu'un
+  /// lecteur : un second (pour réécouter son enregistrement) ne joue rien.
+  AudioPlayer get sharedPlayer => _player ??= AudioPlayer();
   bool get active => _plan != null;
   PlaybackPlan? get plan => _plan;
 
