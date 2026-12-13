@@ -47,11 +47,18 @@ class WirdTab extends StatelessWidget {
         return ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            Text(
-              l10n.tabWird,
-              style: theme.textTheme.headlineSmall?.copyWith(
-                color: SectionColors.wird,
-              ),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    l10n.tabWird,
+                    style: theme.textTheme.headlineSmall?.copyWith(
+                      color: SectionColors.wird,
+                    ),
+                  ),
+                ),
+                const StreakBadge(),
+              ],
             ),
             const SizedBox(height: 12),
             _GoalCard(onEditGoal: () => _editGoal(context)),
@@ -523,14 +530,7 @@ class _GoalCard extends StatelessWidget {
             const SizedBox(height: 8),
             Row(
               children: [
-                Expanded(
-                  child: Text(
-                    wirdStore.isPaused(DateTime.now())
-                        ? '${l10n.wirdStreak(wirdStore.streak)} · '
-                              '${l10n.wirdPausedToday}'
-                        : l10n.wirdStreak(wirdStore.streak),
-                  ),
-                ),
+                const Spacer(),
                 IconButton(
                   tooltip: l10n.wirdPauseTitle,
                   icon: const Icon(Icons.pause_circle_outline),
@@ -714,4 +714,67 @@ Future<void> showStreakPauseSheet(BuildContext context) {
       },
     ),
   );
+}
+
+/// Série du wird, discrète : la flamme et le nombre de jours, en haut de la
+/// page Wird. Un appui ouvre la pause de la série.
+class StreakBadge extends StatelessWidget {
+  const StreakBadge({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final n = wirdStore.streak;
+    final paused = wirdStore.isPaused(DateTime.now());
+    final color = n > 0
+        ? SectionColors.streak
+        : theme.colorScheme.onSurfaceVariant;
+    final label = paused
+        ? '${l10n.wirdStreak(n)} · ${l10n.wirdPausedToday}'
+        : l10n.wirdStreak(n);
+    return Tooltip(
+      message: label,
+      child: Semantics(
+        label: label,
+        button: true,
+        excludeSemantics: true,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: () => showStreakPauseSheet(context),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  n > 0
+                      ? Icons.local_fire_department
+                      : Icons.local_fire_department_outlined,
+                  color: color,
+                  size: 22,
+                ),
+                const SizedBox(width: 4),
+                Text(
+                  '$n',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: color,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                if (paused) ...[
+                  const SizedBox(width: 4),
+                  Icon(Icons.pause_circle_outline, color: color, size: 18),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
