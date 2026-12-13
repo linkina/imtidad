@@ -1,6 +1,8 @@
-# Fabrication automatique :
-# - à chaque pull request : analyse, tests, APK de test ;
-# - sur main (ou à la demande) : en plus, l'AAB pour le Play Store.
+# Fabrication :
+# - à chaque pull request : analyse et tests seulement ;
+# - sur main : analyse, tests et mise à jour du site web ;
+# - APK de test et AAB Play Store : seulement à la demande (onglet Actions,
+#   « Build », « Run workflow »), pour économiser les minutes.
 name: Build
 
 on:
@@ -8,6 +10,19 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      apk:
+        description: "APK de test"
+        type: boolean
+        default: true
+      aab:
+        description: "AAB pour le Play Store"
+        type: boolean
+        default: false
+      web:
+        description: "Version web (publiée seulement depuis main)"
+        type: boolean
+        default: false
 
 concurrency:
   group: build-${{ github.ref }}
@@ -46,6 +61,7 @@ jobs:
   apk:
     name: APK de test
     needs: test
+    if: github.event_name == 'workflow_dispatch' && inputs.apk
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -71,7 +87,7 @@ jobs:
   aab:
     name: AAB Play Store
     needs: test
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' && inputs.aab
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -118,6 +134,7 @@ jobs:
   web:
     name: Version web
     needs: test
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.web)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     # Au niveau du job : le « if » d'une étape ne voit pas l'env de l'étape
@@ -141,7 +158,7 @@ jobs:
           path: build/web
           retention-days: 14
       - name: Publier sur Firebase Hosting (main uniquement)
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && env.FIREBASE_SERVICE_ACCOUNT != ''
+        if: github.ref == 'refs/heads/main' && env.FIREBASE_SERVICE_ACCOUNT != ''
         uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
