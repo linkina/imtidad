@@ -312,7 +312,6 @@ abstract final class Reminders {
         Iterable.generate(plan.length).every((i) => last[i] == plan[i])) {
       return;
     }
-    _last = plan;
     await PrayerNotifications.init();
     final plugin = PrayerNotifications.plugin;
     for (var i = 0; i < _max; i++) {
@@ -341,5 +340,7 @@ abstract final class Reminders {
         body: r.body,
       );
     }
+    // Seulement après réussite : sinon on réessaie au prochain changement.
+    _last = plan;
   }
 }

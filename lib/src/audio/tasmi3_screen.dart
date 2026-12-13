@@ -1,7 +1,8 @@
+import '../app/device.dart';
+
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
@@ -249,8 +250,7 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
     final fresh = _view.errors.difference(_signaled);
     if (fresh.isNotEmpty) {
       _signaled.addAll(fresh);
-      HapticFeedback.vibrate();
-      HapticFeedback.heavyImpact();
+      Device.alert();
     }
     setState(() {});
     if (_view.done) _finish();

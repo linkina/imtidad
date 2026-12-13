@@ -869,5 +869,18 @@
   "progressKursiDays": "أيام آية الكرسي (5 صلوات)",
   "progressSalawatFridays": "جُمَع بمئة صلاة على النبي ﷺ",
   "kursiTitle": "آية الكرسي",
-  "salawatTitle": "الصلاة على النبي ﷺ يوم الجمعة"
+  "salawatTitle": "الصلاة على النبي ﷺ يوم الجمعة",
+  "notifCheckTitle": "الحالة على هذا الهاتف",
+  "notifCheckAllowed": "الإشعارات مسموح بها",
+  "notifCheckExact": "التنبيهات في الوقت المحدد",
+  "notifCheckBattery": "دون تقييد البطارية",
+  "notifCheckFix": "إصلاح",
+  "notifCheckPending": "{count} إشعارات مجدولة",
+  "notifCheckError": "خطأ: {error}",
+  "notifTestNow": "تجربة الآن",
+  "notifTestLater": "تجربة بعد دقيقة",
+  "notifTestLaterDone": "إشعار تجريبي بعد دقيقة. يمكنك إغلاق التطبيق.",
+  "notifTestTitle": "امتداد: تجربة",
+  "notifTestBody": "الإشعارات تعمل.",
+  "notifCheckHelp": "إذا لم يصل إشعار التجربة بعد دقيقة، عدّل إعداد البطارية: اختر «غير مقيد» أو «عدم التحسين» لامتداد."
 }

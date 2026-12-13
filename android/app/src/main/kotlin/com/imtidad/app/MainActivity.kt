@@ -1,6 +1,74 @@
 package com.imtidad.app
 
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.os.PowerManager
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
+import android.provider.Settings
 import com.ryanheise.audioservice.AudioServiceActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
 
 // AudioServiceActivity : nécessaire pour l'écoute écran éteint.
-class MainActivity : AudioServiceActivity()
+class MainActivity : AudioServiceActivity() {
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "imtidad/device")
+            .setMethodCallHandler { call, result ->
+                try {
+                    when (call.method) {
+                        "vibrate" -> {
+                            val pattern = (call.argument<List<Int>>("pattern") ?: listOf(0, 40))
+                                .map { it.toLong() }.toLongArray()
+                            vibrate(pattern)
+                            result.success(null)
+                        }
+                        "batteryOptimized" -> {
+                            val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
+                            result.success(!pm.isIgnoringBatteryOptimizations(packageName))
+                        }
+                        "openAppSettings" -> {
+                            startActivity(
+                                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                                    .setData(Uri.parse("package:$packageName"))
+                                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            )
+                            result.success(null)
+                        }
+                        "openBatterySettings" -> {
+                            startActivity(
+                                Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+                                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            )
+                            result.success(null)
+                        }
+                        else -> result.notImplemented()
+                    }
+                } catch (e: Exception) {
+                    result.error("device", e.message, null)
+                }
+            }
+    }
+
+    /// Vibreur du téléphone : marche même quand le « retour tactile » du
+    /// système est désactivé (ce que HapticFeedback ne fait pas).
+    private fun vibrate(pattern: LongArray) {
+        val vibrator: Vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            (getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager).defaultVibrator
+        } else {
+            @Suppress("DEPRECATION")
+            getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
+        }
+        if (!vibrator.hasVibrator()) return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            vibrator.vibrate(VibrationEffect.createWaveform(pattern, -1))
+        } else {
+            @Suppress("DEPRECATION")
+            vibrator.vibrate(pattern, -1)
+        }
+    }
+}

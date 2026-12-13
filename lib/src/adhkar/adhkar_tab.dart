@@ -1,3 +1,5 @@
+import '../app/device.dart';
+
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
@@ -556,11 +558,11 @@ class TasbihScreen extends StatelessWidget {
                                   if (!adhkarStore.tasbihVibrate) return;
                                   switch (tap) {
                                     case TasbihTap.goal:
-                                      await HapticFeedback.heavyImpact();
+                                      await Device.alert();
                                     case TasbihTap.mark33:
-                                      await HapticFeedback.mediumImpact();
+                                      await Device.strong();
                                     case TasbihTap.normal:
-                                      await HapticFeedback.selectionClick();
+                                      await Device.tap();
                                   }
                                 },
                                 child: Center(
