@@ -2306,5 +2306,7 @@
         "type": "int"
       }
     }
-  }
+  },
+  "tasmi3PauseHelp": "Touche le micro et récite. À chaque petite pause, je compare ce que j'ai entendu au texte : les mots justes s'affichent en vert, les mots faux ou oubliés en rouge.",
+  "tasmi3PauseErrors": "Mots en rouge : faute ou oubli. Continue la récitation."
 }

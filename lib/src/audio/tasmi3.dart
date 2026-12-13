@@ -224,6 +224,103 @@ class Tasmi3Tracker {
     _skipEmpty();
   }
 
+  /// Mode sans IA : compare un morceau de récitation (ce que la
+  /// reconnaissance a écrit jusqu'à une pause) au texte, à partir du mot
+  /// attendu. Les mots retrouvés sont justes ; les mots du texte passés
+  /// entre deux mots retrouvés sont faux ou oubliés. Ce qui suit le
+  /// dernier mot retrouvé n'est pas encore jugé. Les mots entendus en trop
+  /// (isti'adha, reprise de quelques mots) sont ignorés. Rend les
+  /// nouvelles fautes.
+  Set<int> judge(List<String> heardWords) {
+    _skipEmpty();
+    final heard = [
+      for (final w in heardWords)
+        if (searchKey(w).isNotEmpty) searchKey(w),
+    ];
+    if (done || heard.isEmpty) return const {};
+    final start = cursor;
+    final n = (_keys.length - start).clamp(0, heard.length + judgeAhead);
+    final m = heard.length;
+    const none = -1 << 30;
+    // score[i][j] : meilleur score après i mots du texte et j mots entendus.
+    final score = List.generate(n + 1, (_) => List<int>.filled(m + 1, none));
+    final from = List.generate(n + 1, (_) => List<int>.filled(m + 1, -1));
+    final matched = List.generate(
+      n + 1,
+      (_) => List<bool>.filled(m + 1, false),
+    );
+    for (var j = 0; j <= m; j++) {
+      score[0][j] = 0;
+    }
+    var bestScore = 0, bestI = 0, bestJ = 0;
+    void relax(int i, int j, int ni, int nj, int gain, bool isMatch) {
+      final v = score[i][j] + gain;
+      if (v > score[ni][nj]) {
+        score[ni][nj] = v;
+        from[ni][nj] = i * (m + 1) + j;
+        matched[ni][nj] = isMatch;
+      }
+    }
+
+    for (var i = 0; i <= n; i++) {
+      for (var j = 0; j <= m; j++) {
+        if (score[i][j] == none) continue;
+        if (matched[i][j] && score[i][j] > bestScore) {
+          bestScore = score[i][j];
+          bestI = i;
+          bestJ = j;
+        }
+        final k = start + i;
+        // Mot entendu en trop.
+        if (j < m) relax(i, j, i, j + 1, 0, false);
+        if (i < n) {
+          // Mot du texte oublié ou dit faux.
+          relax(i, j, i + 1, j, _keys[k].isEmpty ? 0 : -1, false);
+          if (j < m && sameWord(_keys[k], heard[j])) {
+            relax(i, j, i + 1, j + 1, 2, true);
+          }
+          // Un mot du texte coupé en deux par la reconnaissance.
+          if (j + 1 < m && sameWord(_keys[k], '${heard[j]}${heard[j + 1]}')) {
+            relax(i, j, i + 1, j + 2, 2, true);
+          }
+          // Deux mots du texte collés par la reconnaissance.
+          if (j < m &&
+              i + 1 < n &&
+              sameWord('${_keys[k]}${_keys[k + 1]}', heard[j])) {
+            relax(i, j, i + 2, j + 1, 4, true);
+          }
+        }
+      }
+    }
+    if (bestI == 0) return const {};
+    // On remonte le chemin : les mots du texte sans mot entendu sont fautes.
+    final ok = <int>{};
+    var i = bestI, j = bestJ;
+    while (i > 0) {
+      final p = from[i][j];
+      final pi = p ~/ (m + 1), pj = p % (m + 1);
+      if (matched[i][j]) {
+        for (var x = pi; x < i; x++) {
+          ok.add(start + x);
+        }
+      }
+      i = pi;
+      j = pj;
+    }
+    final fresh = <int>{};
+    for (var x = start; x < start + bestI; x++) {
+      if (ok.contains(x) || _keys[x].isEmpty) continue;
+      if (errors.add(x)) fresh.add(x);
+    }
+    started = true;
+    cursor = start + bestI;
+    _skipEmpty();
+    return fresh;
+  }
+
+  /// Mots du texte qu'on peut sauter d'un coup dans un morceau.
+  static const judgeAhead = 8;
+
   /// Aide : le mot attendu est montré (compté comme aidé).
   void hint() {
     if (!done) hints.add(cursor);

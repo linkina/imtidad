@@ -973,5 +973,7 @@
   "shareApp": "Share the app",
   "shareAppHelp": "Invite your loved ones on WhatsApp",
   "shareAppText": "I read the Quran and keep my adhkar with the Imtidad app. Join me: {url}",
-  "tasmi3FaultPause": "Mistake here. The right word appears in {seconds} seconds, then we continue."
+  "tasmi3FaultPause": "Mistake here. The right word appears in {seconds} seconds, then we continue.",
+  "tasmi3PauseHelp": "Tap the microphone and recite. At each short pause, I compare what I heard with the text: correct words show in green, wrong or forgotten words in red.",
+  "tasmi3PauseErrors": "Words in red: mistake or forgotten. Keep reciting."
 }

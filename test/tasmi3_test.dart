@@ -76,4 +76,70 @@ void main() {
     expect(t.errors, {1});
     expect(t.cursor, 3);
   });
+
+  group('comparaison à la pause (mode sans IA)', () {
+    // Mots ordinaires, pas un texte coranique.
+    final text = ['كتاب', 'قلم', 'باب', 'شمس', 'قمر', 'نجم', 'بحر'];
+
+    test('morceau juste : tout est vert, on avance', () {
+      final t = Tasmi3Tracker(text);
+      expect(t.judge(['كتاب', 'قلم', 'باب']), isEmpty);
+      expect(t.cursor, 3);
+      expect(t.errors, isEmpty);
+    });
+
+    test('mot faux au milieu : rouge, et la suite est juste', () {
+      final t = Tasmi3Tracker(text);
+      expect(t.judge(['كتاب', 'ورق', 'باب', 'شمس']), {1});
+      expect(t.cursor, 4);
+    });
+
+    test('mot oublié : rouge et montré', () {
+      final t = Tasmi3Tracker(text);
+      expect(t.judge(['كتاب', 'باب']), {1});
+      expect(t.cursor, 3);
+      expect(t.skipped, isEmpty);
+    });
+
+    test('ce qui précède et les mots en trop sont ignorés', () {
+      final t = Tasmi3Tracker(text);
+      expect(t.judge(['سلام', 'عليكم', 'كتاب', 'قلم', 'قلم', 'باب']), isEmpty);
+      expect(t.cursor, 3);
+    });
+
+    test('mot faux à la fin du morceau : pas encore jugé', () {
+      final t = Tasmi3Tracker(text);
+      expect(t.judge(['كتاب', 'قلم', 'ورق']), isEmpty);
+      expect(t.cursor, 2);
+      // L'élève se reprend au morceau suivant.
+      expect(t.judge(['باب', 'شمس']), isEmpty);
+      expect(t.cursor, 4);
+    });
+
+    test('reprise de mots déjà récités au début du morceau', () {
+      final t = Tasmi3Tracker(text)..judge(['كتاب', 'قلم', 'باب']);
+      expect(t.judge(['قلم', 'باب', 'شمس', 'قمر']), isEmpty);
+      expect(t.cursor, 5);
+    });
+
+    test('mot coupé en deux ou deux mots collés', () {
+      final t = Tasmi3Tracker(text);
+      expect(t.judge(['كت', 'اب', 'قلمباب', 'شمس']), isEmpty);
+      expect(t.cursor, 4);
+    });
+
+    test('rien de reconnu : rien ne change', () {
+      final t = Tasmi3Tracker(text);
+      expect(t.judge(['ورق', 'حبر']), isEmpty);
+      expect(t.cursor, 0);
+      expect(t.started, isFalse);
+    });
+
+    test('fin du texte', () {
+      final t = Tasmi3Tracker(text);
+      t.judge(text);
+      expect(t.done, isTrue);
+      expect(t.errors, isEmpty);
+    });
+  });
 }
