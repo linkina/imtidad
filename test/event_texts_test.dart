@@ -66,6 +66,11 @@ void main() {
         contains('فجر'),
       );
     }
+    // Arafa, Achoura et Shawwal ont un hadith à la place.
+    for (final e in [AppEvent.arafa, AppEvent.ashura, AppEvent.shawwal]) {
+      expect(eventHadith(e), isNotNull);
+    }
+    expect(eventHadith(AppEvent.ramadan), isNull);
     expect(eventVerse(AppEvent.arafa, Riwaya.hafs), isNull);
     expect(eventVerse(AppEvent.ashura, Riwaya.hafs), isNull);
     expect(eventVerse(AppEvent.shawwal, Riwaya.hafs), isNull);
@@ -114,5 +119,23 @@ void main() {
         File(out).writeAsBytesSync(data!.buffer.asUint8List());
       });
     }
+  });
+
+  testWidgets('le flyer de Shawwal montre le hadith et sa source', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('fr'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const Scaffold(
+          body: Center(child: EventDialog(event: AppEvent.shawwal)),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(eventHadith(AppEvent.shawwal)!), findsOneWidget);
+    expect(find.text('Rapporté par Muslim'), findsOneWidget);
   });
 }

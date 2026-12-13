@@ -8,6 +8,7 @@ import '../challenges/challenges_screen.dart' show challengeWhen, openChallenge;
 import '../quran/kfgqpc_document.dart';
 import '../quran/quran_repository.dart';
 import '../quran/sura_names.dart';
+import '../adhkar/adhkar_data.dart' show dhikrFontFamily;
 import 'event_announce.dart';
 import 'event_texts.dart';
 
@@ -152,6 +153,13 @@ class EventDialog extends StatelessWidget {
                       if (verse != null) ...[
                         const SizedBox(height: 20),
                         _VerseFrame(verse: verse, riwaya: riwaya, quran: quran),
+                      ] else if (eventHadith(event) case final hadith?) ...[
+                        const SizedBox(height: 20),
+                        _TextFrame(
+                          text: hadith,
+                          fontFamily: dhikrFontFamily,
+                          source: l10n.eventHadithMuslim,
+                        ),
                       ],
                       const SizedBox(height: 20),
                       Text(
@@ -223,39 +231,61 @@ class _VerseFrame extends StatelessWidget {
         final ref = verse.from == verse.to
             ? '${verse.from}'
             : '${verse.from}-${verse.to}';
-        return Container(
-          width: double.infinity,
-          padding: const EdgeInsets.fromLTRB(18, 18, 18, 14),
-          decoration: BoxDecoration(
-            color: Colors.black.withValues(alpha: 0.22),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: EventDialog._gold, width: 1.2),
-          ),
-          child: Column(
-            children: [
-              Text(
-                [for (final v in verses) '${v.text}${v.endMarker}'].join(' '),
-                textAlign: TextAlign.center,
-                textDirection: TextDirection.rtl,
-                style: TextStyle(
-                  fontFamily: riwaya.fontFamily,
-                  fontSize: 26,
-                  height: 1.8,
-                  color: EventDialog._ink,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                // Sans la marque LRM de suraName, utile seulement dans une phrase
-                // française.
-                '${suraName(verse.sura).replaceAll('\u200E', '')} · $ref',
-                textDirection: TextDirection.rtl,
-                style: const TextStyle(color: EventDialog._gold, fontSize: 14),
-              ),
-            ],
-          ),
+        return _TextFrame(
+          text: [for (final v in verses) '${v.text}${v.endMarker}'].join(' '),
+          fontFamily: riwaya.fontFamily,
+          // Sans la marque LRM de suraName, utile seulement dans une phrase
+          // française.
+          source: '${suraName(verse.sura).replaceAll('\u200E', '')} · $ref',
         );
       },
+    );
+  }
+}
+
+/// Cadre doré d'un texte (verset ou hadith) avec sa source dessous.
+class _TextFrame extends StatelessWidget {
+  const _TextFrame({
+    required this.text,
+    required this.fontFamily,
+    required this.source,
+  });
+
+  final String text;
+  final String fontFamily;
+  final String source;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(18, 18, 18, 14),
+      decoration: BoxDecoration(
+        color: Colors.black.withValues(alpha: 0.22),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: EventDialog._gold, width: 1.2),
+      ),
+      child: Column(
+        children: [
+          Text(
+            text,
+            textAlign: TextAlign.center,
+            textDirection: TextDirection.rtl,
+            style: TextStyle(
+              fontFamily: fontFamily,
+              fontSize: 26,
+              height: 1.8,
+              color: EventDialog._ink,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            source,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: EventDialog._gold, fontSize: 14),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -26,3 +26,17 @@ EventVerse? eventVerse(AppEvent e, Riwaya riwaya) => switch (e) {
   AppEvent.dhulHijja => const EventVerse(89, 1, 2),
   _ => null,
 };
+
+/// Hadith d'une fenêtre d'annonce, rapporté par Muslim. Textes validés par
+/// la propriétaire du projet le 13 déc. 2026 (exception à la règle du
+/// README) :
+/// - Arafa et Achoura : d'après Abou Qatada, Riyad as-Salihin 1250 et 1252
+///   (https://sunnah.com/riyadussalihin/8/260 et /8/262) ;
+/// - Shawwal : Muslim 1164, d'après Abou Ayyoub al-Ansari
+///   (https://sunnah.com/muslim:1164).
+String? eventHadith(AppEvent e) => switch (e) {
+  AppEvent.arafa => 'يكفر السنة الماضية والباقية',
+  AppEvent.ashura => 'يكفر السنة الماضية',
+  AppEvent.shawwal => 'مَنْ صَامَ رَمَضَانَ ثُمَّ أَتْبَعَهُ سِتًّا مِنْ شَوَّالٍ كَانَ كَصِيَامِ الدَّهْرِ',
+  _ => null,
+};
