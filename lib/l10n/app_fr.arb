@@ -1424,6 +1424,19 @@
     }
   },
   "audioDownloadError": "Téléchargement impossible. Vérifie la connexion.",
+  "audioNeedDownloadTitle": "Télécharger pour écouter",
+  "audioNeedDownload": "Pour écouter, télécharge d'abord la sourate : {suras}. Elle restera sur ton téléphone, même sans connexion.",
+  "@audioNeedDownload": {
+    "placeholders": {
+      "suras": {
+        "type": "String"
+      }
+    }
+  },
+  "audioDownloadAction": "Télécharger",
+  "audioUnreadable": "Ce fichier audio ne se lit pas. Supprime la sourate, puis relance l'écoute pour la télécharger de nouveau.",
+  "audioDownloadQuran": "Tout le Coran",
+  "audioQuranSize": "Tu peux aussi télécharger tout le Coran d'un coup (environ 1 Go, mieux avec le Wi-Fi).",
   "aboutAudio": "Récitations Hafs : Quran Foundation (quran.foundation), avec ses conditions pour les développeurs. Récitateur : Mishary Rashid Alafasy.",
   "groupsTitle": "Groupes",
   "groupsIntro": "Lisez le Coran à plusieurs : une khatma partagée entre la famille, les amies ou la halaqa. Chacun prend une part et la coche quand elle est lue.",
