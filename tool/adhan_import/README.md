@@ -8,9 +8,10 @@ les dit « domaine public », les droits restant aux muezzins.
   SHA-256 des originaux (les mp3 ne sont pas versionnés).
 - Dans l'app (`android/app/src/main/res/raw/`), chaque fichier est converti
   en Ogg Vorbis mono (`ffmpeg -ac 1 -c:a libvorbis -q:a 2`) :
-  a9 → adhan_alafasy, a7 → adhan_alafasy_2, a4 → adhan_alafasy_dubai,
-  a11 → adhan_zahrani, a1 → adhan_nafees, a2 → adhan_ozcan,
-  fajr/f2 → fajr_zahrani, fajr/f1 → fajr_adhan.
+  a4 → adhan_alafasy_dubai, a11 → adhan_zahrani, fajr/f2 → fajr_zahrani.
+- Gardés par Sarah après écoute (2026-12-13) : Mishary Alafasy (Dubaï) et
+  Mansour Al-Zahrani, + adhan du Fajr d'Al-Zahrani. Les autres (a1, a2, a7,
+  a9, fajr/f1) ont été retirés pour ne pas alourdir l'app.
 - a3 (« Karl Jenkins' Mass for Peace ») est exclu : extrait d'une œuvre
   commerciale.
 - Les sons `rappel_*` (cloche, goutte, bip) sont créés pour Imtidad

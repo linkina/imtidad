@@ -11,18 +11,13 @@ enum PrayerSound { adhan, bip, system, silent }
 /// Adhans proposés (fichiers d'AlAdhan, dans android/app/src/main/res/raw).
 /// Pour la source, voir tool/adhan_import/.
 const adhanVoices = <(String, String)>[
-  ('adhan_alafasy', 'Mishary Rashid Alafasy'),
-  ('adhan_alafasy_2', 'Mishary Rashid Alafasy (2)'),
-  ('adhan_alafasy_dubai', 'Mishary Rashid Alafasy (Dubaï)'),
+  ('adhan_alafasy_dubai', 'Mishary Rashid Alafasy'),
   ('adhan_zahrani', 'Mansour Al-Zahrani'),
-  ('adhan_nafees', 'Ahmad al-Nafees'),
-  ('adhan_ozcan', 'Hafiz Mustafa Özcan'),
 ];
 
 /// Adhans du Fajr (avec « as-salātu khayrun mina n-nawm »).
 const fajrVoices = <(String, String)>[
   ('fajr_zahrani', 'Mansour Al-Zahrani'),
-  ('fajr_adhan', 'AlAdhan'),
 ];
 
 /// Son des autres rappels : sons créés pour Imtidad.
