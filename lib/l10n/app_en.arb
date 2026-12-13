@@ -834,5 +834,16 @@
   "quickGroupsSub": "Group khatma",
   "manualPageOne": "Page {n}",
   "manualJuzOne": "Juz' {n}",
-  "progressTasmi3Errors": "Tasmi3 mistakes"
+  "progressTasmi3Errors": "Tasmi3 mistakes",
+  "challengePrayers": "{read} / {total} prayers",
+  "kursiHelp": "After each obligatory prayer, read Ayat al-Kursi, then tick the prayer. Each box opens at its prayer time.",
+  "kursiToday": "Today",
+  "kursiNotYet": "not time yet",
+  "salawatHelp": "Tap the circle for each salawat.",
+  "salawatReached": "Goal reached: 100 salawat.",
+  "salawatNotNow": "This challenge opens on Thursday at 4 pm and lasts until the end of Friday.",
+  "progressKursiDays": "Ayat al-Kursi days (5 prayers)",
+  "progressSalawatFridays": "Fridays with 100 salawat",
+  "kursiTitle": "Ayat al-Kursi",
+  "salawatTitle": "Friday salawat"
 }

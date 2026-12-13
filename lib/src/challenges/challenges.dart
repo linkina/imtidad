@@ -1,4 +1,5 @@
 import '../adhkar/adhkar_store.dart';
+import 'dhikr_challenges.dart';
 import '../hifz/hifz_store.dart';
 import '../quran/kfgqpc_document.dart';
 import '../quran/quran_repository.dart';
@@ -19,8 +20,8 @@ enum ChallengeId {
   hifzWeek(ChallengeTab.hifz, hifz: true),
   hifzDay(ChallengeTab.hifz, hifz: true),
   adhkarWeek(ChallengeTab.adhkar, adhkar: true),
-  salawat(ChallengeTab.adhkar),
-  kursi(ChallengeTab.adhkar),
+  salawat(ChallengeTab.adhkar, dhikr: true),
+  kursi(ChallengeTab.adhkar, dhikr: true),
   dhulHijja(ChallengeTab.adhkar),
   shawwal(ChallengeTab.siyam, fasting: true),
   arafa(ChallengeTab.siyam, fasting: true),
@@ -32,6 +33,7 @@ enum ChallengeId {
     this.fasting = false,
     this.hifz = false,
     this.adhkar = false,
+    this.dhikr = false,
     this.ramadan = false,
     this.qadr = false,
   });
@@ -50,6 +52,9 @@ enum ChallengeId {
   /// Défi d'adhkar : suivi dans l'onglet Adhkar, toujours en cours.
   final bool adhkar;
 
+  /// Défi d'adhkar avec son propre écran (Ayat al-Kursi, salawat).
+  final bool dhikr;
+
   /// Défi de lecture sur tout le mois de Ramadan (khatma).
   final bool ramadan;
 
@@ -59,7 +64,8 @@ enum ChallengeId {
   /// Suivi dans un onglet, toujours en cours.
   bool get ongoing => hifz || adhkar;
 
-  bool get active => sura != null || fasting || ongoing || ramadan || qadr;
+  bool get active =>
+      sura != null || fasting || ongoing || dhikr || ramadan || qadr;
 }
 
 /// Heure à partir de laquelle commence « le soir » (jeudi soir pour
@@ -75,6 +81,7 @@ List<DateTime>? challengeDays(ChallengeId id, DateTime now) {
   final yesterday = today.subtract(const Duration(days: 1));
   switch (id) {
     case ChallengeId.kahf:
+    case ChallengeId.salawat:
       // Du jeudi soir au vendredi soir.
       if (now.weekday == DateTime.thursday && now.hour >= eveningHour) {
         return [today];
@@ -85,6 +92,8 @@ List<DateTime>? challengeDays(ChallengeId id, DateTime now) {
       if (now.hour >= eveningHour) return [today];
       if (now.hour < morningHour) return [yesterday, today];
       return null;
+    case ChallengeId.kursi:
+      return [today];
     default:
       return null;
   }
@@ -232,6 +241,29 @@ ChallengeProgress adhkarChallengeProgress(AdhkarStore store) =>
       adhkarWeekGoal,
     );
 
+/// Ayat al-Kursi : prières faites aujourd'hui sur 5. Salawat : compteur du
+/// vendredi en cours sur 100.
+ChallengeProgress dhikrChallengeProgress(
+  ChallengeId id,
+  DhikrChallengeStore store,
+  DateTime now,
+) {
+  final today = DateTime(now.year, now.month, now.day);
+  return switch (id) {
+    ChallengeId.kursi => ChallengeProgress(
+      store.kursiOn(today).length,
+      kursiPrayers.length,
+    ),
+    ChallengeId.salawat => ChallengeProgress(
+      store
+          .salawatOn(DhikrChallengeStore.fridayOf(today))
+          .clamp(0, salawatGoal),
+      salawatGoal,
+    ),
+    _ => const ChallengeProgress(0, 0),
+  };
+}
+
 /// Défis à afficher sur l'Accueil, le plus important d'abord. Les défis de
 /// hifz n'y paraissent qu'une fois le hifz configuré ([withHifz]).
 List<ChallengeId> currentChallenges(
@@ -241,7 +273,10 @@ List<ChallengeId> currentChallenges(
   bool withAdhkar = false,
 }) => [
   for (final id in ChallengeId.values)
-    if (challengeDays(id, now) != null ||
+    // Ayat al-Kursi revient chaque jour : sur l'Accueil seulement pour
+    // ceux qui suivent leurs adhkar.
+    if ((challengeDays(id, now) != null &&
+            (id != ChallengeId.kursi || withAdhkar)) ||
         (id.fasting && fastingChallengeOpen(id, now, hijriAdjust)) ||
         (id.ramadan && ramadanDays(now, hijriAdjust) != null) ||
         (id.qadr && qadrNight(now, hijriAdjust) != null) ||

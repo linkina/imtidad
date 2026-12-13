@@ -834,5 +834,16 @@
   "quickGroupsSub": "ختمة جماعية",
   "manualPageOne": "الصفحة {n}",
   "manualJuzOne": "الجزء {n}",
-  "progressTasmi3Errors": "نسبة أخطاء التسميع"
+  "progressTasmi3Errors": "نسبة أخطاء التسميع",
+  "challengePrayers": "{read} / {total} صلوات",
+  "kursiHelp": "بعد كل صلاة مفروضة، اقرأ آية الكرسي ثم ضع علامة على الصلاة. تُفتح كل خانة عند دخول وقت صلاتها.",
+  "kursiToday": "اليوم",
+  "kursiNotYet": "لم يحن وقتها",
+  "salawatHelp": "المس الدائرة عند كل صلاة على النبي ﷺ.",
+  "salawatReached": "تم بلوغ الهدف: 100 صلاة على النبي ﷺ.",
+  "salawatNotNow": "يُفتح هذا التحدي يوم الخميس الساعة 16:00 ويستمر حتى نهاية يوم الجمعة.",
+  "progressKursiDays": "أيام آية الكرسي (5 صلوات)",
+  "progressSalawatFridays": "جُمَع بمئة صلاة على النبي ﷺ",
+  "kursiTitle": "آية الكرسي",
+  "salawatTitle": "الصلاة على النبي ﷺ يوم الجمعة"
 }

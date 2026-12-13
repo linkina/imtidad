@@ -20,8 +20,9 @@ void main() {
     expect(currentChallenges(thursdayEvening), [
       ChallengeId.kahf,
       ChallengeId.mulk,
+      ChallengeId.salawat,
     ]);
-    expect(currentChallenges(friday), [ChallengeId.kahf]);
+    expect(currentChallenges(friday), [ChallengeId.kahf, ChallengeId.salawat]);
     expect(currentChallenges(saturday), isEmpty);
     expect(currentChallenges(DateTime(2026, 12, 12, 1)), [ChallengeId.mulk]);
     expect(challengeDays(ChallengeId.mulk, DateTime(2026, 12, 12, 1)), [

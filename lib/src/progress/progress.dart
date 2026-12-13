@@ -1,4 +1,5 @@
 import '../challenges/challenges.dart';
+import '../challenges/dhikr_challenges.dart';
 import '../hifz/hifz_store.dart';
 import '../quran/kfgqpc_document.dart';
 import '../quran/quran_repository.dart';
@@ -139,8 +140,17 @@ class ChallengesReport {
   int hifzWeeks = 0;
   int hifzDays = 0;
   int fasting = 0;
+  int kursiDays = 0;
+  int salawatFridays = 0;
 
-  int get total => kahfFridays + mulkNights + hifzWeeks + hifzDays + fasting;
+  int get total =>
+      kahfFridays +
+      mulkNights +
+      hifzWeeks +
+      hifzDays +
+      fasting +
+      kursiDays +
+      salawatFridays;
 }
 
 WirdReport wirdReport(WirdStore store, DateTime from, DateTime to) {
@@ -235,8 +245,17 @@ ChallengesReport challengesReport({
   required int hijriAdjust,
   required DateTime from,
   required DateTime to,
+  DhikrChallengeStore? dhikr,
 }) {
   final r = ChallengesReport();
+  if (dhikr != null) {
+    r.kursiDays = dhikr.kursiFullDays
+        .where((d) => _inRange(d, from, to))
+        .length;
+    r.salawatFridays = dhikr.salawatFridays
+        .where((d) => _inRange(d, from, to))
+        .length;
+  }
   bool readSura(ChallengeId id, List<DateTime> days) {
     for (final e in texts.entries) {
       if (challengeProgress(id, wird, e.key, e.value, days).done) return true;
