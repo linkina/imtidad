@@ -53,6 +53,15 @@ class RecitationPlayer extends ChangeNotifier {
   /// Appelé quand un fichier téléchargé ne se lit pas (l'écoute s'arrête).
   VoidCallback? onFailure;
 
+  /// Raison courte du dernier échec, montrée avec le message.
+  String? lastError;
+
+  static String errorReason(Object e) => switch (e) {
+    PlayerException(:final code, :final message) =>
+      message == null ? 'code $code' : 'code $code : $message',
+    _ => e.runtimeType.toString(),
+  };
+
   /// Lance l'écoute. Seuls les fichiers téléchargés sont lus (jamais en
   /// ligne) : renvoie false sans rien jouer s'il en manque un.
   Future<bool> play(
@@ -64,6 +73,12 @@ class RecitationPlayer extends ChangeNotifier {
     await stop();
     final sources = <AudioSource>[];
     final items = <int?>[];
+    final silence = plan.pause > Duration.zero
+        ? await AudioDownloads.instance.silenceFile(plan.pause)
+        : null;
+    // Chaque élément a son identifiant (un verset répété revient
+    // plusieurs fois dans la liste).
+    var n = 0;
     for (final i in plan.sequence) {
       final v = text.allVerses[i];
       final local = await AudioDownloads.instance.localFile(
@@ -76,19 +91,19 @@ class RecitationPlayer extends ChangeNotifier {
         AudioSource.uri(
           local.uri,
           tag: MediaItem(
-            id: '${reciter.id}:$i',
+            id: '${reciter.id}:$i:${n++}',
             title: title?.call(i) ?? '${v.sura}:${v.number}',
             artist: reciter.nameLatin,
           ),
         ),
       );
       items.add(i);
-      if (plan.pause > Duration.zero) {
+      if (silence != null) {
         sources.add(
-          SilenceAudioSource(
-            duration: plan.pause,
+          AudioSource.uri(
+            silence.uri,
             tag: MediaItem(
-              id: '${reciter.id}:$i:pause',
+              id: '${reciter.id}:$i:${n++}:pause',
               title: title?.call(i) ?? '${v.sura}:${v.number}',
               artist: reciter.nameLatin,
             ),
@@ -101,26 +116,25 @@ class RecitationPlayer extends ChangeNotifier {
     _plan = plan;
     _items = items;
     _subs.add(player.currentIndexStream.listen(_onIndex));
-    _subs.add(
-      player.playbackEventStream.listen((_) {}, onError: (_) => _fail()),
-    );
+    _subs.add(player.playbackEventStream.listen((_) {}, onError: _fail));
     _subs.add(player.playerStateStream.listen(_onState));
     try {
       await player.setAudioSources(sources);
       await player.setSpeed(plan.speed);
-    } catch (_) {
-      await _fail();
+    } catch (e) {
+      await _fail(e);
       return true;
     }
     notifyListeners();
-    unawaited(player.play().catchError((_) => _fail()));
+    unawaited(player.play().catchError(_fail));
     return true;
   }
 
   /// Un fichier ne se lit pas : arrêter (sinon le bouton reste sur pause,
   /// sans son) et prévenir l'écran.
-  Future<void> _fail() async {
+  Future<void> _fail(Object e) async {
     if (_plan == null) return;
+    lastError = errorReason(e);
     await stop();
     onFailure?.call();
   }
