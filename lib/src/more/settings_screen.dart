@@ -4,6 +4,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../app/official_hijri.dart';
 import '../app/settings.dart';
 import '../prayer/prayer_settings_screen.dart';
+import '../challenges/laylat_qadr.dart';
 import '../ramadan/ramadan_test_mode.dart';
 import '../ramadan/ramadan_wird.dart';
 
@@ -157,7 +158,7 @@ class _RamadanTest extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             "L'app fait comme si on était ce jour du prochain Ramadan. "
-            'Sur « Arrêt », le wird de Ramadan de test est effacé.',
+            'Sur « Arrêt », le wird de Ramadan et les nuits cochées pendant le test sont effacés.',
             style: Theme.of(context).textTheme.bodySmall,
           ),
           const SizedBox(height: 8),
@@ -170,8 +171,10 @@ class _RamadanTest extends StatelessWidget {
                 selected: current == null,
                 onSelected: (_) async {
                   if (current == null) return;
+                  final year = currentRamadan()?.hYear;
                   await appSettings.setTestRamadanDay(null);
                   await ramadanWird.clearTest();
+                  if (year != null) await qadrStore.clearTest(year);
                 },
               ),
               for (final d in ramadanTestDays)
