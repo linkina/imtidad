@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 void main() {
   for (final dark in [false, true]) {
-    testWidgets('décor de Ramadan : lumières en haut, fanous en filigrane '
+    testWidgets('décor de Ramadan : lumières en haut, fanous dans le fond '
         '(${dark ? 'sombre' : 'clair'})', (tester) async {
       final key = GlobalKey();
       await tester.binding.setSurfaceSize(const Size(400, 800));
@@ -19,18 +19,21 @@ void main() {
             key: key,
             child: Stack(
               children: [
-                Scaffold(
-                  appBar: AppBar(title: const Text('Accueil')),
-                  body: ListView(
-                    children: [
-                      for (var i = 0; i < 20; i++)
-                        ListTile(title: Text('Ligne de contenu $i')),
-                    ],
-                  ),
-                ),
-                Positioned.fill(
-                  child: CustomPaint(
-                    painter: RamadanBackdropPainter(dark: dark),
+                RamadanPageBackdrop(
+                  background: dark ? Colors.black : Colors.white,
+                  child: Scaffold(
+                    backgroundColor: Colors.transparent,
+                    appBar: AppBar(title: const Text('Accueil')),
+                    body: ListView(
+                      children: [
+                        for (var i = 0; i < 20; i++)
+                          i % 4 == 1
+                              ? const Card(
+                                  child: SizedBox(height: 48, width: 300),
+                                )
+                              : ListTile(title: Text('Ligne de contenu $i')),
+                      ],
+                    ),
                   ),
                 ),
                 Positioned(

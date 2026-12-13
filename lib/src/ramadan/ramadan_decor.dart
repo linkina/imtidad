@@ -3,10 +3,84 @@ import 'package:material_ui/material_ui.dart';
 import '../app/settings.dart';
 import 'ramadan_wird.dart';
 
+/// Le décor de Ramadan est-il affiché (pendant le mois, réglage activé) ?
+bool ramadanDecorOn() => appSettings.ramadanDecor && currentRamadan() != null;
+
+/// Thème de Ramadan : chaque page reçoit son fond, avec des fanous pâles
+/// dessinés dessous, derrière le contenu. Les pages elles-mêmes sont
+/// transparentes pour les laisser voir.
+ThemeData withRamadanBackdrop(ThemeData theme) {
+  final base = theme.pageTransitionsTheme.builders;
+  return theme.copyWith(
+    scaffoldBackgroundColor: Colors.transparent,
+    pageTransitionsTheme: PageTransitionsTheme(
+      builders: {
+        for (final p in TargetPlatform.values)
+          p: _BackdropTransitions(
+            base[p] ?? const FadeUpwardsPageTransitionsBuilder(),
+            theme.scaffoldBackgroundColor,
+          ),
+      },
+    ),
+  );
+}
+
+class _BackdropTransitions extends PageTransitionsBuilder {
+  const _BackdropTransitions(this.inner, this.background);
+
+  final PageTransitionsBuilder inner;
+  final Color background;
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) => inner.buildTransitions(
+    route,
+    context,
+    animation,
+    secondaryAnimation,
+    RamadanPageBackdrop(background: background, child: child),
+  );
+}
+
+/// Fond d'une page pendant Ramadan : couleur du thème, fanous pâles, puis
+/// la page par-dessus.
+class RamadanPageBackdrop extends StatelessWidget {
+  const RamadanPageBackdrop({
+    super.key,
+    required this.background,
+    required this.child,
+  });
+
+  final Color background;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    children: [
+      Positioned.fill(child: ColoredBox(color: background)),
+      Positioned.fill(
+        child: IgnorePointer(
+          child: CustomPaint(
+            painter: RamadanBackdropPainter(
+              dark: Theme.of(context).brightness == Brightness.dark,
+            ),
+          ),
+        ),
+      ),
+      child,
+    ],
+  );
+}
+
 /// Décor de Ramadan, pendant le mois seulement, si le réglage est activé :
-/// une guirlande de lumières en haut de l'écran, et des fanous en filigrane
-/// très léger dans la page, pour ne rien cacher. Dessinés ici (pas
-/// d'image), et sans effet sur les appuis.
+/// une guirlande de lumières en haut de l'écran. Les fanous sont dans le
+/// fond des pages ([withRamadanBackdrop]). Dessinés ici (pas d'image), et
+/// sans effet sur les appuis.
 class RamadanDecor extends StatelessWidget {
   const RamadanDecor({super.key, required this.child});
 
@@ -17,23 +91,11 @@ class RamadanDecor extends StatelessWidget {
     return ListenableBuilder(
       listenable: appSettings,
       builder: (context, _) {
-        final on = appSettings.ramadanDecor && currentRamadan() != null;
-        if (!on) return child;
+        if (!ramadanDecorOn()) return child;
         final top = MediaQuery.paddingOf(context).top;
         return Stack(
           children: [
             child,
-            // Les pages ont un fond opaque : les fanous sont peints
-            // par-dessus, assez pâles pour rester en arrière-plan.
-            Positioned.fill(
-              child: IgnorePointer(
-                child: CustomPaint(
-                  painter: RamadanBackdropPainter(
-                    dark: Theme.of(context).brightness == Brightness.dark,
-                  ),
-                ),
-              ),
-            ),
             PositionedDirectional(
               top: 0,
               start: 0,
@@ -103,14 +165,14 @@ class RamadanDecorPainter extends CustomPainter {
   bool shouldRepaint(RamadanDecorPainter old) => old.top != top;
 }
 
-/// Fanous en filigrane dans la page, sur les côtés et en bas.
+/// Fanous pâles dans le fond de la page, sur les côtés et en bas.
 class RamadanBackdropPainter extends CustomPainter {
   RamadanBackdropPainter({required this.dark});
 
   final bool dark;
 
-  /// Opacité des fanous : assez pâle pour que le texte reste lisible.
-  double get opacity => dark ? 0.07 : 0.09;
+  /// Opacité des fanous, derrière le contenu.
+  double get opacity => dark ? 0.12 : 0.14;
 
   @override
   void paint(Canvas canvas, Size size) {

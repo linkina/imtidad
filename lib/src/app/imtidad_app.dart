@@ -28,11 +28,16 @@ class ImtidadApp extends StatelessWidget {
 
   Widget _build(BuildContext context) {
     final chosen = appSettings.localeCode;
+    final ramadan = ramadanDecorOn();
     return MaterialApp(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       debugShowCheckedModeBanner: false,
-      theme: buildLightTheme(),
-      darkTheme: buildDarkTheme(),
+      theme: ramadan
+          ? withRamadanBackdrop(buildLightTheme())
+          : buildLightTheme(),
+      darkTheme: ramadan
+          ? withRamadanBackdrop(buildDarkTheme())
+          : buildDarkTheme(),
       themeMode: appSettings.themeMode,
       locale: locale ?? (chosen == null ? null : Locale(chosen)),
       supportedLocales: supportedAppLocales,
