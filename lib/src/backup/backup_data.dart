@@ -18,6 +18,7 @@ const backupStores = [
   'adhkar_state',
   'adhkar_days',
   'ramadan_state',
+  'qadr_nights',
   'challenges_state',
 ];
 
