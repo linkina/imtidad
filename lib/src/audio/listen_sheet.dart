@@ -6,6 +6,7 @@ import '../quran/kfgqpc_document.dart';
 import '../quran/quran_repository.dart';
 import '../quran/sura_names.dart';
 import 'audio_downloads.dart';
+import 'listen_flow.dart';
 import 'recitation.dart';
 import 'recitation_player.dart';
 
@@ -227,17 +228,14 @@ class _ListenSheetState extends State<_ListenSheet> {
                 ),
                 icon: const Icon(Icons.play_arrow),
                 label: Text(l10n.audioPlay),
-                onPressed: () {
-                  RecitationPlayer.instance.play(
+                onPressed: () async {
+                  final started = await startRecitation(
+                    context,
                     _plan,
                     _reciter,
                     widget.text,
-                    title: (i) {
-                      final v = widget.text.allVerses[i];
-                      return '${suraName(v.sura)} · ${v.number}';
-                    },
                   );
-                  Navigator.of(context).pop();
+                  if (started && context.mounted) Navigator.of(context).pop();
                 },
               ),
             ),

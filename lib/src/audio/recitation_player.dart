@@ -50,14 +50,18 @@ class RecitationPlayer extends ChangeNotifier {
     }
   }
 
-  Future<void> play(
+  /// Appelé quand un fichier téléchargé ne se lit pas (l'écoute s'arrête).
+  VoidCallback? onFailure;
+
+  /// Lance l'écoute. Seuls les fichiers téléchargés sont lus (jamais en
+  /// ligne) : renvoie false sans rien jouer s'il en manque un.
+  Future<bool> play(
     PlaybackPlan plan,
     Reciter reciter,
     QuranText text, {
     String Function(int verseIndex)? title,
   }) async {
     await stop();
-    final player = _player ??= AudioPlayer();
     final sources = <AudioSource>[];
     final items = <int?>[];
     for (final i in plan.sequence) {
@@ -67,9 +71,10 @@ class RecitationPlayer extends ChangeNotifier {
         v.sura,
         v.number,
       );
+      if (local == null) return false;
       sources.add(
         AudioSource.uri(
-          local?.uri ?? reciter.verseUrl(v.sura, v.number),
+          local.uri,
           tag: MediaItem(
             id: '${reciter.id}:$i',
             title: title?.call(i) ?? '${v.sura}:${v.number}',
@@ -92,14 +97,32 @@ class RecitationPlayer extends ChangeNotifier {
         items.add(null);
       }
     }
+    final player = _player ??= AudioPlayer();
     _plan = plan;
     _items = items;
     _subs.add(player.currentIndexStream.listen(_onIndex));
+    _subs.add(
+      player.playbackEventStream.listen((_) {}, onError: (_) => _fail()),
+    );
     _subs.add(player.playerStateStream.listen(_onState));
-    await player.setAudioSources(sources);
-    await player.setSpeed(plan.speed);
+    try {
+      await player.setAudioSources(sources);
+      await player.setSpeed(plan.speed);
+    } catch (_) {
+      await _fail();
+      return true;
+    }
     notifyListeners();
-    unawaited(player.play());
+    unawaited(player.play().catchError((_) => _fail()));
+    return true;
+  }
+
+  /// Un fichier ne se lit pas : arrêter (sinon le bouton reste sur pause,
+  /// sans son) et prévenir l'écran.
+  Future<void> _fail() async {
+    if (_plan == null) return;
+    await stop();
+    onFailure?.call();
   }
 
   void _onIndex(int? index) {

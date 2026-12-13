@@ -1,0 +1,101 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:imtidad/l10n/gen/app_localizations.dart';
+import 'package:imtidad/src/audio/audio_downloads.dart';
+import 'package:imtidad/src/audio/listen_flow.dart';
+import 'package:imtidad/src/audio/recitation.dart';
+import 'package:imtidad/src/audio/recitation_player.dart';
+import 'package:imtidad/src/quran/quran_repository.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'quran/test_support.dart';
+
+void main() {
+  final text = loadQuran(hafsDocx);
+  const reciter = Reciter(
+    id: 't',
+    nameAr: '',
+    nameLatin: '',
+    riwaya: Riwaya.hafs,
+    urlPattern: 'https://exemple.org/{sss}{vvv}.mp3',
+    credit: '',
+  );
+  late Directory dir;
+
+  setUp(() {
+    dir = Directory.systemTemp.createTempSync('audio');
+    AudioDownloads.instance.rootForTest = dir;
+  });
+  tearDown(() => dir.deleteSync(recursive: true));
+
+  test('un fichier MP3 est reconnu, une page d\'erreur non', () {
+    expect(AudioDownloads.looksLikeMp3([0x49, 0x44, 0x33, 4]), isTrue);
+    expect(AudioDownloads.looksLikeMp3([0xFF, 0xFB, 0x90, 0]), isTrue);
+    expect(AudioDownloads.looksLikeMp3('<!DO'.codeUnits), isFalse);
+    expect(AudioDownloads.looksLikeMp3([]), isFalse);
+  });
+
+  test('sourates à télécharger avant d\'écouter', () async {
+    final balad = text.suras[89];
+    final from = text.indexOf(90, 3);
+    final idx = [from, from + 1, from + 2];
+    expect(
+      (await AudioDownloads.instance.missingSuras(
+        reciter,
+        text,
+        idx,
+      )).map((s) => s.number),
+      [90],
+    );
+    for (final v in balad.verses) {
+      final f = await AudioDownloads.instance.fileFor(reciter, 90, v.number);
+      await f.create(recursive: true);
+    }
+    expect(await AudioDownloads.instance.missingSuras(reciter, text, idx), []);
+  });
+
+  for (final locale in const [Locale('fr'), Locale('ar')]) {
+    testWidgets('sans téléchargement, on propose de télécharger '
+        '(${locale.languageCode})', (t) async {
+      bool? started;
+      final from = text.indexOf(90, 3);
+      await t.pumpWidget(
+        MaterialApp(
+          locale: locale,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => TextButton(
+                onPressed: () async => started = await startRecitation(
+                  context,
+                  PlaybackPlan(from: from, to: from + 2),
+                  reciter,
+                  text,
+                ),
+                child: const Text('play'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await t.runAsync(() async {
+        await t.tap(find.text('play'));
+        await Future<void>.delayed(const Duration(milliseconds: 200));
+      });
+      await t.pumpAndSettle();
+      final l10n = await AppLocalizations.delegate.load(locale);
+      expect(find.text(l10n.audioNeedDownloadTitle), findsOneWidget);
+      expect(find.text(l10n.audioDownloadAction), findsOneWidget);
+      await t.tap(find.text(l10n.cancel));
+      await t.pumpAndSettle();
+      await t.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await t.pump();
+      expect(started, isFalse);
+      expect(RecitationPlayer.instance.active, isFalse);
+    });
+  }
+}
