@@ -16,9 +16,7 @@ const adhanVoices = <(String, String)>[
 ];
 
 /// Adhans du Fajr (avec « as-salātu khayrun mina n-nawm »).
-const fajrVoices = <(String, String)>[
-  ('fajr_zahrani', 'Mansour Al-Zahrani'),
-];
+const fajrVoices = <(String, String)>[('fajr_zahrani', 'Mansour Al-Zahrani')];
 
 /// Son des autres rappels : sons créés pour Imtidad.
 enum ReminderSound {
