@@ -943,5 +943,7 @@
   "widgetGoalHint": "مثال: صدقة، صلاة الضحى",
   "widgetGoalsEmpty": "اختر أهدافك من الإعدادات، الأدوات",
   "widgetGoalsMax": "تعرض الأداة أول 6 أهداف.",
-  "widgetDoneToday": "مؤشَّر عليه اليوم"
+  "widgetDoneToday": "مؤشَّر عليه اليوم",
+  "remindersTitle": "التذكير",
+  "startLabel": "ابدأ"
 }

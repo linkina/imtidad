@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
+import '../app/compact_ui.dart';
 import '../app/settings.dart';
 import '../app/theme.dart';
 import '../adhkar/adhkar_store.dart';
@@ -485,13 +486,11 @@ class ChallengesLink extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Card(
-      child: ListTile(
-        leading: const Icon(Icons.emoji_events_outlined),
-        title: Text(l10n.challengesOfTab),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: () => openAllChallenges(context, tab: tab),
-      ),
+    return CompactBanner(
+      icon: Icons.emoji_events_outlined,
+      color: SectionColors.challenges,
+      title: l10n.challengesOfTab,
+      onTap: () => openAllChallenges(context, tab: tab),
     );
   }
 }

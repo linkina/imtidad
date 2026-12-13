@@ -16,6 +16,7 @@ import '../hifz/hifz_store.dart';
 import '../hifz/hifz_tab.dart';
 import '../siyam/siyam_store.dart';
 import '../siyam/siyam_tab.dart';
+import '../app/compact_ui.dart';
 import '../app/hijri_date.dart';
 import '../app/settings.dart';
 import '../app/theme.dart';
@@ -29,6 +30,8 @@ import '../quran/quran_repository.dart';
 import '../reader/bookmarks_screen.dart';
 import '../reader/mushaf_reader_screen.dart';
 import '../reader/verse_reader_screen.dart';
+
+export '../app/compact_ui.dart' show TintedIcon;
 import '../wird/wird_store.dart';
 
 /// Accueil : dates, ville, prochaine prière, heures du jour, résumé du jour
@@ -159,11 +162,11 @@ class _HomeTabState extends State<HomeTab> {
             const SizedBox(height: 18),
             HomeChallenges(now: now),
             const SizedBox(height: 18),
-            _SectionTitle(l10n.quickAccess),
+            SectionTitle(l10n.quickAccess),
             const SizedBox(height: 10),
             _Shortcuts(now: now),
             const SizedBox(height: 18),
-            _SectionTitle(l10n.myStats),
+            SectionTitle(l10n.myStats),
             const SizedBox(height: 10),
             const _StatsCard(),
           ],
@@ -383,23 +386,8 @@ class _WirdHero extends StatelessWidget {
     final theme = Theme.of(context);
     final ratio = wirdStore.todayRatio;
     final reached = ratio >= 1;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        gradient: const LinearGradient(
-          begin: AlignmentDirectional.topStart,
-          end: AlignmentDirectional.bottomEnd,
-          colors: [StyleColors.heroStart, StyleColors.heroEnd],
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: StyleColors.heroEnd.withValues(alpha: 0.25),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
+    return HeroCard(
+      colors: const [StyleColors.heroStart, StyleColors.heroEnd],
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -416,7 +404,7 @@ class _WirdHero extends StatelessWidget {
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    _WirdPosition(
+                    WirdPosition(
                       riwaya: appSettings.riwaya,
                       pos: wirdStore.position(appSettings.riwaya),
                     ),
@@ -433,22 +421,13 @@ class _WirdHero extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 12),
-              _WirdRing(ratio: ratio),
+              ProgressRing(ratio: ratio),
             ],
           ),
           const SizedBox(height: 12),
-          FilledButton.icon(
-            style: FilledButton.styleFrom(
-              backgroundColor: ImtidadColors.lightGold,
-              foregroundColor: const Color(0xFF3B2A05),
-              minimumSize: const Size(0, 44),
-              textStyle: const TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            icon: const Icon(Icons.play_arrow),
-            label: Text(l10n.wirdContinue),
+          HeroButton(
+            icon: Icons.play_arrow,
+            label: l10n.wirdContinue,
             onPressed: () => openWird(context),
           ),
         ],
@@ -457,47 +436,10 @@ class _WirdHero extends StatelessWidget {
   }
 }
 
-/// Anneau de progression du wird du jour, avec le pourcentage au centre.
-class _WirdRing extends StatelessWidget {
-  const _WirdRing({required this.ratio});
-
-  final double ratio;
-
-  @override
-  Widget build(BuildContext context) => SizedBox(
-    width: 64,
-    height: 64,
-    child: Stack(
-      fit: StackFit.expand,
-      children: [
-        CircularProgressIndicator(
-          value: ratio.clamp(0, 1).toDouble(),
-          strokeWidth: 6,
-          strokeCap: StrokeCap.round,
-          color: ImtidadColors.lightGold,
-          backgroundColor: Colors.white24,
-        ),
-        Center(
-          child: ratio >= 1
-              ? const Icon(Icons.check, color: Colors.white, size: 28)
-              : Text(
-                  '${(ratio * 100).floor()}%',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 15,
-                  ),
-                ),
-        ),
-      ],
-    ),
-  );
-}
-
 /// Endroit du Coran où la lecture du wird s'est arrêtée : titre officiel
 /// de la sourate (tel qu'il figure dans le document du Complexe) et verset.
-class _WirdPosition extends StatelessWidget {
-  const _WirdPosition({required this.riwaya, required this.pos});
+class WirdPosition extends StatelessWidget {
+  const WirdPosition({super.key, required this.riwaya, required this.pos});
 
   final Riwaya riwaya;
   final int pos;
@@ -570,7 +512,7 @@ class _HifzHomeCard extends StatelessWidget {
               ? l10n.hifzPlanDone
               : l10n.homeHifzLine(plan.sabaq.length, plan.reviewCount);
         }
-        return _HomeBanner(
+        return CompactBanner(
           icon: Icons.psychology_outlined,
           color: SectionColors.hifz,
           title: l10n.hifzToday,
@@ -610,77 +552,12 @@ class _GroupsHomeCard extends StatelessWidget {
     } else {
       sub = l10n.groupsHomeNone;
     }
-    return _HomeBanner(
+    return CompactBanner(
       icon: Icons.groups,
       color: SectionColors.groups,
       title: l10n.groupsHomeTitle,
       subtitle: sub,
       onTap: () => openGroups(context),
-    );
-  }
-}
-
-/// Bandeau fin : icône, titre, une ligne de détail, flèche.
-class _HomeBanner extends StatelessWidget {
-  const _HomeBanner({
-    required this.icon,
-    required this.color,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final Color color;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Card(
-      margin: EdgeInsets.zero,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(18),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          child: Row(
-            children: [
-              TintedIcon(icon, color, size: 34),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    if (subtitle.isNotEmpty)
-                      Text(
-                        subtitle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              Icon(
-                Icons.chevron_right,
-                size: 20,
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }
@@ -708,7 +585,7 @@ class _QuickStats extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Expanded(
-            child: _MiniStat(
+            child: MiniStat(
               icon: streak > 0
                   ? Icons.local_fire_department
                   : Icons.local_fire_department_outlined,
@@ -730,7 +607,7 @@ class _QuickStats extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           Expanded(
-            child: _MiniStat(
+            child: MiniStat(
               icon: Icons.format_list_numbered,
               color: SectionColors.wird,
               value: '${wirdStore.totals(StatsPeriod.today).verses}',
@@ -746,7 +623,7 @@ class _QuickStats extends StatelessWidget {
                 final items = snapshot.data?.forMoment(m) ?? const <Dhikr>[];
                 final done = adhkarStore.done(adhkarStore.today, m);
                 final n = done ? items.length : adhkarStore.doneCount(m, items);
-                return _MiniStat(
+                return MiniStat(
                   icon: m == AdhkarMoment.morning
                       ? Icons.wb_sunny_outlined
                       : Icons.nights_stay_outlined,
@@ -763,131 +640,6 @@ class _QuickStats extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Petite vignette : icône, grand chiffre, libellé court.
-class _MiniStat extends StatelessWidget {
-  const _MiniStat({
-    required this.icon,
-    required this.color,
-    required this.value,
-    required this.label,
-    required this.onTap,
-    this.footer,
-    this.done = false,
-  });
-
-  final IconData icon;
-  final Color color;
-  final String value;
-  final String label;
-  final VoidCallback onTap;
-  final Widget? footer;
-  final bool done;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Card(
-      margin: EdgeInsets.zero,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(18),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Icon(icon, color: color, size: 20),
-                  const Spacer(),
-                  if (done) Icon(Icons.check_circle, color: color, size: 16),
-                ],
-              ),
-              const SizedBox(height: 6),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: AlignmentDirectional.centerStart,
-                child: Text(
-                  value,
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    height: 1.1,
-                  ),
-                ),
-              ),
-              Text(
-                label,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                  height: 1.15,
-                ),
-              ),
-              if (footer != null) ...[
-                const Spacer(),
-                const SizedBox(height: 6),
-                footer!,
-              ],
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Titre de section précédé d'un petit trait de couleur.
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Row(
-      children: [
-        Container(
-          width: 4,
-          height: 18,
-          decoration: BoxDecoration(
-            color: theme.colorScheme.primary,
-            borderRadius: BorderRadius.circular(2),
-          ),
-        ),
-        const SizedBox(width: 8),
-        Text(
-          text,
-          style: theme.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// Icône de section sur un carré teinté de sa couleur.
-class TintedIcon extends StatelessWidget {
-  const TintedIcon(this.icon, this.color, {super.key, this.size = 44});
-
-  final IconData icon;
-  final Color color;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: size,
-    height: size,
-    decoration: BoxDecoration(
-      color: tint(color, Theme.of(context).brightness),
-      borderRadius: BorderRadius.circular(size * 0.28),
-    ),
-    child: Icon(icon, color: color, size: size * 0.5),
-  );
 }
 
 /// Statistiques de lecture par période, en tuiles.

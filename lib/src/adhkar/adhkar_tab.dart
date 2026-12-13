@@ -13,7 +13,7 @@ import '../challenges/challenges_screen.dart';
 import '../prayer/prayer_settings.dart';
 import '../prayer/prayer_times.dart';
 import '../quran/quran_repository.dart';
-import '../tabs/home_tab.dart' show StatTile, TintedIcon;
+import '../app/compact_ui.dart';
 import 'adhkar_data.dart';
 import 'adhkar_session_screen.dart';
 import 'adhkar_store.dart';
@@ -58,114 +58,127 @@ class AdhkarTab extends StatelessWidget {
             final favorites = [
               for (final k in adhkarStore.favorites) ?data.byKey(k),
             ];
+            final others = AdhkarMoment.values.where((x) => x != now);
             return ListView(
               padding: const EdgeInsets.all(16),
               children: [
-                for (final m in [
-                  now,
-                  ...AdhkarMoment.values.where((x) => x != now),
-                ]) ...[
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Text(
+                    l10n.tabAdhkar,
+                    style: theme.textTheme.headlineSmall?.copyWith(
+                      color: SectionColors.adhkar,
+                    ),
+                  ),
+                ),
+                for (final m in [now, ...others]) ...[
                   _MomentCard(
                     moment: m,
                     items: data.forMoment(m),
                     highlighted: m == now,
                     done: adhkarStore.done(today, m),
                   ),
-                  const SizedBox(height: 8),
+                  SizedBox(height: m == now ? 10 : 8),
                 ],
                 const MyMomentCards(),
-                const MyAdhkarCard(),
-                const SizedBox(height: 8),
-                GridView.count(
-                  crossAxisCount: 2,
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  childAspectRatio: 1.7,
-                  mainAxisSpacing: 8,
-                  crossAxisSpacing: 8,
+                MiniStatRow(
                   children: [
-                    StatTile(
-                      Icons.local_fire_department_outlined,
-                      l10n.adhkarStreak,
-                      l10n.streakDays(adhkarStore.streak),
-                      color: SectionColors.adhkar,
+                    MiniStat(
+                      icon: adhkarStore.streak > 0
+                          ? Icons.local_fire_department
+                          : Icons.local_fire_department_outlined,
+                      color: SectionColors.streak,
+                      value: '${adhkarStore.streak}',
+                      label: l10n.adhkarStreak,
                     ),
-                    StatTile(
-                      Icons.touch_app_outlined,
-                      l10n.tasbihTotal,
-                      '${adhkarStore.tasbihTotal}',
+                    MiniStat(
+                      icon: Icons.touch_app_outlined,
                       color: SectionColors.adhkar,
+                      value: '${adhkarStore.tasbihTotal}',
+                      label: l10n.tasbihTotal,
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const TasbihScreen(),
+                        ),
+                      ),
                     ),
                   ],
                 ),
+                const SizedBox(height: 16),
+                SectionTitle(l10n.quickAccess, color: SectionColors.adhkar),
                 const SizedBox(height: 8),
-                Card(
-                  child: ListTile(
-                    leading: const TintedIcon(
-                      Icons.touch_app_outlined,
-                      SectionColors.adhkar,
-                    ),
-                    title: Text(l10n.tasbihTitle),
-                    subtitle: Text(l10n.tasbihSub),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => const TasbihScreen(),
-                      ),
+                const MyAdhkarCard(),
+                const SizedBox(height: 8),
+                CompactBanner(
+                  icon: Icons.touch_app_outlined,
+                  color: SectionColors.adhkar,
+                  title: l10n.tasbihTitle,
+                  subtitle: l10n.tasbihSub,
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const TasbihScreen(),
                     ),
                   ),
                 ),
                 if (favorites.isNotEmpty) ...[
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(4, 16, 4, 4),
-                    child: Text(
-                      l10n.adhkarFavorites,
-                      style: theme.textTheme.titleMedium,
-                    ),
+                  const SizedBox(height: 16),
+                  SectionTitle(
+                    l10n.adhkarFavorites,
+                    color: SectionColors.adhkar,
                   ),
+                  const SizedBox(height: 8),
                   for (final d in favorites)
-                    Card(
-                      child: ListTile(
-                        leading: const Icon(
-                          Icons.star,
-                          color: ImtidadColors.gold,
-                        ),
-                        title: Text(
-                          d.introAr ?? d.ar,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          textDirection: TextDirection.rtl,
-                          style: const TextStyle(
-                            fontFamily: dhikrFontFamily,
-                            fontSize: 18,
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Card(
+                        margin: EdgeInsets.zero,
+                        child: ListTile(
+                          dense: true,
+                          leading: const Icon(
+                            Icons.star,
+                            color: ImtidadColors.gold,
                           ),
+                          title: Text(
+                            d.introAr ?? d.ar,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textDirection: TextDirection.rtl,
+                            style: const TextStyle(
+                              fontFamily: dhikrFontFamily,
+                              fontSize: 18,
+                            ),
+                          ),
+                          subtitle: Text(
+                            d.en,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          onTap: () => _openOne(context, d),
                         ),
-                        subtitle: Text(
-                          d.en,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        onTap: () => _openOne(context, d),
                       ),
                     ),
                 ],
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(4, 16, 4, 4),
-                  child: Text(
-                    l10n.adhkarOtherMoments,
-                    style: theme.textTheme.titleMedium,
-                  ),
+                const SizedBox(height: 16),
+                SectionTitle(
+                  l10n.adhkarOtherMoments,
+                  color: SectionColors.adhkar,
                 ),
-                Card(
-                  child: ListTile(
-                    leading: const Icon(Icons.schedule),
-                    title: Text(l10n.adhkarOtherMomentsList),
-                    subtitle: Text(l10n.sectionSoon),
-                    enabled: false,
+                const SizedBox(height: 8),
+                Opacity(
+                  opacity: 0.6,
+                  child: CompactBanner(
+                    icon: Icons.schedule,
+                    color: SectionColors.adhkar,
+                    title: l10n.adhkarOtherMomentsList,
+                    subtitle: l10n.sectionSoon,
+                    trailing: const SizedBox.shrink(),
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text(l10n.challengesAdhkar, style: theme.textTheme.titleMedium),
+                SectionTitle(
+                  l10n.challengesAdhkar,
+                  color: SectionColors.adhkar,
+                ),
                 const SizedBox(height: 8),
                 const ChallengesLink(tab: ChallengeTab.adhkar),
                 const SizedBox(height: 16),
@@ -232,86 +245,68 @@ class _MomentCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     final n = adhkarStore.doneCount(moment, items);
     final icon = moment == AdhkarMoment.morning
         ? Icons.wb_sunny_outlined
         : Icons.nights_stay_outlined;
-    final fg = highlighted ? Colors.white : theme.colorScheme.onSurface;
-    return Material(
-      borderRadius: BorderRadius.circular(16),
-      clipBehavior: Clip.antiAlias,
-      color: highlighted ? null : theme.cardTheme.color,
-      child: Ink(
-        decoration: highlighted
-            ? const BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [Color(0xFF9B4DE0), Color(0xFF6D28D9)],
-                ),
-              )
-            : null,
-        child: InkWell(
-          onTap: () => openAdhkarSession(context, moment),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
+    final status = done
+        ? l10n.adhkarCompleted
+        : n == 0
+        ? l10n.adhkarCount(items.length)
+        : l10n.adhkarDoneOf(n, items.length);
+    final ratio = done ? 1.0 : (items.isEmpty ? 0.0 : n / items.length);
+    if (!highlighted) {
+      return CompactBanner(
+        icon: icon,
+        color: SectionColors.adhkar,
+        title: momentTitle(l10n, moment),
+        subtitle: status,
+        onTap: () => openAdhkarSession(context, moment),
+        trailing: Icon(
+          done ? Icons.check_circle : Icons.play_circle_fill,
+          size: 30,
+          color: SectionColors.adhkar,
+        ),
+      );
+    }
+    return GestureDetector(
+      onTap: () => openAdhkarSession(context, moment),
+      child: HeroCard(
+        colors: const [Color(0xFF9B4DE0), Color(0xFF6D28D9)],
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
               children: [
-                Icon(
-                  icon,
-                  size: 36,
-                  color: highlighted ? Colors.white : SectionColors.adhkar,
-                ),
-                const SizedBox(width: 14),
+                Icon(icon, size: 34, color: Colors.white),
+                const SizedBox(width: 12),
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        momentTitle(l10n, moment),
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          color: fg,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(4),
-                        child: LinearProgressIndicator(
-                          minHeight: 6,
-                          value: items.isEmpty ? 0 : n / items.length,
-                          color: highlighted
-                              ? Colors.white
-                              : SectionColors.adhkar,
-                          backgroundColor: highlighted
-                              ? Colors.white30
-                              : SectionColors.adhkar.withValues(alpha: 0.18),
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        done
-                            ? l10n.adhkarCompleted
-                            : n == 0
-                            ? l10n.adhkarCount(items.length)
-                            : l10n.adhkarDoneOf(n, items.length),
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: fg.withValues(alpha: 0.8),
-                        ),
-                      ),
+                  child: HeroTexts(
+                    title: momentTitle(l10n, moment),
+                    lines: [
+                      HeroLine(done ? l10n.adhkarCount(items.length) : status),
                     ],
                   ),
                 ),
                 const SizedBox(width: 8),
-                Icon(
-                  done ? Icons.check_circle : Icons.play_circle_fill,
-                  size: 32,
-                  color: highlighted ? Colors.white : SectionColors.adhkar,
+                ProgressRing(
+                  ratio: ratio,
+                  color: Colors.white,
+                  size: 58,
+                  label: done || items.isEmpty
+                      ? null
+                      : '${done ? items.length : n}/${items.length}',
                 ),
               ],
             ),
-          ),
+            const SizedBox(height: 12),
+            HeroButton(
+              icon: done ? Icons.check : Icons.play_arrow,
+              label: done ? l10n.adhkarCompleted : l10n.startLabel,
+              color: const Color(0xFF6D28D9),
+              onPressed: () => openAdhkarSession(context, moment),
+            ),
+          ],
         ),
       ),
     );
