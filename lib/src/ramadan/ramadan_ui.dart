@@ -161,7 +161,7 @@ class RamadanWirdCard extends StatelessWidget {
         if (ramadanWird.needsQuestion(period)) {
           return Padding(
             padding: const EdgeInsets.only(bottom: 8),
-            child: Card(
+            child: _GoldCard(
               child: ListTile(
                 leading: const Icon(
                   Icons.nightlight_round,
@@ -189,7 +189,7 @@ class RamadanWirdCard extends StatelessWidget {
             final finished = done >= ramadanWird.goal;
             return Padding(
               padding: const EdgeInsets.only(bottom: 8),
-              child: Card(
+              child: _GoldCard(
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: Column(
@@ -244,6 +244,10 @@ class RamadanWirdCard extends StatelessWidget {
                       Align(
                         alignment: AlignmentDirectional.centerEnd,
                         child: FilledButton.icon(
+                          style: FilledButton.styleFrom(
+                            backgroundColor: ImtidadColors.deepGold,
+                            foregroundColor: Colors.white,
+                          ),
                           icon: const Icon(Icons.menu_book),
                           label: Text(l10n.challengeRead),
                           onPressed: () => openRamadanWird(context),
@@ -257,6 +261,31 @@ class RamadanWirdCard extends StatelessWidget {
           },
         );
       },
+    );
+  }
+}
+
+/// Carte jaune doré du wird de Ramadan, pour qu'elle ressorte sous le wird
+/// habituel.
+class _GoldCard extends StatelessWidget {
+  const _GoldCard({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final surface = Theme.of(context).colorScheme.surfaceContainerLow;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Card(
+      color: Color.alphaBlend(
+        ImtidadColors.lightGold.withValues(alpha: dark ? 0.22 : 0.35),
+        surface,
+      ),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: const BorderSide(color: ImtidadColors.gold, width: 1.5),
+      ),
+      child: child,
     );
   }
 }
