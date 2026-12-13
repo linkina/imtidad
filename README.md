@@ -12,10 +12,20 @@ importés sans modification par le workflow « Import du texte officiel »,
 avec leur empreinte SHA-256 dans `third_party/MANIFEST.json`.
 Détails et tests : [docs/sources.md](docs/sources.md).
 
-Seule exception, validée par la propriétaire du projet le 13 déc. 2026 :
-le du'a des dix dernières nuits, « اللهم إنك عفو تحب العفو فاعف عني »
-(rapporté par At-Tirmidhi, n° 3513, d'après Aïcha), affiché dans le défi
-Laylat al-Qadr (`lib/src/challenges/laylat_qadr.dart`).
+Exceptions, validées par la propriétaire du projet le 13 déc. 2026 :
+
+- le du'a des dix dernières nuits, « اللهم إنك عفو تحب العفو فاعف عني »
+  (rapporté par At-Tirmidhi, n° 3513, d'après Aïcha), affiché dans le défi
+  Laylat al-Qadr (`lib/src/challenges/laylat_qadr.dart`) ;
+- trois hadiths des fenêtres d'annonce (`lib/src/events/event_texts.dart`),
+  tous rapportés par Muslim : Arafa « يكفر السنة الماضية والباقية » et
+  Achoura « يكفر السنة الماضية » (d'après Abou Qatada, Riyad as-Salihin
+  1250 et 1252), Shawwal « مَنْ صَامَ رَمَضَانَ ثُمَّ أَتْبَعَهُ سِتًّا مِنْ
+  شَوَّالٍ كَانَ كَصِيَامِ الدَّهْرِ » (Muslim 1164, d'après Abou Ayyoub
+  al-Ansari).
+
+Les versets des fenêtres d'annonce ne sont pas tapés : seule leur référence
+est dans le code, le texte est lu dans le mushaf.
 
 ## Fabrication
 

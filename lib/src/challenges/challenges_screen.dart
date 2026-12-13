@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
+import '../app/compact_ui.dart';
 import '../app/settings.dart';
 import '../app/theme.dart';
 import '../adhkar/adhkar_store.dart';
@@ -19,6 +20,8 @@ import '../wird/wird_store.dart';
 import '../wird/wird_tab.dart';
 import 'challenge_art.dart';
 import 'challenges.dart';
+import 'dhul_hijja.dart';
+import 'dhul_hijja_screen.dart';
 import 'laylat_qadr.dart';
 import 'laylat_qadr_screen.dart';
 import 'dhikr_challenge_screens.dart';
@@ -72,6 +75,11 @@ Future<void> openChallenge(BuildContext context, ChallengeId id) async {
     await Navigator.of(
       context,
     ).push(MaterialPageRoute<void>(builder: (_) => const LaylatQadrScreen()));
+    return;
+  }
+  if (id.firstTen) {
+    await Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => const DhulHijjaScreen()));
     return;
   }
   if (id.dhikr) {
@@ -170,6 +178,10 @@ ChallengeProgress? challengeProgressNow(
     final night = qadrNight(now, appSettings.hijriAdjust);
     return night == null ? null : qadrStore.progress(night);
   }
+  if (id.firstTen) {
+    final dates = dhulHijjaDates(adhkarDay(now), appSettings.hijriAdjust);
+    return dates == null ? null : dhulHijjaProgress(adhkarStore, dates);
+  }
   if (id.ramadan) {
     final days = ramadanDays(now, appSettings.hijriAdjust);
     if (days == null || text == null) return null;
@@ -194,7 +206,7 @@ String progressLabel(
     ? l10n.challengeFastDays(p.read, p.total)
     : id == ChallengeId.hifzDay
     ? l10n.challengePages(p.read, p.total)
-    : id.adhkar
+    : id.adhkar || id.firstTen
     ? l10n.challengeFastDays(p.read, p.total)
     : id.qadr
     ? l10n.qadrNightsDone(p.read, p.total)
@@ -271,10 +283,21 @@ class HomeChallenges extends StatelessWidget {
       children: [
         Row(
           children: [
+            Container(
+              width: 4,
+              height: 18,
+              decoration: BoxDecoration(
+                color: theme.colorScheme.primary,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            const SizedBox(width: 8),
             Expanded(
               child: Text(
                 current.isEmpty ? l10n.challengesTitle : l10n.challengesNow,
-                style: theme.textTheme.titleMedium,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
             TextButton(
@@ -463,13 +486,11 @@ class ChallengesLink extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Card(
-      child: ListTile(
-        leading: const Icon(Icons.emoji_events_outlined),
-        title: Text(l10n.challengesOfTab),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: () => openAllChallenges(context, tab: tab),
-      ),
+    return CompactBanner(
+      icon: Icons.emoji_events_outlined,
+      color: SectionColors.challenges,
+      title: l10n.challengesOfTab,
+      onTap: () => openAllChallenges(context, tab: tab),
     );
   }
 }

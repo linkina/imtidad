@@ -76,14 +76,65 @@
                 <action android:name="android.intent.action.MEDIA_BUTTON" />
             </intent-filter>
         </receiver>
-        <!-- Widget d'écran d'accueil : prochaine prière et wird du jour. -->
-        <receiver android:name=".ImtidadWidgetProvider" android:exported="false">
+        <!-- Widgets d'écran d'accueil (voir lib/src/widget/). -->
+        <receiver android:name=".ImtidadWidgetProvider" android:exported="false" android:label="@string/widget_label">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/imtidad_widget_info" />
+        </receiver>
+        <receiver android:name=".ImtidadSmallWidgetProvider" android:exported="false" android:label="@string/widget_small_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/imtidad_widget_small_info" />
+        </receiver>
+        <receiver android:name=".ImtidadMediumWidgetProvider" android:exported="false" android:label="@string/widget_medium_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/imtidad_widget_medium_info" />
+        </receiver>
+        <receiver android:name=".ImtidadAdhkarWidgetProvider" android:exported="false" android:label="@string/widget_adhkar_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/imtidad_widget_adhkar_info" />
+        </receiver>
+        <receiver android:name=".ImtidadTasbihWidgetProvider" android:exported="false" android:label="@string/widget_tasbih_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/imtidad_widget_tasbih_info" />
+        </receiver>
+        <receiver android:name=".ImtidadGoalsWidgetProvider" android:exported="false" android:label="@string/widget_goals_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/imtidad_widget_goals_info" />
+        </receiver>
+        <!-- Mises à jour programmées des widgets (heures de prière, début du
+             jour) : remises en place après un redémarrage ou une mise à jour. -->
+        <receiver
+            android:name="es.antonborri.home_widget.HomeWidgetScheduledUpdateReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+            </intent-filter>
         </receiver>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->

@@ -270,7 +270,7 @@ class _Emblem extends StatelessWidget {
     ),
     child: logo
         ? ClipOval(
-            child: Image.asset('assets/images/logo-256.png', fit: BoxFit.cover),
+            child: Image.asset('assets/images/logo.png', fit: BoxFit.cover),
           )
         : Icon(icon, size: 56, color: ImtidadColors.lightGold),
   );

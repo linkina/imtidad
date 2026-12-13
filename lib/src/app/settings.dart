@@ -128,27 +128,98 @@ class AppSettings extends ChangeNotifier {
   // TEMPORAIRE : jour de Ramadan simulé pour le test (null : arrêté).
   static const _testDayKey = 'settings.testRamadanDay';
   static const _testShiftKey = 'settings.testRamadanShift';
+  static const _testMonthKey = 'settings.testHijriMonth';
 
   int? get testRamadanDay => _prefs.getInt(_testDayKey);
 
-  Future<void> setTestRamadanDay(int? day, {DateTime? today}) async {
+  /// Mois hégirien du jour simulé : 9 (Ramadan) ou 12 (Dhul-Hijja).
+  int get testHijriMonth => _prefs.getInt(_testMonthKey) ?? 9;
+
+  Future<void> setTestRamadanDay(
+    int? day, {
+    int month = 9,
+    DateTime? today,
+  }) async {
     final shift = day == null
         ? null
         : ramadanTestShift(day, today ?? DateTime.now(), (d) {
             final h = realHijriOf(d, hijriAdjust);
             return (hMonth: h.hMonth, hDay: h.hDay);
-          });
+          }, month: month);
+    // Chaque jour simulé peut montrer sa fenêtre d'annonce.
+    await _prefs.remove(_seenEventsKey);
     if (shift == null) {
       await _prefs.remove(_testDayKey);
       await _prefs.remove(_testShiftKey);
+      await _prefs.remove(_testMonthKey);
       hijriTestShiftDays = 0;
     } else {
       await _prefs.setInt(_testDayKey, day!);
       await _prefs.setInt(_testShiftKey, shift);
+      await _prefs.setInt(_testMonthKey, month);
       hijriTestShiftDays = shift;
     }
     notifyListeners();
   }
+
+  static const _seenEventsKey = 'settings.seenEvents';
+
+  /// Fenêtres d'annonce déjà montrées (événement-année hégirienne).
+  Set<String> get seenEvents =>
+      (_prefs.getStringList(_seenEventsKey) ?? const <String>[]).toSet();
+
+  Future<void> markEventsSeen(Iterable<String> keys) async {
+    final all = {...seenEvents, ...keys}.toList()..sort();
+    // Quelques années suffisent.
+    await _prefs.setStringList(
+      _seenEventsKey,
+      all.length > 40 ? all.sublist(all.length - 40) : all,
+    );
+  }
+
+  // ---- Widgets d'écran d'accueil ----
+
+  /// Options du grand widget, et objectifs de l'app sur le widget des
+  /// objectifs : `hijri`, `today`, `streak`, `goalWird`, `goalMorning`,
+  /// `goalEvening` (tous affichés par défaut).
+  bool widgetOption(String name) => _prefs.getBool('widget.$name') ?? true;
+
+  Future<void> setWidgetOption(String name, bool value) async {
+    await _prefs.setBool('widget.$name', value);
+    notifyListeners();
+  }
+
+  static const _widgetGoalsKey = 'widget.goals';
+
+  /// Objectifs écrits par l'utilisateur pour le widget : (identifiant,
+  /// texte).
+  List<(String, String)> get widgetGoals => [
+    for (final line in _prefs.getStringList(_widgetGoalsKey) ?? const [])
+      if (line.contains('\t'))
+        (
+          line.substring(0, line.indexOf('\t')),
+          line.substring(line.indexOf('\t') + 1),
+        ),
+  ];
+
+  Future<void> _saveWidgetGoals(List<(String, String)> goals) async {
+    await _prefs.setStringList(_widgetGoalsKey, [
+      for (final (id, label) in goals) '$id\t$label',
+    ]);
+    notifyListeners();
+  }
+
+  /// Ajoute un objectif (texte sur une ligne, sans tabulation).
+  Future<void> addWidgetGoal(String label) async {
+    final text = label.replaceAll(RegExp(r'[\t\n\r]+'), ' ').trim();
+    if (text.isEmpty) return;
+    final next = _prefs.getInt('widget.goalNext') ?? 1;
+    await _prefs.setInt('widget.goalNext', next + 1);
+    await _saveWidgetGoals([...widgetGoals, ('c$next', text)]);
+  }
+
+  Future<void> removeWidgetGoal(String id) =>
+      _saveWidgetGoals([...widgetGoals.where((g) => g.$1 != id)]);
 
   bool get onboarded => _prefs.getBool('settings.onboarded') ?? false;
 

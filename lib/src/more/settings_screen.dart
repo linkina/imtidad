@@ -3,10 +3,12 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../app/official_hijri.dart';
 import '../app/settings.dart';
+import '../app/share.dart';
 import '../prayer/prayer_settings_screen.dart';
 import '../challenges/laylat_qadr.dart';
 import '../ramadan/ramadan_test_mode.dart';
 import '../ramadan/ramadan_wird.dart';
+import '../widget/widgets_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -29,6 +31,21 @@ class SettingsScreen extends StatelessWidget {
                   builder: (_) => const PrayerSettingsScreen(),
                 ),
               ),
+            ),
+            ListTile(
+              leading: const Icon(Icons.widgets_outlined),
+              title: Text(l10n.widgetsTitle),
+              subtitle: Text(l10n.widgetsHelp),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const WidgetsScreen()),
+              ),
+            ),
+            ListTile(
+              leading: const Icon(Icons.share_outlined),
+              title: Text(l10n.shareApp),
+              subtitle: Text(l10n.shareAppHelp),
+              onTap: () => sendShare(context, l10n.shareAppText(appShareUrl)),
             ),
             const Divider(),
             ListTile(
@@ -146,18 +163,19 @@ class _RamadanTest extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final current = appSettings.testRamadanDay;
+    final month = appSettings.testHijriMonth;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Tester Ramadan (temporaire)',
+            'Tester les événements (temporaire)',
             style: Theme.of(context).textTheme.titleMedium,
           ),
           const SizedBox(height: 4),
           Text(
-            "L'app fait comme si on était ce jour du prochain Ramadan. "
+            "L'app fait comme si on était ce jour-là, et montre la fenêtre d'annonce de l'événement. "
             'Sur « Arrêt », le wird de Ramadan et les nuits cochées pendant le test sont effacés.',
             style: Theme.of(context).textTheme.bodySmall,
           ),
@@ -179,9 +197,23 @@ class _RamadanTest extends StatelessWidget {
               ),
               for (final d in ramadanTestDays)
                 ChoiceChip(
-                  label: Text('Jour $d'),
-                  selected: current == d,
+                  label: Text('Ramadan $d'),
+                  selected: current == d && month == 9,
                   onSelected: (_) => appSettings.setTestRamadanDay(d),
+                ),
+              for (final d in dhulHijjaTestDays)
+                ChoiceChip(
+                  label: Text('Dhul-Hijja $d'),
+                  selected: current == d && month == 12,
+                  onSelected: (_) =>
+                      appSettings.setTestRamadanDay(d, month: 12),
+                ),
+              for (final o in otherTestDays)
+                ChoiceChip(
+                  label: Text(o.label),
+                  selected: current == o.day && month == o.month,
+                  onSelected: (_) =>
+                      appSettings.setTestRamadanDay(o.day, month: o.month),
                 ),
             ],
           ),

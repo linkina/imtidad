@@ -4,10 +4,10 @@ import '../../l10n/gen/app_localizations.dart';
 import '../app/theme.dart';
 import '../audio/listen_sheet.dart' show SpeedSelector;
 import '../audio/recitation.dart';
+import '../audio/listen_flow.dart';
 import '../audio/recitation_player.dart';
 import '../quran/kfgqpc_document.dart';
 import '../quran/quran_repository.dart';
-import '../quran/sura_names.dart';
 import 'hifz_session_screen.dart';
 import 'hifz_setup_screen.dart' show passageLabel;
 import 'hifz_store.dart';
@@ -109,7 +109,8 @@ class _LearnScreenState extends State<LearnScreen> {
       await _player.toggle();
       return;
     }
-    await _player.play(
+    await startRecitation(
+      context,
       PlaybackPlan(
         from: widget.indexes[_page],
         to: widget.indexes.last,
@@ -120,10 +121,6 @@ class _LearnScreenState extends State<LearnScreen> {
       ),
       reciter,
       widget.text,
-      title: (i) {
-        final v = widget.text.allVerses[i];
-        return '${suraName(v.sura)} · ${v.number}';
-      },
     );
   }
 

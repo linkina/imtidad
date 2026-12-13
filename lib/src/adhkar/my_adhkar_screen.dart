@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../app/theme.dart';
 import 'adhkar_data.dart' show dhikrFontFamily;
+import '../app/compact_ui.dart';
 import 'adhkar_store.dart';
 
 /// Écrit en arabe ? (pour le sens du texte saisi par l'utilisateur).
@@ -28,90 +29,158 @@ String mySessionTitle(AppLocalizations l10n, MyDhikrPlace? p) => switch (p) {
   _ => l10n.myAdhkarTitle,
 };
 
-/// Section « Mes adkar » de l'onglet Adhkar : les adkar écrits par
-/// l'utilisateur, avec leur avancement du jour.
-class MyAdhkarSection extends StatelessWidget {
-  const MyAdhkarSection({super.key});
+/// Encadré « Mes adkar » de l'onglet Adhkar : combien il y en a et
+/// l'avancement du jour. Ouvre la page avec tous les adkar de l'utilisateur.
+class MyAdhkarCard extends StatelessWidget {
+  const MyAdhkarCard({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final items = adhkarStore.myAdhkar;
+    return CompactBanner(
+      icon: Icons.edit_note,
+      color: SectionColors.adhkar,
+      title: l10n.myAdhkarTitle,
+      subtitle: items.isEmpty
+          ? l10n.myAdhkarEmpty
+          : '${l10n.myAdhkarCardSub(items.length)} · '
+                '${l10n.adhkarDoneOf(adhkarStore.myDoneCount(), items.length)}',
+      subtitleLines: 2,
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => const MyAdhkarListScreen()),
+      ),
+    );
+  }
+}
+
+/// Page « Mes adkar » : tous les adkar écrits par l'utilisateur, rangés par
+/// moment, avec leur avancement du jour et leurs avantages.
+class MyAdhkarListScreen extends StatelessWidget {
+  const MyAdhkarListScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final items = adhkarStore.myAdhkar;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(4, 16, 4, 4),
-          child: Row(
-            children: [
-              Expanded(
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.myAdhkarTitle)),
+      floatingActionButton: FloatingActionButton.extended(
+        backgroundColor: SectionColors.adhkar,
+        foregroundColor: Colors.white,
+        icon: const Icon(Icons.add),
+        label: Text(l10n.myAdhkarAdd),
+        onPressed: () => showMyDhikrEditor(context),
+      ),
+      body: ListenableBuilder(
+        listenable: adhkarStore,
+        builder: (context, _) {
+          final items = adhkarStore.myAdhkar;
+          if (items.isEmpty) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(32),
                 child: Text(
-                  l10n.myAdhkarTitle,
-                  style: theme.textTheme.titleMedium,
+                  l10n.myAdhkarEmpty,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodyLarge?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ),
-              if (items.isNotEmpty)
-                Text(
+            );
+          }
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
+                child: Text(
                   l10n.adhkarDoneOf(adhkarStore.myDoneCount(), items.length),
-                  style: theme.textTheme.labelMedium,
+                  style: theme.textTheme.labelLarge,
                 ),
+              ),
+              for (final place in MyDhikrPlace.values)
+                if ([
+                      for (final (i, item) in items.indexed)
+                        if (item.place == place) (i, item),
+                    ]
+                    case final group when group.isNotEmpty) ...[
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(4, 12, 4, 4),
+                    child: Text(
+                      myPlaceLabel(l10n, place),
+                      style: theme.textTheme.titleMedium,
+                    ),
+                  ),
+                  for (final (i, item) in group)
+                    _MyDhikrTile(index: i, item: item),
+                ],
             ],
-          ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Un dhikr de l'utilisateur dans la page « Mes adkar » : texte complet,
+/// avantages, avancement du jour. Un appui ouvre la séance à ce dhikr.
+class _MyDhikrTile extends StatelessWidget {
+  const _MyDhikrTile({required this.index, required this.item});
+
+  final int index;
+  final TasbihItem item;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final label = item.label ?? '';
+    final fadl = item.fadl ?? '';
+    final done = adhkarStore.myCount(item) >= item.times;
+    return Card(
+      child: ListTile(
+        leading: Icon(
+          done ? Icons.check_circle : Icons.edit_note,
+          color: SectionColors.adhkar,
         ),
-        if (items.isEmpty)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(4, 0, 4, 4),
-            child: Text(
-              l10n.myAdhkarEmpty,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ),
-        for (final (i, item) in items.indexed)
-          Card(
-            child: ListTile(
-              leading: Icon(
-                adhkarStore.myCount(item) >= item.times
-                    ? Icons.check_circle
-                    : Icons.edit_note,
-                color: SectionColors.adhkar,
-              ),
-              title: Text(
-                item.label ?? '',
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                textDirection: _dirOf(item.label ?? ''),
-                style: _isArabic(item.label ?? '')
-                    ? const TextStyle(fontFamily: dhikrFontFamily, fontSize: 18)
-                    : null,
-              ),
-              subtitle: Text(
-                '${myPlaceLabel(l10n, item.place)} · '
-                '${l10n.myAdhkarToday(adhkarStore.myCount(item), item.times)}',
-              ),
-              trailing: IconButton(
-                tooltip: l10n.myAdhkarEdit,
-                icon: const Icon(Icons.edit_outlined),
-                onPressed: () => showMyDhikrEditor(context, item: item),
-              ),
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => MyAdhkarSessionScreen(initialIndex: i),
+        title: Text(
+          label,
+          textDirection: _dirOf(label),
+          style: _isArabic(label)
+              ? const TextStyle(fontFamily: dhikrFontFamily, fontSize: 18)
+              : null,
+        ),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (fadl.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  fadl,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  textDirection: _dirOf(fadl),
+                  style: theme.textTheme.bodySmall,
                 ),
               ),
-            ),
-          ),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: TextButton.icon(
-            icon: const Icon(Icons.add),
-            label: Text(l10n.myAdhkarAdd),
-            onPressed: () => showMyDhikrEditor(context),
+            const SizedBox(height: 4),
+            Text(l10n.myAdhkarToday(adhkarStore.myCount(item), item.times)),
+          ],
+        ),
+        trailing: IconButton(
+          tooltip: l10n.myAdhkarEdit,
+          icon: const Icon(Icons.edit_outlined),
+          onPressed: () => showMyDhikrEditor(context, item: item),
+        ),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => MyAdhkarSessionScreen(initialIndex: index),
           ),
         ),
-      ],
+      ),
     );
   }
 }
@@ -133,20 +202,19 @@ class MyMomentCards extends StatelessWidget {
         ])
           if (adhkarStore.myAdhkarAt(place) case final items
               when items.isNotEmpty)
-            Card(
-              child: ListTile(
-                leading: Icon(icon, color: SectionColors.adhkar),
-                title: Text(mySessionTitle(l10n, place)),
-                subtitle: Text(
-                  l10n.adhkarDoneOf(
-                    items
-                        .where((i) => adhkarStore.myCount(i) >= i.times)
-                        .length,
-                    items.length,
-                  ),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: CompactBanner(
+                icon: icon,
+                color: SectionColors.adhkar,
+                title: mySessionTitle(l10n, place),
+                subtitle: l10n.adhkarDoneOf(
+                  items.where((i) => adhkarStore.myCount(i) >= i.times).length,
+                  items.length,
                 ),
                 trailing: const Icon(
                   Icons.play_circle_fill,
+                  size: 30,
                   color: SectionColors.adhkar,
                 ),
                 onTap: () => Navigator.of(context).push(

@@ -161,12 +161,9 @@ class RamadanWirdCard extends StatelessWidget {
         if (ramadanWird.needsQuestion(period)) {
           return Padding(
             padding: const EdgeInsets.only(bottom: 8),
-            child: Card(
+            child: _GoldCard(
               child: ListTile(
-                leading: const Icon(
-                  Icons.nightlight_round,
-                  color: ImtidadColors.deepGold,
-                ),
+                leading: const Icon(Icons.nightlight_round, color: _goldInk),
                 title: Text(l10n.ramadanSetupTitle),
                 subtitle: Text(l10n.ramadanSetupCard),
                 trailing: const Icon(Icons.chevron_right),
@@ -189,7 +186,7 @@ class RamadanWirdCard extends StatelessWidget {
             final finished = done >= ramadanWird.goal;
             return Padding(
               padding: const EdgeInsets.only(bottom: 8),
-              child: Card(
+              child: _GoldCard(
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: Column(
@@ -197,15 +194,14 @@ class RamadanWirdCard extends StatelessWidget {
                     children: [
                       Row(
                         children: [
-                          const Icon(
-                            Icons.nightlight_round,
-                            color: ImtidadColors.deepGold,
-                          ),
+                          const Icon(Icons.nightlight_round, color: _goldInk),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
                               l10n.ramadanWirdTitle,
-                              style: theme.textTheme.titleMedium,
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                color: _goldInk,
+                              ),
                             ),
                           ),
                           IconButton(
@@ -227,7 +223,8 @@ class RamadanWirdCard extends StatelessWidget {
                         child: LinearProgressIndicator(
                           minHeight: 6,
                           value: (done / ramadanWird.goal).clamp(0, 1),
-                          color: ImtidadColors.gold,
+                          color: ImtidadColors.deepGold,
+                          backgroundColor: Colors.white.withValues(alpha: 0.5),
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -238,12 +235,18 @@ class RamadanWirdCard extends StatelessWidget {
                                 today.read.floor(),
                                 today.goal.round(),
                               ),
-                        style: theme.textTheme.bodySmall,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: _goldInk,
+                        ),
                       ),
                       const SizedBox(height: 8),
                       Align(
                         alignment: AlignmentDirectional.centerEnd,
                         child: FilledButton.icon(
+                          style: FilledButton.styleFrom(
+                            backgroundColor: ImtidadColors.deepGold,
+                            foregroundColor: Colors.white,
+                          ),
                           icon: const Icon(Icons.menu_book),
                           label: Text(l10n.challengeRead),
                           onPressed: () => openRamadanWird(context),
@@ -259,4 +262,89 @@ class RamadanWirdCard extends StatelessWidget {
       },
     );
   }
+}
+
+/// Encre brun foncé, lisible sur le fond doré plein.
+const _goldInk = Color(0xFF3B2A05);
+
+/// Carte jaune doré du wird de Ramadan, pour qu'elle ressorte sous le wird
+/// habituel : fond doré plein (même couleur en thème clair et sombre) avec
+/// des petites lumières façon lucioles derrière le contenu.
+class _GoldCard extends StatelessWidget {
+  const _GoldCard({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final base = Theme.of(context);
+    final theme = base.copyWith(
+      colorScheme: base.colorScheme.copyWith(
+        onSurface: _goldInk,
+        onSurfaceVariant: _goldInk.withValues(alpha: 0.8),
+      ),
+      textTheme: base.textTheme.apply(
+        bodyColor: _goldInk,
+        displayColor: _goldInk,
+      ),
+      iconTheme: const IconThemeData(color: _goldInk),
+    );
+    return Card(
+      color: ImtidadColors.lightGold,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: const BorderSide(color: ImtidadColors.gold, width: 1.5),
+      ),
+      child: CustomPaint(
+        painter: const FirefliesPainter(),
+        child: Theme(
+          data: theme,
+          child: DefaultTextStyle.merge(
+            style: const TextStyle(color: _goldInk),
+            child: child,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Petites lumières douces, comme des lucioles, dessinées derrière le
+/// contenu de la carte de Ramadan. Positions fixes, en fraction de la carte.
+class FirefliesPainter extends CustomPainter {
+  const FirefliesPainter();
+
+  // (x, y, rayon)
+  static const _flies = [
+    (0.06, 0.18, 2.2),
+    (0.15, 0.78, 1.6),
+    (0.24, 0.40, 2.8),
+    (0.33, 0.12, 1.4),
+    (0.41, 0.88, 2.0),
+    (0.52, 0.30, 1.6),
+    (0.60, 0.66, 2.6),
+    (0.68, 0.14, 1.8),
+    (0.76, 0.50, 1.4),
+    (0.84, 0.84, 2.2),
+    (0.91, 0.26, 2.6),
+    (0.96, 0.62, 1.6),
+  ];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final glow = Paint();
+    final core = Paint()..color = const Color(0xFFFFFDF0);
+    for (final (x, y, r) in _flies) {
+      final c = Offset(x * size.width, y * size.height);
+      glow
+        ..color = const Color(0xFFFFF4B8).withValues(alpha: 0.9)
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 2.4);
+      canvas.drawCircle(c, r * 2.6, glow);
+      canvas.drawCircle(c, r * 0.9, core);
+    }
+  }
+
+  @override
+  bool shouldRepaint(FirefliesPainter oldDelegate) => false;
 }

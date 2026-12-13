@@ -16,6 +16,7 @@ import '../hifz/hifz_store.dart';
 import '../hifz/hifz_tab.dart';
 import '../siyam/siyam_store.dart';
 import '../siyam/siyam_tab.dart';
+import '../app/compact_ui.dart';
 import '../app/hijri_date.dart';
 import '../app/settings.dart';
 import '../app/theme.dart';
@@ -29,6 +30,8 @@ import '../quran/quran_repository.dart';
 import '../reader/bookmarks_screen.dart';
 import '../reader/mushaf_reader_screen.dart';
 import '../reader/verse_reader_screen.dart';
+
+export '../app/compact_ui.dart' show TintedIcon;
 import '../wird/wird_store.dart';
 
 /// Accueil : dates, ville, prochaine prière, heures du jour, résumé du jour
@@ -146,25 +149,25 @@ class _HomeTabState extends State<HomeTab> {
                 ),
               ),
             ),
-            const SizedBox(height: 8),
-            if (city == null) const _NoCityCard() else _PrayerCard(now: now),
-            const SizedBox(height: 8),
+            const SizedBox(height: 10),
             const _WirdHero(),
-            const SizedBox(height: 8),
-            _StreakCard(now: now),
-            const SizedBox(height: 8),
+            const SizedBox(height: 10),
+            _QuickStats(now: now),
+            const SizedBox(height: 10),
+            if (city == null) const _NoCityCard() else _PrayerCard(now: now),
+            const SizedBox(height: 10),
             const _HifzHomeCard(),
             const SizedBox(height: 8),
-            _AdhkarHomeCard(now: now),
-            const SizedBox(height: 8),
             const _GroupsHomeCard(),
-            const SizedBox(height: 16),
+            const SizedBox(height: 18),
             HomeChallenges(now: now),
-            const SizedBox(height: 16),
+            const SizedBox(height: 18),
+            SectionTitle(l10n.quickAccess),
+            const SizedBox(height: 10),
             _Shortcuts(now: now),
-            const SizedBox(height: 16),
-            _SectionTitle(l10n.myStats),
-            const SizedBox(height: 8),
+            const SizedBox(height: 18),
+            SectionTitle(l10n.myStats),
+            const SizedBox(height: 10),
             const _StatsCard(),
           ],
         );
@@ -217,38 +220,70 @@ class _PrayerCard extends StatelessWidget {
     final today = compute(todayIn(city, now));
     final (next, at) = nextPrayer(city, now, compute);
     final theme = Theme.of(context);
+    final muted = theme.colorScheme.onSurfaceVariant;
     return Card(
+      margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsetsDirectional.fromSTEB(12, 6, 4, 10),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
               children: [
-                const TintedIcon(Icons.mosque_outlined, SectionColors.prayers),
-                const SizedBox(width: 12),
+                const TintedIcon(
+                  Icons.mosque_outlined,
+                  SectionColors.prayers,
+                  size: 32,
+                ),
+                const SizedBox(width: 10),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         l10n.nextPrayerLine(prayerLabel(l10n, next), hhmm(at)),
-                        style: theme.textTheme.titleMedium?.copyWith(
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                      Text(
-                        l10n.prayerIn(remaining(l10n, at.difference(now))),
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
+                      // Temps écoulé depuis la prière précédente, puis
+                      // temps restant avant la suivante.
+                      Row(
+                        children: [
+                          Expanded(
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(3),
+                              child: LinearProgressIndicator(
+                                value: prayerProgress(compute, today, at, now),
+                                minHeight: 5,
+                                color: SectionColors.prayers,
+                                backgroundColor: tint(
+                                  SectionColors.prayers,
+                                  theme.brightness,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            remaining(l10n, at.difference(now)),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: muted,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
                 ),
                 IconButton(
                   tooltip: l10n.prayerSettings,
-                  color: theme.colorScheme.onSurfaceVariant,
+                  color: muted,
+                  visualDensity: VisualDensity.compact,
+                  iconSize: 20,
                   icon: const Icon(Icons.tune),
                   onPressed: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
@@ -258,47 +293,80 @@ class _PrayerCard extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                for (final p in PrayerName.values)
-                  Expanded(
-                    child: Builder(
-                      builder: (context) {
-                        final isNext = p == next && at.day == today[p].day;
-                        final color = isNext
-                            ? theme.colorScheme.primary
-                            : theme.colorScheme.onSurfaceVariant;
-                        return Column(
-                          children: [
-                            Text(
-                              prayerLabel(l10n, p),
-                              style: TextStyle(color: color, fontSize: 12),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              hhmm(today[p]),
-                              style: TextStyle(
-                                color: isNext
-                                    ? theme.colorScheme.primary
-                                    : theme.colorScheme.onSurface,
-                                fontWeight: FontWeight.w600,
+            const SizedBox(height: 6),
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: 8),
+              child: Row(
+                children: [
+                  for (final p in PrayerName.values)
+                    Expanded(
+                      child: Builder(
+                        builder: (context) {
+                          final isNext = p == next && at.day == today[p].day;
+                          final color = isNext
+                              ? theme.colorScheme.primary
+                              : muted;
+                          return Column(
+                            children: [
+                              Text(
+                                prayerLabel(l10n, p),
+                                style: TextStyle(color: color, fontSize: 11),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
-                            ),
-                          ],
-                        );
-                      },
+                              Text(
+                                hhmm(today[p]),
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: isNext
+                                      ? theme.colorScheme.primary
+                                      : theme.colorScheme.onSurface,
+                                  fontWeight: isNext
+                                      ? FontWeight.bold
+                                      : FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          );
+                        },
+                      ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ],
         ),
       ),
     );
   }
+}
+
+/// Part écoulée (0 à 1) entre la prière précédente (hors lever du
+/// soleil, quitte à prendre l'Isha de la veille) et la prochaine, à [next].
+@visibleForTesting
+double prayerProgress(
+  DayPrayers Function(DateTime day) compute,
+  DayPrayers today,
+  DateTime next,
+  DateTime now,
+) {
+  DateTime? previous;
+  for (final d in [
+    compute(today.date.subtract(const Duration(days: 1))),
+    today,
+  ]) {
+    for (final p in PrayerName.values) {
+      if (p == PrayerName.sunrise) continue;
+      final t = d[p];
+      if (!t.isAfter(now) && (previous == null || t.isAfter(previous))) {
+        previous = t;
+      }
+    }
+  }
+  if (previous == null) return 0;
+  final total = next.difference(previous).inSeconds;
+  if (total <= 0) return 1;
+  return (now.difference(previous).inSeconds / total).clamp(0, 1).toDouble();
 }
 
 /// Grande carte verte : wird du jour, progression et bouton principal.
@@ -317,68 +385,49 @@ class _WirdHero extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final ratio = wirdStore.todayRatio;
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        gradient: const LinearGradient(
-          begin: AlignmentDirectional.topStart,
-          end: AlignmentDirectional.bottomEnd,
-          colors: [StyleColors.heroStart, StyleColors.heroEnd],
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: StyleColors.heroEnd.withValues(alpha: 0.3),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
+    final reached = ratio >= 1;
+    return HeroCard(
+      colors: const [StyleColors.heroStart, StyleColors.heroEnd],
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            l10n.wirdTodayTitle,
-            style: theme.textTheme.titleLarge?.copyWith(
-              color: Colors.white,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 4),
-          _WirdPosition(
-            riwaya: appSettings.riwaya,
-            pos: wirdStore.position(appSettings.riwaya),
-          ),
-          const SizedBox(height: 12),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(4),
-            child: LinearProgressIndicator(
-              value: ratio,
-              minHeight: 7,
-              color: Colors.white,
-              backgroundColor: Colors.white30,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            ratio >= 1
-                ? l10n.wirdGoalReached
-                : l10n.wirdGoalPercent((ratio * 100).floor()),
-            style: const TextStyle(color: Colors.white70, fontSize: 12),
-          ),
-          const SizedBox(height: 12),
-          FilledButton.icon(
-            style: FilledButton.styleFrom(
-              backgroundColor: Colors.white,
-              foregroundColor: StyleColors.heroEnd,
-              minimumSize: const Size(0, 50),
-              textStyle: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.wirdTodayTitle,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    WirdPosition(
+                      riwaya: appSettings.riwaya,
+                      pos: wirdStore.position(appSettings.riwaya),
+                    ),
+                    Text(
+                      reached
+                          ? l10n.wirdGoalReached
+                          : l10n.wirdGoalPercent((ratio * 100).floor()),
+                      style: const TextStyle(
+                        color: Colors.white70,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            icon: const Icon(Icons.play_arrow),
-            label: Text(l10n.wirdContinue),
+              const SizedBox(width: 12),
+              ProgressRing(ratio: ratio),
+            ],
+          ),
+          const SizedBox(height: 12),
+          HeroButton(
+            icon: Icons.play_arrow,
+            label: l10n.wirdContinue,
             onPressed: () => openWird(context),
           ),
         ],
@@ -389,8 +438,8 @@ class _WirdHero extends StatelessWidget {
 
 /// Endroit du Coran où la lecture du wird s'est arrêtée : titre officiel
 /// de la sourate (tel qu'il figure dans le document du Complexe) et verset.
-class _WirdPosition extends StatelessWidget {
-  const _WirdPosition({required this.riwaya, required this.pos});
+class WirdPosition extends StatelessWidget {
+  const WirdPosition({super.key, required this.riwaya, required this.pos});
 
   final Riwaya riwaya;
   final int pos;
@@ -418,9 +467,9 @@ class _WirdPosition extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontFamily: riwaya.fontFamily,
-                  fontSize: 20,
+                  fontSize: 18,
                   color: Colors.white,
-                  height: 1.6,
+                  height: 1.5,
                 ),
               ),
             ),
@@ -463,81 +512,15 @@ class _HifzHomeCard extends StatelessWidget {
               ? l10n.hifzPlanDone
               : l10n.homeHifzLine(plan.sabaq.length, plan.reviewCount);
         }
-        return Card(
-          margin: EdgeInsets.zero,
-          child: ListTile(
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 14,
-              vertical: 6,
+        return CompactBanner(
+          icon: Icons.psychology_outlined,
+          color: SectionColors.hifz,
+          title: l10n.hifzToday,
+          subtitle: sub,
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => Scaffold(appBar: AppBar(), body: const HifzTab()),
             ),
-            leading: const TintedIcon(
-              Icons.psychology_outlined,
-              SectionColors.hifz,
-            ),
-            title: Text(
-              l10n.hifzToday,
-              style: const TextStyle(fontWeight: FontWeight.bold),
-            ),
-            subtitle: Text(sub),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) =>
-                    Scaffold(appBar: AppBar(), body: const HifzTab()),
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
-}
-
-/// Adhkar du matin ou du soir, selon l'heure.
-class _AdhkarHomeCard extends StatelessWidget {
-  const _AdhkarHomeCard({required this.now});
-
-  final DateTime now;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final m = currentMoment(now);
-    return FutureBuilder(
-      future: AdhkarData.load(),
-      builder: (context, snapshot) {
-        final items = snapshot.data?.forMoment(m) ?? const <Dhikr>[];
-        final done = adhkarStore.done(adhkarStore.today, m);
-        final n = adhkarStore.doneCount(m, items);
-        return Card(
-          margin: EdgeInsets.zero,
-          child: ListTile(
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 14,
-              vertical: 6,
-            ),
-            leading: TintedIcon(
-              m == AdhkarMoment.morning
-                  ? Icons.wb_sunny_outlined
-                  : Icons.nights_stay_outlined,
-              SectionColors.adhkar,
-            ),
-            title: Text(
-              momentTitle(l10n, m),
-              style: const TextStyle(fontWeight: FontWeight.bold),
-            ),
-            subtitle: Text(
-              done
-                  ? l10n.adhkarCompleted
-                  : n == 0
-                  ? l10n.adhkarCount(items.length)
-                  : l10n.adhkarDoneOf(n, items.length),
-            ),
-            trailing: Icon(
-              done ? Icons.check_circle : Icons.chevron_right,
-              color: done ? SectionColors.adhkar : null,
-            ),
-            onTap: () => openAdhkarSession(context, m),
           ),
         );
       },
@@ -569,121 +552,94 @@ class _GroupsHomeCard extends StatelessWidget {
     } else {
       sub = l10n.groupsHomeNone;
     }
-    return Card(
-      margin: EdgeInsets.zero,
-      child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-        leading: const TintedIcon(Icons.groups, SectionColors.groups),
-        title: Text(
-          l10n.groupsHomeTitle,
-          style: const TextStyle(fontWeight: FontWeight.bold),
-        ),
-        subtitle: Text(sub),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: () => openGroups(context),
-      ),
+    return CompactBanner(
+      icon: Icons.groups,
+      color: SectionColors.groups,
+      title: l10n.groupsHomeTitle,
+      subtitle: sub,
+      onTap: () => openGroups(context),
     );
   }
 }
 
-/// Série de jours et points de la semaine.
-class _StreakCard extends StatelessWidget {
-  const _StreakCard({required this.now});
+/// Trois vignettes : série (avec les jours de la semaine), versets lus
+/// aujourd'hui, adhkar du moment.
+class _QuickStats extends StatelessWidget {
+  const _QuickStats({required this.now});
 
   final DateTime now;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     final loc = MaterialLocalizations.of(context);
     final today = DateTime(now.year, now.month, now.day);
     // Semaine en cours, à partir du premier jour de la semaine local.
     final first = loc.firstDayOfWeekIndex; // 0 = dimanche
     final offset = (today.weekday % 7 - first + 7) % 7;
     final start = today.subtract(Duration(days: offset));
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                const TintedIcon(
-                  Icons.local_fire_department,
-                  SectionColors.streak,
-                ),
-                const SizedBox(width: 12),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.streakLabel,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
+    final streak = wirdStore.streak;
+    final m = currentMoment(now);
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: MiniStat(
+              icon: streak > 0
+                  ? Icons.local_fire_department
+                  : Icons.local_fire_department_outlined,
+              color: SectionColors.streak,
+              value: '$streak',
+              label: l10n.streakLabel,
+              onTap: () => openWird(context),
+              footer: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  for (var i = 0; i < 7; i++)
+                    _DayDot(
+                      done: wirdStore.readOn(start.add(Duration(days: i))),
+                      today: start.add(Duration(days: i)) == today,
                     ),
-                    Text(
-                      l10n.streakDays(wirdStore.streak),
-                      style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
+                ],
+              ),
             ),
-            const SizedBox(height: 12),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                for (var i = 0; i < 7; i++)
-                  _DayDot(
-                    label: loc.narrowWeekdays[(first + i) % 7],
-                    done: wirdStore.reachedOn(start.add(Duration(days: i))),
-                    today: start.add(Duration(days: i)) == today,
-                  ),
-              ],
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: MiniStat(
+              icon: Icons.format_list_numbered,
+              color: SectionColors.wird,
+              value: '${wirdStore.totals(StatsPeriod.today).verses}',
+              label: l10n.statVerses,
+              onTap: () => openWird(context),
             ),
-          ],
-        ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: FutureBuilder(
+              future: AdhkarData.load(),
+              builder: (context, snapshot) {
+                final items = snapshot.data?.forMoment(m) ?? const <Dhikr>[];
+                final done = adhkarStore.done(adhkarStore.today, m);
+                final n = done ? items.length : adhkarStore.doneCount(m, items);
+                return MiniStat(
+                  icon: m == AdhkarMoment.morning
+                      ? Icons.wb_sunny_outlined
+                      : Icons.nights_stay_outlined,
+                  color: SectionColors.adhkar,
+                  value: items.isEmpty ? '–' : '$n/${items.length}',
+                  label: momentTitle(l10n, m),
+                  done: done,
+                  onTap: () => openAdhkarSession(context, m),
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }
-}
-
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Text(
-    text,
-    style: Theme.of(context).textTheme.titleMedium
-        ?.copyWith(fontWeight: FontWeight.bold),
-  );
-}
-
-/// Icône de section sur un carré teinté de sa couleur.
-class TintedIcon extends StatelessWidget {
-  const TintedIcon(this.icon, this.color, {super.key, this.size = 44});
-
-  final IconData icon;
-  final Color color;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: size,
-    height: size,
-    decoration: BoxDecoration(
-      color: tint(color, Theme.of(context).brightness),
-      borderRadius: BorderRadius.circular(size * 0.28),
-    ),
-    child: Icon(icon, color: color, size: size * 0.5),
-  );
 }
 
 /// Statistiques de lecture par période, en tuiles.
@@ -741,7 +697,7 @@ class _StatsCardState extends State<_StatsCard> {
           crossAxisCount: 2,
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          childAspectRatio: 1.9,
+          childAspectRatio: 2.5,
           mainAxisSpacing: 8,
           crossAxisSpacing: 8,
           children: [
@@ -792,10 +748,11 @@ String formatDuration(AppLocalizations l10n, Duration d) {
       : l10n.durationM(m);
 }
 
+/// Petit point d'un jour de la semaine : plein si lu, cerclé d'or pour
+/// aujourd'hui.
 class _DayDot extends StatelessWidget {
-  const _DayDot({required this.label, required this.done, required this.today});
+  const _DayDot({required this.done, required this.today});
 
-  final String label;
   final bool done;
   final bool today;
 
@@ -803,21 +760,15 @@ class _DayDot extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Container(
-      width: 34,
-      height: 34,
-      alignment: Alignment.center,
+      width: 9,
+      height: 9,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: done
-            ? theme.colorScheme.primary
-            : (today ? null : theme.colorScheme.outline),
-        border: today && !done
-            ? Border.all(color: ImtidadColors.gold, width: 2.5)
+        color: done ? SectionColors.streak : theme.colorScheme.outline,
+        border: today
+            ? Border.all(color: ImtidadColors.gold, width: 1.5)
             : null,
       ),
-      child: done
-          ? const Icon(Icons.check, size: 18, color: Colors.white)
-          : Text(label, style: theme.textTheme.labelMedium),
     );
   }
 }
@@ -979,44 +930,39 @@ class _Shortcuts extends StatelessWidget {
     ];
     final theme = Theme.of(context);
     return GridView.count(
-      crossAxisCount: 2,
+      crossAxisCount: 4,
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      childAspectRatio: 1.35,
-      mainAxisSpacing: 10,
-      crossAxisSpacing: 10,
+      childAspectRatio: 0.86,
+      mainAxisSpacing: 8,
+      crossAxisSpacing: 8,
       children: [
         for (final (icon, label, sub, onTap, color) in items)
           Card(
             margin: EdgeInsets.zero,
-            child: InkWell(
-              borderRadius: BorderRadius.circular(18),
-              onTap: onTap,
-              child: Opacity(
-                opacity: onTap == null ? 0.5 : 1,
+            child: Tooltip(
+              message: sub,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(18),
+                onTap: onTap,
                 child: Padding(
-                  padding: const EdgeInsets.all(8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 4,
+                    vertical: 8,
+                  ),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      TintedIcon(icon, color),
-                      const SizedBox(height: 8),
+                      TintedIcon(icon, color, size: 38),
+                      const SizedBox(height: 6),
                       Text(
                         label,
                         textAlign: TextAlign.center,
-                        maxLines: 1,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      Text(
-                        sub,
-                        textAlign: TextAlign.center,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          height: 1.15,
                         ),
                       ),
                     ],

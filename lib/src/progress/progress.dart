@@ -165,7 +165,7 @@ WirdReport wirdReport(WirdStore store, DateTime from, DateTime to) {
   }
   var run = 0;
   for (var d = from; !d.isAfter(to); d = DateTime(d.year, d.month, d.day + 1)) {
-    if (store.reachedOn(d)) {
+    if (store.readOn(d)) {
       run++;
       if (run > r.longestStreak) r.longestStreak = run;
     } else if (!store.isPaused(d)) {

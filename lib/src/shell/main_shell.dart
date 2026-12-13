@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import '../groups/groups_screen.dart' show itemLabel;
 import '../groups/groups_store.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../adhkar/adhkar_data.dart';
+import '../adhkar/adhkar_session_screen.dart';
 import '../adhkar/adhkar_store.dart';
 import '../adhkar/adhkar_tab.dart';
 import '../app/hijri_date.dart';
@@ -17,6 +19,8 @@ import '../more/more_screen.dart';
 import '../prayer/prayer_labels.dart';
 import '../prayer/prayer_notifications.dart';
 import '../prayer/prayer_settings.dart';
+import '../prayer/prayer_times.dart';
+import '../reader/verse_reader_screen.dart' show openWird;
 import '../reader/mushaf_reader_screen.dart' show formatRead, unitLabel;
 import '../reminders/reminders.dart';
 import '../siyam/siyam_store.dart';
@@ -24,6 +28,7 @@ import '../siyam/siyam_tab.dart';
 import '../tabs/home_tab.dart';
 import '../wird/wird_tab.dart';
 import '../widget/home_widget_sync.dart';
+import '../events/event_dialog.dart';
 import 'top_bar.dart';
 
 /// Navigation principale : Accueil · Wird · Hifz · Adhkar · Siyam,
@@ -45,16 +50,38 @@ class _MainShellState extends State<MainShell> {
     for (final l in _reminderSources) {
       l.addListener(_scheduleReminders);
     }
-    WidgetsBinding.instance.addPostFrameCallback((_) => _reschedule());
+    appSettings.addListener(_announceLater);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _reschedule();
+      _announce();
+      _applyTasbihTaps();
+    });
+    _lifecycle = AppLifecycleListener(onResume: _applyTasbihTaps);
+    _launches = HomeWidgetSync.launches().listen(_openFromWidget);
   }
+
+  AppLifecycleListener? _lifecycle;
+  StreamSubscription<Uri>? _launches;
+
+  /// Fenêtre d'annonce d'un grand événement (une fois par an), à
+  /// l'ouverture ou quand le jour simulé du mode test change.
+  void _announce() {
+    if (mounted) maybeShowEvent(context);
+  }
+
+  void _announceLater() =>
+      WidgetsBinding.instance.addPostFrameCallback((_) => _announce());
 
   @override
   void dispose() {
     prayerSettings.removeListener(_reschedule);
+    appSettings.removeListener(_announceLater);
     for (final l in _reminderSources) {
       l.removeListener(_scheduleReminders);
     }
     _reminderTimer?.cancel();
+    _lifecycle?.dispose();
+    _launches?.cancel();
     super.dispose();
   }
 
@@ -146,20 +173,47 @@ class _MainShellState extends State<MainShell> {
     await _updateWidget();
   }
 
-  /// Met à jour le widget d'écran d'accueil (prochaine prière, wird).
+  /// Met à jour les widgets d'écran d'accueil (prières, wird, série,
+  /// adhkar, compteur, objectifs).
   Future<void> _updateWidget() async {
-    if (!mounted) return;
+    if (!mounted || !HomeWidgetSync.supported) return;
     final l10n = AppLocalizations.of(context);
     final lang = Localizations.localeOf(context).languageCode;
     final now = DateTime.now();
     final unit = wirdStore.unit;
     try {
+      final data = await AdhkarData.load();
+      final today = adhkarStore.today;
+      AdhkarWidgetLine line(AdhkarMoment m) {
+        final items = data.forMoment(m);
+        final done = adhkarStore.done(today, m);
+        final n = done ? items.length : adhkarStore.doneCount(m, items);
+        return AdhkarWidgetLine(
+          title: momentTitle(l10n, m),
+          line: done
+              ? l10n.adhkarCompleted
+              : n == 0
+              ? l10n.adhkarCount(items.length)
+              : l10n.adhkarDoneOf(n, items.length),
+          fresh: l10n.adhkarCount(items.length),
+          percent: items.isEmpty ? 0 : (n * 100 ~/ items.length).clamp(0, 100),
+        );
+      }
+
+      final item = adhkarStore.tasbihItem;
+      final tasbihLabel = switch (item) {
+        null => l10n.tasbihFree,
+        TasbihItem(addedByMe: true) => item.label ?? '',
+        _ => data.byKey(item.dhikrKey ?? '')?.ar ?? l10n.tasbihTitle,
+      };
+      final city = prayerSettings.city;
+      if (!mounted) return;
       await HomeWidgetSync.update(
         WidgetData(
           hijri: hijriDateLabel(now, lang, appSettings.hijriAdjust),
           prayers: [
-            for (final (t, p) in upcomingPrayers(prayerSettings, now))
-              (t, l10n.nextPrayerLine(prayerLabel(l10n, p), hhmm(t))),
+            for (final (t, p) in widgetPrayers(prayerSettings, now))
+              (t, prayerLabel(l10n, p), hhmm(t)),
           ],
           noPrayer: l10n.cityNone,
           wird: l10n.wirdReadToday(
@@ -167,10 +221,90 @@ class _MainShellState extends State<MainShell> {
             '${unitLabel(l10n, unit)}',
           ),
           wirdPercent: (wirdStore.todayRatio * 100).floor().clamp(0, 100),
+          streak: wirdStore.streak,
+          options: {
+            for (final o in ['hijri', 'today', 'streak'])
+              o: appSettings.widgetOption(o),
+          },
+          adhkar: {for (final m in AdhkarMoment.values) m: line(m)},
+          adhkarSlots: adhkarSlots(now, (day) {
+            if (city == null) return null;
+            try {
+              return computeWithSettings(
+                city,
+                day,
+                prayerSettings,
+              )[PrayerName.asr];
+            } catch (_) {
+              return null;
+            }
+          }),
+          day: widgetDay(now),
+          tasbihLabel: tasbihLabel,
+          tasbihCount: adhkarStore.tasbihCount,
+          tasbihGoal: adhkarStore.tasbihGoal,
+          goalsTitle: l10n.widgetGoalsName,
+          goalsEmpty: l10n.widgetGoalsEmpty,
+          goals: [
+            if (appSettings.widgetOption('goalWird'))
+              WidgetGoal(
+                id: 'wird',
+                label: l10n.wirdTodayTitle,
+                auto: true,
+                done: wirdStore.todayRatio >= 1,
+                link: 'imtidad://wird',
+              ),
+            for (final (m, option) in [
+              (AdhkarMoment.morning, 'goalMorning'),
+              (AdhkarMoment.evening, 'goalEvening'),
+            ])
+              if (appSettings.widgetOption(option))
+                WidgetGoal(
+                  id: m.name,
+                  label: momentTitle(l10n, m),
+                  auto: true,
+                  done: adhkarStore.done(today, m),
+                  link: 'imtidad://adhkar?m=${m.name}',
+                ),
+            for (final (id, label) in appSettings.widgetGoals)
+              WidgetGoal(id: id, label: label),
+          ],
         ),
+        now: now,
       );
     } catch (_) {
-      // Le widget est facultatif.
+      // Les widgets sont facultatifs.
+    }
+  }
+
+  /// Ajoute au tasbih les appuis faits sur le widget du compteur.
+  Future<void> _applyTasbihTaps() async {
+    try {
+      final n = await HomeWidgetSync.takeTasbihPending();
+      for (var i = 0; i < n; i++) {
+        await adhkarStore.tasbihTap();
+      }
+      if (n > 0) await _updateWidget();
+    } catch (_) {
+      // Le compteur du widget est facultatif.
+    }
+  }
+
+  /// Ouvre la page demandée par un widget.
+  Future<void> _openFromWidget(Uri uri) async {
+    if (!mounted || uri.scheme != 'imtidad') return;
+    switch (uri.host) {
+      case 'wird':
+        await openWird(context);
+      case 'adhkar':
+        final m = AdhkarMoment.values
+            .where((m) => m.name == uri.queryParameters['m'])
+            .firstOrNull;
+        await openAdhkarSession(context, m ?? currentMoment(DateTime.now()));
+      case 'tasbih':
+        await Navigator.of(
+          context,
+        ).push(MaterialPageRoute<void>(builder: (_) => const TasbihScreen()));
     }
   }
 

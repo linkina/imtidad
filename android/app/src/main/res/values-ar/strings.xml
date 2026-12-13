@@ -1,5 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">امتداد</string>
-    <string name="widget_description">الصلاة القادمة وورد اليوم</string>
+    <string name="widget_label">امتداد · يومي</string>
+    <string name="widget_description">الصلاة القادمة وصلوات اليوم والورد والاستمرارية</string>
+    <string name="widget_small_label">امتداد · الصلاة</string>
+    <string name="widget_small_description">الصلاة القادمة والعد التنازلي</string>
+    <string name="widget_medium_label">امتداد · الصلاة والورد</string>
+    <string name="widget_medium_description">الصلاة القادمة وورد اليوم</string>
+    <string name="widget_adhkar_label">امتداد · أذكار الوقت</string>
+    <string name="widget_adhkar_description">أذكار الصباح أو المساء حسب الوقت</string>
+    <string name="widget_tasbih_label">امتداد · عدّاد الذكر</string>
+    <string name="widget_tasbih_description">المس الأداة للعدّ</string>
+    <string name="widget_goals_label">امتداد · أهداف اليوم</string>
+    <string name="widget_goals_description">أهداف اليوم للتأشير عليها</string>
 </resources>

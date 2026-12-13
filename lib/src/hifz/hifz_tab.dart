@@ -11,7 +11,7 @@ import '../quran/divisions.dart';
 import '../quran/kfgqpc_document.dart';
 import '../quran/quran_repository.dart';
 import '../quran/sura_names.dart';
-import '../tabs/home_tab.dart' show StatTile, TintedIcon;
+import '../app/compact_ui.dart';
 import 'hifz_quiz_screen.dart';
 import 'hifz_session_screen.dart';
 import 'hifz_setup_screen.dart';
@@ -115,59 +115,59 @@ Future<void> openHifzMode(
   );
 }
 
-/// Deux grandes cartes : Apprendre et Tasmi3.
+/// Raccourcis du hifz : Apprendre et Tasmi3, puis le quiz et le journal
+/// des erreurs une fois le hifz configuré.
 class HifzModes extends StatelessWidget {
-  const HifzModes({super.key, required this.riwaya, required this.text});
+  const HifzModes({
+    super.key,
+    required this.riwaya,
+    required this.text,
+    this.withQuiz = false,
+  });
 
   final Riwaya riwaya;
   final QuranText text;
+  final bool withQuiz;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    Widget card(IconData icon, String title, String sub, bool tasmi3) =>
-        Expanded(
-          child: Card(
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: () => openHifzMode(context, riwaya, text, tasmi3: tasmi3),
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    TintedIcon(icon, SectionColors.hifz, size: 44),
-                    const SizedBox(height: 10),
-                    Text(
-                      title,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(sub, style: theme.textTheme.bodySmall),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        );
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          card(Icons.headphones, l10n.hifzLearn, l10n.hifzLearnCardSub, false),
-          const SizedBox(width: 4),
-          card(
-            Icons.mic_none,
-            l10n.hifzTasmi3Card,
-            l10n.hifzTasmi3CardSub,
-            true,
-          ),
-        ],
+    void push(Widget w) =>
+        Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => w));
+    final errors = withQuiz ? hifzStore.errors(riwaya).length : 0;
+    final items = <Shortcut>[
+      (
+        icon: Icons.headphones,
+        label: l10n.hifzLearn,
+        sub: l10n.hifzLearnCardSub,
+        color: SectionColors.hifz,
+        onTap: () => openHifzMode(context, riwaya, text, tasmi3: false),
       ),
-    );
+      (
+        icon: Icons.mic_none,
+        label: l10n.hifzTasmi3Card,
+        sub: l10n.hifzTasmi3CardSub,
+        color: SectionColors.adhkar,
+        onTap: () => openHifzMode(context, riwaya, text, tasmi3: true),
+      ),
+      if (withQuiz) ...[
+        (
+          icon: Icons.quiz_outlined,
+          label: l10n.hifzQuiz,
+          sub: l10n.hifzQuizSub,
+          color: SectionColors.coran,
+          onTap: () => push(HifzQuizScreen(riwaya: riwaya, text: text)),
+        ),
+        (
+          icon: Icons.error_outline,
+          label: l10n.hifzErrors,
+          sub: errors > 0 ? l10n.hifzErrorsCount(errors) : l10n.hifzNoErrors,
+          color: errors > 0 ? SectionColors.siyam : SectionColors.qibla,
+          onTap: () => push(HifzErrorsScreen(riwaya: riwaya, text: text)),
+        ),
+      ],
+    ];
+    return withQuiz ? ShortcutGrid(items: items) : ShortcutPairs(items: items);
   }
 }
 
@@ -211,10 +211,14 @@ class _HifzTabState extends State<HifzTab> {
                 padding: const EdgeInsets.all(16),
                 children: [
                   title,
-                  HifzModes(riwaya: riwaya, text: text),
-                  const SizedBox(height: 8),
                   _SetupCard(riwaya: riwaya, text: text),
                   const SizedBox(height: 16),
+                  SectionTitle(l10n.quickAccess, color: SectionColors.hifz),
+                  const SizedBox(height: 8),
+                  HifzModes(riwaya: riwaya, text: text),
+                  const SizedBox(height: 16),
+                  SectionTitle(l10n.challengesHifz, color: SectionColors.hifz),
+                  const SizedBox(height: 8),
                   const ChallengesLink(tab: ChallengeTab.hifz),
                 ],
               );
@@ -223,35 +227,29 @@ class _HifzTabState extends State<HifzTab> {
               padding: const EdgeInsets.all(16),
               children: [
                 title,
-                HifzModes(riwaya: riwaya, text: text),
-                const SizedBox(height: 4),
-                Card(
-                  child: ListTile(
-                    leading: const TintedIcon(
-                      Icons.bookmark_added_outlined,
-                      SectionColors.hifz,
-                      size: 40,
-                    ),
-                    title: Text(l10n.hifzKnownButton),
-                    subtitle: Text(
-                      l10n.knownCount(hifzStore.memorizedCount(riwaya)),
-                    ),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) =>
-                            KnownPickerScreen(riwaya: riwaya, text: text),
-                      ),
+                HifzPlanCard(riwaya: riwaya, text: text),
+                const SizedBox(height: 10),
+                _Stats(riwaya: riwaya, text: text),
+                const SizedBox(height: 16),
+                SectionTitle(l10n.quickAccess, color: SectionColors.hifz),
+                const SizedBox(height: 8),
+                HifzModes(riwaya: riwaya, text: text, withQuiz: true),
+                const SizedBox(height: 8),
+                CompactBanner(
+                  icon: Icons.bookmark_added_outlined,
+                  color: SectionColors.hifz,
+                  title: l10n.hifzKnownButton,
+                  subtitle: l10n.knownCount(hifzStore.memorizedCount(riwaya)),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) =>
+                          KnownPickerScreen(riwaya: riwaya, text: text),
                     ),
                   ),
                 ),
-                const SizedBox(height: 8),
-                HifzPlanCard(riwaya: riwaya, text: text),
-                const SizedBox(height: 8),
-                _QuizAndErrors(riwaya: riwaya, text: text),
-                const SizedBox(height: 8),
-                _Stats(riwaya: riwaya, text: text),
-                const SizedBox(height: 8),
+                const SizedBox(height: 16),
+                SectionTitle(l10n.myStats, color: SectionColors.hifz),
+                const SizedBox(height: 4),
                 HifzJuzGrid(riwaya: riwaya, text: text),
                 _HifzCalendar(
                   month: _month,
@@ -262,6 +260,8 @@ class _HifzTabState extends State<HifzTab> {
                 const SizedBox(height: 8),
                 const _RhythmCard(),
                 const SizedBox(height: 16),
+                SectionTitle(l10n.challengesHifz, color: SectionColors.hifz),
+                const SizedBox(height: 8),
                 const ChallengesLink(tab: ChallengeTab.hifz),
               ],
             );
@@ -281,43 +281,43 @@ class _SetupCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          children: [
-            const TintedIcon(
-              Icons.psychology_outlined,
-              SectionColors.hifz,
-              size: 64,
-            ),
-            const SizedBox(height: 12),
-            Text(
-              l10n.hifzSetupTitle,
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(l10n.hifzSetupIntro, textAlign: TextAlign.center),
-            const SizedBox(height: 16),
-            FilledButton.icon(
-              style: FilledButton.styleFrom(
-                backgroundColor: SectionColors.hifz,
-                foregroundColor: Colors.white,
-                minimumSize: const Size(0, 50),
-              ),
-              icon: const Icon(Icons.play_arrow),
-              label: Text(l10n.hifzSetupStart),
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => HifzSetupScreen(riwaya: riwaya, text: text),
+    return HeroCard(
+      colors: heroColors(SectionColors.hifz),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: HeroTexts(
+                  title: l10n.hifzSetupTitle,
+                  lines: [
+                    const SizedBox(height: 4),
+                    HeroLine(l10n.hifzSetupIntro),
+                  ],
                 ),
               ),
+              const SizedBox(width: 12),
+              const Icon(
+                Icons.psychology_outlined,
+                color: Colors.white70,
+                size: 48,
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          HeroButton(
+            icon: Icons.play_arrow,
+            label: l10n.hifzSetupStart,
+            color: SectionColors.hifz,
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => HifzSetupScreen(riwaya: riwaya, text: text),
+              ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -333,7 +333,6 @@ class HifzPlanCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     final today = hifzStore.plan(riwaya, text);
     final done = today.isEmpty;
     final tomorrow = done
@@ -351,36 +350,41 @@ class HifzPlanCard extends StatelessWidget {
       HifzSessionKind kind,
       String empty,
     ) => Padding(
-      padding: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.only(top: 10),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          TintedIcon(icon, SectionColors.hifz, size: 36),
+          Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(
+              color: Colors.white24,
+              borderRadius: BorderRadius.circular(9),
+            ),
+            child: Icon(icon, color: Colors.white, size: 18),
+          ),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label, style: theme.textTheme.titleSmall),
+                HeroLine(label, bold: true),
                 if (passages.isEmpty)
-                  Text(empty, style: theme.textTheme.bodySmall)
+                  HeroLine(empty)
                 else
                   for (final p in passages.take(3))
-                    Text(
-                      passageLabel(l10n, text, p),
-                      style: theme.textTheme.bodySmall,
-                    ),
-                if (passages.length > 3)
-                  Text('…', style: theme.textTheme.bodySmall),
+                    HeroLine(passageLabel(l10n, text, p)),
+                if (passages.length > 3) const HeroLine('…'),
               ],
             ),
           ),
           if (!done && passages.isNotEmpty)
             FilledButton(
               style: FilledButton.styleFrom(
-                backgroundColor: SectionColors.hifz,
-                foregroundColor: Colors.white,
+                backgroundColor: Colors.white,
+                foregroundColor: SectionColors.hifz,
                 visualDensity: VisualDensity.compact,
+                textStyle: const TextStyle(fontWeight: FontWeight.bold),
               ),
               onPressed: () => openHifzSession(context, text, [
                 for (final x in passages) ...x,
@@ -394,111 +398,48 @@ class HifzPlanCard extends StatelessWidget {
         ],
       ),
     );
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (done) ...[
-              Row(
-                children: [
-                  const Icon(Icons.check_circle, color: StyleColors.accentDark),
-                  const SizedBox(width: 8),
-                  Text(
-                    l10n.hifzPlanDone,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Text(l10n.hifzTomorrow, style: theme.textTheme.labelLarge),
-            ] else
-              Text(
-                l10n.hifzTodayPlan,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
+    return HeroCard(
+      colors: heroColors(SectionColors.hifz),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              if (done) ...[
+                const Icon(Icons.check_circle, color: Colors.white),
+                const SizedBox(width: 8),
+              ],
+              Expanded(
+                child: HeroTexts(
+                  title: done ? l10n.hifzPlanDone : l10n.hifzTodayPlan,
+                  lines: [if (done) HeroLine(l10n.hifzTomorrow)],
                 ),
               ),
-            part(
-              Icons.add_circle_outline,
-              l10n.hifzSabaq,
-              [if (shown.sabaq.isNotEmpty) shown.sabaq],
-              HifzSessionKind.learn,
-              l10n.hifzNothingNew,
-            ),
-            part(
-              Icons.history,
-              l10n.hifzSabqi,
-              shown.sabqi,
-              HifzSessionKind.review,
-              l10n.hifzNoReview,
-            ),
-            part(
-              Icons.auto_stories_outlined,
-              l10n.hifzManzil,
-              shown.manzil,
-              HifzSessionKind.review,
-              l10n.hifzNoReview,
-            ),
-          ],
-        ),
+            ],
+          ),
+          part(
+            Icons.add_circle_outline,
+            l10n.hifzSabaq,
+            [if (shown.sabaq.isNotEmpty) shown.sabaq],
+            HifzSessionKind.learn,
+            l10n.hifzNothingNew,
+          ),
+          part(
+            Icons.history,
+            l10n.hifzSabqi,
+            shown.sabqi,
+            HifzSessionKind.review,
+            l10n.hifzNoReview,
+          ),
+          part(
+            Icons.auto_stories_outlined,
+            l10n.hifzManzil,
+            shown.manzil,
+            HifzSessionKind.review,
+            l10n.hifzNoReview,
+          ),
+        ],
       ),
-    );
-  }
-}
-
-class _QuizAndErrors extends StatelessWidget {
-  const _QuizAndErrors({required this.riwaya, required this.text});
-
-  final Riwaya riwaya;
-  final QuranText text;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final errors = hifzStore.errors(riwaya).length;
-    return Column(
-      children: [
-        Card(
-          child: ListTile(
-            leading: const TintedIcon(
-              Icons.quiz_outlined,
-              SectionColors.hifz,
-              size: 40,
-            ),
-            title: Text(l10n.hifzQuiz),
-            subtitle: Text(l10n.hifzQuizSub),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => HifzQuizScreen(riwaya: riwaya, text: text),
-              ),
-            ),
-          ),
-        ),
-        Card(
-          child: ListTile(
-            leading: TintedIcon(
-              Icons.error_outline,
-              errors > 0 ? SectionColors.siyam : SectionColors.hifz,
-              size: 40,
-            ),
-            title: Text(l10n.hifzErrors),
-            subtitle: Text(
-              errors > 0 ? l10n.hifzErrorsCount(errors) : l10n.hifzNoErrors,
-            ),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => HifzErrorsScreen(riwaya: riwaya, text: text),
-              ),
-            ),
-          ),
-        ),
-      ],
     );
   }
 }
@@ -515,38 +456,36 @@ class _Stats extends StatelessWidget {
     final n = hifzStore.memorizedCount(riwaya);
     final total = text.allVerses.length;
     final now = hifzStore.today;
-    return GridView.count(
-      crossAxisCount: 2,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      childAspectRatio: 1.7,
-      mainAxisSpacing: 8,
-      crossAxisSpacing: 8,
-      padding: const EdgeInsets.symmetric(horizontal: 4),
+    return MiniStatRow(
       children: [
-        StatTile(
-          Icons.psychology_outlined,
-          l10n.hifzMemorized,
-          '$n / $total',
+        MiniStat(
+          icon: Icons.psychology_outlined,
           color: SectionColors.hifz,
+          value: '$n',
+          label: l10n.hifzMemorized,
+          footer: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              MiniNote('${(n * 100 / total).toStringAsFixed(1)} %'),
+              const SizedBox(height: 3),
+              MiniBar(value: n / total, color: SectionColors.hifz),
+            ],
+          ),
         ),
-        StatTile(
-          Icons.pie_chart_outline,
-          l10n.hifzRemaining(total - n),
-          '${(n * 100 / total).toStringAsFixed(1)} %',
-          color: SectionColors.hifz,
+        MiniStat(
+          icon: Icons.calendar_month_outlined,
+          color: SectionColors.coran,
+          value: '${hifzStore.learnedInMonth(now.year, now.month)}',
+          label: l10n.hifzThisMonth,
+          footer: MiniNote(l10n.hifzRemaining(total - n)),
         ),
-        StatTile(
-          Icons.calendar_month_outlined,
-          l10n.hifzThisMonth,
-          '${hifzStore.learnedInMonth(now.year, now.month)}',
-          color: SectionColors.hifz,
-        ),
-        StatTile(
-          Icons.local_fire_department_outlined,
-          l10n.streakLabel,
-          l10n.streakDays(hifzStore.streak),
-          color: SectionColors.hifz,
+        MiniStat(
+          icon: hifzStore.streak > 0
+              ? Icons.local_fire_department
+              : Icons.local_fire_department_outlined,
+          color: SectionColors.streak,
+          value: '${hifzStore.streak}',
+          label: l10n.streakLabel,
         ),
       ],
     );
@@ -585,11 +524,12 @@ class HifzJuzGrid extends StatelessWidget {
                   Text(l10n.hifzJuzGrid, style: theme.textTheme.titleSmall),
                   const SizedBox(height: 8),
                   GridView.count(
-                    crossAxisCount: 6,
+                    crossAxisCount: 10,
                     shrinkWrap: true,
+                    padding: EdgeInsets.zero,
                     physics: const NeverScrollableScrollPhysics(),
-                    mainAxisSpacing: 6,
-                    crossAxisSpacing: 6,
+                    mainAxisSpacing: 5,
+                    crossAxisSpacing: 5,
                     children: [
                       for (var j = 0; j < 30; j++)
                         () {
@@ -601,7 +541,7 @@ class HifzJuzGrid extends StatelessWidget {
                           return Container(
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(8),
+                              borderRadius: BorderRadius.circular(6),
                               color: SectionColors.hifz.withValues(
                                 alpha: 0.08 + 0.9 * ratio,
                               ),
@@ -609,6 +549,7 @@ class HifzJuzGrid extends StatelessWidget {
                             child: Text(
                               '${j + 1}',
                               style: TextStyle(
+                                fontSize: 13,
                                 fontWeight: FontWeight.bold,
                                 color: ratio > 0.5 ? Colors.white : null,
                               ),

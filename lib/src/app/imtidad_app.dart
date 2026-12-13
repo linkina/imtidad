@@ -4,6 +4,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../onboarding/onboarding_screen.dart';
 import '../ramadan/ramadan_decor.dart';
 import '../shell/main_shell.dart';
+import 'intro_splash.dart';
 import 'settings.dart';
 import 'theme.dart';
 
@@ -28,11 +29,16 @@ class ImtidadApp extends StatelessWidget {
 
   Widget _build(BuildContext context) {
     final chosen = appSettings.localeCode;
+    final ramadan = ramadanDecorOn();
     return MaterialApp(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       debugShowCheckedModeBanner: false,
-      theme: buildLightTheme(),
-      darkTheme: buildDarkTheme(),
+      theme: ramadan
+          ? withRamadanBackdrop(buildLightTheme())
+          : buildLightTheme(),
+      darkTheme: ramadan
+          ? withRamadanBackdrop(buildDarkTheme())
+          : buildDarkTheme(),
       themeMode: appSettings.themeMode,
       locale: locale ?? (chosen == null ? null : Locale(chosen)),
       supportedLocales: supportedAppLocales,
@@ -49,8 +55,9 @@ class ImtidadApp extends StatelessWidget {
         }
         return const Locale('en');
       },
-      builder: (context, child) =>
-          RamadanDecor(child: child ?? const SizedBox.shrink()),
+      builder: (context, child) => IntroSplash(
+        child: RamadanDecor(child: child ?? const SizedBox.shrink()),
+      ),
       home: appSettings.onboarded
           ? const MainShell()
           : const OnboardingScreen(),

@@ -5,11 +5,13 @@ import 'package:material_ui/material_ui.dart';
 import '../reports/reports.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../app/settings.dart';
+import '../app/share.dart';
 import '../app/theme.dart';
 import '../quran/kfgqpc_document.dart';
 import '../quran/quran_repository.dart';
 import 'adhkar_data.dart';
 import 'adhkar_store.dart';
+import 'dhikr_share.dart';
 import 'my_adhkar_screen.dart' show MyDhikrBody;
 
 String momentTitle(AppLocalizations l10n, AdhkarMoment m) => switch (m) {
@@ -119,6 +121,20 @@ class _AdhkarSessionScreenState extends State<AdhkarSessionScreen> {
                   title:
                       '${momentTitle(l10n, widget.moment)} · ${_index + 1}/$total',
                 ),
+              IconButton(
+                tooltip: l10n.adhkarShare,
+                icon: const Icon(Icons.share_outlined),
+                onPressed: () => sendShare(
+                  context,
+                  dhikrShareText(
+                    d,
+                    text: widget.text,
+                    riwaya: appSettings.riwaya,
+                    lang: Localizations.localeOf(context).languageCode,
+                    footer: l10n.shareFooter,
+                  ),
+                ),
+              ),
               const AdhkarDisplayButton(),
             ],
             bottom: PreferredSize(
