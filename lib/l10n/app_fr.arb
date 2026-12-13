@@ -2005,5 +2005,32 @@
   "progressKursiDays": "Jours Ayat al-Kursi (5 prières)",
   "progressSalawatFridays": "Vendredis à 100 salawat",
   "kursiTitle": "Ayat al-Kursi",
-  "salawatTitle": "Salawat du vendredi"
+  "salawatTitle": "Salawat du vendredi",
+  "notifCheckTitle": "État sur ce téléphone",
+  "notifCheckAllowed": "Notifications autorisées",
+  "notifCheckExact": "Alarmes à l'heure exacte",
+  "notifCheckBattery": "Pas de limite de batterie",
+  "notifCheckFix": "Corriger",
+  "notifCheckPending": "{count} notifications programmées",
+  "@notifCheckPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notifCheckError": "Erreur : {error}",
+  "@notifCheckError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "notifTestNow": "Tester maintenant",
+  "notifTestLater": "Tester dans 1 min",
+  "notifTestLaterDone": "Notification de test prévue dans 1 minute. Tu peux fermer l'app.",
+  "notifTestTitle": "Imtidad : test",
+  "notifTestBody": "Les notifications fonctionnent.",
+  "notifCheckHelp": "Si le test dans 1 minute n'arrive pas, corrige la batterie : choisis « Sans restriction » ou « Ne pas optimiser » pour Imtidad."
 }
