@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
@@ -34,9 +36,39 @@ class PrayerNotifications {
       settings: const InitializationSettings(
         android: AndroidInitializationSettings('@mipmap/ic_launcher'),
       ),
+      onDidReceiveNotificationResponse: (r) {
+        final uri = notificationUri(r.payload);
+        if (uri != null) _taps.add(uri);
+      },
     );
     _ready = true;
   }
+
+  static final _taps = StreamController<Uri>.broadcast();
+
+  /// Notification touchée pendant que l'app tourne : l'adresse de son
+  /// contenu (imtidad://…).
+  static Stream<Uri> get taps => _taps.stream;
+
+  static bool _launchRead = false;
+
+  /// Notification qui a lancé l'app (une seule fois par lancement).
+  static Future<Uri?> launchUri() async {
+    if (!supported || _launchRead) return null;
+    _launchRead = true;
+    try {
+      await init();
+      final d = await _plugin.getNotificationAppLaunchDetails();
+      if (d == null || !d.didNotificationLaunchApp) return null;
+      return notificationUri(d.notificationResponse?.payload);
+    } catch (_) {
+      // Sans notifications disponibles, l'app s'ouvre normalement.
+      return null;
+    }
+  }
+
+  /// Adresse d'ouverture d'une notification de prière.
+  static const prayerPayload = 'imtidad://home';
 
   static AndroidFlutterLocalNotificationsPlugin? get android => _android;
 
@@ -154,6 +186,7 @@ class PrayerNotifications {
               : AndroidScheduleMode.inexactAllowWhileIdle,
           title: titleFor(p, t),
           body: body,
+          payload: prayerPayload,
         );
         lastScheduled++;
       }
@@ -172,4 +205,11 @@ class NotificationStatus {
 
   /// Notifications programmées en attente.
   final int pending;
+}
+
+/// Adresse du contenu d'une notification, ou null si elle n'en a pas.
+Uri? notificationUri(String? payload) {
+  if (payload == null || payload.isEmpty) return null;
+  final uri = Uri.tryParse(payload);
+  return uri != null && uri.scheme == 'imtidad' ? uri : null;
 }
