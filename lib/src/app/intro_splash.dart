@@ -15,7 +15,7 @@ class IntroSplash extends StatefulWidget {
   /// exemple, qui reconstruit l'app).
   static bool _played = false;
 
-  static const total = Duration(milliseconds: 2200);
+  static const total = Duration(milliseconds: 4200);
 
   @override
   State<IntroSplash> createState() => _IntroSplashState();
@@ -49,18 +49,19 @@ class _IntroSplashState extends State<IntroSplash>
   Widget build(BuildContext context) {
     if (!_show) return widget.child;
     // Le logo grandit de 25 % à 100 % de sa taille (0 à 1,5 s), apparaît
-    // en fondu au début, puis toute la page s'efface (1,8 à 2,2 s).
+    // en fondu au début, reste affiché, puis toute la page s'efface
+    // (3,8 à 4,2 s).
     final grow = CurvedAnimation(
       parent: _c,
-      curve: const Interval(0, 0.68, curve: Curves.easeOutCubic),
+      curve: const Interval(0, 0.36, curve: Curves.easeOutCubic),
     );
     final appear = CurvedAnimation(
       parent: _c,
-      curve: const Interval(0, 0.2, curve: Curves.easeOut),
+      curve: const Interval(0, 0.1, curve: Curves.easeOut),
     );
     final leave = CurvedAnimation(
       parent: _c,
-      curve: const Interval(0.82, 1, curve: Curves.easeIn),
+      curve: const Interval(0.9, 1, curve: Curves.easeIn),
     );
     return Stack(
       fit: StackFit.expand,
