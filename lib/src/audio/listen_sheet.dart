@@ -307,11 +307,14 @@ class _OfflineTile extends StatelessWidget {
                         : () async {
                             try {
                               await dl.downloadSura(reciter, sura);
-                            } catch (_) {
+                            } catch (e) {
                               if (context.mounted) {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
-                                    content: Text(l10n.audioDownloadError),
+                                    content: Text(
+                                      '${l10n.audioDownloadError} '
+                                      '(${AudioDownloads.errorReason(e)})',
+                                    ),
                                   ),
                                 );
                               }

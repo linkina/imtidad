@@ -36,6 +36,18 @@ void main() {
     expect(AudioDownloads.looksLikeMp3([]), isFalse);
   });
 
+  test('raison courte d\'un échec de téléchargement', () {
+    expect(
+      AudioDownloads.errorReason(const HttpException('HTTP 403')),
+      'HTTP 403',
+    );
+    expect(
+      AudioDownloads.errorReason(const FormatException('x')),
+      'fichier invalide',
+    );
+    expect(AudioDownloads.userAgent, startsWith('Mozilla/5.0'));
+  });
+
   test('sourates à télécharger avant d\'écouter', () async {
     final balad = text.suras[89];
     final from = text.indexOf(90, 3);

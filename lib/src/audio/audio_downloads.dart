@@ -88,7 +88,10 @@ class AudioDownloads extends ChangeNotifier {
     _cancel = false;
     notifyListeners();
     final total = suras.fold<int>(0, (n, s) => n + s.verses.length);
-    final client = HttpClient();
+    // Les serveurs des récitations peuvent refuser l'identité par défaut
+    // du client Dart (« Dart/x (dart:io) ») : on se présente comme un
+    // navigateur, comme la vérification des adresses qui passait.
+    final client = HttpClient()..userAgent = userAgent;
     try {
       var done = 0;
       for (final sura in suras) {
@@ -122,6 +125,20 @@ class AudioDownloads extends ChangeNotifier {
       notifyListeners();
     }
   }
+
+  static const userAgent =
+      'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 '
+      '(KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36';
+
+  /// Raison courte d'un échec de téléchargement, pour le message d'erreur.
+  static String errorReason(Object e) => switch (e) {
+    HttpException(:final message) => message,
+    HandshakeException() => 'TLS',
+    SocketException(:final osError, :final message) =>
+      'réseau : ${osError?.message ?? message}',
+    FormatException() => 'fichier invalide',
+    _ => e.runtimeType.toString(),
+  };
 
   Future<List<int>> _head(File f) async {
     final out = <int>[];
