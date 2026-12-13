@@ -118,6 +118,7 @@ Le Hifz combine un plan quotidien, des quiz, une révision espacée et un tasmi3
 - Affiche « à revoir » et le mot entendu sous le mot attendu. L'utilisateur peut réécouter son audio.
 - Mention : « une aide à la pratique, ne remplace pas un professeur ».
 - À vérifier avant de s'engager : la prise en charge de Warsh par Tilawa. Si elle manque, tasmi3 en Hafs d'abord, Warsh ensuite.
+- Fait (2026-12-13) : tasmi3 IA en Hafs avec recite_quran (licence « لوجه الله », apps gratuites seulement), modèle de 73 Mo téléchargé seulement si l'utilisateur l'active ; Warsh reste sur la reconnaissance vocale du téléphone. Seul notre texte officiel est affiché (correspondance mot à mot, 15:7 en ancien mode).
 - Version ultérieure : tajweed, avec par exemple le modèle [HisnLabs Tajweed v2](https://huggingface.co/HisnLabs/tajweed-v2), qui couvre Hafs et Warsh.
 
 ## Adhkar

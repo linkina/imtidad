@@ -2158,5 +2158,47 @@
   "soundReminders": "Son des rappels",
   "soundListen": "Écouter",
   "soundStop": "Arrêter",
-  "soundAdhanHelp": "Pour arrêter l'adhan, balaie la notification ou touche-la. Adhans : AlAdhan (Islamic Network)."
+  "soundAdhanHelp": "Pour arrêter l'adhan, balaie la notification ou touche-la. Adhans : AlAdhan (Islamic Network).",
+  "tasmi3AiTitle": "Tasmi3 IA (hors ligne)",
+  "tasmi3AiPitch": "Plus précis que la reconnaissance du téléphone, et rien ne sort du téléphone. Hafs seulement. Téléchargement unique de {size} Mo, seulement si tu le veux (Wi-Fi conseillé).",
+  "@tasmi3AiPitch": {
+    "placeholders": {
+      "size": {
+        "type": "int"
+      }
+    }
+  },
+  "tasmi3AiDownload": "Télécharger ({size} Mo)",
+  "@tasmi3AiDownload": {
+    "placeholders": {
+      "size": {
+        "type": "int"
+      }
+    }
+  },
+  "tasmi3AiDownloading": "Téléchargement du tasmi3 IA… {percent} %",
+  "@tasmi3AiDownloading": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "tasmi3AiDownloadError": "Le téléchargement n'a pas abouti. Vérifie ta connexion et réessaie.",
+  "tasmi3AiOn": "Reconnaissance sur le téléphone, sans internet.",
+  "tasmi3AiOff": "Désactivé : reconnaissance vocale du téléphone.",
+  "tasmi3AiNotForPassage": "Tasmi3 IA indisponible pour ce passage : reconnaissance du téléphone.",
+  "tasmi3AiError": "Le tasmi3 IA n'a pas pu démarrer : reconnaissance du téléphone.",
+  "tasmi3AiPreparing": "Préparation du tasmi3 IA…",
+  "tasmi3AiDelete": "Supprimer le tasmi3 IA ({size} Mo)",
+  "@tasmi3AiDelete": {
+    "placeholders": {
+      "size": {
+        "type": "int"
+      }
+    }
+  },
+  "tasmi3AiDeleted": "Tasmi3 IA supprimé.",
+  "tasmi3AiWarning": "Le tasmi3 IA suit la récitation mot par mot sur le téléphone, sans internet. Un mot oublié est repéré quand tu continues avec la suite ; il ne juge pas le tajwid. Il peut encore se tromper : c'est une aide, pas un professeur.",
+  "aboutTasmi3Ai": "Tasmi3 IA : recite_quran (Iam-Muslim, licence « لوجه الله تعالى », réservée aux applications gratuites) et modèle Zipformer Quran Streaming (Quran-Lab). Seul le texte officiel du Complexe du Roi Fahd est affiché."
 }

@@ -1,0 +1,21 @@
+name: recite_quran
+description: >-
+  Copie modifiée de recite_quran 1.0.3 (https://github.com/Iam-Muslim/ReciteQuran)
+  pour Imtidad : modèle et données téléchargés à part, moteur web retiré.
+version: 1.0.3+imtidad.1
+publish_to: none
+
+environment:
+  sdk: ^3.5.0
+  flutter: ">=3.24.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  path_provider: ^2.1.5
+  record: ^7.1.1
+  sherpa_onnx: ^1.13.5
+
+flutter:
+  assets:
+    - assets/model/tokens.txt

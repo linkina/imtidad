@@ -172,6 +172,28 @@ class Tasmi3Tracker {
     _skipEmpty();
   }
 
+  /// Tasmi3 IA : le mot [k] a été reconnu par le moteur.
+  void heard(int k) {
+    if (k < 0 || k >= length) return;
+    started = true;
+    skipped.remove(k);
+    if (k + 1 > cursor) cursor = k + 1;
+    _skipEmpty();
+  }
+
+  /// Tasmi3 IA : le mot [k] a été sauté (le moteur a reconnu un mot plus
+  /// loin). Il reste caché pendant le tasmi3.
+  void missed(int k) {
+    if (k < 0 || k >= length) return;
+    started = true;
+    if (_keys[k].isNotEmpty) {
+      errors.add(k);
+      skipped.add(k);
+    }
+    if (k + 1 > cursor) cursor = k + 1;
+    _skipEmpty();
+  }
+
   /// Aide : le mot attendu est montré (compté comme aidé).
   void hint() {
     if (!done) hints.add(cursor);
