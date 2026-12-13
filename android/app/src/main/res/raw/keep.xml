@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sons des notifications : appelés par leur nom, R8 ne doit pas les retirer. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@raw/*,@mipmap/ic_launcher" />

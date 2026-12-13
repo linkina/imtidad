@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 
+import '../reminders/sounds.dart';
 import 'prayer_settings.dart';
 import 'prayer_times.dart';
 
@@ -126,12 +127,12 @@ class PrayerNotifications {
     lastScheduled = 0;
     final now = DateTime.now();
     final today = todayIn(city, now);
-    const details = NotificationDetails(
-      android: AndroidNotificationDetails(
-        'prayers',
-        'Prières',
-        importance: Importance.high,
-        priority: Priority.high,
+    NotificationDetails details(PrayerName p) => NotificationDetails(
+      android: soundDetails(
+        channel: 'prayer',
+        channelName: 'Prières',
+        raw: settings.soundFile(p),
+        silent: settings.sound(p) == PrayerSound.silent,
       ),
     );
     for (var d = 0; d < 7; d++) {
@@ -147,7 +148,7 @@ class PrayerNotifications {
         await _plugin.zonedSchedule(
           id: d * 10 + p.index,
           scheduledDate: t,
-          notificationDetails: details,
+          notificationDetails: details(p),
           androidScheduleMode: exact
               ? AndroidScheduleMode.exactAllowWhileIdle
               : AndroidScheduleMode.inexactAllowWhileIdle,

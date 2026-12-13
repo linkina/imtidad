@@ -882,5 +882,17 @@
   "notifTestLaterDone": "Test notification set for 1 minute from now. You can close the app.",
   "notifTestTitle": "Imtidad: test",
   "notifTestBody": "Notifications are working.",
-  "notifCheckHelp": "If the 1-minute test doesn't arrive, fix the battery setting: choose “Unrestricted” or “Don't optimise” for Imtidad."
+  "notifCheckHelp": "If the 1-minute test doesn't arrive, fix the battery setting: choose “Unrestricted” or “Don't optimise” for Imtidad.",
+  "soundAdhanVoice": "Adhan",
+  "soundFajrVoice": "Fajr adhan",
+  "soundAdhan": "Adhan",
+  "soundBip": "Beep",
+  "soundSystem": "Phone sound",
+  "soundSilent": "Silent",
+  "soundCloche": "Soft bell",
+  "soundGoutte": "Drop",
+  "soundReminders": "Reminder sound",
+  "soundListen": "Listen",
+  "soundStop": "Stop",
+  "soundAdhanHelp": "To stop the adhan, swipe or tap the notification. Adhans: AlAdhan (Islamic Network)."
 }

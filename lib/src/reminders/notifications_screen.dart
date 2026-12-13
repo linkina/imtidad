@@ -12,6 +12,7 @@ import '../prayer/prayer_notifications.dart';
 import '../prayer/prayer_settings.dart';
 import '../siyam/siyam_store.dart';
 import '../wird/wird_store.dart';
+import 'sounds.dart';
 
 /// Toutes les notifications au même endroit : prières, wird, série,
 /// Al-Kahf, Al-Mulk, hifz, jeûne, et le mode calme.
@@ -85,14 +86,31 @@ class NotificationsScreen extends StatelessWidget {
                 ),
               ),
             section(l10n.prayerSettings, SectionColors.prayers),
+            _VoiceTile(
+              title: l10n.soundAdhanVoice,
+              voices: adhanVoices,
+              value: prayerSettings.adhanVoice,
+              onChanged: (v) => prayerSettings.setVoice(adhan: v),
+            ),
+            _VoiceTile(
+              title: l10n.soundFajrVoice,
+              voices: fajrVoices,
+              value: prayerSettings.fajrVoice,
+              onChanged: (v) => prayerSettings.setVoice(fajr: v),
+            ),
             for (final p in PrayerName.values)
-              if (p != PrayerName.sunrise)
-                SwitchListTile(
-                  value: prayerSettings.notifies(p),
-                  title: Text(prayerLabel(l10n, p)),
-                  onChanged: (v) => prayerSettings.setNotifies(p, v),
+              if (p != PrayerName.sunrise) _PrayerTile(prayer: p),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+              child: Text(
+                l10n.soundAdhanHelp,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
                 ),
+              ),
+            ),
             section(l10n.tabWird, SectionColors.wird),
+            const _ReminderSoundTile(section: 'wird'),
             _TimedSwitch(
               title: l10n.wirdReminder,
               value: wirdStore.remind,
@@ -123,6 +141,7 @@ class NotificationsScreen extends StatelessWidget {
               onTime: (m) => appSettings.setReminderPrefs(mulkMinutes: m),
             ),
             section(l10n.tabAdhkar, SectionColors.adhkar),
+            const _ReminderSoundTile(section: 'adhkar'),
             SwitchListTile(
               value: adhkarStore.remindMorning,
               title: Text(l10n.adhkarMorning),
@@ -136,6 +155,7 @@ class NotificationsScreen extends StatelessWidget {
               onChanged: (v) => adhkarStore.setReminders(evening: v),
             ),
             section(l10n.tabHifz, SectionColors.hifz),
+            const _ReminderSoundTile(section: 'hifz'),
             _TimedSwitch(
               title: l10n.hifzReminder,
               value: hifzStore.reminder,
@@ -144,6 +164,7 @@ class NotificationsScreen extends StatelessWidget {
               onTime: (m) => hifzStore.setReminder(minutes: m),
             ),
             section(l10n.groupsTitle, SectionColors.groups),
+            const _ReminderSoundTile(section: 'groups'),
             _TimedSwitch(
               title: l10n.groupsRemindTitle,
               subtitle: l10n.groupsRemindSub,
@@ -153,6 +174,7 @@ class NotificationsScreen extends StatelessWidget {
               onTime: groupsStore.setRemindMinutes,
             ),
             section(l10n.tabSiyam, SectionColors.siyam),
+            const _ReminderSoundTile(section: 'fasting'),
             SwitchListTile(
               value: siyamStore.remindMondayThursday,
               title: Text(l10n.siyamRemindMT),
@@ -417,6 +439,166 @@ class _NotificationCheckState extends State<_NotificationCheck>
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Bouton écouter / arrêter un son.
+class _ListenButton extends StatefulWidget {
+  const _ListenButton({super.key, required this.raw});
+
+  final String? raw;
+
+  @override
+  State<_ListenButton> createState() => _ListenButtonState();
+}
+
+class _ListenButtonState extends State<_ListenButton> {
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final raw = widget.raw;
+    if (raw == null || !PrayerNotifications.supported) {
+      return const SizedBox(width: 48);
+    }
+    final on = SoundPreview.playing == raw;
+    return IconButton(
+      tooltip: on ? l10n.soundStop : l10n.soundListen,
+      icon: Icon(on ? Icons.stop_circle_outlined : Icons.play_circle_outline),
+      onPressed: () async {
+        if (on) {
+          await SoundPreview.stop();
+        } else {
+          setState(() => SoundPreview.playing = raw);
+          await SoundPreview.play(raw);
+        }
+        if (mounted) setState(() {});
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    if (SoundPreview.playing == widget.raw) SoundPreview.stop();
+    super.dispose();
+  }
+}
+
+/// Choix du muezzin.
+class _VoiceTile extends StatelessWidget {
+  const _VoiceTile({
+    required this.title,
+    required this.voices,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final String title;
+  final List<(String, String)> voices;
+  final String value;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      title: Text(title),
+      subtitle: DropdownButton<String>(
+        isExpanded: true,
+        value: value,
+        underline: const SizedBox.shrink(),
+        items: [
+          for (final (raw, name) in voices)
+            DropdownMenuItem(
+              value: raw,
+              child: Text(name, overflow: TextOverflow.ellipsis),
+            ),
+        ],
+        onChanged: (v) {
+          if (v != null) onChanged(v);
+        },
+      ),
+      trailing: _ListenButton(key: ValueKey(value), raw: value),
+    );
+  }
+}
+
+/// Une prière : notification oui/non et son.
+class _PrayerTile extends StatelessWidget {
+  const _PrayerTile({required this.prayer});
+
+  final PrayerName prayer;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final on = prayerSettings.notifies(prayer);
+    return ListTile(
+      title: Text(prayerLabel(l10n, prayer)),
+      subtitle: on
+          ? DropdownButton<PrayerSound>(
+              isExpanded: true,
+              value: prayerSettings.sound(prayer),
+              underline: const SizedBox.shrink(),
+              items: [
+                for (final s in PrayerSound.values)
+                  DropdownMenuItem(
+                    value: s,
+                    child: Text(switch (s) {
+                      PrayerSound.adhan => l10n.soundAdhan,
+                      PrayerSound.bip => l10n.soundBip,
+                      PrayerSound.system => l10n.soundSystem,
+                      PrayerSound.silent => l10n.soundSilent,
+                    }),
+                  ),
+              ],
+              onChanged: (v) {
+                if (v != null) prayerSettings.setSound(prayer, v);
+              },
+            )
+          : null,
+      trailing: Switch(
+        value: on,
+        onChanged: (v) => prayerSettings.setNotifies(prayer, v),
+      ),
+    );
+  }
+}
+
+/// Son des rappels d'une section.
+class _ReminderSoundTile extends StatelessWidget {
+  const _ReminderSoundTile({required this.section});
+
+  final String section;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final value = prayerSettings.reminderSound(section);
+    return ListTile(
+      leading: const Icon(Icons.music_note_outlined),
+      title: Text(l10n.soundReminders),
+      subtitle: DropdownButton<ReminderSound>(
+        isExpanded: true,
+        value: value,
+        underline: const SizedBox.shrink(),
+        items: [
+          for (final s in ReminderSound.values)
+            DropdownMenuItem(
+              value: s,
+              child: Text(switch (s) {
+                ReminderSound.cloche => l10n.soundCloche,
+                ReminderSound.goutte => l10n.soundGoutte,
+                ReminderSound.bip => l10n.soundBip,
+                ReminderSound.system => l10n.soundSystem,
+                ReminderSound.silent => l10n.soundSilent,
+              }),
+            ),
+        ],
+        onChanged: (v) {
+          if (v != null) prayerSettings.setReminderSound(section, v);
+        },
+      ),
+      trailing: _ListenButton(key: ValueKey(value), raw: value.raw),
     );
   }
 }
