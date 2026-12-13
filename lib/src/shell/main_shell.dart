@@ -24,6 +24,7 @@ import '../siyam/siyam_tab.dart';
 import '../tabs/home_tab.dart';
 import '../wird/wird_tab.dart';
 import '../widget/home_widget_sync.dart';
+import '../events/event_dialog.dart';
 import 'top_bar.dart';
 
 /// Navigation principale : Accueil · Wird · Hifz · Adhkar · Siyam,
@@ -45,12 +46,26 @@ class _MainShellState extends State<MainShell> {
     for (final l in _reminderSources) {
       l.addListener(_scheduleReminders);
     }
-    WidgetsBinding.instance.addPostFrameCallback((_) => _reschedule());
+    appSettings.addListener(_announceLater);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _reschedule();
+      _announce();
+    });
   }
+
+  /// Fenêtre d'annonce d'un grand événement (une fois par an), à
+  /// l'ouverture ou quand le jour simulé du mode test change.
+  void _announce() {
+    if (mounted) maybeShowEvent(context);
+  }
+
+  void _announceLater() =>
+      WidgetsBinding.instance.addPostFrameCallback((_) => _announce());
 
   @override
   void dispose() {
     prayerSettings.removeListener(_reschedule);
+    appSettings.removeListener(_announceLater);
     for (final l in _reminderSources) {
       l.removeListener(_scheduleReminders);
     }
