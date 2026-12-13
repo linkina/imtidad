@@ -56,7 +56,6 @@ class WirdTab extends StatelessWidget {
             const SizedBox(height: 12),
             _GoalCard(onEditGoal: () => _editGoal(context)),
             const SizedBox(height: 8),
-            const _KhatmaPlanCard(),
             const RamadanWirdCard(),
             const SizedBox(height: 8),
             SegmentedButton<bool>(
@@ -187,55 +186,152 @@ class WirdTab extends StatelessWidget {
     );
   }
 
+  /// Durées proposées pour finir une khatma, en jours.
+  static const _durations = [7, 10, 15, 30, 40, 60];
+
+  /// Objectif du wird : une quantité par jour, ou finir une khatma en N
+  /// jours ou à une date (l'objectif du jour se calcule alors en pages).
   Future<void> _editGoal(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
+    final lang = Localizations.localeOf(context).languageCode;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
     var unit = wirdStore.unit;
     var amount = wirdStore.amount;
+    var khatmaMode = wirdStore.planEnd != null;
+    DateTime? end = wirdStore.planDone ? null : wirdStore.planEnd;
+    int? days;
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setState) {
           final options = goalOptions[unit]!;
           if (!options.contains(amount)) amount = options[1];
+          final daily = <Widget>[
+            RadioGroup<WirdUnit>(
+              groupValue: unit,
+              onChanged: (v) => setState(() => unit = v!),
+              child: Column(
+                children: [
+                  for (final u in WirdUnit.values)
+                    RadioListTile<WirdUnit>(
+                      value: u,
+                      title: Text(unitLabel(l10n, u)),
+                    ),
+                ],
+              ),
+            ),
+            DropdownButton<double>(
+              value: amount,
+              items: [
+                for (final a in options)
+                  DropdownMenuItem(
+                    value: a,
+                    child: Text('${formatAmount(a)} ${unitLabel(l10n, unit)}'),
+                  ),
+              ],
+              onChanged: (v) => setState(() => amount = v!),
+            ),
+            if (wirdStore.planEnd != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                l10n.khatmaPlanGoalNote,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ],
+          ];
+          final khatma = <Widget>[
+            Text(l10n.khatmaPlanIntro),
+            const SizedBox(height: 12),
+            Text(
+              l10n.khatmaPlanChoose,
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            const SizedBox(height: 4),
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                for (final d in _durations)
+                  ChoiceChip(
+                    label: Text(l10n.khatmaPlanDays(d)),
+                    selected: days == d,
+                    onSelected: (_) => setState(() {
+                      days = d;
+                      // « En 30 jours » : aujourd'hui est le premier des 30.
+                      end = DateTime(
+                        today.year,
+                        today.month,
+                        today.day + d - 1,
+                      );
+                    }),
+                  ),
+                ActionChip(
+                  avatar: const Icon(Icons.calendar_month_outlined, size: 18),
+                  label: Text(l10n.khatmaPlanPickDate),
+                  onPressed: () async {
+                    final picked = await showDatePicker(
+                      context: context,
+                      initialDate: end ?? today.add(const Duration(days: 29)),
+                      firstDate: today,
+                      lastDate: today.add(const Duration(days: 3 * 366)),
+                    );
+                    if (picked != null) {
+                      setState(() {
+                        days = null;
+                        end = picked;
+                      });
+                    }
+                  },
+                ),
+              ],
+            ),
+            if (end case final e?) ...[
+              const SizedBox(height: 12),
+              Text(
+                l10n.khatmaPlanEnd(
+                  latinDigits(DateFormat.yMMMMEEEEd(lang).format(e)),
+                ),
+                style: Theme.of(context).textTheme.bodyLarge
+                    ?.copyWith(fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                l10n.khatmaPlanRecalc,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ],
+          ];
           return AlertDialog(
             title: Text(l10n.wirdGoalTitle),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                RadioGroup<WirdUnit>(
-                  groupValue: unit,
-                  onChanged: (v) => setState(() => unit = v!),
-                  child: Column(
-                    children: [
-                      for (final u in WirdUnit.values)
-                        RadioListTile<WirdUnit>(
-                          value: u,
-                          title: Text(unitLabel(l10n, u)),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(
+                    width: double.infinity,
+                    child: SegmentedButton<bool>(
+                      showSelectedIcon: false,
+                      segments: [
+                        ButtonSegment(
+                          value: false,
+                          label: Text(l10n.wirdGoalModeDaily),
                         ),
-                    ],
-                  ),
-                ),
-                DropdownButton<double>(
-                  value: amount,
-                  items: [
-                    for (final a in options)
-                      DropdownMenuItem(
-                        value: a,
-                        child: Text(
-                          '${formatAmount(a)} ${unitLabel(l10n, unit)}',
+                        ButtonSegment(
+                          value: true,
+                          label: Text(l10n.wirdGoalModeKhatma),
                         ),
-                      ),
-                  ],
-                  onChanged: (v) => setState(() => amount = v!),
-                ),
-                if (wirdStore.planEnd != null) ...[
-                  const SizedBox(height: 8),
-                  Text(
-                    l10n.khatmaPlanGoalNote,
-                    style: Theme.of(context).textTheme.bodySmall,
+                      ],
+                      selected: {khatmaMode},
+                      onSelectionChanged: (s) =>
+                          setState(() => khatmaMode = s.first),
+                    ),
                   ),
+                  const SizedBox(height: 12),
+                  ...(khatmaMode ? khatma : daily),
                 ],
-              ],
+              ),
             ),
             actions: [
               TextButton(
@@ -243,7 +339,9 @@ class WirdTab extends StatelessWidget {
                 child: Text(l10n.cancel),
               ),
               FilledButton(
-                onPressed: () => Navigator.pop(context, true),
+                onPressed: khatmaMode && end == null
+                    ? null
+                    : () => Navigator.pop(context, true),
                 child: Text(l10n.ok),
               ),
             ],
@@ -251,7 +349,18 @@ class WirdTab extends StatelessWidget {
         },
       ),
     );
-    if (ok == true) await wirdStore.setGoal(unit, amount);
+    if (ok != true) return;
+    if (!khatmaMode) {
+      await wirdStore.setGoal(unit, amount);
+      return;
+    }
+    final chosen = end;
+    if (chosen == null) return;
+    // Même date que le plan en cours : rien à recalculer.
+    if (wirdStore.planEnd == chosen && !wirdStore.planDone) return;
+    final riwaya = appSettings.riwaya;
+    final text = await quranRepository.load(riwaya);
+    await wirdStore.setPlan(riwaya, chosen, text);
   }
 }
 
@@ -317,6 +426,13 @@ class _GoalCard extends StatelessWidget {
     if (unit != WirdUnit.verses) {
       read.write(' · ${wirdStore.today.verses} ${l10n.unitVerses}');
     }
+    final planEnd = wirdStore.planEnd;
+    if (wirdStore.planNeedsRefresh) {
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => refreshKhatmaPlan().catchError((_) {}),
+      );
+    }
+    final lang = Localizations.localeOf(context).languageCode;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -340,6 +456,46 @@ class _GoalCard extends StatelessWidget {
                 ),
               ],
             ),
+            if (planEnd != null) ...[
+              const SizedBox(height: 6),
+              Row(
+                children: [
+                  const Icon(
+                    Icons.event_note_outlined,
+                    size: 18,
+                    color: SectionColors.wird,
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      l10n.khatmaPlanEnd(
+                        latinDigits(
+                          DateFormat.yMMMMEEEEd(lang).format(planEnd),
+                        ),
+                      ),
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 2),
+              if (wirdStore.planDone)
+                Text(l10n.khatmaPlanDone, style: theme.textTheme.bodySmall)
+              else if (wirdStore.planDaysLeft == 0)
+                Text(
+                  l10n.khatmaPlanLate,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.error,
+                  ),
+                )
+              else
+                Text(
+                  l10n.khatmaPlanDaysLeft(wirdStore.planDaysLeft),
+                  style: theme.textTheme.bodySmall,
+                ),
+            ],
             const SizedBox(height: 12),
             ClipRRect(
               borderRadius: BorderRadius.circular(8),
@@ -454,158 +610,6 @@ class _WirdReminders extends StatelessWidget {
               ),
             ),
         ],
-      ),
-    );
-  }
-}
-
-/// Planificateur de khatma : « finir en N jours » ou à une date choisie.
-/// L'objectif du jour passe en pages et se recalcule chaque jour d'après
-/// ce qu'il reste à lire.
-class _KhatmaPlanCard extends StatelessWidget {
-  const _KhatmaPlanCard();
-
-  /// Durées proposées, en jours.
-  static const _durations = [7, 10, 15, 30, 40, 60];
-
-  Future<void> _choose(BuildContext context) async {
-    final l10n = AppLocalizations.of(context);
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final days = await showModalBottomSheet<int>(
-      context: context,
-      builder: (context) => SafeArea(
-        child: ListView(
-          shrinkWrap: true,
-          children: [
-            ListTile(
-              title: Text(
-                l10n.khatmaPlanChoose,
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-            ),
-            for (final d in _durations)
-              ListTile(
-                leading: const Icon(Icons.event_available_outlined),
-                title: Text(l10n.khatmaPlanDays(d)),
-                onTap: () => Navigator.pop(context, d),
-              ),
-            ListTile(
-              leading: const Icon(Icons.calendar_month_outlined),
-              title: Text(l10n.khatmaPlanPickDate),
-              onTap: () => Navigator.pop(context, 0),
-            ),
-          ],
-        ),
-      ),
-    );
-    if (days == null || !context.mounted) return;
-    DateTime? end;
-    if (days == 0) {
-      end = await showDatePicker(
-        context: context,
-        initialDate: today.add(const Duration(days: 29)),
-        firstDate: today,
-        lastDate: today.add(const Duration(days: 3 * 366)),
-      );
-    } else {
-      // « En 30 jours » : aujourd'hui est le premier des 30.
-      end = DateTime(today.year, today.month, today.day + days - 1);
-    }
-    if (end == null || !context.mounted) return;
-    final riwaya = appSettings.riwaya;
-    final text = await quranRepository.load(riwaya);
-    await wirdStore.setPlan(riwaya, end, text);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final end = wirdStore.planEnd;
-    if (wirdStore.planNeedsRefresh) {
-      WidgetsBinding.instance.addPostFrameCallback(
-        (_) => refreshKhatmaPlan().catchError((_) {}),
-      );
-    }
-    final lang = Localizations.localeOf(context).languageCode;
-    final children = <Widget>[
-      Row(
-        children: [
-          const Icon(Icons.event_note_outlined, color: SectionColors.wird),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              l10n.khatmaPlanTitle,
-              style: theme.textTheme.titleMedium,
-            ),
-          ),
-        ],
-      ),
-      const SizedBox(height: 8),
-    ];
-    if (end == null) {
-      children.addAll([
-        Text(l10n.khatmaPlanIntro),
-        const SizedBox(height: 8),
-        Align(
-          alignment: AlignmentDirectional.centerEnd,
-          child: FilledButton.tonalIcon(
-            icon: const Icon(Icons.event_available_outlined),
-            label: Text(l10n.khatmaPlanStart),
-            onPressed: () => _choose(context),
-          ),
-        ),
-      ]);
-    } else {
-      final done = wirdStore.planDone;
-      final left = wirdStore.planDaysLeft;
-      children.addAll([
-        Text(
-          l10n.khatmaPlanEnd(
-            latinDigits(DateFormat.yMMMMEEEEd(lang).format(end)),
-          ),
-          style: theme.textTheme.bodyLarge?.copyWith(
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        const SizedBox(height: 4),
-        if (done)
-          Text(l10n.khatmaPlanDone)
-        else if (left == 0)
-          Text(
-            l10n.khatmaPlanLate,
-            style: TextStyle(color: theme.colorScheme.error),
-          )
-        else ...[
-          Text(l10n.khatmaPlanDaysLeft(left)),
-          const SizedBox(height: 4),
-          Text(l10n.khatmaPlanRecalc, style: theme.textTheme.bodySmall),
-        ],
-        const SizedBox(height: 4),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            TextButton(
-              onPressed: () => wirdStore.clearPlan(),
-              child: Text(l10n.khatmaPlanStop),
-            ),
-            const SizedBox(width: 8),
-            FilledButton.tonal(
-              onPressed: () => _choose(context),
-              child: Text(done ? l10n.khatmaPlanStart : l10n.khatmaPlanChange),
-            ),
-          ],
-        ),
-      ]);
-    }
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: children,
-        ),
       ),
     );
   }

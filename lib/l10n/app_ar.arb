@@ -800,6 +800,8 @@
   "khatmaPlanChange": "تغيير التاريخ",
   "khatmaPlanStop": "إيقاف",
   "khatmaPlanGoalNote": "اختيار الهدف يدويًا يوقف مخطّط الختمة.",
+  "wirdGoalModeDaily": "يوميًا",
+  "wirdGoalModeKhatma": "إتمام ختمة",
   "khatmaPlanDays": "{count} يومًا",
   "khatmaPlanDaysLeft": "الأيام المتبقية: {count}",
   "hifzLearnCardSub": "استمع إلى كل آية مرات عدة لتحفظها",
