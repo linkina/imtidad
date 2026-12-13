@@ -53,7 +53,7 @@ class AiTasmi3Model extends ChangeNotifier {
   static const phonemesFile = AiFile(
     name: 'tasmi3_ia_phonemes.json.gz',
     url:
-        'https://raw.githubusercontent.com/linkina/imtidad/main/'
+        'https://raw.githubusercontent.com/linkina/imtidad/40286ac5a979c7389275eb06102e0511f8b0eaf3/'
         'tool/tasmi3_model/ordered_quran_phonemes.json.gz',
     size: 1877635,
     sha256: 'cac764421adfb88bca7ea33594093f13398e49c1a4ec17bc21889c423c018ab7',
@@ -223,6 +223,16 @@ class AiWordMap {
     return AiWordMap._(sura, starts.first, starts, counts, offsets);
   }
 
+  /// Mot du moteur pour un mot du passage.
+  int toEngine(int passageWord) {
+    for (var i = _offsets.length - 1; i >= 0; i--) {
+      if (passageWord >= _offsets[i]) {
+        return _starts[i] + passageWord - _offsets[i];
+      }
+    }
+    return startWord;
+  }
+
   /// Mot du passage pour un mot du moteur (null s'il est hors du passage).
   int? toPassage(int engineWord) {
     for (var i = 0; i < _starts.length; i++) {
@@ -277,6 +287,14 @@ class AiTasmi3Session {
     if (map == null) return;
     _recite.resetBuffer();
     _recite.setTargetSurah(map.sura, startGlobalWord: map.startWord);
+  }
+
+  /// Reprend le suivi au mot [passageWord] du passage (après une faute).
+  void resumeAt(int passageWord) {
+    final map = _map;
+    if (map == null) return;
+    _recite.resetBuffer();
+    _recite.jumpToWord(map.toEngine(passageWord));
   }
 
   /// Écoute le micro. [onWord] reçoit le mot du passage et s'il a été

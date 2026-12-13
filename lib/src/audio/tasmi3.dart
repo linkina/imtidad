@@ -164,6 +164,12 @@ class Tasmi3Tracker {
         }
       }
       if (jumped) continue;
+      // L'élève reprend quelques mots en arrière (après une faute, ou pour
+      // retrouver le fil) : ce n'est pas une faute.
+      if (started && _recent(h)) {
+        j++;
+        continue;
+      }
       // Mot faux : l'erreur reste sur le mot attendu, qui n'est pas
       // dévoilé. Avant le premier mot reconnu, on ignore.
       if (started) errors.add(cursor);
@@ -191,6 +197,30 @@ class Tasmi3Tracker {
       skipped.add(k);
     }
     if (k + 1 > cursor) cursor = k + 1;
+    _skipEmpty();
+  }
+
+  /// Le mot entendu est l'un des derniers mots déjà récités.
+  bool _recent(String h) {
+    final from = cursor - recentWindow < 0 ? 0 : cursor - recentWindow;
+    for (var i = cursor - 1; i >= from; i--) {
+      if (sameWord(_keys[i], h)) return true;
+    }
+    return false;
+  }
+
+  /// Nombre de mots en arrière qu'on peut redire sans faute.
+  static const recentWindow = 8;
+
+  /// Après une faute : les mots [ks] sont montrés (en rouge, ils restent
+  /// comptés comme fautes) et l'écoute reprend au mot qui suit.
+  void reveal(Iterable<int> ks) {
+    for (final k in ks) {
+      if (k < 0 || k >= length) continue;
+      skipped.remove(k);
+      if (_keys[k].isNotEmpty) errors.add(k);
+      if (k + 1 > cursor) cursor = k + 1;
+    }
     _skipEmpty();
   }
 

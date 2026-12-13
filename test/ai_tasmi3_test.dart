@@ -73,6 +73,11 @@ void main() {
       expect(from2.startWord, n1);
       expect(from2.toPassage(n1), 0);
       expect(from2.toPassage(0), isNull);
+      // Et dans l'autre sens, pour reprendre après une faute.
+      for (final k in [0, 1, n1 - 1, n1, total - 1]) {
+        expect(map.toPassage(map.toEngine(k)), k);
+      }
+      expect(from2.toEngine(0), n1);
 
       // Deux sourates : refusé (ancien mode).
       expect(

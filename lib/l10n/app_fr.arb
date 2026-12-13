@@ -2298,5 +2298,13 @@
         "type": "String"
       }
     }
+  },
+  "tasmi3FaultPause": "Faute ici. Le bon mot s'affiche dans {seconds} secondes, puis on continue.",
+  "@tasmi3FaultPause": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
   }
 }

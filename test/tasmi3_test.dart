@@ -44,4 +44,36 @@ void main() {
     expect(t.cursor, 1);
     expect(c.cursor, 2);
   });
+
+  // Mots ordinaires (pas un verset) pour la reprise et l'arrêt sur faute.
+  final more = ['كتاب', 'قلم', 'باب', 'شمس', 'قمر', 'نجم', 'بحر'];
+
+  test('redire quelques mots en arrière n\'est pas une faute', () {
+    final t = Tasmi3Tracker(more)..feed(['كتاب', 'قلم', 'باب', 'شمس']);
+    t.feed(['باب', 'شمس', 'قمر']);
+    expect(t.cursor, 5);
+    expect(t.errors, isEmpty);
+  });
+
+  test('faute montrée : le mot reste en faute et on reprend après', () {
+    final t = Tasmi3Tracker(more)..feed(['كتاب', 'قلم', 'جبل']);
+    expect(t.errors, {2});
+    expect(t.cursor, 2);
+    t.reveal({2});
+    expect(t.cursor, 3);
+    expect(t.errors, {2});
+    // L'élève redit le mot montré, puis continue.
+    t.feed(['باب', 'شمس', 'قمر']);
+    expect(t.cursor, 5);
+    expect(t.errors, {2});
+  });
+
+  test('mot sauté montré : il n\'est plus caché', () {
+    final t = Tasmi3Tracker(more)..feed(['كتاب', 'باب']);
+    expect(t.skipped, {1});
+    t.reveal({1});
+    expect(t.skipped, isEmpty);
+    expect(t.errors, {1});
+    expect(t.cursor, 3);
+  });
 }
