@@ -103,6 +103,17 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
 
   static const faultPause = Duration(seconds: 3);
 
+  /// Mode sans IA : mots de la session d'écoute déjà comparés au texte.
+  int _judged = 0;
+
+  /// Mode sans IA : la phrase en cours n'a pas changé depuis ce délai,
+  /// on la compare au texte sans attendre la fin de la session.
+  Timer? _pauseTimer;
+  static const pauseJudge = Duration(milliseconds: 1500);
+
+  /// Mode sans IA : la dernière comparaison a trouvé des fautes.
+  bool _pauseErrors = false;
+
   // ---- Tasmi3 IA (Hafs, hors ligne, téléchargé seulement sur demande) ----
   final _aiModel = AiTasmi3Model.instance;
   AiTasmi3Session? _ai;
@@ -140,6 +151,7 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
   @override
   void dispose() {
     _faultTimer?.cancel();
+    _pauseTimer?.cancel();
     _aiModel.removeListener(_onAiModel);
     _ai?.dispose();
     _timer?.cancel();
@@ -267,6 +279,8 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
   }
 
   Future<void> _listenOnce() async {
+    _judged = 0;
+    _pending = const [];
     await _speech.listen(
       listenOptions: SpeechListenOptions(
         localeId: _localeId,
@@ -296,37 +310,63 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
     await _listenOnce();
   }
 
-  /// Valide la phrase en cours quand le téléphone a coupé l'écoute sans
+  /// Compare la phrase en cours quand le téléphone a coupé l'écoute sans
   /// résultat définitif.
   void _commitPending() {
+    _pauseTimer?.cancel();
     if (_pending.isEmpty || _finished) return;
-    _base.feed(_pending);
+    _judge(_pending);
     _pending = const [];
-    _view = _base.copy();
-    setState(() {});
-    if (_view.done) _finish();
+    _judged = 0;
   }
 
+  /// Mode sans IA : on écoute sans juger. À chaque pause (résultat
+  /// définitif, ou phrase qui ne bouge plus), ce qui a été entendu est
+  /// comparé au texte en une fois.
   void _onResult(SpeechRecognitionResult r) {
-    if (!mounted || _finished || _fault != null) return;
+    if (!mounted || _finished) return;
     final heard = r.recognizedWords
         .split(RegExp(r'\s+'))
         .where((w) => w.isNotEmpty)
         .toList();
+    _pauseTimer?.cancel();
     if (r.finalResult) {
+      _judge(heard);
       _pending = const [];
-      _base.feed(heard);
-      _view = _base.copy();
-    } else {
-      // Les deux derniers mots d'une phrase en cours peuvent encore
-      // changer : on ne les juge pas encore.
-      _pending = heard;
-      _view = _base.copy()
-        ..feed(
-          heard.length <= 2 ? const [] : heard.sublist(0, heard.length - 2),
-        );
+      _judged = 0;
+      return;
     }
-    _checkFault();
+    _pending = heard;
+    _pauseTimer = Timer(pauseJudge, () {
+      if (mounted && !_finished) _judge(_pending);
+    });
+  }
+
+  /// Compare au texte les mots de la session pas encore comparés.
+  void _judge(List<String> heard) {
+    if (_finished) return;
+    final from = _judged > heard.length ? heard.length : _judged;
+    final chunk = heard.sublist(from);
+    _judged = heard.length;
+    if (chunk.isEmpty) return;
+    final before = _base.cursor;
+    final fresh = _base.judge(chunk);
+    _view = _base.copy();
+    if (fresh.isNotEmpty) {
+      _signaled.addAll(fresh);
+      Device.alert();
+    }
+    setState(() {
+      if (_base.cursor != before) _pauseErrors = fresh.isNotEmpty;
+    });
+    if (_view.done) _finish();
+  }
+
+  /// « Terminer » : en mode sans IA, la phrase en cours est d'abord
+  /// comparée.
+  void _finishPressed() {
+    if (_ai == null || !_aiActive) _commitPending();
+    if (!_finished) _finish();
   }
 
   /// Après chaque mot : à une nouvelle faute, l'écoute s'arrête sur le mot,
@@ -471,6 +511,7 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
 
   Future<void> _finish() async {
     _faultTimer?.cancel();
+    _pauseTimer?.cancel();
     _fault = null;
     _listening = false;
     if (_ai != null) await _ai!.pause();
@@ -490,9 +531,12 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
       _view = _base.copy();
       _signaled.clear();
       _pending = const [];
+      _judged = 0;
+      _pauseErrors = false;
       _fault = null;
     });
     _faultTimer?.cancel();
+    _pauseTimer?.cancel();
     _ai?.restart();
   }
 
@@ -836,7 +880,7 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
     return [
       if (_aiPossible) ...[_aiCard(l10n, theme), const SizedBox(height: 12)],
       Text(
-        l10n.tasmi3LiveHelp,
+        _aiActive ? l10n.tasmi3LiveHelp : l10n.tasmi3PauseHelp,
         textAlign: TextAlign.center,
         style: theme.textTheme.bodyMedium?.copyWith(
           color: theme.colorScheme.onSurfaceVariant,
@@ -878,6 +922,18 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
           padding: const EdgeInsets.only(top: 8),
           child: Text(
             l10n.tasmi3FaultPause(faultPause.inSeconds),
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: theme.colorScheme.error,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        )
+      else if (!_aiActive && _pauseErrors)
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Text(
+            l10n.tasmi3PauseErrors,
             textAlign: TextAlign.center,
             style: TextStyle(
               color: theme.colorScheme.error,
@@ -933,7 +989,7 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
             ),
             icon: const Icon(Icons.flag_outlined),
             label: Text(l10n.tasmi3Finish),
-            onPressed: _finish,
+            onPressed: _finishPressed,
           ),
         ],
       ),
