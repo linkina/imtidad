@@ -628,6 +628,19 @@
   "qadrOpenAdhkar": "Ouvrir les adhkar",
   "qadrDuaTitle": "Du'a des dix dernières nuits",
   "qadrDuaSource": "Rapporté par At-Tirmidhi (n° 3513), d'après Aïcha",
+  "dhulHijjaIntro": "Pendant les dix premiers jours de Dhul-Hijja, un jour est complet quand tu as fait les adhkar du matin, ceux du soir, et du dhikr en plus (tasbih ou un de tes adkar libres). Tout se coche tout seul.",
+  "dhulHijjaNotYet": "Ce défi s'ouvre pour les dix premiers jours de Dhul-Hijja.",
+  "dhulHijjaDate": "{day} Dhul-Hijja",
+  "@dhulHijjaDate": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "dhulHijjaMore": "Dhikr en plus",
+  "dhulHijjaComing": "À venir",
+  "dhulHijjaArafa": "Jour de Arafa",
   "challengeHifzWeek": "Mémoriser 5 nouveaux versets",
   "challengeHifzWeekWhen": "Chaque semaine",
   "challengeHifzDay": "Réciter 2 pages sans faute",

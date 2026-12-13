@@ -5,6 +5,7 @@ import '../quran/kfgqpc_document.dart';
 import '../quran/quran_repository.dart';
 import '../siyam/siyam_store.dart';
 import '../wird/wird_store.dart';
+import 'dhul_hijja.dart';
 import 'laylat_qadr.dart';
 
 /// Onglet auquel appartient un défi.
@@ -22,7 +23,7 @@ enum ChallengeId {
   adhkarWeek(ChallengeTab.adhkar, adhkar: true),
   salawat(ChallengeTab.adhkar, dhikr: true),
   kursi(ChallengeTab.adhkar, dhikr: true),
-  dhulHijja(ChallengeTab.adhkar),
+  dhulHijja(ChallengeTab.adhkar, firstTen: true),
   shawwal(ChallengeTab.siyam, fasting: true),
   arafa(ChallengeTab.siyam, fasting: true),
   ashura(ChallengeTab.siyam, fasting: true);
@@ -36,6 +37,7 @@ enum ChallengeId {
     this.dhikr = false,
     this.ramadan = false,
     this.qadr = false,
+    this.firstTen = false,
   });
 
   final ChallengeTab tab;
@@ -61,11 +63,20 @@ enum ChallengeId {
   /// Défi des dix dernières nuits de Ramadan (Laylat al-Qadr).
   final bool qadr;
 
+  /// Défi des dix premiers jours de Dhul-Hijja (dhikr renforcé).
+  final bool firstTen;
+
   /// Suivi dans un onglet, toujours en cours.
   bool get ongoing => hifz || adhkar;
 
   bool get active =>
-      sura != null || fasting || ongoing || dhikr || ramadan || qadr;
+      sura != null ||
+      fasting ||
+      ongoing ||
+      dhikr ||
+      ramadan ||
+      qadr ||
+      firstTen;
 }
 
 /// Heure à partir de laquelle commence « le soir » (jeudi soir pour
@@ -167,6 +178,7 @@ bool challengeOpen(ChallengeId id, DateTime now, int hijriAdjust) =>
     (id.fasting && fastingChallengeOpen(id, now, hijriAdjust)) ||
     (id.ramadan && ramadanDays(now, hijriAdjust) != null) ||
     (id.qadr && qadrNight(now, hijriAdjust) != null) ||
+    (id.firstTen && dhulHijjaDates(adhkarDay(now), hijriAdjust) != null) ||
     id.ongoing;
 
 /// Le défi de jeûne [id] est-il en cours à [now] (dates hégiriennes avec
@@ -280,6 +292,7 @@ List<ChallengeId> currentChallenges(
         (id.fasting && fastingChallengeOpen(id, now, hijriAdjust)) ||
         (id.ramadan && ramadanDays(now, hijriAdjust) != null) ||
         (id.qadr && qadrNight(now, hijriAdjust) != null) ||
+        (id.firstTen && dhulHijjaDates(adhkarDay(now), hijriAdjust) != null) ||
         (id.hifz && withHifz) ||
         (id.adhkar && withAdhkar))
       id,

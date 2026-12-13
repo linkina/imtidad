@@ -19,6 +19,8 @@ import '../wird/wird_store.dart';
 import '../wird/wird_tab.dart';
 import 'challenge_art.dart';
 import 'challenges.dart';
+import 'dhul_hijja.dart';
+import 'dhul_hijja_screen.dart';
 import 'laylat_qadr.dart';
 import 'laylat_qadr_screen.dart';
 import 'dhikr_challenge_screens.dart';
@@ -72,6 +74,11 @@ Future<void> openChallenge(BuildContext context, ChallengeId id) async {
     await Navigator.of(
       context,
     ).push(MaterialPageRoute<void>(builder: (_) => const LaylatQadrScreen()));
+    return;
+  }
+  if (id.firstTen) {
+    await Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => const DhulHijjaScreen()));
     return;
   }
   if (id.dhikr) {
@@ -170,6 +177,10 @@ ChallengeProgress? challengeProgressNow(
     final night = qadrNight(now, appSettings.hijriAdjust);
     return night == null ? null : qadrStore.progress(night);
   }
+  if (id.firstTen) {
+    final dates = dhulHijjaDates(adhkarDay(now), appSettings.hijriAdjust);
+    return dates == null ? null : dhulHijjaProgress(adhkarStore, dates);
+  }
   if (id.ramadan) {
     final days = ramadanDays(now, appSettings.hijriAdjust);
     if (days == null || text == null) return null;
@@ -194,7 +205,7 @@ String progressLabel(
     ? l10n.challengeFastDays(p.read, p.total)
     : id == ChallengeId.hifzDay
     ? l10n.challengePages(p.read, p.total)
-    : id.adhkar
+    : id.adhkar || id.firstTen
     ? l10n.challengeFastDays(p.read, p.total)
     : id.qadr
     ? l10n.qadrNightsDone(p.read, p.total)

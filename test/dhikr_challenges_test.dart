@@ -116,6 +116,6 @@ void main() {
       contains(ChallengeId.kursi),
     );
     expect(ChallengeId.kursi.active && ChallengeId.salawat.active, isTrue);
-    expect(ChallengeId.dhulHijja.active, isFalse);
+    expect(ChallengeId.dhulHijja.active, isTrue);
   });
 }

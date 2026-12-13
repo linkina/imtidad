@@ -128,23 +128,33 @@ class AppSettings extends ChangeNotifier {
   // TEMPORAIRE : jour de Ramadan simulé pour le test (null : arrêté).
   static const _testDayKey = 'settings.testRamadanDay';
   static const _testShiftKey = 'settings.testRamadanShift';
+  static const _testMonthKey = 'settings.testHijriMonth';
 
   int? get testRamadanDay => _prefs.getInt(_testDayKey);
 
-  Future<void> setTestRamadanDay(int? day, {DateTime? today}) async {
+  /// Mois hégirien du jour simulé : 9 (Ramadan) ou 12 (Dhul-Hijja).
+  int get testHijriMonth => _prefs.getInt(_testMonthKey) ?? 9;
+
+  Future<void> setTestRamadanDay(
+    int? day, {
+    int month = 9,
+    DateTime? today,
+  }) async {
     final shift = day == null
         ? null
         : ramadanTestShift(day, today ?? DateTime.now(), (d) {
             final h = realHijriOf(d, hijriAdjust);
             return (hMonth: h.hMonth, hDay: h.hDay);
-          });
+          }, month: month);
     if (shift == null) {
       await _prefs.remove(_testDayKey);
       await _prefs.remove(_testShiftKey);
+      await _prefs.remove(_testMonthKey);
       hijriTestShiftDays = 0;
     } else {
       await _prefs.setInt(_testDayKey, day!);
       await _prefs.setInt(_testShiftKey, shift);
+      await _prefs.setInt(_testMonthKey, month);
       hijriTestShiftDays = shift;
     }
     notifyListeners();
