@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../app/theme.dart';
 import 'adhkar_data.dart' show dhikrFontFamily;
-import '../tabs/home_tab.dart' show TintedIcon;
+import '../app/compact_ui.dart';
 import 'adhkar_store.dart';
 
 /// Écrit en arabe ? (pour le sens du texte saisi par l'utilisateur).
@@ -38,20 +38,17 @@ class MyAdhkarCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final items = adhkarStore.myAdhkar;
-    return Card(
-      child: ListTile(
-        leading: const TintedIcon(Icons.edit_note, SectionColors.adhkar),
-        title: Text(l10n.myAdhkarTitle),
-        subtitle: Text(
-          items.isEmpty
-              ? l10n.myAdhkarEmpty
-              : '${l10n.myAdhkarCardSub(items.length)} · '
-                    '${l10n.adhkarDoneOf(adhkarStore.myDoneCount(), items.length)}',
-        ),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(builder: (_) => const MyAdhkarListScreen()),
-        ),
+    return CompactBanner(
+      icon: Icons.edit_note,
+      color: SectionColors.adhkar,
+      title: l10n.myAdhkarTitle,
+      subtitle: items.isEmpty
+          ? l10n.myAdhkarEmpty
+          : '${l10n.myAdhkarCardSub(items.length)} · '
+                '${l10n.adhkarDoneOf(adhkarStore.myDoneCount(), items.length)}',
+      subtitleLines: 2,
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => const MyAdhkarListScreen()),
       ),
     );
   }
@@ -205,20 +202,19 @@ class MyMomentCards extends StatelessWidget {
         ])
           if (adhkarStore.myAdhkarAt(place) case final items
               when items.isNotEmpty)
-            Card(
-              child: ListTile(
-                leading: Icon(icon, color: SectionColors.adhkar),
-                title: Text(mySessionTitle(l10n, place)),
-                subtitle: Text(
-                  l10n.adhkarDoneOf(
-                    items
-                        .where((i) => adhkarStore.myCount(i) >= i.times)
-                        .length,
-                    items.length,
-                  ),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: CompactBanner(
+                icon: icon,
+                color: SectionColors.adhkar,
+                title: mySessionTitle(l10n, place),
+                subtitle: l10n.adhkarDoneOf(
+                  items.where((i) => adhkarStore.myCount(i) >= i.times).length,
+                  items.length,
                 ),
                 trailing: const Icon(
                   Icons.play_circle_fill,
+                  size: 30,
                   color: SectionColors.adhkar,
                 ),
                 onTap: () => Navigator.of(context).push(

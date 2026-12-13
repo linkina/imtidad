@@ -9,7 +9,7 @@ import '../challenges/challenges.dart';
 import '../challenges/challenges_screen.dart';
 import '../prayer/city_picker_screen.dart';
 import '../prayer/prayer_settings.dart';
-import '../tabs/home_tab.dart';
+import '../app/compact_ui.dart';
 import 'siyam_store.dart';
 
 String fastKindLabel(AppLocalizations l10n, FastKind k) => switch (k) {
@@ -120,44 +120,91 @@ class _SiyamTabState extends State<SiyamTab> {
               ),
             ),
             const SizedBox(height: 12),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      l10n.siyamTodayKind(fastKindLabel(l10n, todayKind)),
-                      style: theme.textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: 12),
-                    if (fastedToday == null)
-                      FilledButton.icon(
-                        icon: const Icon(Icons.check),
-                        label: Text(l10n.siyamFastedToday),
-                        style: FilledButton.styleFrom(
-                          minimumSize: const Size(0, 48),
-                          backgroundColor: SectionColors.siyam,
-                        ),
-                        onPressed: () => siyamStore.markFast(today, todayKind),
-                      )
-                    else
-                      OutlinedButton.icon(
-                        icon: const Icon(
-                          Icons.check_circle,
-                          color: ImtidadColors.gold,
-                        ),
-                        label: Text(
-                          l10n.siyamFastedDone(
-                            fastKindLabel(l10n, fastedToday),
+            HeroCard(
+              colors: heroColors(SectionColors.siyam),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: HeroTexts(
+                          title: l10n.siyamTodayKind(
+                            fastKindLabel(l10n, todayKind),
                           ),
+                          lines: [
+                            HeroLine(
+                              l10n.siyamFastsThisMonth(
+                                siyamStore.fastsInMonth(
+                                  today.year,
+                                  today.month,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                        onPressed: () => _dayActions(today),
                       ),
-                  ],
-                ),
+                      const SizedBox(width: 12),
+                      Icon(
+                        fastedToday == null
+                            ? Icons.nightlight_round
+                            : Icons.check_circle,
+                        color: Colors.white70,
+                        size: 44,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  if (fastedToday == null)
+                    HeroButton(
+                      icon: Icons.check,
+                      label: l10n.siyamFastedToday,
+                      color: SectionColors.siyam,
+                      onPressed: () => siyamStore.markFast(today, todayKind),
+                    )
+                  else
+                    HeroButton(
+                      icon: Icons.check_circle,
+                      label: l10n.siyamFastedDone(
+                        fastKindLabel(l10n, fastedToday),
+                      ),
+                      color: SectionColors.siyam,
+                      onPressed: () => _dayActions(today),
+                    ),
+                ],
               ),
             ),
+            const SizedBox(height: 10),
+            MiniStatRow(
+              children: [
+                MiniStat(
+                  icon: Icons.calendar_month,
+                  color: SectionColors.siyam,
+                  value: '${siyamStore.fastsInMonth(today.year, today.month)}',
+                  label: l10n.siyamStatMonth,
+                ),
+                MiniStat(
+                  icon: Icons.event_available,
+                  color: SectionColors.coran,
+                  value: '${siyamStore.totalFasts}',
+                  label: l10n.siyamStatTotal,
+                  footer: MiniNote(
+                    '${l10n.siyamStatRamadan} : '
+                    '${siyamStore.ramadanFasts(_adjust)}',
+                  ),
+                ),
+                MiniStat(
+                  icon: siyamStore.mondayThursdayStreak > 0
+                      ? Icons.local_fire_department
+                      : Icons.local_fire_department_outlined,
+                  color: SectionColors.streak,
+                  value: '${siyamStore.mondayThursdayStreak}',
+                  label: l10n.siyamStatStreak,
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            const _QadaCard(),
             const SizedBox(height: 8),
             _MonthCalendar(
               month: _month,
@@ -165,47 +212,12 @@ class _SiyamTabState extends State<SiyamTab> {
               onMonth: (m) => setState(() => _month = m),
               onDay: _dayActions,
             ),
+            const SizedBox(height: 16),
+            SectionTitle(l10n.siyamReminders, color: SectionColors.siyam),
             const SizedBox(height: 8),
-            GridView.count(
-              crossAxisCount: 2,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              childAspectRatio: 1.9,
-              mainAxisSpacing: 8,
-              crossAxisSpacing: 8,
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              children: [
-                StatTile(
-                  Icons.calendar_month,
-                  l10n.siyamStatMonth,
-                  '${siyamStore.fastsInMonth(today.year, today.month)}',
-                  color: SectionColors.siyam,
-                ),
-                StatTile(
-                  Icons.event_available,
-                  l10n.siyamStatTotal,
-                  '${siyamStore.totalFasts}',
-                  color: SectionColors.siyam,
-                ),
-                StatTile(
-                  Icons.local_fire_department_outlined,
-                  l10n.siyamStatStreak,
-                  '${siyamStore.mondayThursdayStreak}',
-                  color: SectionColors.siyam,
-                ),
-                StatTile(
-                  Icons.nightlight_round,
-                  l10n.siyamStatRamadan,
-                  '${siyamStore.ramadanFasts(_adjust)}',
-                  color: SectionColors.siyam,
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            const _QadaCard(),
             const _RemindersCard(),
-            const SizedBox(height: 24),
-            Text(l10n.challengesSiyam, style: theme.textTheme.titleMedium),
+            const SizedBox(height: 16),
+            SectionTitle(l10n.challengesSiyam, color: SectionColors.siyam),
             const SizedBox(height: 8),
             const ChallengesLink(tab: ChallengeTab.siyam),
           ],
@@ -426,36 +438,31 @@ class _QadaCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final n = siyamStore.qadaRemaining;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
-        child: Row(
-          children: [
-            const Icon(Icons.replay, color: ImtidadColors.gold),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(l10n.siyamQadaTitle, style: theme.textTheme.titleSmall),
-                  Text(
-                    l10n.siyamQadaDone(siyamStore.qadaDone),
-                    style: theme.textTheme.bodySmall,
-                  ),
-                ],
-              ),
+    return CompactBanner(
+      icon: Icons.replay,
+      color: ImtidadColors.deepGold,
+      title: l10n.siyamQadaTitle,
+      subtitle: l10n.siyamQadaDone(siyamStore.qadaDone),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          IconButton(
+            visualDensity: VisualDensity.compact,
+            icon: const Icon(Icons.remove_circle_outline),
+            onPressed: n > 0 ? () => siyamStore.setQada(n - 1) : null,
+          ),
+          Text(
+            '$n',
+            style: theme.textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.bold,
             ),
-            IconButton(
-              icon: const Icon(Icons.remove_circle_outline),
-              onPressed: n > 0 ? () => siyamStore.setQada(n - 1) : null,
-            ),
-            Text('$n', style: theme.textTheme.headlineSmall),
-            IconButton(
-              icon: const Icon(Icons.add_circle_outline),
-              onPressed: () => siyamStore.setQada(n + 1),
-            ),
-          ],
-        ),
+          ),
+          IconButton(
+            visualDensity: VisualDensity.compact,
+            icon: const Icon(Icons.add_circle_outline),
+            onPressed: () => siyamStore.setQada(n + 1),
+          ),
+        ],
       ),
     );
   }
@@ -467,68 +474,70 @@ class _RemindersCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     final any = siyamStore.remindMondayThursday || siyamStore.remindWhiteDays;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Text(
-                l10n.siyamReminders,
-                style: theme.textTheme.titleSmall,
-              ),
-            ),
-            SwitchListTile(
-              title: Text(l10n.siyamRemindMT),
-              value: siyamStore.remindMondayThursday,
-              onChanged: (v) => siyamStore.setReminders(mondayThursday: v),
-            ),
-            SwitchListTile(
-              title: Text(l10n.siyamRemindBid),
-              value: siyamStore.remindWhiteDays,
-              onChanged: (v) => siyamStore.setReminders(whiteDays: v),
-            ),
-            if (any)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: SegmentedButton<ReminderTime>(
-                  showSelectedIcon: false,
-                  segments: [
-                    ButtonSegment(
-                      value: ReminderTime.eve,
-                      label: Text(l10n.siyamRemindEve),
-                    ),
-                    ButtonSegment(
-                      value: ReminderTime.suhoor,
-                      label: Text(l10n.siyamRemindSuhoor),
-                    ),
-                    ButtonSegment(
-                      value: ReminderTime.both,
-                      label: Text(l10n.siyamRemindBoth),
-                    ),
-                  ],
-                  selected: {siyamStore.reminderTime},
-                  onSelectionChanged: (s) =>
-                      siyamStore.setReminders(time: s.first),
-                ),
-              ),
-            if (any && prayerSettings.city == null)
-              ListTile(
-                leading: const Icon(Icons.location_off_outlined),
-                title: Text(l10n.siyamRemindNeedCity),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const CityPickerScreen(),
-                  ),
-                ),
-              ),
-          ],
+    Widget item(IconData icon, String title, bool on, ValueChanged<bool> f) =>
+        CompactBanner(
+          icon: icon,
+          color: SectionColors.siyam,
+          title: title,
+          onTap: () => f(!on),
+          trailing: Switch(
+            value: on,
+            activeThumbColor: SectionColors.siyam,
+            onChanged: f,
+          ),
+        );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        item(
+          Icons.event_repeat,
+          l10n.siyamRemindMT,
+          siyamStore.remindMondayThursday,
+          (v) => siyamStore.setReminders(mondayThursday: v),
         ),
-      ),
+        const SizedBox(height: 8),
+        item(
+          Icons.brightness_3_outlined,
+          l10n.siyamRemindBid,
+          siyamStore.remindWhiteDays,
+          (v) => siyamStore.setReminders(whiteDays: v),
+        ),
+        if (any) ...[
+          const SizedBox(height: 8),
+          SegmentedButton<ReminderTime>(
+            showSelectedIcon: false,
+            style: const ButtonStyle(visualDensity: VisualDensity.compact),
+            segments: [
+              ButtonSegment(
+                value: ReminderTime.eve,
+                label: Text(l10n.siyamRemindEve),
+              ),
+              ButtonSegment(
+                value: ReminderTime.suhoor,
+                label: Text(l10n.siyamRemindSuhoor),
+              ),
+              ButtonSegment(
+                value: ReminderTime.both,
+                label: Text(l10n.siyamRemindBoth),
+              ),
+            ],
+            selected: {siyamStore.reminderTime},
+            onSelectionChanged: (s) => siyamStore.setReminders(time: s.first),
+          ),
+        ],
+        if (any && prayerSettings.city == null) ...[
+          const SizedBox(height: 8),
+          CompactBanner(
+            icon: Icons.location_off_outlined,
+            color: SectionColors.siyam,
+            title: l10n.siyamRemindNeedCity,
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const CityPickerScreen()),
+            ),
+          ),
+        ],
+      ],
     );
   }
 }

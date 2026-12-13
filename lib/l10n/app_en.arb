@@ -943,5 +943,7 @@
   "widgetGoalHint": "E.g. sadaqa, Duha prayer",
   "widgetGoalsEmpty": "Choose your goals in Settings, Widgets",
   "widgetGoalsMax": "The widget shows the first 6 goals.",
-  "widgetDoneToday": "Ticked today"
+  "widgetDoneToday": "Ticked today",
+  "remindersTitle": "Reminders",
+  "startLabel": "Start"
 }

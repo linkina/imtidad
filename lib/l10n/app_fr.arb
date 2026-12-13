@@ -2221,5 +2221,13 @@
   "widgetGoalHint": "Ex. : sadaqa, prière de Duha",
   "widgetGoalsEmpty": "Choisis tes objectifs dans Réglages, Widgets",
   "widgetGoalsMax": "Le widget montre les 6 premiers objectifs.",
-  "widgetDoneToday": "Coché aujourd'hui"
+  "widgetDoneToday": "Coché aujourd'hui",
+  "remindersTitle": "Rappels",
+  "@remindersTitle": {
+    "description": "Titre de section des rappels (même texte que onbSiyamChip1)."
+  },
+  "startLabel": "Commencer",
+  "@startLabel": {
+    "description": "Bouton Commencer générique (même texte que hifzSetupStart)."
+  }
 }
