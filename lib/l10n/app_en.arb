@@ -924,6 +924,20 @@
   "soundListen": "Listen",
   "soundStop": "Stop",
   "soundAdhanHelp": "To stop the adhan, swipe or tap the notification. Adhans: AlAdhan (Islamic Network).",
+  "tasmi3AiTitle": "AI tasmi3 (offline)",
+  "tasmi3AiPitch": "More accurate than the phone's speech recognition, and nothing leaves your phone. Hafs only. One-time download of {size} MB, only if you want it (Wi-Fi recommended).",
+  "tasmi3AiDownload": "Download ({size} MB)",
+  "tasmi3AiDownloading": "Downloading AI tasmi3… {percent}%",
+  "tasmi3AiDownloadError": "The download failed. Check your connection and try again.",
+  "tasmi3AiOn": "Recognition on your phone, without internet.",
+  "tasmi3AiOff": "Off: phone speech recognition.",
+  "tasmi3AiNotForPassage": "AI tasmi3 isn't available for this passage: phone recognition is used.",
+  "tasmi3AiError": "AI tasmi3 couldn't start: phone recognition is used.",
+  "tasmi3AiPreparing": "Preparing AI tasmi3…",
+  "tasmi3AiDelete": "Delete AI tasmi3 ({size} MB)",
+  "tasmi3AiDeleted": "AI tasmi3 deleted.",
+  "tasmi3AiWarning": "AI tasmi3 follows your recitation word by word on the phone, without internet. A forgotten word is detected when you carry on with the rest; it doesn't judge tajweed. It can still be wrong: it's a help, not a teacher.",
+  "aboutTasmi3Ai": "AI tasmi3: recite_quran (Iam-Muslim, “لوجه الله تعالى” licence, free apps only) and the Zipformer Quran Streaming model (Quran-Lab). Only the official King Fahd Complex text is displayed.",
   "widgetsTitle": "Widgets",
   "widgetsHelp": "Add Imtidad widgets to your phone's home screen.",
   "widgetAdd": "Add",
@@ -958,5 +972,6 @@
   "shareFooter": "Shared from the Imtidad app",
   "shareApp": "Share the app",
   "shareAppHelp": "Invite your loved ones on WhatsApp",
-  "shareAppText": "I read the Quran and keep my adhkar with the Imtidad app. Join me: {url}"
+  "shareAppText": "I read the Quran and keep my adhkar with the Imtidad app. Join me: {url}",
+  "tasmi3FaultPause": "Mistake here. The right word appears in {seconds} seconds, then we continue."
 }

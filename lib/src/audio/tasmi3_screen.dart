@@ -17,6 +17,7 @@ import '../hifz/hifz_setup_screen.dart' show passageLabel;
 import '../hifz/hifz_store.dart';
 import '../quran/kfgqpc_document.dart';
 import '../quran/quran_repository.dart';
+import 'ai_tasmi3.dart';
 import 'listen_sheet.dart';
 import 'recitation_player.dart';
 import 'recording_source.dart';
@@ -90,8 +91,57 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
   /// corrige ensuite sa phrase.
   final _signaled = <int>{};
 
+  /// Phrase en cours (résultat partiel) pas encore validée par un résultat
+  /// définitif. Le téléphone coupe parfois l'écoute sans valider : elle
+  /// est alors gardée, sinon on reviendrait en arrière.
+  List<String> _pending = const [];
+
+  /// Faute en cours : l'écoute est arrêtée sur ces mots, puis le bon mot
+  /// s'affiche et on reprend au mot suivant.
+  Set<int>? _fault;
+  Timer? _faultTimer;
+
+  static const faultPause = Duration(seconds: 3);
+
+  // ---- Tasmi3 IA (Hafs, hors ligne, téléchargé seulement sur demande) ----
+  final _aiModel = AiTasmi3Model.instance;
+  AiTasmi3Session? _ai;
+  bool _useAi = true;
+  bool _aiPreparing = false;
+
+  /// Passage impossible à suivre avec le moteur (plusieurs sourates, 15:7)
+  /// ou démarrage raté : on reste sur la reconnaissance du téléphone.
+  bool _aiUnavailable = false;
+
+  bool get _aiPossible =>
+      widget.riwaya == Riwaya.hafs && AiTasmi3Model.supported;
+
+  bool get _aiActive =>
+      _aiPossible &&
+      _useAi &&
+      !_aiUnavailable &&
+      _aiModel.isInstalled == true &&
+      !_aiModel.downloading;
+
+  static int get _aiMegabytes =>
+      (AiTasmi3Model.totalBytes / (1024 * 1024)).round();
+
+  @override
+  void initState() {
+    super.initState();
+    _aiModel.addListener(_onAiModel);
+    if (_aiPossible) _aiModel.installed().then((_) => _onAiModel());
+  }
+
+  void _onAiModel() {
+    if (mounted) setState(() {});
+  }
+
   @override
   void dispose() {
+    _faultTimer?.cancel();
+    _aiModel.removeListener(_onAiModel);
+    _ai?.dispose();
     _timer?.cancel();
     _recorder.dispose();
     _listening = false;
@@ -180,9 +230,20 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
             _listening &&
             !_finished) {
           Future.delayed(const Duration(milliseconds: 250), () {
-            if (mounted && _listening && !_finished && !_speech.isListening) {
+            if (mounted &&
+                _listening &&
+                !_finished &&
+                _fault == null &&
+                !_speech.isListening) {
+              _commitPending();
               _listenOnce();
             }
+          });
+        } else if ((s == 'done' || s == 'notListening') &&
+            mounted &&
+            !_listening) {
+          Future.delayed(const Duration(milliseconds: 300), () {
+            if (mounted && !_listening && _fault == null) _commitPending();
           });
         }
       },
@@ -220,6 +281,8 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
   }
 
   Future<void> _toggleLive() async {
+    if (_fault != null) setState(_revealFault);
+    if (_aiActive) return _toggleAi();
     if (_listening) {
       setState(() => _listening = false);
       await _speech.stop();
@@ -233,27 +296,171 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
     await _listenOnce();
   }
 
+  /// Valide la phrase en cours quand le téléphone a coupé l'écoute sans
+  /// résultat définitif.
+  void _commitPending() {
+    if (_pending.isEmpty || _finished) return;
+    _base.feed(_pending);
+    _pending = const [];
+    _view = _base.copy();
+    setState(() {});
+    if (_view.done) _finish();
+  }
+
   void _onResult(SpeechRecognitionResult r) {
-    if (!mounted || _finished) return;
+    if (!mounted || _finished || _fault != null) return;
     final heard = r.recognizedWords
         .split(RegExp(r'\s+'))
         .where((w) => w.isNotEmpty)
         .toList();
     if (r.finalResult) {
+      _pending = const [];
       _base.feed(heard);
       _view = _base.copy();
     } else {
-      // Le dernier mot d'une phrase en cours peut encore changer.
+      // Les deux derniers mots d'une phrase en cours peuvent encore
+      // changer : on ne les juge pas encore.
+      _pending = heard;
       _view = _base.copy()
-        ..feed(heard.isEmpty ? heard : heard.sublist(0, heard.length - 1));
+        ..feed(
+          heard.length <= 2 ? const [] : heard.sublist(0, heard.length - 2),
+        );
     }
+    _checkFault();
+  }
+
+  /// Après chaque mot : à une nouvelle faute, l'écoute s'arrête sur le mot,
+  /// on attend [faultPause], le bon mot s'affiche en rouge et on reprend.
+  void _checkFault() {
     final fresh = _view.errors.difference(_signaled);
-    if (fresh.isNotEmpty) {
-      _signaled.addAll(fresh);
-      Device.alert();
+    if (fresh.isEmpty) {
+      setState(() {});
+      if (_view.done) _finish();
+      return;
     }
-    setState(() {});
-    if (_view.done) _finish();
+    _signaled.addAll(fresh);
+    Device.alert();
+    _base = _view.copy();
+    _pending = const [];
+    setState(() => _fault = fresh);
+    if (_ai != null && _aiActive) {
+      _ai!.pause();
+    } else {
+      _speech.stop();
+    }
+    _faultTimer?.cancel();
+    _faultTimer = Timer(faultPause, _resumeAfterFault);
+  }
+
+  /// Montre le bon mot de la faute en cours.
+  void _revealFault() {
+    final ks = _fault;
+    if (ks == null) return;
+    _faultTimer?.cancel();
+    _base.reveal(ks);
+    _view = _base.copy();
+    _fault = null;
+  }
+
+  Future<void> _resumeAfterFault() async {
+    if (!mounted) return;
+    setState(_revealFault);
+    if (_view.done) return _finish();
+    if (!_listening || _finished) return;
+    if (_ai != null && _aiActive) {
+      _ai!.resumeAt(_base.cursor);
+      await _ai!.start(_onAiWord);
+      return;
+    }
+    for (var i = 0; i < 10 && _speech.isListening; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    }
+    if (mounted && _listening && !_finished && !_speech.isListening) {
+      await _listenOnce();
+    }
+  }
+
+  Future<void> _toggleAi() async {
+    final l10n = AppLocalizations.of(context);
+    if (_listening) {
+      setState(() => _listening = false);
+      await _ai?.pause();
+      return;
+    }
+    if (!await _recorder.hasPermission()) {
+      _snack(l10n.tasmi3MicDenied);
+      return;
+    }
+    await RecitationPlayer.instance.stop();
+    if (_ai == null) {
+      setState(() => _aiPreparing = true);
+      AiTasmi3Session? session;
+      String? problem;
+      try {
+        session = await AiTasmi3Session.open();
+        final map = await session.setPassage([
+          for (final i in widget.indexes) widget.text.allVerses[i],
+        ]);
+        if (map == null) problem = l10n.tasmi3AiNotForPassage;
+      } catch (e) {
+        debugPrint('Tasmi3 IA : $e');
+        problem = l10n.tasmi3AiError;
+      }
+      if (problem != null || !mounted) {
+        await session?.dispose();
+        if (!mounted) return;
+        setState(() {
+          _aiPreparing = false;
+          _aiUnavailable = true;
+        });
+        _snack(problem!);
+        // On continue tout de suite avec la reconnaissance du téléphone.
+        return _toggleLive();
+      }
+      _ai = session;
+      setState(() => _aiPreparing = false);
+    }
+    setState(() {
+      _listening = true;
+      _speechError = null;
+    });
+    try {
+      await _ai!.start(_onAiWord);
+    } catch (e) {
+      debugPrint('Tasmi3 IA : $e');
+      if (mounted) setState(() => _listening = false);
+      _snack(l10n.tasmi3AiError);
+    }
+  }
+
+  /// Mot du passage reconnu ou sauté par le moteur.
+  void _onAiWord(int word, bool missed) {
+    if (!mounted || _finished || _fault != null) return;
+    if (missed) {
+      _base.missed(word);
+    } else {
+      _base.heard(word);
+    }
+    _view = _base.copy();
+    _checkFault();
+  }
+
+  Future<void> _downloadAi() async {
+    try {
+      await _aiModel.download();
+      if (mounted) setState(() => _useAi = true);
+    } catch (e) {
+      debugPrint('Tasmi3 IA : $e');
+      if (mounted) _snack(AppLocalizations.of(context).tasmi3AiDownloadError);
+    }
+  }
+
+  Future<void> _deleteAi() async {
+    final l10n = AppLocalizations.of(context);
+    await _ai?.dispose();
+    _ai = null;
+    await _aiModel.delete();
+    _snack(l10n.tasmi3AiDeleted);
   }
 
   void _hint() {
@@ -263,7 +470,10 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
   }
 
   Future<void> _finish() async {
+    _faultTimer?.cancel();
+    _fault = null;
     _listening = false;
+    if (_ai != null) await _ai!.pause();
     await _speech.stop();
     if (!mounted) return;
     setState(() {
@@ -279,7 +489,11 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
       _base = Tasmi3Tracker(_words);
       _view = _base.copy();
       _signaled.clear();
+      _pending = const [];
+      _fault = null;
     });
+    _faultTimer?.cancel();
+    _ai?.restart();
   }
 
   /// Mots en erreur, y compris ceux signalés puis corrigés par la
@@ -359,6 +573,16 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
               end: _sameSuraEnd(),
             ),
           ),
+          if (_aiPossible && _aiModel.isInstalled == true)
+            PopupMenuButton<void>(
+              enabled: !_listening && !_aiPreparing,
+              itemBuilder: (context) => [
+                PopupMenuItem(
+                  onTap: _deleteAi,
+                  child: Text(l10n.tasmi3AiDelete(_aiMegabytes)),
+                ),
+              ],
+            ),
         ],
       ),
       body: Column(
@@ -391,7 +615,7 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
                 ),
               ],
               selected: {_mode},
-              onSelectionChanged: _recording || _listening
+              onSelectionChanged: _recording || _listening || _aiPreparing
                   ? null
                   : (s) => setState(() => _mode = s.first),
             ),
@@ -610,6 +834,7 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
     }
     final errorNow = _errors.contains(_view.cursor) && !_view.done;
     return [
+      if (_aiPossible) ...[_aiCard(l10n, theme), const SizedBox(height: 12)],
       Text(
         l10n.tasmi3LiveHelp,
         textAlign: TextAlign.center,
@@ -630,17 +855,37 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
                   : SectionColors.hifz,
               foregroundColor: Colors.white,
             ),
-            onPressed: _toggleLive,
-            child: Icon(_listening ? Icons.pause : Icons.mic, size: 46),
+            onPressed: _aiPreparing || _aiModel.downloading
+                ? null
+                : _toggleLive,
+            child: _aiPreparing
+                ? const CircularProgressIndicator(color: Colors.white)
+                : Icon(_listening ? Icons.pause : Icons.mic, size: 46),
           ),
         ),
       ),
       const SizedBox(height: 6),
       Text(
-        _listening ? l10n.tasmi3Listening : l10n.tasmi3TapToRecord,
+        _aiPreparing
+            ? l10n.tasmi3AiPreparing
+            : _listening
+            ? l10n.tasmi3Listening
+            : l10n.tasmi3TapToRecord,
         textAlign: TextAlign.center,
       ),
-      if (errorNow)
+      if (_fault != null)
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Text(
+            l10n.tasmi3FaultPause(faultPause.inSeconds),
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: theme.colorScheme.error,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        )
+      else if (errorNow)
         Padding(
           padding: const EdgeInsets.only(top: 8),
           child: Text(
@@ -697,10 +942,90 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
         color: SectionColors.streak.withValues(alpha: 0.12),
         child: Padding(
           padding: const EdgeInsets.all(12),
-          child: Text(l10n.tasmi3LiveWarning, style: theme.textTheme.bodySmall),
+          child: Text(
+            _aiActive ? l10n.tasmi3AiWarning : l10n.tasmi3LiveWarning,
+            style: theme.textTheme.bodySmall,
+          ),
         ),
       ),
     ];
+  }
+
+  /// Carte du tasmi3 IA : proposition de téléchargement, avancement, ou
+  /// interrupteur une fois installé.
+  Widget _aiCard(AppLocalizations l10n, ThemeData theme) {
+    final installed = _aiModel.isInstalled;
+    if (installed == null) return const SizedBox.shrink();
+    if (_aiModel.downloading) {
+      return Card(
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(l10n.tasmi3AiDownloading((_aiModel.progress * 100).floor())),
+              const SizedBox(height: 8),
+              LinearProgressIndicator(value: _aiModel.progress),
+            ],
+          ),
+        ),
+      );
+    }
+    if (!installed) {
+      return Card(
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const Icon(Icons.auto_awesome, color: SectionColors.hifz),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      l10n.tasmi3AiTitle,
+                      style: theme.textTheme.titleSmall,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Text(
+                l10n.tasmi3AiPitch(_aiMegabytes),
+                style: theme.textTheme.bodySmall,
+              ),
+              const SizedBox(height: 8),
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: OutlinedButton.icon(
+                  icon: const Icon(Icons.download),
+                  label: Text(l10n.tasmi3AiDownload(_aiMegabytes)),
+                  onPressed: _listening ? null : _downloadAi,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    return Card(
+      child: SwitchListTile(
+        secondary: const Icon(Icons.auto_awesome, color: SectionColors.hifz),
+        title: Text(l10n.tasmi3AiTitle),
+        subtitle: Text(
+          _aiUnavailable
+              ? l10n.tasmi3AiNotForPassage
+              : _useAi
+              ? l10n.tasmi3AiOn
+              : l10n.tasmi3AiOff,
+        ),
+        value: _useAi && !_aiUnavailable,
+        onChanged: _listening || _aiPreparing || _aiUnavailable
+            ? null
+            : (v) => setState(() => _useAi = v),
+      ),
+    );
   }
 
   /// Texte officiel du passage, dévoilé au fil de la récitation. Un mot

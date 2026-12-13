@@ -38,6 +38,10 @@ dependencies:
   url_launcher: ^6.3.3
   package_info_plus: ^10.2.2
   google_sign_in: ^7.2.0
+  # Tasmi3 IA (Hafs, hors ligne) : copie modifiée de recite_quran, licence
+  # « لوجه الله » (apps gratuites seulement). Voir third_party/recite_quran.
+  recite_quran:
+    path: third_party/recite_quran
 
 dev_dependencies:
   flutter_test:
