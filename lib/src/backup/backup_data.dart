@@ -18,6 +18,7 @@ const backupStores = [
   'adhkar_state',
   'adhkar_days',
   'ramadan_state',
+  'challenges_state',
 ];
 
 /// Version du format de sauvegarde.
