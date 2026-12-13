@@ -56,7 +56,11 @@ class WirdTab extends StatelessWidget {
             const SizedBox(height: 12),
             _GoalCard(onEditGoal: () => _editGoal(context)),
             const SizedBox(height: 8),
-            const RamadanWirdCard(),
+            FilledButton.icon(
+              icon: const Icon(Icons.play_arrow),
+              label: Text(l10n.wirdContinue),
+              onPressed: () => openWird(context),
+            ),
             const SizedBox(height: 8),
             SegmentedButton<bool>(
               segments: [
@@ -75,12 +79,7 @@ class WirdTab extends StatelessWidget {
               onSelectionChanged: (s) => wirdStore.setVersePerVerse(s.first),
             ),
             const SizedBox(height: 8),
-            FilledButton.icon(
-              icon: const Icon(Icons.play_arrow),
-              label: Text(l10n.wirdContinue),
-              onPressed: () => openWird(context),
-            ),
-            const SizedBox(height: 8),
+            const RamadanWirdCard(),
             Row(
               children: [
                 Expanded(
