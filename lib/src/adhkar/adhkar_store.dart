@@ -455,9 +455,26 @@ class AdhkarStore extends ChangeNotifier {
       _state['my_progress'] = {
         dayKey(today): {..._myToday, item.id: n + 1},
       };
+      _addMyDay();
     }
     await _saveState();
     return n + 1 >= item.times;
+  }
+
+  /// Jours avec au moins une répétition d'un de « Mes adkar » sans moment
+  /// (pour le défi de Dhul-Hijja).
+  Set<String> get _myDays => {
+    for (final k in (_state['my_days'] as List?) ?? const []) k as String,
+  };
+
+  bool myFreeOn(DateTime day) => _myDays.contains(dayKey(day));
+
+  void _addMyDay() {
+    final oldest = dayKey(today.subtract(const Duration(days: 400)));
+    _state['my_days'] = [
+      for (final k in {..._myDays, dayKey(today)})
+        if (k.compareTo(oldest) >= 0) k,
+    ]..sort();
   }
 
   /// Adkar de « Mes adkar » terminés aujourd'hui.
