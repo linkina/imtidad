@@ -951,5 +951,12 @@
   "widgetGoalsMax": "تعرض الأداة أول 6 أهداف.",
   "widgetDoneToday": "مؤشَّر عليه اليوم",
   "remindersTitle": "التذكير",
-  "startLabel": "ابدأ"
+  "startLabel": "ابدأ",
+  "shareWhatsApp": "إرسال عبر واتساب",
+  "shareCopied": "تم نسخ النص، يمكنك لصقه في واتساب أو غيره.",
+  "adhkarShare": "مشاركة",
+  "shareFooter": "من تطبيق امتداد",
+  "shareApp": "مشاركة التطبيق",
+  "shareAppHelp": "ادعُ أحبّتك عبر واتساب",
+  "shareAppText": "أقرأ القرآن وأحافظ على أذكاري مع تطبيق امتداد. انضمّ إليّ: {url}"
 }

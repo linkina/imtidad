@@ -2242,5 +2242,19 @@
   "startLabel": "Commencer",
   "@startLabel": {
     "description": "Bouton Commencer générique (même texte que hifzSetupStart)."
+  },
+  "shareWhatsApp": "Envoyer par WhatsApp",
+  "shareCopied": "Texte copié : tu peux le coller dans WhatsApp ou ailleurs.",
+  "adhkarShare": "Partager",
+  "shareFooter": "Partagé depuis l'app Imtidad",
+  "shareApp": "Partager l'app",
+  "shareAppHelp": "Invite tes proches par WhatsApp",
+  "shareAppText": "Je lis le Coran et je fais mes adhkar avec l'app Imtidad. Rejoins-moi : {url}",
+  "@shareAppText": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
   }
 }

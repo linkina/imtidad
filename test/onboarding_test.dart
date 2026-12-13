@@ -5,6 +5,7 @@ import 'package:sembast/sembast_memory.dart';
 
 import 'package:imtidad/src/groups/groups_store.dart';
 import 'package:imtidad/src/adhkar/adhkar_store.dart';
+import 'package:imtidad/src/challenges/dhikr_challenges.dart';
 import 'package:imtidad/src/challenges/laylat_qadr.dart';
 import 'package:imtidad/src/hifz/hifz_store.dart';
 import 'package:imtidad/src/ramadan/ramadan_wird.dart';
@@ -31,6 +32,7 @@ void main() {
     groupsStore = await GroupsStore.open(db);
     ramadanWird = await RamadanWird.open(db);
     qadrStore = await QadrStore.open(db);
+    dhikrChallengeStore = await DhikrChallengeStore.open(db);
   });
 
   testWidgets('première ouverture : présentation puis configuration', (

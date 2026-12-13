@@ -1,5 +1,6 @@
 package com.imtidad.app
 
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -45,6 +46,26 @@ class MainActivity : AudioServiceActivity() {
                                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                             )
                             result.success(null)
+                        }
+                        "share" -> {
+                            // Texte envoyé à WhatsApp (ou à l'app demandée) ;
+                            // sinon, menu de partage d'Android.
+                            val send = Intent(Intent.ACTION_SEND)
+                                .setType("text/plain")
+                                .putExtra(Intent.EXTRA_TEXT, call.argument<String>("text") ?: "")
+                            val packages = call.argument<List<String>>("packages") ?: emptyList()
+                            var sent = false
+                            for (p in packages) {
+                                try {
+                                    startActivity(Intent(send).setPackage(p))
+                                    sent = true
+                                    break
+                                } catch (e: ActivityNotFoundException) {
+                                    // App absente : on essaie la suivante.
+                                }
+                            }
+                            if (!sent) startActivity(Intent.createChooser(send, null))
+                            result.success(sent)
                         }
                         else -> result.notImplemented()
                     }
