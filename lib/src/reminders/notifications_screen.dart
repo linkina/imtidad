@@ -110,7 +110,7 @@ class NotificationsScreen extends StatelessWidget {
               ),
             ),
             section(l10n.tabWird, SectionColors.wird),
-            const _ReminderSoundTile(section: 'wird'),
+            const ReminderSoundTile(section: 'wird'),
             _TimedSwitch(
               title: l10n.wirdReminder,
               value: wirdStore.remind,
@@ -141,7 +141,7 @@ class NotificationsScreen extends StatelessWidget {
               onTime: (m) => appSettings.setReminderPrefs(mulkMinutes: m),
             ),
             section(l10n.tabAdhkar, SectionColors.adhkar),
-            const _ReminderSoundTile(section: 'adhkar'),
+            const ReminderSoundTile(section: 'adhkar'),
             SwitchListTile(
               value: adhkarStore.remindMorning,
               title: Text(l10n.adhkarMorning),
@@ -155,7 +155,7 @@ class NotificationsScreen extends StatelessWidget {
               onChanged: (v) => adhkarStore.setReminders(evening: v),
             ),
             section(l10n.tabHifz, SectionColors.hifz),
-            const _ReminderSoundTile(section: 'hifz'),
+            const ReminderSoundTile(section: 'hifz'),
             _TimedSwitch(
               title: l10n.hifzReminder,
               value: hifzStore.reminder,
@@ -164,7 +164,7 @@ class NotificationsScreen extends StatelessWidget {
               onTime: (m) => hifzStore.setReminder(minutes: m),
             ),
             section(l10n.groupsTitle, SectionColors.groups),
-            const _ReminderSoundTile(section: 'groups'),
+            const ReminderSoundTile(section: 'groups'),
             _TimedSwitch(
               title: l10n.groupsRemindTitle,
               subtitle: l10n.groupsRemindSub,
@@ -174,7 +174,7 @@ class NotificationsScreen extends StatelessWidget {
               onTime: groupsStore.setRemindMinutes,
             ),
             section(l10n.tabSiyam, SectionColors.siyam),
-            const _ReminderSoundTile(section: 'fasting'),
+            const ReminderSoundTile(section: 'fasting'),
             SwitchListTile(
               value: siyamStore.remindMondayThursday,
               title: Text(l10n.siyamRemindMT),
@@ -564,14 +564,24 @@ class _PrayerTile extends StatelessWidget {
   }
 }
 
-/// Son des rappels d'une section.
-class _ReminderSoundTile extends StatelessWidget {
-  const _ReminderSoundTile({required this.section});
+/// Son des rappels d'une section (publique pour les tests).
+class ReminderSoundTile extends StatelessWidget {
+  const ReminderSoundTile({super.key, required this.section});
 
   final String section;
 
   @override
   Widget build(BuildContext context) {
+    // La tuile est const dans la liste : elle écoute elle-même les réglages,
+    // sinon le son choisi ne s'affiche pas et la liste semble ne pas
+    // réagir.
+    return ListenableBuilder(
+      listenable: prayerSettings,
+      builder: (context, _) => _build(context),
+    );
+  }
+
+  Widget _build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final value = prayerSettings.reminderSound(section);
     return ListTile(
