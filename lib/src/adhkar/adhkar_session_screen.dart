@@ -9,6 +9,7 @@ import '../quran/kfgqpc_document.dart';
 import '../quran/quran_repository.dart';
 import 'adhkar_data.dart';
 import 'adhkar_store.dart';
+import 'my_adhkar_screen.dart' show MyDhikrBody;
 
 String momentTitle(AppLocalizations l10n, AdhkarMoment m) => switch (m) {
   AdhkarMoment.morning => l10n.adhkarMorning,
@@ -110,12 +111,13 @@ class _AdhkarSessionScreenState extends State<AdhkarSessionScreen> {
                 ),
                 onPressed: () => adhkarStore.toggleFavorite(d),
               ),
-              ReportButton(
-                kind: ReportKind.dhikr,
-                target: d.key,
-                title:
-                    '${momentTitle(l10n, widget.moment)} · ${_index + 1}/$total',
-              ),
+              if (!d.mine)
+                ReportButton(
+                  kind: ReportKind.dhikr,
+                  target: d.key,
+                  title:
+                      '${momentTitle(l10n, widget.moment)} · ${_index + 1}/$total',
+                ),
               const AdhkarDisplayButton(),
             ],
             bottom: PreferredSize(
@@ -286,6 +288,15 @@ class DhikrView extends StatelessWidget {
         (dhikr.ar, dhikrFont),
     ];
     final secondary = theme.colorScheme.onSurfaceVariant;
+    if (dhikr.mine) {
+      return MyDhikrBody(
+        text: dhikr.ar,
+        fadl: dhikr.fadlAr,
+        times: dhikr.count,
+        position: position,
+        mine: true,
+      );
+    }
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
       children: [

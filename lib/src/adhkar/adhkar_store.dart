@@ -25,20 +25,61 @@ AdhkarMoment momentAt(DateTime now, {DateTime? asr}) {
 /// Résultat d'un appui sur le tasbih, pour la vibration.
 enum TasbihTap { normal, mark33, goal }
 
+/// Où l'utilisateur range un dhikr de « Mes adkar ».
+enum MyDhikrPlace { free, morning, evening, sleep, waking }
+
 /// Un dhikr de la liste personnelle du tasbih : pris dans la base vérifiée
-/// ([dhikrKey]) ou ajouté par l'utilisateur ([label], qu'il a écrit).
+/// ([dhikrKey]) ou ajouté par l'utilisateur ([label], qu'il a écrit). Ceux
+/// que l'utilisateur a ajoutés forment aussi « Mes adkar ».
 class TasbihItem {
-  TasbihItem({required this.id, this.dhikrKey, this.label, required this.goal});
+  TasbihItem({
+    required this.id,
+    this.dhikrKey,
+    this.label,
+    required this.goal,
+    this.fadl,
+    this.place = MyDhikrPlace.free,
+  });
 
   TasbihItem.fromMap(Map<String, Object?> m)
     : id = m['id']! as String,
       dhikrKey = m['key'] as String?,
       label = m['label'] as String?,
-      goal = (m['goal'] as int?) ?? 0;
+      goal = (m['goal'] as int?) ?? 0,
+      fadl = m['fadl'] as String?,
+      place =
+          MyDhikrPlace.values.where((p) => p.name == m['place']).firstOrNull ??
+          MyDhikrPlace.free;
 
   final String id;
   final String? dhikrKey;
   final String? label;
+
+  /// Avantages ou récompense, écrits librement par l'utilisateur.
+  final String? fadl;
+
+  /// Où il apparaît : seulement dans « Mes adkar », ou aussi à la fin
+  /// d'une séance.
+  final MyDhikrPlace place;
+
+  /// Répétitions visées dans « Mes adkar » (au moins une).
+  int get times => goal < 1 ? 1 : goal;
+
+  /// Séance du matin ou du soir où il est ajouté, sinon null.
+  AdhkarMoment? get moment => switch (place) {
+    MyDhikrPlace.morning => AdhkarMoment.morning,
+    MyDhikrPlace.evening => AdhkarMoment.evening,
+    _ => null,
+  };
+
+  /// Le même dhikr, tel qu'il apparaît dans une séance.
+  Dhikr asDhikr(AdhkarMoment m) => Dhikr.mine(
+    id: id,
+    text: label ?? '',
+    count: times,
+    moment: m,
+    fadl: fadl ?? '',
+  );
 
   /// Objectif (0 : sans objectif).
   final int goal;
@@ -50,6 +91,8 @@ class TasbihItem {
     if (dhikrKey != null) 'key': dhikrKey,
     if (label != null) 'label': label,
     'goal': goal,
+    if (fadl != null && fadl!.isNotEmpty) 'fadl': fadl,
+    if (place != MyDhikrPlace.free) 'place': place.name,
   };
 }
 
@@ -82,7 +125,11 @@ class AdhkarStore extends ChangeNotifier {
             if (r.value[m.name] == true) m,
         },
     };
-    return AdhkarStore._(db, state, days, clock ?? DateTime.now);
+    final store = AdhkarStore._(db, state, days, clock ?? DateTime.now);
+    // Les adkar de l'utilisateur rangés au matin ou au soir finissent la
+    // séance correspondante.
+    AdhkarData.mineFor = store.mineFor;
+    return store;
   }
 
   static String dayKey(DateTime d) =>
@@ -106,11 +153,13 @@ class AdhkarStore extends ChangeNotifier {
   String _progressKey(AdhkarMoment m) => '${dayKey(today)}:${m.name}';
 
   /// Répétitions déjà faites aujourd'hui pour [d] pendant la séance [m].
-  int countOf(AdhkarMoment m, Dhikr d) {
+  int countOf(AdhkarMoment m, Dhikr d) => _countKey(m, d.key);
+
+  int _countKey(AdhkarMoment m, String key) {
     final p = _state['progress'];
     if (p is! Map) return 0;
     final s = p[_progressKey(m)];
-    return s is Map ? (s[d.key] as int? ?? 0) : 0;
+    return s is Map ? (s[key] as int? ?? 0) : 0;
   }
 
   /// Une répétition de plus. Renvoie true quand [d] vient d'être terminé.
@@ -118,6 +167,17 @@ class AdhkarStore extends ChangeNotifier {
   Future<bool> increment(AdhkarMoment m, Dhikr d, List<Dhikr> all) async {
     final n = countOf(m, d);
     if (n >= d.count) return false;
+    _bump(m, d.key, n + 1);
+    final finished = n + 1 >= d.count;
+    if (finished && all.every((x) => x == d || countOf(m, x) >= x.count)) {
+      await _markDone(today, m);
+    }
+    await _saveState();
+    return finished;
+  }
+
+  /// Écrit l'avancement [value] de [dhikrKey] pour la séance [m].
+  void _bump(AdhkarMoment m, String dhikrKey, int value) {
     final key = _progressKey(m);
     final old = _state['progress'];
     // On ne garde que l'avancement d'aujourd'hui.
@@ -130,15 +190,9 @@ class AdhkarStore extends ChangeNotifier {
     final session = Map<String, Object?>.of(
       (progress[key] as Map?)?.cast<String, Object?>() ?? const {},
     );
-    session[d.key] = n + 1;
+    session[dhikrKey] = value;
     progress[key] = session;
     _state['progress'] = progress;
-    final finished = n + 1 >= d.count;
-    if (finished && all.every((x) => x == d || countOf(m, x) >= x.count)) {
-      await _markDone(today, m);
-    }
-    await _saveState();
-    return finished;
   }
 
   /// Adhkar terminés de la séance [m] aujourd'hui.
@@ -292,11 +346,14 @@ class AdhkarStore extends ChangeNotifier {
     return tasbihItems.where((i) => i.id == id).firstOrNull;
   }
 
-  /// Ajoute un dhikr à la liste et le choisit.
+  /// Ajoute un dhikr à la liste et le choisit pour le tasbih ([select]).
   Future<TasbihItem> addTasbihItem({
     String? dhikrKey,
     String? label,
     required int goal,
+    String? fadl,
+    MyDhikrPlace place = MyDhikrPlace.free,
+    bool select = true,
   }) async {
     // Identifiant unique, même pour deux ajouts dans la même seconde.
     final next = (_state['tasbih_next_id'] as int?) ?? 1;
@@ -306,14 +363,105 @@ class AdhkarStore extends ChangeNotifier {
       dhikrKey: dhikrKey,
       label: label?.trim(),
       goal: goal < 0 ? 0 : goal,
+      fadl: fadl?.trim(),
+      place: place,
     );
     _state['tasbih_items'] = [
       for (final i in tasbihItems) i.toMap(),
       item.toMap(),
     ];
-    await selectTasbihItem(item);
+    if (select) {
+      await selectTasbihItem(item);
+    } else {
+      await _saveState();
+    }
     return item;
   }
+
+  /// Modifie un dhikr ajouté par l'utilisateur (texte, nombre, bienfaits).
+  Future<void> updateTasbihItem(
+    String id, {
+    required String label,
+    required int goal,
+    String? fadl,
+    MyDhikrPlace? place,
+  }) async {
+    _state['tasbih_items'] = [
+      for (final i in tasbihItems)
+        if (i.id == id)
+          TasbihItem(
+            id: i.id,
+            dhikrKey: i.dhikrKey,
+            label: label.trim(),
+            goal: goal < 0 ? 0 : goal,
+            fadl: fadl?.trim(),
+            place: place ?? i.place,
+          ).toMap()
+        else
+          i.toMap(),
+    ];
+    // Le compteur du tasbih suit le nouvel objectif.
+    if (_state['tasbih_item'] == id) {
+      await setTasbihGoal(goal);
+    } else {
+      await _saveState();
+    }
+  }
+
+  // ---- Mes adkar ----
+
+  /// Adkar écrits par l'utilisateur (les mêmes que dans le tasbih).
+  List<TasbihItem> get myAdhkar => [
+    for (final i in tasbihItems)
+      if (i.addedByMe) i,
+  ];
+
+  Map<String, Object?> get _myToday {
+    final p = _state['my_progress'];
+    if (p is! Map) return const {};
+    final d = p[dayKey(today)];
+    return d is Map ? d.cast<String, Object?>() : const {};
+  }
+
+  /// Adkar de l'utilisateur rangés à [place].
+  List<TasbihItem> myAdhkarAt(MyDhikrPlace place) => [
+    for (final i in myAdhkar)
+      if (i.place == place) i,
+  ];
+
+  /// Adkar de l'utilisateur à ajouter à la fin de la séance [m].
+  List<Dhikr> mineFor(AdhkarMoment m) => [
+    for (final i in myAdhkar)
+      if (i.moment == m) i.asDhikr(m),
+  ];
+
+  /// Répétitions faites aujourd'hui pour [item] (le même compteur que dans
+  /// la séance du matin ou du soir quand il y est rangé).
+  int myCount(TasbihItem item) {
+    final m = item.moment;
+    if (m != null) return _countKey(m, item.asDhikr(m).key);
+    return (_myToday[item.id] as int?) ?? 0;
+  }
+
+  /// Une répétition de plus. Renvoie true quand [item] vient d'être terminé.
+  Future<bool> myIncrement(TasbihItem item) async {
+    final n = myCount(item);
+    if (n >= item.times) return false;
+    final m = item.moment;
+    if (m != null) {
+      _bump(m, item.asDhikr(m).key, n + 1);
+    } else {
+      // On ne garde que l'avancement d'aujourd'hui.
+      _state['my_progress'] = {
+        dayKey(today): {..._myToday, item.id: n + 1},
+      };
+    }
+    await _saveState();
+    return n + 1 >= item.times;
+  }
+
+  /// Adkar de « Mes adkar » terminés aujourd'hui.
+  int myDoneCount() => myAdhkar.where((i) => myCount(i) >= i.times).length;
 
   Future<void> removeTasbihItem(String id) async {
     _state['tasbih_items'] = [

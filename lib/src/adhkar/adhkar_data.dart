@@ -33,7 +33,31 @@ class Dhikr {
       introAr = j['intro_ar'] as String?,
       quran = j['quran'] == null
           ? null
-          : QuranRef.fromJson(j['quran']! as Map<String, Object?>);
+          : QuranRef.fromJson(j['quran']! as Map<String, Object?>),
+      mineId = null;
+
+  /// Dhikr écrit par l'utilisateur (« Mes adkar »), ajouté à la fin d'une
+  /// séance. [text] et [fadl] sont ceux qu'il a saisis dans l'app.
+  Dhikr.mine({
+    required String id,
+    required String text,
+    required this.count,
+    required AdhkarMoment moment,
+    String fadl = '',
+  }) : mineId = id,
+       id = -1,
+       type = moment == AdhkarMoment.morning ? 1 : 2,
+       ar = text,
+       en = '',
+       translit = '',
+       countAr = '',
+       countEn = '',
+       fadlAr = fadl,
+       fadlEn = fadl,
+       sourceAr = '',
+       sourceEn = '',
+       introAr = null,
+       quran = null;
 
   final int id;
 
@@ -49,11 +73,17 @@ class Dhikr {
   final String? introAr;
   final QuranRef? quran;
 
+  /// Identifiant dans « Mes adkar » pour un dhikr écrit par l'utilisateur.
+  final String? mineId;
+
+  /// Écrit par l'utilisateur, pas dans la base vérifiée.
+  bool get mine => mineId != null;
+
   bool forMoment(AdhkarMoment m) =>
       type == 0 || (type == 1) == (m == AdhkarMoment.morning);
 
   /// Clé stable pour les favoris et l'avancement.
-  String get key => 'me:$id';
+  String get key => mineId != null ? 'mine:$mineId' : 'me:$id';
 }
 
 /// Versets d'un dhikr, selon la riwaya (la numérotation diffère en Warsh).
@@ -93,8 +123,15 @@ class AdhkarData {
   final List<Dhikr> items;
   final String source;
 
-  List<Dhikr> forMoment(AdhkarMoment m) =>
-      items.where((d) => d.forMoment(m)).toList();
+  /// Adkar de l'utilisateur ajoutés à la fin d'une séance (fournis par le
+  /// store des adhkar).
+  static List<Dhikr> Function(AdhkarMoment m)? mineFor;
+
+  /// Adkar de la séance [m] : ceux de la base, puis ceux de l'utilisateur.
+  List<Dhikr> forMoment(AdhkarMoment m) => [
+    ...items.where((d) => d.forMoment(m)),
+    ...?mineFor?.call(m),
+  ];
 
   Dhikr? byKey(String key) {
     for (final d in items) {
