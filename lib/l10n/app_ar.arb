@@ -505,6 +505,7 @@
   "myAdhkarDelete": "حذف",
   "myAdhkarDeleteConfirm": "حذف هذا الذكر؟ سيُحذف أيضًا من المسبحة.",
   "myAdhkarToday": "اليوم: {count} / {goal}",
+  "myAdhkarCardSub": "{count, plural, =1{ذكر واحد} =2{ذكران} few{{count} أذكار} many{{count} ذكرًا} other{{count} ذكر}}",
   "myAdhkarPrevious": "الذكر السابق",
   "myAdhkarNext": "الذكر التالي",
   "myAdhkarPlace": "أين تضعه",

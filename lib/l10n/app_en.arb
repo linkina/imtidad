@@ -505,6 +505,7 @@
   "myAdhkarDelete": "Delete",
   "myAdhkarDeleteConfirm": "Delete this dhikr? It will also be removed from the tasbih.",
   "myAdhkarToday": "Today: {count} / {goal}",
+  "myAdhkarCardSub": "{count, plural, =1{1 dhikr} other{{count} adhkar}}",
   "myAdhkarPrevious": "Previous dhikr",
   "myAdhkarNext": "Next dhikr",
   "myAdhkarPlace": "Where to place it",
