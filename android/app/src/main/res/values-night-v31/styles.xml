@@ -5,9 +5,10 @@
         <!-- Show a splash screen on the activity. Automatically removed when
              the Flutter engine draws its first frame -->
         <item name="android:windowBackground">@drawable/launch_background</item>
-        <!-- Android 12+ : logo net (dessiné en 288 dp, tool/icon/render_splash_test.dart)
-             au lieu de l'icône agrandie, qui était floue. -->
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_logo</item>
+        <!-- Android 12+ : fond vert du logo, sans icône. Le logo apparaît
+             ensuite petit et grandit doucement (lib/src/app/intro_splash.dart). -->
+        <item name="android:windowSplashScreenBackground">@color/splash_green</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_empty</item>
     </style>
     <!-- Theme applied to the Android Window as soon as the process has started.
          This theme determines the color of the Android Window while your

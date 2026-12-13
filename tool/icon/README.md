@@ -13,9 +13,9 @@ node tool/icon/icons.js
 
 (Playwright avec Chromium doit être installé.)
 
-Logo HD de l'écran d'ouverture (Android 12+, `drawable-*/splash_logo.png`) et
-de la présentation (`assets/images/logo.png`), même dessin rendu par Flutter
-(Playwright n'est pas nécessaire) :
+Logo or seul de l'écran d'ouverture animé (`assets/images/logo_gold.png`, fond
+transparent) et logo de la présentation (`assets/images/logo.png`), même
+dessin rendu par Flutter (Playwright n'est pas nécessaire) :
 
 ```
 flutter test tool/icon/render_splash_test.dart
