@@ -69,4 +69,16 @@ void main() {
     expect(qadrDua, 'اللهم إنك عفو تحب العفو فاعف عني');
     expect(qadrDua.contains('كريم'), isFalse);
   });
+
+  test('fin du test de Ramadan : nuits de cette année effacées', () async {
+    final db = await newDatabaseFactoryMemory().openDatabase('qt.db');
+    final store = await QadrStore.open(db);
+    await store.set(1448, 21, QadrDeed.qiyam, true);
+    await store.set(1447, 23, QadrDeed.quran, true);
+    await store.clearTest(1448);
+    expect(store.nightsDone(1448), 0);
+    expect(store.nightsDone(1447), 1);
+    final again = await QadrStore.open(db);
+    expect(again.nightsDone(1448), 0);
+  });
 }

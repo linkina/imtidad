@@ -3,6 +3,8 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../quran/quran_repository.dart';
+import '../ramadan/ramadan_test_mode.dart';
+import '../siyam/siyam_store.dart' show realHijriOf;
 
 /// Réglages de l'utilisateur, gardés sur l'appareil.
 class AppSettings extends ChangeNotifier {
@@ -10,8 +12,11 @@ class AppSettings extends ChangeNotifier {
 
   final SharedPreferences _prefs;
 
-  static Future<AppSettings> open() async =>
-      AppSettings(await SharedPreferences.getInstance());
+  static Future<AppSettings> open() async {
+    final settings = AppSettings(await SharedPreferences.getInstance());
+    hijriTestShiftDays = settings._prefs.getInt(_testShiftKey) ?? 0;
+    return settings;
+  }
 
   static const _localeKey = 'settings.locale';
   static const _riwayaKey = 'settings.riwaya';
@@ -117,6 +122,31 @@ class AppSettings extends ChangeNotifier {
 
   Future<void> setRamadanDecor(bool value) async {
     await _prefs.setBool('settings.ramadanDecor', value);
+    notifyListeners();
+  }
+
+  // TEMPORAIRE : jour de Ramadan simulé pour le test (null : arrêté).
+  static const _testDayKey = 'settings.testRamadanDay';
+  static const _testShiftKey = 'settings.testRamadanShift';
+
+  int? get testRamadanDay => _prefs.getInt(_testDayKey);
+
+  Future<void> setTestRamadanDay(int? day, {DateTime? today}) async {
+    final shift = day == null
+        ? null
+        : ramadanTestShift(day, today ?? DateTime.now(), (d) {
+            final h = realHijriOf(d, hijriAdjust);
+            return (hMonth: h.hMonth, hDay: h.hDay);
+          });
+    if (shift == null) {
+      await _prefs.remove(_testDayKey);
+      await _prefs.remove(_testShiftKey);
+      hijriTestShiftDays = 0;
+    } else {
+      await _prefs.setInt(_testDayKey, day!);
+      await _prefs.setInt(_testShiftKey, shift);
+      hijriTestShiftDays = shift;
+    }
     notifyListeners();
   }
 

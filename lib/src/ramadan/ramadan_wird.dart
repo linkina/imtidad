@@ -181,6 +181,13 @@ class RamadanWird extends ChangeNotifier {
     end: period.end,
   );
 
+  /// TEMPORAIRE : efface le wird de Ramadan quand le test s'arrête, pour
+  /// que le vrai Ramadan reparte de zéro.
+  Future<void> clearTest() async {
+    _state.clear();
+    await _save();
+  }
+
   Future<void> _save() async {
     await _store.record(_key).put(_db, _state);
     notifyListeners();

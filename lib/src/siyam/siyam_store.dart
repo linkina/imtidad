@@ -3,6 +3,7 @@ import 'package:hijri/hijri_calendar.dart';
 import 'package:sembast/sembast.dart';
 
 import '../app/official_hijri.dart';
+import '../ramadan/ramadan_test_mode.dart';
 
 /// Type d'un jour jeûné.
 enum FastKind { ramadan, qada, bid, mondayThursday, voluntary }
@@ -13,7 +14,15 @@ enum ReminderTime { eve, suhoor, both }
 /// Date hégirienne d'un jour : date officielle du pays si elle est connue
 /// (le décalage manuel ne s'applique pas alors), sinon calendrier calculé
 /// avec le décalage manuel des réglages.
-HijriCalendar hijriOf(DateTime day, int adjustDays) =>
+HijriCalendar hijriOf(DateTime day, int adjustDays) => realHijriOf(
+  hijriTestShiftDays == 0
+      ? day
+      : DateTime(day.year, day.month, day.day + hijriTestShiftDays, 12),
+  adjustDays,
+);
+
+/// Comme [hijriOf], sans le jour de Ramadan simulé pour le test.
+HijriCalendar realHijriOf(DateTime day, int adjustDays) =>
     officialHijri.lookup(day) ??
     HijriCalendar.fromDate(
       DateTime(day.year, day.month, day.day + adjustDays, 12),
