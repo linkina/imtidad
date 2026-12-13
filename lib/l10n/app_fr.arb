@@ -1158,6 +1158,38 @@
       }
     }
   },
+  "myAdhkarTitle": "Mes adkar",
+  "myAdhkarEmpty": "Ajoute tes propres adkar : le texte, le nombre de fois et leurs avantages.",
+  "myAdhkarAdd": "Ajouter un dhikr",
+  "myAdhkarEdit": "Modifier le dhikr",
+  "myAdhkarText": "Texte du dhikr",
+  "myAdhkarCount": "Nombre de fois",
+  "myAdhkarFadl": "Avantages / récompense",
+  "myAdhkarFadlHint": "Écris librement les bienfaits de ce dhikr (facultatif)",
+  "myAdhkarSave": "Enregistrer",
+  "myAdhkarDelete": "Supprimer",
+  "myAdhkarDeleteConfirm": "Supprimer ce dhikr ? Il sera aussi retiré du tasbih.",
+  "myAdhkarToday": "Aujourd'hui : {count} / {goal}",
+  "@myAdhkarToday": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "myAdhkarPrevious": "Dhikr précédent",
+  "myAdhkarNext": "Dhikr suivant",
+  "myAdhkarPlace": "Où le placer",
+  "myPlaceFree": "Libre",
+  "myPlaceMorning": "Matin",
+  "myPlaceEvening": "Soir",
+  "myPlaceSleep": "Avant de dormir",
+  "myPlaceWaking": "Au réveil",
+  "myAdhkarSleepTitle": "Avant de dormir",
+  "myAdhkarWakingTitle": "Au réveil",
   "adhkarVirtueSource": "Mérite et source",
   "adhkarQuranOfficial": "Texte des versets : document officiel du Complexe Roi Fahd.",
   "adhkarDisplay": "Affichage",

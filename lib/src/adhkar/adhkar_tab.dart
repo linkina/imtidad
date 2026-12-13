@@ -15,6 +15,7 @@ import '../tabs/home_tab.dart' show StatTile, TintedIcon;
 import 'adhkar_data.dart';
 import 'adhkar_session_screen.dart';
 import 'adhkar_store.dart';
+import 'my_adhkar_screen.dart';
 
 /// Moment proposé maintenant, d'après l'heure de l'Asr si une ville est
 /// choisie.
@@ -70,6 +71,7 @@ class AdhkarTab extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                 ],
+                const MyMomentCards(),
                 GridView.count(
                   crossAxisCount: 2,
                   shrinkWrap: true,
@@ -109,6 +111,7 @@ class AdhkarTab extends StatelessWidget {
                     ),
                   ),
                 ),
+                const MyAdhkarSection(),
                 if (favorites.isNotEmpty) ...[
                   Padding(
                     padding: const EdgeInsets.fromLTRB(4, 16, 4, 4),
