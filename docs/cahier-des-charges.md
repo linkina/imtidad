@@ -142,7 +142,7 @@ L'onglet Adhkar s'ouvre sur deux cartes, matin et soir, qui mènent chacune à u
 
 - Source : Hisn al-Muslim, adhkar authentiques seulement, revus par un savant.
 - Rappels : matin après le Fajr, soir après le Asr, selon l'heure de prière locale. La fenêtre exacte est à faire confirmer par le relecteur.
-- Options : audio, translittération pour les non-arabophones.
+- Option : translittération pour les non-arabophones. Pas d'audio pour les adhkar (décision de Sarah, 2026-12-13).
 
 ## Siyam (jeûne)
 
