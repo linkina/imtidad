@@ -16,6 +16,8 @@ import '../siyam/siyam_tab.dart';
 import '../wird/wird_store.dart';
 import '../wird/wird_tab.dart';
 import 'challenges.dart';
+import 'dhikr_challenge_screens.dart';
+import 'dhikr_challenges.dart';
 
 String challengeName(AppLocalizations l10n, ChallengeId id) => switch (id) {
   ChallengeId.kahf => l10n.challengeKahf,
@@ -57,6 +59,16 @@ String tabTitle(AppLocalizations l10n, ChallengeTab tab) => switch (tab) {
 /// Ouvre le mushaf au début de la sourate du défi. La lecture est comptée
 /// dans les statistiques sans déplacer la position du wird.
 Future<void> openChallenge(BuildContext context, ChallengeId id) async {
+  if (id.dhikr) {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => id == ChallengeId.kursi
+            ? const KursiChallengeScreen()
+            : const SalawatChallengeScreen(),
+      ),
+    );
+    return;
+  }
   if (id.ramadan) {
     // La khatma se lit dans l'onglet Wird (reprise, planificateur).
     await Navigator.of(context).push(
@@ -117,6 +129,10 @@ ChallengeProgress? challengeProgressNow(
 ) {
   if (id.hifz) return hifzChallengeProgress(id, hifzStore);
   if (id.adhkar) return adhkarChallengeProgress(adhkarStore);
+  if (id.dhikr) {
+    if (challengeDays(id, now) == null) return null;
+    return dhikrChallengeProgress(id, dhikrChallengeStore, now);
+  }
   if (id.fasting) {
     if (!fastingChallengeOpen(id, now, appSettings.hijriAdjust)) return null;
     return fastingChallengeProgress(
@@ -146,6 +162,10 @@ String progressLabel(
     ? l10n.challengePages(p.read, p.total)
     : id.adhkar
     ? l10n.challengeFastDays(p.read, p.total)
+    : id == ChallengeId.kursi
+    ? l10n.challengePrayers(p.read, p.total)
+    : id == ChallengeId.salawat
+    ? '${p.read} / ${p.total}'
     : l10n.challengeVerses(p.read, p.total);
 
 /// Charge le texte de la riwaya choisie et reconstruit à chaque lecture.
@@ -163,6 +183,7 @@ class _WithText extends StatelessWidget {
         siyamStore,
         hifzStore,
         adhkarStore,
+        dhikrChallengeStore,
       ]),
       builder: (context, _) => FutureBuilder<QuranText>(
         future: quranRepository.load(appSettings.riwaya),
@@ -276,6 +297,10 @@ class _ChallengeCard extends StatelessWidget {
                             ? Icons.dark_mode_outlined
                             : id.hifz
                             ? Icons.psychology_outlined
+                            : id == ChallengeId.salawat
+                            ? Icons.favorite_outline
+                            : id == ChallengeId.kursi
+                            ? Icons.menu_book_outlined
                             : id.adhkar
                             ? Icons.wb_twilight
                             : Icons.auto_awesome,
