@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
 import '../app/settings.dart';
+import '../app/share.dart';
 import '../app/theme.dart';
 import '../quran/quran_repository.dart';
 import '../tabs/home_tab.dart' show TintedIcon;
@@ -289,7 +290,7 @@ Future<void> openGroup(BuildContext context, GroupBackend backend, String id) =>
       ),
     );
 
-/// Code et texte d'invitation à copier.
+/// Code et texte d'invitation, à envoyer par WhatsApp ou à copier.
 Future<void> showInvite(BuildContext context, Group g, {String? intro}) {
   final l10n = AppLocalizations.of(context);
   final text = l10n.groupsShareText(g.name, g.code);
@@ -306,6 +307,15 @@ Future<void> showInvite(BuildContext context, Group g, {String? intro}) {
             textDirection: TextDirection.ltr,
             style: Theme.of(context).textTheme.headlineMedium
                 ?.copyWith(fontWeight: FontWeight.bold, letterSpacing: 6),
+          ),
+          const SizedBox(height: 16),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              onPressed: () => sendShare(context, text),
+              icon: const Icon(Icons.send_outlined),
+              label: Text(l10n.shareWhatsApp),
+            ),
           ),
         ],
       ),

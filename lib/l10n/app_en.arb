@@ -951,5 +951,12 @@
   "widgetGoalsMax": "The widget shows the first 6 goals.",
   "widgetDoneToday": "Ticked today",
   "remindersTitle": "Reminders",
-  "startLabel": "Start"
+  "startLabel": "Start",
+  "shareWhatsApp": "Send on WhatsApp",
+  "shareCopied": "Text copied: you can paste it in WhatsApp or elsewhere.",
+  "adhkarShare": "Share",
+  "shareFooter": "Shared from the Imtidad app",
+  "shareApp": "Share the app",
+  "shareAppHelp": "Invite your loved ones on WhatsApp",
+  "shareAppText": "I read the Quran and keep my adhkar with the Imtidad app. Join me: {url}"
 }

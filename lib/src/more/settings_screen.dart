@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../app/official_hijri.dart';
 import '../app/settings.dart';
+import '../app/share.dart';
 import '../prayer/prayer_settings_screen.dart';
 import '../challenges/laylat_qadr.dart';
 import '../ramadan/ramadan_test_mode.dart';
@@ -39,6 +40,12 @@ class SettingsScreen extends StatelessWidget {
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(builder: (_) => const WidgetsScreen()),
               ),
+            ),
+            ListTile(
+              leading: const Icon(Icons.share_outlined),
+              title: Text(l10n.shareApp),
+              subtitle: Text(l10n.shareAppHelp),
+              onTap: () => sendShare(context, l10n.shareAppText(appShareUrl)),
             ),
             const Divider(),
             ListTile(
