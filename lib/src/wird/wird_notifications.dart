@@ -22,6 +22,6 @@ List<tz.TZDateTime> streakReminderTimes(
     // Jour en pause : pas de rappel.
     if (store.isPaused(DateTime(t.year, t.month, t.day))) return false;
     final today = t.day == n.day && t.month == n.month && t.year == n.year;
-    return !(today && store.reachedOn(DateTime(n.year, n.month, n.day)));
+    return !(today && store.readOn(DateTime(n.year, n.month, n.day)));
   }).toList();
 }

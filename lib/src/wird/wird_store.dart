@@ -286,13 +286,18 @@ class WirdStore extends ChangeNotifier {
     await _dayStore.record(key).put(_db, day.toMap());
   }
 
-  /// Jours consécutifs avec l'objectif atteint, en comptant aujourd'hui
-  /// s'il est déjà atteint, sinon à partir d'hier. Un jour en pause ne
-  /// casse pas la série et ne la fait pas monter.
+  /// Au moins un verset lu ce jour-là (la série suit la lecture, pas
+  /// l'objectif, choix de Sarah).
+  bool readOn(DateTime d) => (day(d)?.verses ?? 0) > 0;
+
+  /// Jours consécutifs avec au moins un verset lu, en comptant aujourd'hui
+  /// s'il y a déjà une lecture, sinon à partir d'hier. Un jour en pause ne
+  /// casse pas la série et ne la fait pas monter. L'objectif du jour n'y
+  /// joue aucun rôle : le changer ne casse pas la série.
   int get streak {
     final now = _clock();
     var d = DateTime(now.year, now.month, now.day);
-    if (!_reached(day(d), d)) d = DateTime(d.year, d.month, d.day - 1);
+    if (!readOn(d)) d = DateTime(d.year, d.month, d.day - 1);
     var n = 0;
     // Pas plus loin que le premier jour enregistré (pauses en série).
     final first = _days.keys.isEmpty
@@ -301,7 +306,7 @@ class WirdStore extends ChangeNotifier {
             _days.keys.reduce((a, b) => a.compareTo(b) < 0 ? a : b),
           );
     while (!d.isBefore(first)) {
-      if (_reached(day(d), d)) {
+      if (readOn(d)) {
         n++;
       } else if (!isPaused(d)) {
         break;
@@ -324,13 +329,13 @@ class WirdStore extends ChangeNotifier {
   bool isPaused(DateTime d) => _paused.contains(dayKey(d));
 
   /// Jours qu'on peut mettre en pause : aujourd'hui et les
-  /// [pauseWindow] jours d'avant, sauf ceux où l'objectif est atteint.
+  /// [pauseWindow] jours d'avant, sauf ceux où il y a eu une lecture.
   List<DateTime> get pausableDays {
     final now = _clock();
     return [
       for (var i = 0; i <= pauseWindow; i++)
         DateTime(now.year, now.month, now.day - i),
-    ].where((d) => !_reached(day(d), d)).toList();
+    ].where((d) => !readOn(d)).toList();
   }
 
   Future<void> setPaused(DateTime d, bool paused) async {

@@ -58,4 +58,28 @@ void main() {
     expect(days.last, DateTime(2026, 12, 13));
     expect(days, hasLength(WirdStore.pauseWindow + 1));
   });
+
+  test(
+    'la série suit la lecture : un verset suffit, l\'objectif ne compte pas',
+    () async {
+      final db = await newDatabaseFactoryMemory().openDatabase('s.db');
+      var now = DateTime(2026, 12, 12, 10);
+      final store = await WirdStore.open(db, clock: () => now);
+      await store.setGoal(WirdUnit.pages, 2);
+      // Le 12 : un seul verset, loin de l'objectif de 2 pages.
+      await store.recordRead(Riwaya.hafs, text, [0]);
+      expect(store.streak, 1);
+      expect(store.reachedOn(DateTime(2026, 12, 12)), isFalse);
+
+      // Le 13 : objectif changé, rien lu encore. Hier compte toujours.
+      now = DateTime(2026, 12, 13, 9);
+      await store.setGoal(WirdUnit.juz, 1);
+      expect(store.streak, 1);
+      expect(store.pausableDays, isNot(contains(DateTime(2026, 12, 12))));
+
+      // Un verset aujourd'hui : la série passe à 2.
+      await store.recordRead(Riwaya.hafs, text, [1]);
+      expect(store.streak, 2);
+    },
+  );
 }
