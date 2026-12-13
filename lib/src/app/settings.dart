@@ -146,6 +146,8 @@ class AppSettings extends ChangeNotifier {
             final h = realHijriOf(d, hijriAdjust);
             return (hMonth: h.hMonth, hDay: h.hDay);
           }, month: month);
+    // Chaque jour simulé peut montrer sa fenêtre d'annonce.
+    await _prefs.remove(_seenEventsKey);
     if (shift == null) {
       await _prefs.remove(_testDayKey);
       await _prefs.remove(_testShiftKey);
@@ -158,6 +160,21 @@ class AppSettings extends ChangeNotifier {
       hijriTestShiftDays = shift;
     }
     notifyListeners();
+  }
+
+  static const _seenEventsKey = 'settings.seenEvents';
+
+  /// Fenêtres d'annonce déjà montrées (événement-année hégirienne).
+  Set<String> get seenEvents =>
+      (_prefs.getStringList(_seenEventsKey) ?? const <String>[]).toSet();
+
+  Future<void> markEventsSeen(Iterable<String> keys) async {
+    final all = {...seenEvents, ...keys}.toList()..sort();
+    // Quelques années suffisent.
+    await _prefs.setStringList(
+      _seenEventsKey,
+      all.length > 40 ? all.sublist(all.length - 40) : all,
+    );
   }
 
   bool get onboarded => _prefs.getBool('settings.onboarded') ?? false;

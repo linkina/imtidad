@@ -153,12 +153,12 @@ class _RamadanTest extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Tester Ramadan et Dhul-Hijja (temporaire)',
+            'Tester les événements (temporaire)',
             style: Theme.of(context).textTheme.titleMedium,
           ),
           const SizedBox(height: 4),
           Text(
-            "L'app fait comme si on était ce jour du prochain Ramadan ou de Dhul-Hijja. "
+            "L'app fait comme si on était ce jour-là, et montre la fenêtre d'annonce de l'événement. "
             'Sur « Arrêt », le wird de Ramadan et les nuits cochées pendant le test sont effacés.',
             style: Theme.of(context).textTheme.bodySmall,
           ),
@@ -190,6 +190,13 @@ class _RamadanTest extends StatelessWidget {
                   selected: current == d && month == 12,
                   onSelected: (_) =>
                       appSettings.setTestRamadanDay(d, month: 12),
+                ),
+              for (final o in otherTestDays)
+                ChoiceChip(
+                  label: Text(o.label),
+                  selected: current == o.day && month == o.month,
+                  onSelected: (_) =>
+                      appSettings.setTestRamadanDay(o.day, month: o.month),
                 ),
             ],
           ),

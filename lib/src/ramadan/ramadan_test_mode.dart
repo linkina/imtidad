@@ -13,6 +13,12 @@ const ramadanTestDays = [1, 15, 21, 27, 29];
 /// jours, Arafa le 9).
 const dhulHijjaTestDays = [1, 5, 9];
 
+/// Autres jours proposés pour voir les fenêtres d'annonce : (mois, jour).
+const otherTestDays = [
+  (month: 10, day: 2, label: 'Shawwal 2'),
+  (month: 1, day: 9, label: 'Achoura 9'),
+];
+
 /// Nombre de jours à ajouter à [today] pour tomber sur le jour [day] du
 /// prochain mois hégirien [month] (Ramadan par défaut), d'après [hijriAt]
 /// (calendrier sans simulation).
