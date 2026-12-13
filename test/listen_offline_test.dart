@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:just_audio/just_audio.dart';
 import 'package:imtidad/l10n/gen/app_localizations.dart';
 import 'package:imtidad/src/audio/audio_downloads.dart';
 import 'package:imtidad/src/audio/listen_flow.dart';
@@ -34,6 +35,28 @@ void main() {
     expect(AudioDownloads.looksLikeMp3([0xFF, 0xFB, 0x90, 0]), isTrue);
     expect(AudioDownloads.looksLikeMp3('<!DO'.codeUnits), isFalse);
     expect(AudioDownloads.looksLikeMp3([]), isFalse);
+  });
+
+  test(
+    'silence entre deux versets : un WAV valide de la bonne durée',
+    () async {
+      final wav = AudioDownloads.silenceWav(1000);
+      expect(String.fromCharCodes(wav.sublist(0, 4)), 'RIFF');
+      expect(String.fromCharCodes(wav.sublist(8, 12)), 'WAVE');
+      expect(wav.length, 44 + 16000 * 2);
+      expect(wav.skip(44).every((b) => b == 0), isTrue);
+      final f = await AudioDownloads.instance.silenceFile(
+        const Duration(seconds: 2),
+      );
+      expect(f.lengthSync(), 44 + 2 * 16000 * 2);
+    },
+  );
+
+  test('raison courte d\'un échec de lecture', () {
+    expect(
+      RecitationPlayer.errorReason(PlayerException(0, 'Source error', null)),
+      'code 0 : Source error',
+    );
   });
 
   test('raison courte d\'un échec de téléchargement', () {

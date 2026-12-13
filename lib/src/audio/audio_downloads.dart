@@ -35,6 +35,45 @@ class AudioDownloads extends ChangeNotifier {
   Future<File> fileFor(Reciter r, int sura, int verse) async =>
       File('${(await _dir()).path}/${r.id}/${_name(sura, verse)}');
 
+  /// Silence de [d] entre deux versets (fichier WAV créé une fois). Le
+  /// silence intégré au lecteur ne passait pas sur certains téléphones.
+  Future<File> silenceFile(Duration d) async {
+    final f = File('${(await _dir()).path}/silence_${d.inMilliseconds}.wav');
+    if (!await f.exists()) {
+      await f.parent.create(recursive: true);
+      await f.writeAsBytes(silenceWav(d.inMilliseconds), flush: true);
+    }
+    return f;
+  }
+
+  /// WAV 16 kHz mono 16 bits, rempli de zéros.
+  static Uint8List silenceWav(int milliseconds) {
+    const rate = 16000;
+    final samples = rate * milliseconds ~/ 1000;
+    final dataLen = samples * 2;
+    final b = ByteData(44 + dataLen);
+    void tag(int at, String t) {
+      for (var i = 0; i < 4; i++) {
+        b.setUint8(at + i, t.codeUnitAt(i));
+      }
+    }
+
+    tag(0, 'RIFF');
+    b.setUint32(4, 36 + dataLen, Endian.little);
+    tag(8, 'WAVE');
+    tag(12, 'fmt ');
+    b.setUint32(16, 16, Endian.little);
+    b.setUint16(20, 1, Endian.little); // PCM
+    b.setUint16(22, 1, Endian.little); // mono
+    b.setUint32(24, rate, Endian.little);
+    b.setUint32(28, rate * 2, Endian.little);
+    b.setUint16(32, 2, Endian.little);
+    b.setUint16(34, 16, Endian.little);
+    tag(36, 'data');
+    b.setUint32(40, dataLen, Endian.little);
+    return b.buffer.asUint8List();
+  }
+
   /// Fichier local du verset s'il a été téléchargé.
   Future<File?> localFile(Reciter r, int sura, int verse) async {
     if (!supported) return null;
