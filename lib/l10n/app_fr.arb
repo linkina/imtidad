@@ -2106,5 +2106,17 @@
   "notifTestLaterDone": "Notification de test prévue dans 1 minute. Tu peux fermer l'app.",
   "notifTestTitle": "Imtidad : test",
   "notifTestBody": "Les notifications fonctionnent.",
-  "notifCheckHelp": "Si le test dans 1 minute n'arrive pas, corrige la batterie : choisis « Sans restriction » ou « Ne pas optimiser » pour Imtidad."
+  "notifCheckHelp": "Si le test dans 1 minute n'arrive pas, corrige la batterie : choisis « Sans restriction » ou « Ne pas optimiser » pour Imtidad.",
+  "soundAdhanVoice": "Adhan",
+  "soundFajrVoice": "Adhan du Fajr",
+  "soundAdhan": "Adhan",
+  "soundBip": "Bip",
+  "soundSystem": "Son du téléphone",
+  "soundSilent": "Silencieux",
+  "soundCloche": "Cloche douce",
+  "soundGoutte": "Goutte",
+  "soundReminders": "Son des rappels",
+  "soundListen": "Écouter",
+  "soundStop": "Arrêter",
+  "soundAdhanHelp": "Pour arrêter l'adhan, balaie la notification ou touche-la. Adhans : AlAdhan (Islamic Network)."
 }

@@ -14,6 +14,7 @@ import '../siyam/siyam_notifications.dart';
 import '../siyam/siyam_store.dart';
 import '../wird/wird_notifications.dart';
 import '../wird/wird_store.dart';
+import 'sounds.dart';
 
 /// Sortes de rappels, de la plus importante à la moins importante : en mode
 /// calme, ce sont les premières qui restent.
@@ -304,10 +305,14 @@ abstract final class Reminders {
   };
 
   /// Ne touche aux notifications que si la liste a changé.
-  static Future<void> apply(List<PlannedReminder> plan) async {
+  static Future<void> apply(
+    List<PlannedReminder> plan, {
+    bool force = false,
+  }) async {
     if (!PrayerNotifications.supported) return;
     final last = _last;
-    if (last != null &&
+    if (!force &&
+        last != null &&
         last.length == plan.length &&
         Iterable.generate(plan.length).every((i) => last[i] == plan[i])) {
       return;
@@ -326,12 +331,15 @@ abstract final class Reminders {
         id: _first + i,
         scheduledDate: r.time,
         notificationDetails: NotificationDetails(
-          android: AndroidNotificationDetails(
-            _channel(r.kind),
-            _channelName(r.kind),
-            importance: Importance.high,
-            priority: Priority.high,
-          ),
+          android: () {
+            final sound = prayerSettings.reminderSound(_channel(r.kind));
+            return soundDetails(
+              channel: _channel(r.kind),
+              channelName: _channelName(r.kind),
+              raw: sound.raw,
+              silent: sound == ReminderSound.silent,
+            );
+          }(),
         ),
         androidScheduleMode: exact && r.kind == ReminderKind.fasting
             ? AndroidScheduleMode.exactAllowWhileIdle

@@ -75,7 +75,9 @@ class _MainShellState extends State<MainShell> {
       // affichée dans Notifications.
       PrayerNotifications.lastError = '$e';
     }
-    await _rescheduleReminders();
+    // Un son a peut-être changé : on reprogramme même si les heures
+    // n'ont pas bougé.
+    await _rescheduleReminders(force: true);
   }
 
   List<Listenable> get _reminderSources => [
@@ -98,7 +100,7 @@ class _MainShellState extends State<MainShell> {
 
   /// Reprogramme tous les rappels (jeûne, hifz, wird, série, Al-Kahf,
   /// Al-Mulk), avec le mode calme.
-  Future<void> _rescheduleReminders() async {
+  Future<void> _rescheduleReminders({bool force = false}) async {
     if (!mounted || !PrayerNotifications.supported) return;
     final l10n = AppLocalizations.of(context);
     try {
@@ -135,6 +137,7 @@ class _MainShellState extends State<MainShell> {
             groupBody: l10n.groupsReminderBody,
           ),
         ),
+        force: force,
       );
     } catch (e) {
       // Pas de rappel plutôt qu'un plantage.

@@ -866,5 +866,17 @@
   "notifTestLaterDone": "إشعار تجريبي بعد دقيقة. يمكنك إغلاق التطبيق.",
   "notifTestTitle": "امتداد: تجربة",
   "notifTestBody": "الإشعارات تعمل.",
-  "notifCheckHelp": "إذا لم يصل إشعار التجربة بعد دقيقة، عدّل إعداد البطارية: اختر «غير مقيد» أو «عدم التحسين» لامتداد."
+  "notifCheckHelp": "إذا لم يصل إشعار التجربة بعد دقيقة، عدّل إعداد البطارية: اختر «غير مقيد» أو «عدم التحسين» لامتداد.",
+  "soundAdhanVoice": "الأذان",
+  "soundFajrVoice": "أذان الفجر",
+  "soundAdhan": "الأذان",
+  "soundBip": "تنبيه قصير",
+  "soundSystem": "صوت الهاتف",
+  "soundSilent": "صامت",
+  "soundCloche": "جرس هادئ",
+  "soundGoutte": "قطرة",
+  "soundReminders": "صوت التذكيرات",
+  "soundListen": "استماع",
+  "soundStop": "إيقاف",
+  "soundAdhanHelp": "لإيقاف الأذان، اسحب الإشعار أو المسه. الأذان: AlAdhan (Islamic Network)."
 }

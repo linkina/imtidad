@@ -4,6 +4,7 @@ import 'package:adhan_dart/adhan_dart.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../reminders/sounds.dart';
 import 'city.dart';
 
 /// Les cinq prières (et le lever du soleil, affiché sans notification).
@@ -148,6 +149,53 @@ class PrayerSettings extends ChangeNotifier {
 
   Future<void> setNotifies(PrayerName p, bool on) async {
     await _prefs.setBool('prayer.notify.${p.name}', on);
+    notifyListeners();
+  }
+
+  /// Son de la notification d'une prière (adhan par défaut).
+  PrayerSound sound(PrayerName p) => PrayerSound.values.firstWhere(
+    (x) => x.name == _prefs.getString('prayer.sound.${p.name}'),
+    orElse: () => PrayerSound.adhan,
+  );
+
+  Future<void> setSound(PrayerName p, PrayerSound sound) async {
+    await _prefs.setString('prayer.sound.${p.name}', sound.name);
+    notifyListeners();
+  }
+
+  /// Adhan choisi (fichier de res/raw).
+  String get adhanVoice {
+    final v = _prefs.getString('prayer.adhanVoice');
+    return adhanVoices.any((x) => x.$1 == v) ? v! : adhanVoices.first.$1;
+  }
+
+  String get fajrVoice {
+    final v = _prefs.getString('prayer.fajrVoice');
+    return fajrVoices.any((x) => x.$1 == v) ? v! : fajrVoices.first.$1;
+  }
+
+  Future<void> setVoice({String? adhan, String? fajr}) async {
+    if (adhan != null) await _prefs.setString('prayer.adhanVoice', adhan);
+    if (fajr != null) await _prefs.setString('prayer.fajrVoice', fajr);
+    notifyListeners();
+  }
+
+  /// Fichier joué pour la prière [p] (null : son du téléphone ou aucun).
+  String? soundFile(PrayerName p) => switch (sound(p)) {
+    PrayerSound.adhan => p == PrayerName.fajr ? fajrVoice : adhanVoice,
+    PrayerSound.bip => ReminderSound.bip.raw,
+    _ => null,
+  };
+
+  /// Son des rappels d'une section (wird, adhkar, hifz, groups, fasting).
+  ReminderSound reminderSound(String section) =>
+      ReminderSound.values.firstWhere(
+        (x) => x.name == _prefs.getString('reminder.sound.$section'),
+        orElse: () => ReminderSound.cloche,
+      );
+
+  Future<void> setReminderSound(String section, ReminderSound s) async {
+    await _prefs.setString('reminder.sound.$section', s.name);
     notifyListeners();
   }
 }
