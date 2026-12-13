@@ -20,6 +20,9 @@ void main() {
     final start = scale();
     await t.pump(const Duration(milliseconds: 1500));
     expect(scale(), greaterThan(start * 3));
+    // Le logo reste affiché deux secondes de plus.
+    await t.pump(const Duration(milliseconds: 2000));
+    expect(splash, findsOneWidget);
     await t.pump(const Duration(milliseconds: 800));
     expect(splash, findsNothing);
     expect(find.text('app'), findsOneWidget);
