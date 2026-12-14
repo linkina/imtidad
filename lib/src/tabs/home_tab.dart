@@ -572,13 +572,13 @@ class _QuickStats extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final loc = MaterialLocalizations.of(context);
     final today = DateTime(now.year, now.month, now.day);
-    // Semaine en cours, à partir du premier jour de la semaine local.
-    final first = loc.firstDayOfWeekIndex; // 0 = dimanche
-    final offset = (today.weekday % 7 - first + 7) % 7;
-    final start = today.subtract(Duration(days: offset));
-    final streak = wirdStore.streak;
+    // Les 7 derniers jours, aujourd'hui au bout. Un point est plein s'il
+    // compte dans la série : le chiffre = le nombre de points pleins
+    // (jusqu'à 7).
+    final start = DateTime(today.year, today.month, today.day - 6);
+    final inStreak = wirdStore.streakDates.toSet();
+    final streak = inStreak.length;
     final m = currentMoment(now);
     return IntrinsicHeight(
       child: Row(
@@ -598,8 +598,10 @@ class _QuickStats extends StatelessWidget {
                 children: [
                   for (var i = 0; i < 7; i++)
                     _DayDot(
-                      done: wirdStore.readOn(start.add(Duration(days: i))),
-                      today: start.add(Duration(days: i)) == today,
+                      done: inStreak.contains(
+                        DateTime(start.year, start.month, start.day + i),
+                      ),
+                      today: i == 6,
                     ),
                 ],
               ),
@@ -748,8 +750,8 @@ String formatDuration(AppLocalizations l10n, Duration d) {
       : l10n.durationM(m);
 }
 
-/// Petit point d'un jour de la semaine : plein si lu, cerclé d'or pour
-/// aujourd'hui.
+/// Petit point d'un des 7 derniers jours : plein s'il compte dans la
+/// série, cerclé d'or pour aujourd'hui.
 class _DayDot extends StatelessWidget {
   const _DayDot({required this.done, required this.today});
 

@@ -65,8 +65,14 @@ void main() {
     await store.recordRead(Riwaya.hafs, text, page(2));
     expect(store.streak, 2);
 
+    expect(store.streakDates, [
+      DateTime(2026, 12, 12),
+      DateTime(2026, 12, 11),
+    ], reason: 'les jours de la série, du plus récent au plus ancien');
+
     setNow(DateTime(2026, 12, 14, 9));
     expect(store.streak, 0, reason: 'un jour manqué');
+    expect(store.streakDates, isEmpty);
 
     final last = text.allVerses.length - 1;
     await store.recordRead(Riwaya.hafs, text, [last]);

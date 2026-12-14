@@ -294,11 +294,15 @@ class WirdStore extends ChangeNotifier {
   /// s'il y a déjà une lecture, sinon à partir d'hier. Un jour en pause ne
   /// casse pas la série et ne la fait pas monter. L'objectif du jour n'y
   /// joue aucun rôle : le changer ne casse pas la série.
-  int get streak {
+  int get streak => streakDates.length;
+
+  /// Les jours lus qui comptent dans [streak], du plus récent au plus
+  /// ancien (les jours en pause n'y sont pas).
+  List<DateTime> get streakDates {
     final now = _clock();
     var d = DateTime(now.year, now.month, now.day);
     if (!readOn(d)) d = DateTime(d.year, d.month, d.day - 1);
-    var n = 0;
+    final dates = <DateTime>[];
     // Pas plus loin que le premier jour enregistré (pauses en série).
     final first = _days.keys.isEmpty
         ? d
@@ -307,13 +311,13 @@ class WirdStore extends ChangeNotifier {
           );
     while (!d.isBefore(first)) {
       if (readOn(d)) {
-        n++;
+        dates.add(d);
       } else if (!isPaused(d)) {
         break;
       }
       d = DateTime(d.year, d.month, d.day - 1);
     }
-    return n;
+    return dates;
   }
 
   // ---- Pause de la série ----
