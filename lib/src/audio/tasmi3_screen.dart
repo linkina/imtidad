@@ -106,7 +106,6 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
   // ---- Tasmi3 IA (Hafs, hors ligne, téléchargé seulement sur demande) ----
   final _aiModel = AiTasmi3Model.instance;
   AiTasmi3Session? _ai;
-  bool _useAi = true;
   bool _aiPreparing = false;
 
   /// Passage impossible à suivre avec le moteur (plusieurs sourates, 15:7)
@@ -118,7 +117,6 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
 
   bool get _aiActive =>
       _aiPossible &&
-      _useAi &&
       !_aiUnavailable &&
       _aiModel.isInstalled == true &&
       !_aiModel.downloading;
@@ -458,7 +456,7 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
   Future<void> _downloadAi() async {
     try {
       await _aiModel.download();
-      if (mounted) setState(() => _useAi = true);
+      if (mounted) setState(() {});
     } catch (e) {
       debugPrint('Tasmi3 IA : $e');
       if (mounted) _snack(AppLocalizations.of(context).tasmi3AiDownloadError);
@@ -961,8 +959,9 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
     ];
   }
 
-  /// Carte du tasmi3 IA : proposition de téléchargement, avancement, ou
-  /// interrupteur une fois installé.
+  /// Carte du tasmi3 IA : proposition de téléchargement ou avancement.
+  /// Une fois installé, l'IA est toujours utilisée (sans interrupteur) ;
+  /// la reconnaissance du téléphone ne sert qu'en secours.
   Widget _aiCard(AppLocalizations l10n, ThemeData theme) {
     final installed = _aiModel.isInstalled;
     if (installed == null) return const SizedBox.shrink();
@@ -1019,21 +1018,12 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
         ),
       );
     }
+    if (!_aiUnavailable) return const SizedBox.shrink();
     return Card(
-      child: SwitchListTile(
-        secondary: const Icon(Icons.auto_awesome, color: SectionColors.hifz),
+      child: ListTile(
+        leading: const Icon(Icons.auto_awesome, color: SectionColors.hifz),
         title: Text(l10n.tasmi3AiTitle),
-        subtitle: Text(
-          _aiUnavailable
-              ? l10n.tasmi3AiNotForPassage
-              : _useAi
-              ? l10n.tasmi3AiOn
-              : l10n.tasmi3AiOff,
-        ),
-        value: _useAi && !_aiUnavailable,
-        onChanged: _listening || _aiPreparing || _aiUnavailable
-            ? null
-            : (v) => setState(() => _useAi = v),
+        subtitle: Text(l10n.tasmi3AiNotForPassage),
       ),
     );
   }
