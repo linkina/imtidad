@@ -17,6 +17,7 @@ import '../hifz/hifz_setup_screen.dart' show passageLabel;
 import '../hifz/hifz_store.dart';
 import '../quran/kfgqpc_document.dart';
 import '../quran/quran_repository.dart';
+import '../quran/sura_names.dart';
 import 'ai_tasmi3.dart';
 import 'listen_sheet.dart';
 import 'recitation_player.dart';
@@ -82,9 +83,35 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
         k,
   ];
 
+  /// Basmala du document (paragraphe qui suit le titre), absente pour
+  /// At-Tawba et pour Al-Fatiha en Hafs où elle est le premier verset.
+  String? _basmala(int sura) {
+    final headers = widget.text.suras[sura - 1].headers;
+    return headers.length > 1 ? headers[1] : null;
+  }
+
+  /// Mots qu'on peut dire avant le premier mot d'une nouvelle sourate sans
+  /// faute : sa basmala, dite ou non.
+  late final Map<int, List<String>> _allowedBefore = () {
+    final result = <int, List<String>>{};
+    var w = 0;
+    for (final i in widget.indexes) {
+      final verse = widget.text.allVerses[i];
+      final basmala = _basmala(verse.sura);
+      if (w > 0 && verse.number == 1 && basmala != null) {
+        result[w] = basmala.split(' ');
+      }
+      w += verse.text.split(' ').length;
+    }
+    return result;
+  }();
+
+  Tasmi3Tracker _newTracker() =>
+      Tasmi3Tracker(_words, allowedBefore: _allowedBefore);
+
   /// Ce qui est sûr (résultats définitifs) et ce qui est affiché (avec la
   /// phrase en cours).
-  late Tasmi3Tracker _base = Tasmi3Tracker(_words);
+  late Tasmi3Tracker _base = _newTracker();
   late Tasmi3Tracker _view = _base.copy();
 
   /// Erreurs déjà signalées (vibration), gardées même si la reconnaissance
@@ -509,7 +536,7 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
     setState(() {
       _finished = false;
       _showAll = false;
-      _base = Tasmi3Tracker(_words);
+      _base = _newTracker();
       _view = _base.copy();
       _signaled.clear();
       _pending = const [];
@@ -1075,12 +1102,21 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
     );
     final v = _view;
     final errors = _errors;
-    final spans = <InlineSpan>[];
+    final blocks = <Widget>[];
+    var spans = <InlineSpan>[];
     var w = 0;
     for (final i in widget.indexes) {
       final verse = widget.text.allVerses[i];
       final words = verse.text.split(' ');
       final firstWord = w;
+      if (verse.number == 1) {
+        final start = _suraStart(verse.sura, w > 0, style, theme);
+        if (start.isNotEmpty) {
+          if (spans.isNotEmpty) blocks.add(_richBlock(spans));
+          spans = <InlineSpan>[];
+          blocks.addAll(start);
+        }
+      }
       for (final word in words) {
         final k = w++;
         TextStyle? s;
@@ -1129,11 +1165,57 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
         spans.add(TextSpan(text: '${verse.endMarker} ', style: style));
       }
     }
-    return Text.rich(
-      TextSpan(children: spans),
-      textAlign: TextAlign.center,
-      textDirection: TextDirection.rtl,
-    );
+    if (spans.isNotEmpty) blocks.add(_richBlock(spans));
+    return Column(children: blocks);
+  }
+
+  Widget _richBlock(List<InlineSpan> spans, [TextStyle? style]) => Text.rich(
+    TextSpan(style: style, children: spans),
+    textAlign: TextAlign.center,
+    textDirection: TextDirection.rtl,
+  );
+
+  /// Début d'une sourate dans le passage : quand ce n'est pas la première,
+  /// un trait avec son nom la sépare de la précédente ; puis sa basmala.
+  List<Widget> _suraStart(
+    int sura,
+    bool separate,
+    TextStyle style,
+    ThemeData theme,
+  ) {
+    // Basmala au début de chaque sourate, en Hafs comme en Warsh.
+    final basmala = _basmala(sura);
+    return [
+      if (separate)
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Row(
+            children: [
+              const Expanded(child: Divider()),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Text(
+                  suraName(sura),
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: StyleColors.accentDark,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              const Expanded(child: Divider()),
+            ],
+          ),
+        ),
+      if (basmala != null)
+        Text(
+          basmala,
+          textAlign: TextAlign.center,
+          textDirection: TextDirection.rtl,
+          style: style.copyWith(
+            color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+          ),
+        ),
+    ];
   }
 
   /// Texte du passage, pour vérifier après l'enregistrement.
@@ -1144,21 +1226,27 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
       height: 2,
       color: theme.colorScheme.onSurface,
     );
-    return Text.rich(
-      TextSpan(
-        style: style,
-        children: [
-          for (final i in widget.indexes)
-            TextSpan(
-              text:
-                  '${widget.text.allVerses[i].text}'
-                  '${widget.text.allVerses[i].endMarker} ',
-            ),
-        ],
-      ),
-      textAlign: TextAlign.center,
-      textDirection: TextDirection.rtl,
-    );
+    final blocks = <Widget>[];
+    var spans = <InlineSpan>[];
+    for (final i in widget.indexes) {
+      final verse = widget.text.allVerses[i];
+      if (verse.number == 1) {
+        final start = _suraStart(
+          verse.sura,
+          i != widget.indexes.first,
+          style,
+          theme,
+        );
+        if (start.isNotEmpty) {
+          if (spans.isNotEmpty) blocks.add(_richBlock(spans, style));
+          spans = <InlineSpan>[];
+          blocks.addAll(start);
+        }
+      }
+      spans.add(TextSpan(text: '${verse.text}${verse.endMarker} '));
+    }
+    if (spans.isNotEmpty) blocks.add(_richBlock(spans, style));
+    return Column(children: blocks);
   }
 
   String _fmt(Duration d) =>
