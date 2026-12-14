@@ -2247,7 +2247,7 @@
     }
   },
   "tasmi3AiDeleted": "Tasmi3 IA supprimé.",
-  "tasmi3AiWarning": "C'est un tasmi3 par IA : il peut parfois se tromper en signalant des erreurs. À la fin, note toi-même avec soin si tu as bien récité ou pas, comme d'habitude.",
+  "tasmi3AiWarning": "C'est un tasmi3 par IA : il peut parfois se tromper en signalant des erreurs. À la fin, note toi-même avec soin si tu as bien récité ou pas.",
   "aboutTasmi3Ai": "Tasmi3 IA : recite_quran (Iam-Muslim, licence « لوجه الله تعالى », réservée aux applications gratuites) et modèle Zipformer Quran Streaming (Quran-Lab). Seul le texte officiel du Complexe du Roi Fahd est affiché.",
   "widgetsTitle": "Widgets",
   "widgetsHelp": "Ajoute les widgets d'Imtidad à l'écran d'accueil de ton téléphone.",
