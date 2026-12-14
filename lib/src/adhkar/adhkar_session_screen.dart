@@ -132,6 +132,7 @@ class _AdhkarSessionScreenState extends State<AdhkarSessionScreen> {
                     riwaya: appSettings.riwaya,
                     lang: Localizations.localeOf(context).languageCode,
                     footer: l10n.shareFooter,
+                    link: appShareUrl,
                   ),
                 ),
               ),
