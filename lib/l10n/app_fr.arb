@@ -2016,9 +2016,9 @@
   "tasmi3Suggested": "Note conseillée",
   "tasmi3NotInReview": "Ces versets ne sont pas encore dans ta révision : la note n'est pas enregistrée.",
   "tasmi3Close": "Fermer",
-  "tasmi3Restart": "Recommencer depuis le début",
+  "tasmi3Restart": "Recommencer",
   "@tasmi3Restart": {
-    "description": "Bouton en bas du Tasmi3 terminé : refaire le même passage sans sortir."
+    "description": "Bouton pendant le tasmi3 : reprendre le même passage depuis le début, à tout moment."
   },
   "tasmi3Listening": "J'écoute…",
   "knownTitle": "Ce que je savais déjà",

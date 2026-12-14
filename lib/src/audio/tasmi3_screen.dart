@@ -482,6 +482,20 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
     });
   }
 
+  /// Recommencer pendant la lecture : on coupe l'écoute, puis on repart
+  /// du premier mot.
+  Future<void> _restartFromStart() async {
+    if (_listening) {
+      setState(() => _listening = false);
+      if (_ai != null && _aiActive) {
+        await _ai!.pause();
+      } else {
+        await _speech.stop();
+      }
+    }
+    if (mounted) _restartLive();
+  }
+
   void _restartLive() {
     setState(() {
       _finished = false;
@@ -653,13 +667,13 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
     final restart = _mode == _Mode.live && _finished
         ? Padding(
             padding: const EdgeInsets.only(bottom: 8),
-            child: OutlinedButton.icon(
-              style: OutlinedButton.styleFrom(
-                foregroundColor: SectionColors.hifz,
-                minimumSize: const Size.fromHeight(44),
+            child: FilledButton.tonalIcon(
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(48),
+                textStyle: const TextStyle(fontWeight: FontWeight.w600),
               ),
               icon: const Icon(Icons.replay),
-              label: Text(l10n.tasmi3Restart),
+              label: Text(l10n.retry),
               onPressed: _restartLive,
             ),
           )
@@ -934,6 +948,11 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
             icon: const Icon(Icons.lightbulb_outline),
             label: Text(l10n.tasmi3NextWord),
             onPressed: _view.done ? null : _hint,
+          ),
+          OutlinedButton.icon(
+            icon: const Icon(Icons.replay),
+            label: Text(l10n.tasmi3Restart),
+            onPressed: _aiPreparing ? null : _restartFromStart,
           ),
           FilledButton.icon(
             style: FilledButton.styleFrom(
