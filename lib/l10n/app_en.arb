@@ -934,7 +934,7 @@
   "tasmi3AiPreparing": "Preparing AI tasmi3…",
   "tasmi3AiDelete": "Delete AI tasmi3 ({size} MB)",
   "tasmi3AiDeleted": "AI tasmi3 deleted.",
-  "tasmi3AiWarning": "This is an AI tasmi3: it can sometimes be wrong when it marks mistakes. At the end, carefully rate yourself on whether you recited well or not, as usual.",
+  "tasmi3AiWarning": "This is an AI tasmi3: it can sometimes be wrong when it marks mistakes. At the end, carefully rate yourself on whether you recited well or not.",
   "aboutTasmi3Ai": "AI tasmi3: recite_quran (Iam-Muslim, “لوجه الله تعالى” licence, free apps only) and the Zipformer Quran Streaming model (Quran-Lab). Only the official King Fahd Complex text is displayed.",
   "widgetsTitle": "Widgets",
   "widgetsHelp": "Add Imtidad widgets to your phone's home screen.",
