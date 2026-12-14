@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
-import '../groups/groups_screen.dart' show itemLabel;
+import '../challenges/challenges.dart' show ChallengeId;
+import '../challenges/challenges_screen.dart' show openChallenge;
+import '../groups/groups_screen.dart' show itemLabel, openGroups;
 import '../groups/groups_store.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../adhkar/adhkar_data.dart';
@@ -58,10 +60,16 @@ class _MainShellState extends State<MainShell> {
     });
     _lifecycle = AppLifecycleListener(onResume: _applyTasbihTaps);
     _launches = HomeWidgetSync.launches().listen(_openFromWidget);
+    // Une notification touchée ouvre son propre contenu.
+    _taps = PrayerNotifications.taps.listen(_openFromWidget);
+    PrayerNotifications.launchUri().then((uri) {
+      if (uri != null) _openFromWidget(uri);
+    });
   }
 
   AppLifecycleListener? _lifecycle;
   StreamSubscription<Uri>? _launches;
+  StreamSubscription<Uri>? _taps;
 
   /// Fenêtre d'annonce d'un grand événement (une fois par an), à
   /// l'ouverture ou quand le jour simulé du mode test change.
@@ -82,6 +90,7 @@ class _MainShellState extends State<MainShell> {
     _reminderTimer?.cancel();
     _lifecycle?.dispose();
     _launches?.cancel();
+    _taps?.cancel();
     super.dispose();
   }
 
@@ -291,9 +300,25 @@ class _MainShellState extends State<MainShell> {
   }
 
   /// Ouvre la page demandée par un widget.
+  /// Ouvre le contenu d'un widget ou d'une notification (imtidad://…).
   Future<void> _openFromWidget(Uri uri) async {
     if (!mounted || uri.scheme != 'imtidad') return;
     switch (uri.host) {
+      case 'home':
+        _showTab(0);
+      case 'hifz':
+        _showTab(2);
+      case 'siyam':
+        _showTab(4);
+      case 'groups':
+        await openGroups(context);
+      case 'sura':
+        final id = switch (uri.queryParameters['n']) {
+          '18' => ChallengeId.kahf,
+          '67' => ChallengeId.mulk,
+          _ => null,
+        };
+        if (id != null) await openChallenge(context, id);
       case 'wird':
         await openWird(context);
       case 'adhkar':
@@ -306,6 +331,12 @@ class _MainShellState extends State<MainShell> {
           context,
         ).push(MaterialPageRoute<void>(builder: (_) => const TasbihScreen()));
     }
+  }
+
+  /// Revient à l'écran principal sur l'onglet [i].
+  void _showTab(int i) {
+    Navigator.of(context).popUntil((r) => r.isFirst);
+    setState(() => _index = i);
   }
 
   @override

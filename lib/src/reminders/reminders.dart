@@ -22,12 +22,24 @@ enum ReminderKind { fasting, adhkar, hifz, wird, groups, streak, kahf, mulk }
 
 /// Un rappel à programmer.
 class PlannedReminder {
-  const PlannedReminder(this.kind, this.time, this.title, this.body);
+  const PlannedReminder(
+    this.kind,
+    this.time,
+    this.title,
+    this.body, {
+    this.moment,
+  });
 
   final ReminderKind kind;
   final tz.TZDateTime time;
   final String title;
   final String body;
+
+  /// Séance des adhkar (rappels d'adhkar seulement).
+  final AdhkarMoment? moment;
+
+  /// Contenu ouvert quand on touche la notification.
+  String get payload => reminderPayload(kind, moment: moment);
 
   @override
   bool operator ==(Object other) =>
@@ -35,11 +47,28 @@ class PlannedReminder {
       other.kind == kind &&
       other.time == time &&
       other.title == title &&
-      other.body == body;
+      other.body == body &&
+      other.moment == moment;
 
   @override
-  int get hashCode => Object.hash(kind, time, title, body);
+  int get hashCode => Object.hash(kind, time, title, body, moment);
 }
+
+/// Adresse du contenu de chaque rappel (lue par l'écran principal, comme
+/// les liens des widgets).
+String reminderPayload(ReminderKind kind, {AdhkarMoment? moment}) =>
+    switch (kind) {
+      ReminderKind.fasting => 'imtidad://siyam',
+      ReminderKind.adhkar =>
+        moment == null
+            ? 'imtidad://adhkar'
+            : 'imtidad://adhkar?m=${moment.name}',
+      ReminderKind.hifz => 'imtidad://hifz',
+      ReminderKind.wird || ReminderKind.streak => 'imtidad://wird',
+      ReminderKind.groups => 'imtidad://groups',
+      ReminderKind.kahf => 'imtidad://sura?n=18',
+      ReminderKind.mulk => 'imtidad://sura?n=67',
+    };
 
 /// Textes des rappels, dans la langue de l'app.
 class ReminderTexts {
@@ -206,6 +235,7 @@ List<PlannedReminder> planReminders({
             ? texts.adhkarMorningTitle
             : texts.adhkarEveningTitle,
         texts.adhkarBody,
+        moment: m,
       ),
     if (hifz.reminder)
       for (final t in dailyTimes(location, hifz.reminderMinutes, now))
@@ -346,6 +376,7 @@ abstract final class Reminders {
             : AndroidScheduleMode.inexactAllowWhileIdle,
         title: r.title,
         body: r.body,
+        payload: r.payload,
       );
     }
     // Seulement après réussite : sinon on réessaie au prochain changement.
