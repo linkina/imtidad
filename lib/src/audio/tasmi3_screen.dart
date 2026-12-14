@@ -953,11 +953,7 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: Text(
-            !_aiActive
-                ? l10n.tasmi3LiveWarning
-                : widget.riwaya == Riwaya.warsh
-                ? '${l10n.tasmi3AiWarning}\n\n${l10n.tasmi3AiWarshNote}'
-                : l10n.tasmi3AiWarning,
+            _aiActive ? l10n.tasmi3AiWarning : l10n.tasmi3LiveWarning,
             style: theme.textTheme.bodySmall,
           ),
         ),
