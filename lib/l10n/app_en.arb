@@ -925,7 +925,7 @@
   "soundStop": "Stop",
   "soundAdhanHelp": "To stop the adhan, swipe or tap the notification. Adhans: AlAdhan (Islamic Network).",
   "tasmi3AiTitle": "AI tasmi3 (offline)",
-  "tasmi3AiPitch": "More accurate than the phone's speech recognition, and nothing leaves your phone. Hafs only. One-time download of {size} MB, only if you want it (Wi-Fi recommended).",
+  "tasmi3AiPitch": "More accurate than the phone's speech recognition, and nothing leaves your phone. One-time download of {size} MB, only if you want it (Wi-Fi recommended).",
   "tasmi3AiDownload": "Download ({size} MB)",
   "tasmi3AiDownloading": "Downloading AI tasmi3… {percent}%",
   "tasmi3AiDownloadError": "The download failed. Check your connection and try again.",
@@ -973,5 +973,6 @@
   "shareApp": "Share the app",
   "shareAppHelp": "Invite your loved ones on WhatsApp",
   "shareAppText": "I read the Quran and keep my adhkar with the Imtidad app. Join me: {url}",
-  "tasmi3FaultPause": "Mistake here. The right word appears in {seconds} seconds, then we continue."
+  "tasmi3FaultPause": "Mistake here. The right word appears in {seconds} seconds, then we continue.",
+  "tasmi3AiWarshNote": "In Warsh, this is a trial: AI tasmi3 follows the Hafs text of the surah. Where the Warsh reading is pronounced differently, it may flag a mistake that isn't there."
 }

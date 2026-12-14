@@ -2210,7 +2210,7 @@
   "soundStop": "Arrêter",
   "soundAdhanHelp": "Pour arrêter l'adhan, balaie la notification ou touche-la. Adhans : AlAdhan (Islamic Network).",
   "tasmi3AiTitle": "Tasmi3 IA (hors ligne)",
-  "tasmi3AiPitch": "Plus précis que la reconnaissance du téléphone, et rien ne sort du téléphone. Hafs seulement. Téléchargement unique de {size} Mo, seulement si tu le veux (Wi-Fi conseillé).",
+  "tasmi3AiPitch": "Plus précis que la reconnaissance du téléphone, et rien ne sort du téléphone. Téléchargement unique de {size} Mo, seulement si tu le veux (Wi-Fi conseillé).",
   "@tasmi3AiPitch": {
     "placeholders": {
       "size": {
@@ -2306,5 +2306,6 @@
         "type": "int"
       }
     }
-  }
+  },
+  "tasmi3AiWarshNote": "En Warsh, c'est un essai : le tasmi3 IA suit le texte Hafs de la sourate. Là où la lecture Warsh se prononce autrement, il peut signaler une faute à tort."
 }

@@ -8,6 +8,8 @@ import 'package:path_provider/path_provider.dart';
 import 'package:recite_quran/recite_quran.dart';
 
 import '../quran/kfgqpc_document.dart';
+import '../quran/text_tools.dart';
+import 'tasmi3.dart';
 
 /// Un fichier du tasmi3 IA, téléchargé seulement si l'utilisateur le
 /// demande (rien n'est dans l'app tant qu'il ne l'active pas).
@@ -179,22 +181,20 @@ class _DigestSink implements Sink<Digest> {
 /// espaces). Le moteur ne sert qu'à suivre la récitation : seul notre
 /// texte est affiché.
 class AiWordMap {
-  AiWordMap._(
-    this.sura,
-    this.startWord,
-    this._starts,
-    this._counts,
-    this._offsets,
-  );
+  AiWordMap._(this.sura, this._engine)
+    : _back = {for (var k = 0; k < _engine.length; k++) ?_engine[k]: k};
 
   final int sura;
 
-  /// Premier mot du passage, dans la numérotation du moteur.
-  final int startWord;
+  /// Mot du moteur de chaque mot du passage (null : pas d'équivalent).
+  final List<int?> _engine;
+  final Map<int, int> _back;
 
-  final List<int> _starts;
-  final List<int> _counts;
-  final List<int> _offsets;
+  /// Premier mot du passage, dans la numérotation du moteur.
+  int get startWord => _engine.firstWhere((e) => e != null)!;
+
+  /// Mots du passage qui ont un équivalent chez le moteur.
+  int get mapped => _back.length;
 
   /// Construit la correspondance, ou null si le passage n'est pas dans une
   /// seule sourate ou si un verset n'a pas le même nombre de mots des deux
@@ -209,38 +209,124 @@ class AiWordMap {
   }) {
     if (verses.isEmpty) return null;
     final sura = verses.first.sura;
-    final starts = <int>[], counts = <int>[], offsets = <int>[];
-    var offset = 0;
+    final engine = <int?>[];
     for (final v in verses) {
       if (v.sura != sura) return null;
       final ours = v.text.split(' ').length;
       if (engineCount(v.number) != ours) return null;
-      starts.add(engineStart(v.number));
-      counts.add(ours);
-      offsets.add(offset);
-      offset += ours;
+      final first = engineStart(v.number);
+      for (var i = 0; i < ours; i++) {
+        engine.add(first + i);
+      }
     }
-    return AiWordMap._(sura, starts.first, starts, counts, offsets);
+    return AiWordMap._(sura, engine);
   }
 
-  /// Mot du moteur pour un mot du passage.
-  int toEngine(int passageWord) {
-    for (var i = _offsets.length - 1; i >= 0; i--) {
-      if (passageWord >= _offsets[i]) {
-        return _starts[i] + passageWord - _offsets[i];
+  /// Warsh (essai) : le moteur ne connaît que le Hafs. On aligne les mots
+  /// de la sourate en Warsh sur ceux de la même sourate en Hafs (lettres de
+  /// base, mêmes mots à quelques exceptions près), puis chaque mot Hafs sur
+  /// le moteur. [warshSura] et [hafsSura] sont les versets de toute la
+  /// sourate ; [passage] est une suite de versets de [warshSura].
+  /// Null si le passage n'est pas dans une seule sourate, ou si trop peu de
+  /// mots trouvent leur équivalent.
+  static AiWordMap? across({
+    required List<Verse> passage,
+    required List<Verse> warshSura,
+    required List<Verse> hafsSura,
+    required int Function(int ayah) engineStart,
+    required int Function(int ayah) engineCount,
+  }) {
+    if (passage.isEmpty) return null;
+    final sura = passage.first.sura;
+    if (passage.any((v) => v.sura != sura)) return null;
+    // Mots Hafs de la sourate, et leur mot chez le moteur.
+    final hafsWords = <String>[];
+    final hafsEngine = <int?>[];
+    for (final v in hafsSura) {
+      final words = v.text.split(' ');
+      final ok = engineCount(v.number) == words.length;
+      final first = ok ? engineStart(v.number) : 0;
+      for (var i = 0; i < words.length; i++) {
+        hafsWords.add(words[i]);
+        hafsEngine.add(ok ? first + i : null);
       }
+    }
+    // Mots Warsh de la sourate, et place du passage.
+    final warshWords = <String>[];
+    var from = -1;
+    for (final v in warshSura) {
+      if (v.number == passage.first.number) from = warshWords.length;
+      warshWords.addAll(v.text.split(' '));
+    }
+    if (from < 0) return null;
+    final count = [for (final v in passage) ...v.text.split(' ')].length;
+    if (from + count > warshWords.length) return null;
+    final align = alignWords(warshWords, hafsWords);
+    final engine = <int?>[
+      for (var k = from; k < from + count; k++)
+        if (align[k] case final h?) hafsEngine[h] else null,
+    ];
+    final map = AiWordMap._(sura, engine);
+    final keys = engine.length;
+    if (map.mapped == 0 || map.mapped < keys * 0.8) return null;
+    return map;
+  }
+
+  /// Mot du moteur pour un mot du passage (le plus proche qui a un
+  /// équivalent).
+  int toEngine(int passageWord) {
+    for (var k = passageWord; k < _engine.length; k++) {
+      if (_engine[k] case final e?) return e;
+    }
+    for (var k = passageWord - 1; k >= 0; k--) {
+      if (_engine[k] case final e?) return e;
     }
     return startWord;
   }
 
   /// Mot du passage pour un mot du moteur (null s'il est hors du passage).
-  int? toPassage(int engineWord) {
-    for (var i = 0; i < _starts.length; i++) {
-      final d = engineWord - _starts[i];
-      if (d >= 0 && d < _counts[i]) return _offsets[i] + d;
+  int? toPassage(int engineWord) => _back[engineWord];
+}
+
+/// Aligne deux textes presque identiques (Warsh et Hafs d'une sourate) :
+/// pour chaque mot de [a], son mot dans [b] (null s'il n'en a pas). On
+/// avance ensemble, et sur une différence on cherche à se recaler un peu
+/// plus loin sur deux mots qui se suivent ; sinon les deux mots sont
+/// pris comme le même mot écrit autrement.
+List<int?> alignWords(List<String> a, List<String> b) {
+  final ka = [for (final w in a) searchKey(w)];
+  final kb = [for (final w in b) searchKey(w)];
+  bool same(int i, int j) =>
+      i < ka.length && j < kb.length && sameWord(kb[j], ka[i]);
+  bool sync(int i, int j) =>
+      same(i, j) &&
+      (i + 1 >= ka.length || j + 1 >= kb.length || same(i + 1, j + 1));
+  final out = List<int?>.filled(a.length, null);
+  var i = 0, j = 0;
+  while (i < ka.length && j < kb.length) {
+    if (same(i, j)) {
+      out[i++] = j++;
+      continue;
     }
-    return null;
+    // Un seul mot différent, la suite est la même.
+    if (sync(i + 1, j + 1)) {
+      out[i++] = j++;
+      continue;
+    }
+    var moved = false;
+    for (var d = 1; d <= 6 && !moved; d++) {
+      for (var x = 0; x <= d; x++) {
+        if (sync(i + x, j + d - x)) {
+          i += x;
+          j += d - x;
+          moved = true;
+          break;
+        }
+      }
+    }
+    if (!moved) out[i++] = j++;
   }
+  return out;
 }
 
 /// Une séance de tasmi3 IA : micro → moteur → mots reconnus ou sautés.
@@ -267,15 +353,31 @@ class AiTasmi3Session {
   }
 
   /// Fixe le passage ; null si la correspondance avec notre texte échoue.
-  Future<AiWordMap?> setPassage(List<Verse> verses) async {
+  /// En Warsh, [warshSura] et [hafsSura] donnent toute la sourate dans les
+  /// deux lectures : le moteur suit le texte Hafs.
+  Future<AiWordMap?> setPassage(
+    List<Verse> verses, {
+    List<Verse>? warshSura,
+    List<Verse>? hafsSura,
+  }) async {
     final repo = _recite.repository;
     await repo.loadSurahAsync(verses.first.sura);
     final sura = verses.first.sura;
-    final map = AiWordMap.build(
-      verses: verses,
-      engineStart: (a) => repo.getAyahStartGlobalIndex(sura, a),
-      engineCount: (a) => repo.getVerse(sura, a)?.phonemeWords.length ?? -1,
-    );
+    int start(int a) => repo.getAyahStartGlobalIndex(sura, a);
+    int count(int a) => repo.getVerse(sura, a)?.phonemeWords.length ?? -1;
+    final map = warshSura != null && hafsSura != null
+        ? AiWordMap.across(
+            passage: verses,
+            warshSura: warshSura,
+            hafsSura: hafsSura,
+            engineStart: start,
+            engineCount: count,
+          )
+        : AiWordMap.build(
+            verses: verses,
+            engineStart: start,
+            engineCount: count,
+          );
     _map = map;
     if (map != null) restart();
     return map;
