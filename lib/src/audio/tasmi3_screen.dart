@@ -491,6 +491,20 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
     });
   }
 
+  /// Recommencer pendant la lecture : on coupe l'écoute, puis on repart
+  /// du premier mot.
+  Future<void> _restartFromStart() async {
+    if (_listening) {
+      setState(() => _listening = false);
+      if (_ai != null && _aiActive) {
+        await _ai!.pause();
+      } else {
+        await _speech.stop();
+      }
+    }
+    if (mounted) _restartLive();
+  }
+
   void _restartLive() {
     setState(() {
       _finished = false;
@@ -658,6 +672,21 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
   Widget _gradeBar(AppLocalizations l10n, ThemeData theme) {
     final mem = _memorized;
     final suggested = _mode == _Mode.live ? _suggested : null;
+    // Refaire le même passage sans sortir (détection directe terminée).
+    final restart = _mode == _Mode.live && _finished
+        ? Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: FilledButton.tonalIcon(
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(48),
+                textStyle: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+              icon: const Icon(Icons.replay),
+              label: Text(l10n.retry),
+              onPressed: _restartLive,
+            ),
+          )
+        : null;
     return SafeArea(
       top: false,
       child: Padding(
@@ -666,6 +695,7 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
             ? Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  ?restart,
                   Text(
                     l10n.tasmi3NotInReview,
                     textAlign: TextAlign.center,
@@ -689,6 +719,7 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
             : Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  ?restart,
                   if (suggested != null)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 6),
@@ -831,14 +862,6 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
         ),
         const SizedBox(height: 12),
         _liveText(theme),
-        const SizedBox(height: 12),
-        Center(
-          child: TextButton.icon(
-            icon: const Icon(Icons.replay),
-            label: Text(l10n.retry),
-            onPressed: _restartLive,
-          ),
-        ),
       ];
     }
     final errorNow = _errors.contains(_view.cursor) && !_view.done;
@@ -934,6 +957,11 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
             icon: const Icon(Icons.lightbulb_outline),
             label: Text(l10n.tasmi3NextWord),
             onPressed: _view.done ? null : _hint,
+          ),
+          OutlinedButton.icon(
+            icon: const Icon(Icons.replay),
+            label: Text(l10n.tasmi3Restart),
+            onPressed: _aiPreparing ? null : _restartFromStart,
           ),
           FilledButton.icon(
             style: FilledButton.styleFrom(
