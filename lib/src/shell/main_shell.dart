@@ -171,6 +171,8 @@ class _MainShellState extends State<MainShell> {
             adhkarBody: l10n.adhkarReminderBody,
             groupTitle: l10n.groupsReminderTitle,
             groupBody: l10n.groupsReminderBody,
+            eventTitle: (e) => eventTitle(l10n, e),
+            eventBody: (e) => eventBody(l10n, e),
           ),
         ),
         force: force,
@@ -326,6 +328,11 @@ class _MainShellState extends State<MainShell> {
             .where((m) => m.name == uri.queryParameters['m'])
             .firstOrNull;
         await openAdhkarSession(context, m ?? currentMoment(DateTime.now()));
+      case 'challenge':
+        final id = ChallengeId.values
+            .where((c) => c.name == uri.queryParameters['id'])
+            .firstOrNull;
+        if (id != null) await openChallenge(context, id);
       case 'tasbih':
         await Navigator.of(
           context,

@@ -6,6 +6,8 @@ import '../groups/groups_store.dart';
 import '../adhkar/adhkar_data.dart';
 import '../adhkar/adhkar_store.dart';
 import '../app/settings.dart';
+import '../challenges/challenges.dart';
+import '../events/event_announce.dart';
 import '../hifz/hifz_store.dart';
 import '../prayer/prayer_notifications.dart';
 import '../prayer/prayer_settings.dart';
@@ -18,7 +20,19 @@ import 'sounds.dart';
 
 /// Sortes de rappels, de la plus importante à la moins importante : en mode
 /// calme, ce sont les premières qui restent.
-enum ReminderKind { fasting, adhkar, hifz, wird, groups, streak, kahf, mulk }
+/// [event] : annonce d'un défi (entrée dans les mois sacrés), une fois par
+/// période.
+enum ReminderKind {
+  fasting,
+  adhkar,
+  hifz,
+  wird,
+  groups,
+  streak,
+  kahf,
+  mulk,
+  event,
+}
 
 /// Un rappel à programmer.
 class PlannedReminder {
@@ -28,6 +42,7 @@ class PlannedReminder {
     this.title,
     this.body, {
     this.moment,
+    this.challenge,
   });
 
   final ReminderKind kind;
@@ -38,8 +53,12 @@ class PlannedReminder {
   /// Séance des adhkar (rappels d'adhkar seulement).
   final AdhkarMoment? moment;
 
+  /// Défi annoncé (annonces seulement).
+  final ChallengeId? challenge;
+
   /// Contenu ouvert quand on touche la notification.
-  String get payload => reminderPayload(kind, moment: moment);
+  String get payload =>
+      reminderPayload(kind, moment: moment, challenge: challenge);
 
   @override
   bool operator ==(Object other) =>
@@ -48,27 +67,33 @@ class PlannedReminder {
       other.time == time &&
       other.title == title &&
       other.body == body &&
-      other.moment == moment;
+      other.moment == moment &&
+      other.challenge == challenge;
 
   @override
-  int get hashCode => Object.hash(kind, time, title, body, moment);
+  int get hashCode => Object.hash(kind, time, title, body, moment, challenge);
 }
 
 /// Adresse du contenu de chaque rappel (lue par l'écran principal, comme
 /// les liens des widgets).
-String reminderPayload(ReminderKind kind, {AdhkarMoment? moment}) =>
-    switch (kind) {
-      ReminderKind.fasting => 'imtidad://siyam',
-      ReminderKind.adhkar =>
-        moment == null
-            ? 'imtidad://adhkar'
-            : 'imtidad://adhkar?m=${moment.name}',
-      ReminderKind.hifz => 'imtidad://hifz',
-      ReminderKind.wird || ReminderKind.streak => 'imtidad://wird',
-      ReminderKind.groups => 'imtidad://groups',
-      ReminderKind.kahf => 'imtidad://sura?n=18',
-      ReminderKind.mulk => 'imtidad://sura?n=67',
-    };
+String reminderPayload(
+  ReminderKind kind, {
+  AdhkarMoment? moment,
+  ChallengeId? challenge,
+}) => switch (kind) {
+  ReminderKind.fasting => 'imtidad://siyam',
+  ReminderKind.adhkar =>
+    moment == null ? 'imtidad://adhkar' : 'imtidad://adhkar?m=${moment.name}',
+  ReminderKind.hifz => 'imtidad://hifz',
+  ReminderKind.wird || ReminderKind.streak => 'imtidad://wird',
+  ReminderKind.groups => 'imtidad://groups',
+  ReminderKind.kahf => 'imtidad://sura?n=18',
+  ReminderKind.mulk => 'imtidad://sura?n=67',
+  ReminderKind.event =>
+    challenge == null
+        ? 'imtidad://home'
+        : 'imtidad://challenge?id=${challenge.name}',
+};
 
 /// Textes des rappels, dans la langue de l'app.
 class ReminderTexts {
@@ -90,6 +115,8 @@ class ReminderTexts {
     required this.adhkarBody,
     this.groupTitle = '',
     this.groupBody = _noBody,
+    this.eventTitle,
+    this.eventBody,
   });
 
   static String _noBody(String parts) => parts;
@@ -106,6 +133,50 @@ class ReminderTexts {
 
   /// Texte du rappel de groupe, avec la liste des parts à lire.
   final String Function(String parts) groupBody;
+
+  /// Titre et texte de l'annonce d'un défi (sans eux, pas d'annonce).
+  final String Function(AppEvent e)? eventTitle, eventBody;
+}
+
+/// Événements annoncés aussi par une notification, en plus de la fenêtre
+/// à l'ouverture de l'app.
+const notifiedEvents = [AppEvent.sacredMonths];
+
+/// Heure de la notification d'annonce.
+const eventReminderHour = 10;
+
+/// Notifications d'annonce : une seule par événement, le premier jour où
+/// son défi est ouvert, à [eventReminderHour], tant que la fenêtre n'a pas
+/// été vue cette année. Faite par l'app sur le téléphone, sans serveur.
+List<(tz.TZDateTime, AppEvent)> eventReminderTimes(
+  AppSettings app,
+  tz.Location location,
+  DateTime now, {
+  int days = reminderDays,
+}) {
+  final n = tz.TZDateTime.from(now, location);
+  final seen = app.seenEvents;
+  return [
+    for (final e in notifiedEvents)
+      if (Iterable.generate(days + 1, (d) {
+                return tz.TZDateTime(
+                  location,
+                  n.year,
+                  n.month,
+                  n.day + d,
+                  eventReminderHour,
+                );
+              })
+              .where(
+                (t) =>
+                    t.isAfter(n) &&
+                    challengeOpen(e.challenge, t, app.hijriAdjust) &&
+                    !seen.contains(eventSeenKey(e, t, app.hijriAdjust)),
+              )
+              .firstOrNull
+          case final t?)
+        (t, e),
+  ];
 }
 
 /// Minutes après le Fajr et l'Asr pour le rappel des adhkar.
@@ -290,6 +361,15 @@ List<PlannedReminder> planReminders({
     if (app.remindMulk)
       for (final t in dailyTimes(location, app.mulkMinutes, now))
         PlannedReminder(ReminderKind.mulk, t, texts.mulkTitle, texts.mulkBody),
+    if (texts.eventTitle != null && texts.eventBody != null)
+      for (final (t, e) in eventReminderTimes(app, location, now))
+        PlannedReminder(
+          ReminderKind.event,
+          t,
+          texts.eventTitle!(e),
+          texts.eventBody!(e),
+          challenge: e.challenge,
+        ),
   ];
   if (app.calm) {
     final byDay = <String, List<PlannedReminder>>{};
@@ -321,7 +401,7 @@ abstract final class Reminders {
   static String _channel(ReminderKind k) => switch (k) {
     ReminderKind.fasting => 'fasting',
     ReminderKind.hifz => 'hifz',
-    ReminderKind.adhkar => 'adhkar',
+    ReminderKind.adhkar || ReminderKind.event => 'adhkar',
     ReminderKind.groups => 'groups',
     _ => 'wird',
   };
@@ -329,7 +409,7 @@ abstract final class Reminders {
   static String _channelName(ReminderKind k) => switch (k) {
     ReminderKind.fasting => 'Jeûne',
     ReminderKind.hifz => 'Hifz',
-    ReminderKind.adhkar => 'Adhkar',
+    ReminderKind.adhkar || ReminderKind.event => 'Adhkar',
     ReminderKind.groups => 'Groupes',
     _ => 'Wird',
   };

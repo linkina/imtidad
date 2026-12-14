@@ -19,6 +19,7 @@ String eventTitle(AppLocalizations l10n, AppEvent e) => switch (e) {
   AppEvent.arafa => l10n.eventArafaTitle,
   AppEvent.shawwal => l10n.eventShawwalTitle,
   AppEvent.ashura => l10n.eventAshuraTitle,
+  AppEvent.sacredMonths => l10n.eventSacredTitle,
 };
 
 String eventBody(AppLocalizations l10n, AppEvent e) => switch (e) {
@@ -28,6 +29,7 @@ String eventBody(AppLocalizations l10n, AppEvent e) => switch (e) {
   AppEvent.arafa => l10n.eventArafaBody,
   AppEvent.shawwal => l10n.eventShawwalBody,
   AppEvent.ashura => l10n.eventAshuraBody,
+  AppEvent.sacredMonths => l10n.eventSacredBody,
 };
 
 bool _showing = false;

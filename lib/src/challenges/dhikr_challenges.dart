@@ -101,6 +101,30 @@ class DhikrChallengeStore extends ChangeNotifier {
       if (((e.value as num?) ?? 0) >= salawatGoal) DateTime.parse(e.key),
   ];
 
+  // ---- Tasbih des mois sacrés ----
+
+  Map<String, Object?> _tasbihOf(String period) =>
+      ((_map('tasbih')[period] as Map?) ?? const {}).cast<String, Object?>();
+
+  /// Compte de la formule [formula] pendant la période [period] (voir
+  /// monthTasbihPeriod).
+  int monthTasbih(String period, String formula) =>
+      ((_tasbihOf(period)[formula] as num?) ?? 0).toInt();
+
+  /// Total de toutes les formules pendant [period].
+  int monthTasbihTotal(String period) =>
+      _tasbihOf(period).values
+          .fold(0, (a, v) => a + ((v as num?) ?? 0).toInt());
+
+  Future<void> setMonthTasbih(String period, String formula, int count) async {
+    final all = Map<String, Object?>.of(_map('tasbih'));
+    final m = Map<String, Object?>.of(_tasbihOf(period));
+    m[formula] = count < 0 ? 0 : count;
+    all[period] = m;
+    _state['tasbih'] = all;
+    await _save();
+  }
+
   Future<void> _save() async {
     await _store.record(_key).put(_db, _state);
     notifyListeners();

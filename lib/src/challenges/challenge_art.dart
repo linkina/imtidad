@@ -43,6 +43,7 @@ ChallengeArt challengeArt(ChallengeId id) => switch (id) {
   ChallengeId.salawat => ChallengeArt.dome,
   ChallengeId.kursi => ChallengeArt.star8,
   ChallengeId.dhulHijja => ChallengeArt.cube,
+  ChallengeId.sacredTasbih => ChallengeArt.moon,
   ChallengeId.shawwal ||
   ChallengeId.arafa ||
   ChallengeId.ashura => ChallengeArt.moon,

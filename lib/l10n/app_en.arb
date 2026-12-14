@@ -974,5 +974,12 @@
   "shareApp": "Share the app",
   "shareAppHelp": "Invite your loved ones on WhatsApp",
   "shareAppText": "I read the Quran and keep my adhkar with the Imtidad app. Join me: {url}",
-  "tasmi3FaultPause": "Mistake here. The right word appears in {seconds} seconds, then we continue."
+  "tasmi3FaultPause": "Mistake here. The right word appears in {seconds} seconds, then we continue.",
+  "challengeSacredTasbih": "Sacred months tasbih",
+  "challengeSacredTasbihWhen": "During the sacred months",
+  "sacredTasbihHelp": "Pick a dhikr, then tap the circle each time. The count is kept until you reset it.",
+  "sacredTasbihNotNow": "This challenge opens during the sacred months: Dhul-Qadah, Dhul-Hijjah, Muharram and Rajab.",
+  "sacredTasbihResetConfirm": "Reset this dhikr's count to zero?",
+  "eventSacredTitle": "The sacred months",
+  "eventSacredBody": "We are in one of the sacred months. The tasbih challenge is open: pick a dhikr and glorify Allah with no set number."
 }

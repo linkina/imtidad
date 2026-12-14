@@ -18,7 +18,24 @@ DateTime hijriDay(int month, int day, {DateTime? from}) {
 
 void main() {
   test('rien à annoncer hors des grands événements', () {
-    expect(eventToAnnounce(DateTime(2026, 12, 13, 12), 0, {}), isNull);
+    expect(eventToAnnounce(hijriDay(8, 13), 0, {}), isNull);
+    expect(eventToAnnounce(hijriDay(10, 1), 0, {}), isNull);
+  });
+
+  test('mois sacrés : une fenêtre pour Rajab, une pour Dhul-Qa\'da', () {
+    final rajab = hijriDay(7, 2);
+    expect(eventToAnnounce(rajab, 0, {}), AppEvent.sacredMonths);
+    final seen = seenKeysFor(AppEvent.sacredMonths, rajab, 0).toSet();
+    expect(eventToAnnounce(hijriDay(7, 20), 0, seen), isNull);
+    final qada = hijriDay(11, 2);
+    expect(eventToAnnounce(qada, 0, seen), AppEvent.sacredMonths);
+    seen.addAll(seenKeysFor(AppEvent.sacredMonths, qada, 0));
+    // Dhul-Hijja annonce encore son propre défi, puis plus rien.
+    final dh = hijriDay(12, 2);
+    expect(eventToAnnounce(dh, 0, seen), AppEvent.dhulHijja);
+    seen.addAll(seenKeysFor(AppEvent.dhulHijja, dh, 0));
+    expect(eventToAnnounce(dh, 0, seen), isNull);
+    expect(eventToAnnounce(hijriDay(1, 20, from: qada), 0, seen), isNull);
   });
 
   test('chaque événement a sa fenêtre', () {
@@ -42,6 +59,8 @@ void main() {
     // Premier jour vu : Arafa. Les dix jours ne reviennent pas après.
     final arafa = hijriDay(12, 8);
     final keys = seenKeysFor(AppEvent.arafa, arafa, 0).toSet();
+    // (le tasbih des mois sacrés a sa propre fenêtre, déjà vue ici)
+    keys.add(eventSeenKey(AppEvent.sacredMonths, arafa, 0));
     expect(eventToAnnounce(arafa, 0, keys), isNull);
     expect(keys, contains(eventSeenKey(AppEvent.dhulHijja, arafa, 0)));
 
