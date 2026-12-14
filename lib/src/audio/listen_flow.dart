@@ -34,7 +34,11 @@ Future<bool> startRecitation(
   final player = RecitationPlayer.instance;
   player.onFailure = () => messenger?.showSnackBar(
     SnackBar(
-      content: Text(l10n.audioUnreadable),
+      content: Text(
+        player.lastError == null
+            ? l10n.audioUnreadable
+            : '${l10n.audioUnreadable} (${player.lastError})',
+      ),
       action: SnackBarAction(
         label: l10n.audioDelete,
         onPressed: () async {
