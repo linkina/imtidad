@@ -175,6 +175,7 @@ class VersePicker extends StatelessWidget {
     required this.sura,
     required this.verse,
     required this.onChanged,
+    this.min,
   });
 
   final Riwaya riwaya;
@@ -183,10 +184,16 @@ class VersePicker extends StatelessWidget {
   final int verse;
   final void Function(int sura, int verse) onChanged;
 
+  /// Premier verset proposé (sourate, verset) : rien avant n'est listé,
+  /// pour la fin d'un passage qui commence là.
+  final (int, int)? min;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final count = text.suras[sura - 1].verses.length;
+    final minSura = min?.$1 ?? 1;
+    final minVerse = min != null && sura == min!.$1 ? min!.$2 : 1;
     return Row(
       children: [
         Expanded(
@@ -196,17 +203,20 @@ class VersePicker extends StatelessWidget {
             value: sura,
             items: [
               for (final s in text.suras)
-                DropdownMenuItem(
-                  value: s.number,
-                  child: Text(
-                    '${s.number}. '
-                    '${s.headers.isNotEmpty ? s.headers.first : ''}',
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontFamily: riwaya.fontFamily),
+                if (s.number >= minSura)
+                  DropdownMenuItem(
+                    value: s.number,
+                    child: Text(
+                      '${s.number}. '
+                      '${s.headers.isNotEmpty ? s.headers.first : ''}',
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontFamily: riwaya.fontFamily),
+                    ),
                   ),
-                ),
             ],
-            onChanged: (s) => s == null ? null : onChanged(s, 1),
+            onChanged: (s) => s == null
+                ? null
+                : onChanged(s, min != null && s == min!.$1 ? min!.$2 : 1),
           ),
         ),
         const SizedBox(width: 12),
@@ -214,9 +224,9 @@ class VersePicker extends StatelessWidget {
           flex: 2,
           child: DropdownButton<int>(
             isExpanded: true,
-            value: verse.clamp(1, count),
+            value: verse.clamp(minVerse, count),
             items: [
-              for (var v = 1; v <= count; v++)
+              for (var v = minVerse; v <= count; v++)
                 DropdownMenuItem(value: v, child: Text(l10n.verseNumber(v))),
             ],
             onChanged: (v) => v == null ? null : onChanged(sura, v),

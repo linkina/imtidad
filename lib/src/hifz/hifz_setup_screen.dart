@@ -195,6 +195,7 @@ Future<(int, int)?> showPassageDialog(
               text: text,
               sura: to.$1,
               verse: to.$2,
+              min: from,
               onChanged: (s, v) => setState(() => to = (s, v)),
             ),
           ],
