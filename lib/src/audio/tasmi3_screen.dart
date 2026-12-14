@@ -124,8 +124,8 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
   /// ou démarrage raté : on reste sur la reconnaissance du téléphone.
   bool _aiUnavailable = false;
 
-  bool get _aiPossible =>
-      widget.riwaya == Riwaya.hafs && AiTasmi3Model.supported;
+  /// Hafs, et Warsh à l'essai (le moteur suit le texte Hafs).
+  bool get _aiPossible => AiTasmi3Model.supported;
 
   bool get _aiActive =>
       _aiPossible &&
@@ -438,9 +438,19 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
       String? problem;
       try {
         session = await AiTasmi3Session.open();
-        final map = await session.setPassage([
+        final verses = [
           for (final i in widget.indexes) widget.text.allVerses[i],
-        ]);
+        ];
+        // Warsh (essai) : le moteur suit le texte Hafs de la même sourate,
+        // et seul le texte Warsh est affiché.
+        final warsh = widget.riwaya == Riwaya.warsh;
+        final hafs = warsh ? await quranRepository.load(Riwaya.hafs) : null;
+        final sura = verses.first.sura;
+        final map = await session.setPassage(
+          verses,
+          warshSura: warsh ? widget.text.suras[sura - 1].verses : null,
+          hafsSura: hafs?.suras[sura - 1].verses,
+        );
         if (map == null) problem = l10n.tasmi3AiNotForPassage;
       } catch (e) {
         debugPrint('Tasmi3 IA : $e');
@@ -999,7 +1009,11 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: Text(
-            _aiActive ? l10n.tasmi3AiWarning : l10n.tasmi3LiveWarning,
+            !_aiActive
+                ? l10n.tasmi3LiveWarning
+                : widget.riwaya == Riwaya.warsh
+                ? '${l10n.tasmi3AiWarning}\n\n${l10n.tasmi3AiWarshNote}'
+                : l10n.tasmi3AiWarning,
             style: theme.textTheme.bodySmall,
           ),
         ),
