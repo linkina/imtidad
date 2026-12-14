@@ -6,6 +6,7 @@ import '../groups/groups_store.dart';
 import '../adhkar/adhkar_data.dart';
 import '../adhkar/adhkar_store.dart';
 import '../app/settings.dart';
+import '../challenges/challenge_control.dart';
 import '../challenges/challenges.dart';
 import '../events/event_announce.dart';
 import '../hifz/hifz_store.dart';
@@ -43,6 +44,7 @@ class PlannedReminder {
     this.body, {
     this.moment,
     this.challenge,
+    this.custom,
   });
 
   final ReminderKind kind;
@@ -56,9 +58,16 @@ class PlannedReminder {
   /// Défi annoncé (annonces seulement).
   final ChallengeId? challenge;
 
+  /// Défi de la console annoncé (identifiant), à la place de [challenge].
+  final String? custom;
+
   /// Contenu ouvert quand on touche la notification.
-  String get payload =>
-      reminderPayload(kind, moment: moment, challenge: challenge);
+  String get payload => reminderPayload(
+    kind,
+    moment: moment,
+    challenge: challenge,
+    custom: custom,
+  );
 
   @override
   bool operator ==(Object other) =>
@@ -68,10 +77,12 @@ class PlannedReminder {
       other.title == title &&
       other.body == body &&
       other.moment == moment &&
-      other.challenge == challenge;
+      other.challenge == challenge &&
+      other.custom == custom;
 
   @override
-  int get hashCode => Object.hash(kind, time, title, body, moment, challenge);
+  int get hashCode =>
+      Object.hash(kind, time, title, body, moment, challenge, custom);
 }
 
 /// Adresse du contenu de chaque rappel (lue par l'écran principal, comme
@@ -80,6 +91,7 @@ String reminderPayload(
   ReminderKind kind, {
   AdhkarMoment? moment,
   ChallengeId? challenge,
+  String? custom,
 }) => switch (kind) {
   ReminderKind.fasting => 'imtidad://siyam',
   ReminderKind.adhkar =>
@@ -90,7 +102,9 @@ String reminderPayload(
   ReminderKind.kahf => 'imtidad://sura?n=18',
   ReminderKind.mulk => 'imtidad://sura?n=67',
   ReminderKind.event =>
-    challenge == null
+    custom != null
+        ? 'imtidad://challenge?custom=$custom'
+        : challenge == null
         ? 'imtidad://home'
         : 'imtidad://challenge?id=${challenge.name}',
 };
@@ -117,6 +131,7 @@ class ReminderTexts {
     this.groupBody = _noBody,
     this.eventTitle,
     this.eventBody,
+    this.lang = 'ar',
   });
 
   static String _noBody(String parts) => parts;
@@ -136,6 +151,9 @@ class ReminderTexts {
 
   /// Titre et texte de l'annonce d'un défi (sans eux, pas d'annonce).
   final String Function(AppEvent e)? eventTitle, eventBody;
+
+  /// Langue de l'app, pour les textes des défis de la console.
+  final String lang;
 }
 
 /// Événements annoncés aussi par une notification, en plus de la fenêtre
@@ -179,7 +197,39 @@ List<(tz.TZDateTime, AppEvent)> eventReminderTimes(
   ];
 }
 
+/// Notifications des défis de la console qui ont une fenêtre (« popup ») :
+/// une seule par défi, le premier jour ouvert, à [eventReminderHour], tant
+/// que la fenêtre n'a pas été vue.
+List<(tz.TZDateTime, CustomChallenge)> customReminderTimes(
+  AppSettings app,
+  tz.Location location,
+  DateTime now, {
+  ChallengeControl? control,
+  int days = reminderDays,
+}) {
+  final n = tz.TZDateTime.from(now, location);
+  final seen = app.seenEvents;
+  final c = control ?? challengeControl;
+  return [
+    for (final x in c.data.custom)
+      if (x.popup && !seen.contains(customSeenKey(x)))
+        if (Iterable.generate(
+              days + 1,
+              (d) => tz.TZDateTime(
+                location,
+                n.year,
+                n.month,
+                n.day + d,
+                eventReminderHour,
+              ),
+            ).where((t) => t.isAfter(n) && x.isOpen(t)).firstOrNull
+            case final t?)
+          (t, x),
+  ];
+}
+
 /// Minutes après le Fajr et l'Asr pour le rappel des adhkar.
+
 const adhkarMinutesAfterPrayer = 20;
 
 /// Rappels des adhkar : après le Fajr (matin) et après l'Asr (soir), ou à
@@ -370,6 +420,17 @@ List<PlannedReminder> planReminders({
           texts.eventBody!(e),
           challenge: e.challenge,
         ),
+    for (final (t, c) in customReminderTimes(app, location, now))
+      PlannedReminder(
+        ReminderKind.event,
+        t,
+        CustomChallenge.pick(c.title, texts.lang),
+        switch (CustomChallenge.pick(c.body, texts.lang)) {
+          '' => CustomChallenge.pick(c.title, texts.lang),
+          final b => b,
+        },
+        custom: c.id,
+      ),
   ];
   if (app.calm) {
     final byDay = <String, List<PlannedReminder>>{};

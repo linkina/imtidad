@@ -1,4 +1,5 @@
 import '../adhkar/adhkar_store.dart';
+import 'challenge_control.dart';
 import 'dhikr_challenges.dart';
 import '../hifz/hifz_store.dart';
 import '../quran/kfgqpc_document.dart';
@@ -179,8 +180,13 @@ ChallengeProgress ramadanKhatmaProgress(
   return ChallengeProgress(read.length, total);
 }
 
-/// Le défi [id] est-il en cours à [now] ?
+/// Le défi [id] est-il en cours à [now] ? La console Firebase peut aussi
+/// le couper ou le limiter à des dates (voir [ChallengeControl]).
 bool challengeOpen(ChallengeId id, DateTime now, int hijriAdjust) =>
+    challengeControl.allows(id.name, now) &&
+    _calendarOpen(id, now, hijriAdjust);
+
+bool _calendarOpen(ChallengeId id, DateTime now, int hijriAdjust) =>
     challengeDays(id, now) != null ||
     (id.fasting && fastingChallengeOpen(id, now, hijriAdjust)) ||
     (id.ramadan && ramadanDays(now, hijriAdjust) != null) ||
@@ -312,14 +318,16 @@ List<ChallengeId> currentChallenges(
   for (final id in ChallengeId.values)
     // Ayat al-Kursi revient chaque jour : sur l'Accueil seulement pour
     // ceux qui suivent leurs adhkar.
-    if ((challengeDays(id, now) != null &&
-            (id != ChallengeId.kursi || withAdhkar)) ||
-        (id.fasting && fastingChallengeOpen(id, now, hijriAdjust)) ||
-        (id.ramadan && ramadanDays(now, hijriAdjust) != null) ||
-        (id.qadr && qadrNight(now, hijriAdjust) != null) ||
-        (id.firstTen && dhulHijjaDates(adhkarDay(now), hijriAdjust) != null) ||
-        (id.monthTasbih && monthTasbihOpen(now, hijriAdjust)) ||
-        (id.hifz && withHifz) ||
-        (id.adhkar && withAdhkar))
+    if (challengeControl.allows(id.name, now) &&
+        ((challengeDays(id, now) != null &&
+                (id != ChallengeId.kursi || withAdhkar)) ||
+            (id.fasting && fastingChallengeOpen(id, now, hijriAdjust)) ||
+            (id.ramadan && ramadanDays(now, hijriAdjust) != null) ||
+            (id.qadr && qadrNight(now, hijriAdjust) != null) ||
+            (id.firstTen &&
+                dhulHijjaDates(adhkarDay(now), hijriAdjust) != null) ||
+            (id.monthTasbih && monthTasbihOpen(now, hijriAdjust)) ||
+            (id.hifz && withHifz) ||
+            (id.adhkar && withAdhkar)))
       id,
 ];
