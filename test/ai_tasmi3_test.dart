@@ -5,6 +5,7 @@ import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:imtidad/src/audio/ai_tasmi3.dart';
 import 'package:imtidad/src/audio/tasmi3.dart';
+import 'package:imtidad/src/quran/kfgqpc_document.dart';
 import 'package:imtidad/src/quran/quran_repository.dart';
 import 'package:recite_quran/recite_quran.dart' as rq;
 
@@ -86,6 +87,65 @@ void main() {
           engineStart: (_) => 0,
           engineCount: (_) => 0,
         ),
+        isNull,
+      );
+    },
+    timeout: const Timeout(Duration(minutes: 2)),
+  );
+
+  test(
+    'tasmi3 IA sur deux sourates : une correspondance par sourate',
+    () async {
+      final text = await QuranRepository().load(Riwaya.hafs);
+      final repo = rq.QuranRepository(
+        rq.QuranMetadataService(
+          loader: () async => utf8.decode(
+            gzip.decode(
+              File('tool/tasmi3_model/ordered_quran_phonemes.json.gz')
+                  .readAsBytesSync(),
+            ),
+          ),
+        ),
+      );
+      await repo.loadSurahAsync(113);
+      await repo.loadSurahAsync(114);
+      AiWordMap? mapOf(List<Verse> part) {
+        final sura = part.first.sura;
+        return AiWordMap.build(
+          verses: part,
+          engineStart: (a) => repo.getAyahStartGlobalIndex(sura, a),
+          engineCount: (a) => repo.getVerse(sura, a)?.phonemeWords.length ?? -1,
+        );
+      }
+
+      // Fin d'Al-Falaq (113:4-5) puis toute An-Nas.
+      final falaq = text.suras[112].verses.sublist(3);
+      final nas = text.suras[113].verses;
+      final plan = AiPassagePlan.build([...falaq, ...nas], mapOf)!;
+      expect(plan.parts.map((m) => m.sura), [113, 114]);
+      final n1 = falaq.fold(0, (n, v) => n + v.text.split(' ').length);
+      expect(plan.offsets, [0, n1]);
+      expect(plan.lastOf(0), n1 - 1);
+
+      // Le 1er mot d'An-Nas pour le moteur (mot 0 de la sourate 114)
+      // est le mot n1 du passage.
+      expect(plan.toPassage(1, 0), n1);
+      expect(plan.partOf(n1 - 1), 0);
+      expect(plan.partOf(n1), 1);
+      expect(plan.toEngine(n1), 0);
+      // Dans Al-Falaq, le moteur compte depuis le début de la sourate.
+      expect(plan.toPassage(0, plan.parts[0].startWord), 0);
+      expect(plan.toEngine(0), plan.parts[0].startWord);
+
+      // Une seule sourate : une seule partie.
+      expect(AiPassagePlan.build(nas, mapOf)!.parts, hasLength(1));
+      // Un verset refusé (15:7) refuse tout le passage.
+      await repo.loadSurahAsync(15);
+      expect(
+        AiPassagePlan.build([
+          ...text.suras[14].verses.sublist(5, 8),
+          ...text.suras[15].verses.sublist(0, 2),
+        ], mapOf),
         isNull,
       );
     },
