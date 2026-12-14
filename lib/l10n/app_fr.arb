@@ -2210,7 +2210,7 @@
   "soundStop": "Arrêter",
   "soundAdhanHelp": "Pour arrêter l'adhan, balaie la notification ou touche-la. Adhans : AlAdhan (Islamic Network).",
   "tasmi3AiTitle": "Tasmi3 IA (hors ligne)",
-  "tasmi3AiPitch": "Plus précis que la reconnaissance du téléphone, et rien ne sort du téléphone. Hafs seulement. Téléchargement unique de {size} Mo, seulement si tu le veux (Wi-Fi conseillé).",
+  "tasmi3AiPitch": "Plus précis que la reconnaissance du téléphone, et rien ne sort du téléphone. Téléchargement unique de {size} Mo, seulement si tu le veux (Wi-Fi conseillé).",
   "@tasmi3AiPitch": {
     "placeholders": {
       "size": {

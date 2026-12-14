@@ -109,4 +109,71 @@ void main() {
     t.missed(-1);
     expect(t.errors, {1});
   });
+
+  test('alignement de deux textes presque identiques', () {
+    // Mots ordinaires, pas un texte coranique.
+    final a = ['كتاب', 'قلم', 'باب', 'شمس', 'قمر'];
+    final b = ['بيت', 'كتاب', 'قلم', 'باب', 'شمس', 'قمر'];
+    expect(alignWords(a, b), [1, 2, 3, 4, 5]);
+    // Un mot écrit autrement reste à sa place.
+    expect(alignWords(['كتاب', 'ورق', 'باب'], ['كتاب', 'نجم', 'باب']), [
+      0,
+      1,
+      2,
+    ]);
+    // Un mot en plus d'un côté.
+    expect(alignWords(['كتاب', 'نجم', 'قلم', 'باب'], ['كتاب', 'قلم', 'باب']), [
+      0,
+      null,
+      1,
+      2,
+    ]);
+  });
+
+  test(
+    'tasmi3 IA en Warsh : chaque sourate trouve ses mots chez le moteur Hafs',
+    () async {
+      final hafs = await QuranRepository().load(Riwaya.hafs);
+      final warsh = await QuranRepository().load(Riwaya.warsh);
+      final repo = rq.QuranRepository(
+        rq.QuranMetadataService(
+          loader: () async => utf8.decode(
+            gzip.decode(
+              File('tool/tasmi3_model/ordered_quran_phonemes.json.gz')
+                  .readAsBytesSync(),
+            ),
+          ),
+        ),
+      );
+      final refused = <int>[];
+      for (final ws in warsh.suras) {
+        final n = ws.number;
+        await repo.loadSurahAsync(n);
+        final map = AiWordMap.across(
+          passage: ws.verses,
+          warshSura: ws.verses,
+          hafsSura: hafs.suras[n - 1].verses,
+          engineStart: (a) => repo.getAyahStartGlobalIndex(n, a),
+          engineCount: (a) => repo.getVerse(n, a)?.phonemeWords.length ?? -1,
+        );
+        if (map == null) refused.add(n);
+      }
+      expect(refused, isEmpty);
+
+      // Al-Fatiha : la basmala est un verset en Hafs, pas en Warsh. Le
+      // premier mot Warsh suit donc le 5e mot du moteur.
+      await repo.loadSurahAsync(1);
+      final fatiha = AiWordMap.across(
+        passage: warsh.suras[0].verses,
+        warshSura: warsh.suras[0].verses,
+        hafsSura: hafs.suras[0].verses,
+        engineStart: (a) => repo.getAyahStartGlobalIndex(1, a),
+        engineCount: (a) => repo.getVerse(1, a)?.phonemeWords.length ?? -1,
+      )!;
+      expect(fatiha.startWord, 4);
+      expect(fatiha.toPassage(4), 0);
+      expect(fatiha.toPassage(0), isNull);
+    },
+    timeout: const Timeout(Duration(minutes: 3)),
+  );
 }

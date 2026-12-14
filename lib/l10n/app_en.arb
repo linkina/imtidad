@@ -925,7 +925,7 @@
   "soundStop": "Stop",
   "soundAdhanHelp": "To stop the adhan, swipe or tap the notification. Adhans: AlAdhan (Islamic Network).",
   "tasmi3AiTitle": "AI tasmi3 (offline)",
-  "tasmi3AiPitch": "More accurate than the phone's speech recognition, and nothing leaves your phone. Hafs only. One-time download of {size} MB, only if you want it (Wi-Fi recommended).",
+  "tasmi3AiPitch": "More accurate than the phone's speech recognition, and nothing leaves your phone. One-time download of {size} MB, only if you want it (Wi-Fi recommended).",
   "tasmi3AiDownload": "Download ({size} MB)",
   "tasmi3AiDownloading": "Downloading AI tasmi3… {percent}%",
   "tasmi3AiDownloadError": "The download failed. Check your connection and try again.",
