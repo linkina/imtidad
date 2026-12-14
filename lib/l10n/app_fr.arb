@@ -2309,5 +2309,33 @@
         "type": "int"
       }
     }
+  },
+  "challengeSacredTasbih": "Tasbih des mois sacrés",
+  "@challengeSacredTasbih": {
+    "description": "Nom du défi du tasbih libre des mois sacrés"
+  },
+  "challengeSacredTasbihWhen": "Pendant les mois sacrés",
+  "@challengeSacredTasbihWhen": {
+    "description": "Période du défi du tasbih des mois sacrés"
+  },
+  "sacredTasbihHelp": "Choisis un dhikr, puis touche le cercle à chaque fois. Le compte reste gardé jusqu'à la remise à zéro.",
+  "@sacredTasbihHelp": {
+    "description": "Aide en haut de la page du tasbih des mois sacrés"
+  },
+  "sacredTasbihNotNow": "Ce défi s'ouvre pendant les mois sacrés : Dhul-Qa'da, Dhul-Hijja, Muharram et Rajab.",
+  "@sacredTasbihNotNow": {
+    "description": "Tasbih des mois sacrés en dehors de ces mois"
+  },
+  "sacredTasbihResetConfirm": "Remettre le compte de ce dhikr à zéro ?",
+  "@sacredTasbihResetConfirm": {
+    "description": "Confirmation de remise à zéro d'une formule du tasbih des mois sacrés"
+  },
+  "eventSacredTitle": "Les mois sacrés",
+  "@eventSacredTitle": {
+    "description": "Titre de la fenêtre et de la notification des mois sacrés"
+  },
+  "eventSacredBody": "Nous sommes dans un des mois sacrés. Le défi du tasbih est ouvert : choisis un dhikr et fais ton tasbih sans nombre fixé.",
+  "@eventSacredBody": {
+    "description": "Texte de la fenêtre et de la notification des mois sacrés"
   }
 }

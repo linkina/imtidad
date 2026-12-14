@@ -26,6 +26,7 @@ import 'laylat_qadr.dart';
 import 'laylat_qadr_screen.dart';
 import 'dhikr_challenge_screens.dart';
 import 'dhikr_challenges.dart';
+import 'month_tasbih_screens.dart';
 
 export '../ramadan/ramadan_ui.dart' show RamadanWirdCard;
 
@@ -40,6 +41,7 @@ String challengeName(AppLocalizations l10n, ChallengeId id) => switch (id) {
   ChallengeId.salawat => l10n.challengeSalawat,
   ChallengeId.kursi => l10n.challengeKursi,
   ChallengeId.dhulHijja => l10n.challengeDhulHijja,
+  ChallengeId.sacredTasbih => l10n.challengeSacredTasbih,
   ChallengeId.shawwal => l10n.challengeShawwal,
   ChallengeId.arafa => l10n.challengeArafa,
   ChallengeId.ashura => l10n.challengeAshura,
@@ -56,6 +58,7 @@ String challengeWhen(AppLocalizations l10n, ChallengeId id) => switch (id) {
   ChallengeId.salawat => l10n.challengeSalawatWhen,
   ChallengeId.kursi => l10n.challengeKursiWhen,
   ChallengeId.dhulHijja => l10n.challengeDhulHijjaWhen,
+  ChallengeId.sacredTasbih => l10n.challengeSacredTasbihWhen,
   ChallengeId.shawwal => l10n.challengeShawwalWhen,
   ChallengeId.arafa => l10n.challengeArafaWhen,
   ChallengeId.ashura => l10n.challengeAshuraWhen,
@@ -80,6 +83,12 @@ Future<void> openChallenge(BuildContext context, ChallengeId id) async {
   if (id.firstTen) {
     await Navigator.of(context)
         .push(MaterialPageRoute<void>(builder: (_) => const DhulHijjaScreen()));
+    return;
+  }
+  if (id.monthTasbih) {
+    await Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => const SacredTasbihScreen()));
     return;
   }
   if (id.dhikr) {
@@ -178,6 +187,15 @@ ChallengeProgress? challengeProgressNow(
     final night = qadrNight(now, appSettings.hijriAdjust);
     return night == null ? null : qadrStore.progress(night);
   }
+  if (id.monthTasbih) {
+    final adj = appSettings.hijriAdjust;
+    if (!monthTasbihOpen(now, adj)) return null;
+    // Tasbih ouvert : pas de nombre cible, seulement le total du mois.
+    return ChallengeProgress(
+      dhikrChallengeStore.monthTasbihTotal(monthTasbihPeriod(now, adj)),
+      0,
+    );
+  }
   if (id.firstTen) {
     final dates = dhulHijjaDates(adhkarDay(now), appSettings.hijriAdjust);
     return dates == null ? null : dhulHijjaProgress(adhkarStore, dates);
@@ -202,7 +220,9 @@ String progressLabel(
   AppLocalizations l10n,
   ChallengeId id,
   ChallengeProgress p,
-) => id.fasting
+) => id.monthTasbih
+    ? '${p.read}'
+    : id.fasting
     ? l10n.challengeFastDays(p.read, p.total)
     : id == ChallengeId.hifzDay
     ? l10n.challengePages(p.read, p.total)
@@ -556,6 +576,8 @@ class ChallengesScreen extends StatelessWidget {
       status = p.done ? l10n.challengeComplete : progressLabel(l10n, id, p);
       trailing = p.done
           ? const Icon(Icons.check_circle, color: ImtidadColors.gold)
+          : id.monthTasbih
+          ? null
           : SizedBox(width: 48, child: LinearProgressIndicator(value: p.ratio));
     }
     return Card(

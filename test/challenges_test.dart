@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:imtidad/src/challenges/challenges.dart';
 import 'package:imtidad/src/quran/quran_repository.dart';
+import 'package:imtidad/src/siyam/siyam_store.dart' show hijriOf;
 import 'package:imtidad/src/wird/wird_store.dart';
 import 'package:sembast/sembast_memory.dart';
 
@@ -15,20 +16,56 @@ void main() {
   final friday = DateTime(2026, 12, 11, 15);
   final saturday = DateTime(2026, 12, 12, 10);
 
+  // Décembre 2026 tombe en Rajab : le tasbih des mois sacrés est testé à part.
+  List<ChallengeId> current(DateTime t) => [
+    for (final id in currentChallenges(t))
+      if (id != ChallengeId.sacredTasbih) id,
+  ];
+
   test('les défis apparaissent au bon moment', () {
-    expect(currentChallenges(thursdayNoon), isEmpty);
-    expect(currentChallenges(thursdayEvening), [
+    expect(current(thursdayNoon), isEmpty);
+    expect(current(thursdayEvening), [
       ChallengeId.kahf,
       ChallengeId.mulk,
       ChallengeId.salawat,
     ]);
-    expect(currentChallenges(friday), [ChallengeId.kahf, ChallengeId.salawat]);
-    expect(currentChallenges(saturday), isEmpty);
-    expect(currentChallenges(DateTime(2026, 12, 12, 1)), [ChallengeId.mulk]);
+    expect(current(friday), [ChallengeId.kahf, ChallengeId.salawat]);
+    expect(current(saturday), isEmpty);
+    expect(current(DateTime(2026, 12, 12, 1)), [ChallengeId.mulk]);
     expect(challengeDays(ChallengeId.mulk, DateTime(2026, 12, 12, 1)), [
       DateTime(2026, 12, 11),
       DateTime(2026, 12, 12),
     ]);
+  });
+
+  test('tasbih des mois sacrés : ouvert en Rajab, une période par saison', () {
+    DateTime day(int month, int d, DateTime from) {
+      for (var i = 0; i < 400; i++) {
+        final t = DateTime(from.year, from.month, from.day + i, 12);
+        final h = hijriOf(t, 0);
+        if (h.hMonth == month && h.hDay == d) return t;
+      }
+      throw StateError('introuvable');
+    }
+
+    final start = DateTime(2027, 1, 1);
+    final rajab = day(7, 10, start);
+    expect(currentChallenges(rajab), contains(ChallengeId.sacredTasbih));
+    expect(challengeOpen(ChallengeId.sacredTasbih, rajab, 0), isTrue);
+    final shaban = day(8, 10, start);
+    expect(challengeOpen(ChallengeId.sacredTasbih, shaban, 0), isFalse);
+    expect(
+      currentChallenges(shaban),
+      isNot(contains(ChallengeId.sacredTasbih)),
+    );
+    for (final m in [11, 12, 1]) {
+      expect(monthTasbihOpen(day(m, 15, start), 0), isTrue);
+    }
+    // Dhul-Qa'da, Dhul-Hijja et le Muharram suivant : une seule période.
+    final qada = day(11, 15, start);
+    final muharram = day(1, 15, qada);
+    expect(monthTasbihPeriod(muharram, 0), monthTasbihPeriod(qada, 0));
+    expect(monthTasbihPeriod(rajab, 0), isNot(monthTasbihPeriod(qada, 0)));
   });
 
   test('Al-Kahf : jeudi soir et vendredi comptent ensemble', () async {
