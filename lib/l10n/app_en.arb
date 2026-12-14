@@ -974,5 +974,5 @@
   "shareAppHelp": "Invite your loved ones on WhatsApp",
   "shareAppText": "I read the Quran and keep my adhkar with the Imtidad app. Join me: {url}",
   "tasmi3FaultPause": "Mistake here. The right word appears in {seconds} seconds, then we continue.",
-  "tasmi3AiWarshNote": "In Warsh, this is a trial: AI tasmi3 follows the Hafs text of the surah. Where the Warsh reading is pronounced differently, it may flag a mistake that isn't there."
+  "tasmi3AiWarshNote": "In Warsh, this is a trial: AI tasmi3 may sometimes flag a mistake that isn't there."
 }
