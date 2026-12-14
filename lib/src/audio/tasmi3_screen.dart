@@ -108,7 +108,7 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
   AiTasmi3Session? _ai;
   bool _aiPreparing = false;
 
-  /// Passage impossible à suivre avec le moteur (plusieurs sourates, 15:7)
+  /// Passage impossible à suivre avec le moteur (15:7 par exemple)
   /// ou démarrage raté : on reste sur la reconnaissance du téléphone.
   bool _aiUnavailable = false;
 
@@ -403,13 +403,12 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
         // et seul le texte Warsh est affiché.
         final warsh = widget.riwaya == Riwaya.warsh;
         final hafs = warsh ? await quranRepository.load(Riwaya.hafs) : null;
-        final sura = verses.first.sura;
-        final map = await session.setPassage(
+        final ok = await session.setPassage(
           verses,
-          warshSura: warsh ? widget.text.suras[sura - 1].verses : null,
-          hafsSura: hafs?.suras[sura - 1].verses,
+          warshSura: warsh ? (s) => widget.text.suras[s - 1].verses : null,
+          hafsSura: hafs == null ? null : (s) => hafs.suras[s - 1].verses,
         );
-        if (map == null) problem = l10n.tasmi3AiNotForPassage;
+        if (!ok) problem = l10n.tasmi3AiNotForPassage;
       } catch (e) {
         debugPrint('Tasmi3 IA : $e');
         problem = l10n.tasmi3AiError;
@@ -474,6 +473,8 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
   void _hint() {
     _base.hint();
     _view.hint();
+    // Si l'indice fait passer à la sourate suivante, le moteur suit.
+    if (_ai != null && _aiActive) _ai!.keepUpWith(_base.cursor);
     setState(() {});
   }
 

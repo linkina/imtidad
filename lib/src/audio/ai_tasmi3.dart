@@ -196,6 +196,12 @@ class AiWordMap {
   /// Mots du passage qui ont un équivalent chez le moteur.
   int get mapped => _back.length;
 
+  /// Nombre de mots du passage.
+  int get length => _engine.length;
+
+  /// Dernier mot du passage qui a un équivalent chez le moteur.
+  int get lastMapped => _engine.lastIndexWhere((e) => e != null);
+
   /// Construit la correspondance, ou null si le passage n'est pas dans une
   /// seule sourate ou si un verset n'a pas le même nombre de mots des deux
   /// côtés (15:7 par exemple) : l'app garde alors l'ancien mode.
@@ -288,6 +294,65 @@ class AiWordMap {
   int? toPassage(int engineWord) => _back[engineWord];
 }
 
+/// Un passage sur une ou plusieurs sourates : le moteur ne suit qu'une
+/// sourate à la fois, on garde donc une correspondance par sourate, avec
+/// la place de son premier mot dans le passage.
+class AiPassagePlan {
+  AiPassagePlan._(this.parts, this.offsets);
+
+  final List<AiWordMap> parts;
+  final List<int> offsets;
+
+  /// Découpe [verses] par sourate et construit chaque correspondance avec
+  /// [mapOf]. Null si l'une d'elles échoue (on garde alors le téléphone).
+  static AiPassagePlan? build(
+    List<Verse> verses,
+    AiWordMap? Function(List<Verse> suraVerses) mapOf,
+  ) {
+    if (verses.isEmpty) return null;
+    final parts = <AiWordMap>[];
+    final offsets = <int>[];
+    var offset = 0;
+    var i = 0;
+    while (i < verses.length) {
+      var j = i;
+      while (j < verses.length && verses[j].sura == verses[i].sura) {
+        j++;
+      }
+      final map = mapOf(verses.sublist(i, j));
+      if (map == null) return null;
+      parts.add(map);
+      offsets.add(offset);
+      offset += map.length;
+      i = j;
+    }
+    return AiPassagePlan._(parts, offsets);
+  }
+
+  /// Partie (sourate) qui contient le mot [passageWord] du passage.
+  int partOf(int passageWord) {
+    for (var p = parts.length - 1; p > 0; p--) {
+      if (passageWord >= offsets[p]) return p;
+    }
+    return 0;
+  }
+
+  /// Mot du passage pour un mot du moteur dans la partie [part].
+  int? toPassage(int part, int engineWord) {
+    final k = parts[part].toPassage(engineWord);
+    return k == null ? null : k + offsets[part];
+  }
+
+  /// Mot du moteur (dans sa partie) pour un mot du passage.
+  int toEngine(int passageWord) {
+    final p = partOf(passageWord);
+    return parts[p].toEngine(passageWord - offsets[p]);
+  }
+
+  /// Dernier mot suivi de la partie [part], dans le passage.
+  int lastOf(int part) => offsets[part] + parts[part].lastMapped;
+}
+
 /// Aligne deux textes presque identiques (Warsh et Hafs d'une sourate) :
 /// pour chaque mot de [a], son mot dans [b] (null s'il n'en a pas). On
 /// avance ensemble, et sur une différence on cherche à se recaler un peu
@@ -335,8 +400,17 @@ class AiTasmi3Session {
 
   final ReciteQuran _recite;
   final _audio = AudioProcessor();
-  AiWordMap? _map;
+  AiPassagePlan? _plan;
   StreamSubscription<WordMatchedEvent>? _sub;
+
+  /// Sourate suivie en ce moment (indice dans le plan).
+  int _part = 0;
+
+  /// Juste après un passage à la sourate suivante, le moteur peut encore
+  /// envoyer un mot de l'ancienne : on n'accepte alors que les premiers
+  /// mots de la nouvelle.
+  bool _justSwitched = false;
+  static const _switchWindow = 6;
 
   /// Prépare le moteur (une à quelques secondes : modèle de 73 Mo).
   static Future<AiTasmi3Session> open() async {
@@ -352,63 +426,103 @@ class AiTasmi3Session {
     return AiTasmi3Session._(recite);
   }
 
-  /// Fixe le passage ; null si la correspondance avec notre texte échoue.
-  /// En Warsh, [warshSura] et [hafsSura] donnent toute la sourate dans les
-  /// deux lectures : le moteur suit le texte Hafs.
-  Future<AiWordMap?> setPassage(
+  /// Fixe le passage, sur une ou plusieurs sourates ; false si la
+  /// correspondance avec notre texte échoue. En Warsh, [warshSura] et
+  /// [hafsSura] donnent toute une sourate dans les deux lectures : le
+  /// moteur suit le texte Hafs.
+  Future<bool> setPassage(
     List<Verse> verses, {
-    List<Verse>? warshSura,
-    List<Verse>? hafsSura,
+    List<Verse> Function(int sura)? warshSura,
+    List<Verse> Function(int sura)? hafsSura,
   }) async {
     final repo = _recite.repository;
-    await repo.loadSurahAsync(verses.first.sura);
-    final sura = verses.first.sura;
-    int start(int a) => repo.getAyahStartGlobalIndex(sura, a);
-    int count(int a) => repo.getVerse(sura, a)?.phonemeWords.length ?? -1;
-    final map = warshSura != null && hafsSura != null
-        ? AiWordMap.across(
-            passage: verses,
-            warshSura: warshSura,
-            hafsSura: hafsSura,
-            engineStart: start,
-            engineCount: count,
-          )
-        : AiWordMap.build(
-            verses: verses,
-            engineStart: start,
-            engineCount: count,
-          );
-    _map = map;
-    if (map != null) restart();
-    return map;
+    for (final sura in {for (final v in verses) v.sura}) {
+      await repo.loadSurahAsync(sura);
+    }
+    final plan = AiPassagePlan.build(verses, (part) {
+      final sura = part.first.sura;
+      int start(int a) => repo.getAyahStartGlobalIndex(sura, a);
+      int count(int a) => repo.getVerse(sura, a)?.phonemeWords.length ?? -1;
+      return warshSura != null && hafsSura != null
+          ? AiWordMap.across(
+              passage: part,
+              warshSura: warshSura(sura),
+              hafsSura: hafsSura(sura),
+              engineStart: start,
+              engineCount: count,
+            )
+          : AiWordMap.build(
+              verses: part,
+              engineStart: start,
+              engineCount: count,
+            );
+    });
+    _plan = plan;
+    if (plan != null) restart();
+    return plan != null;
+  }
+
+  /// Le moteur suit la sourate [part], à partir de son mot [engineWord].
+  void _follow(int part, int engineWord) {
+    final plan = _plan!;
+    _justSwitched = part != _part;
+    _part = part;
+    _recite.resetBuffer();
+    _recite.setTargetSurah(plan.parts[part].sura, startGlobalWord: engineWord);
   }
 
   /// Repart du début du passage.
   void restart() {
-    final map = _map;
-    if (map == null) return;
-    _recite.resetBuffer();
-    _recite.setTargetSurah(map.sura, startGlobalWord: map.startWord);
+    final plan = _plan;
+    if (plan == null) return;
+    _part = 0;
+    _justSwitched = false;
+    _follow(0, plan.parts.first.startWord);
   }
 
-  /// Reprend le suivi au mot [passageWord] du passage (après une faute).
+  /// Reprend le suivi au mot [passageWord] du passage (après une faute,
+  /// ou un indice qui fait passer à la sourate suivante).
   void resumeAt(int passageWord) {
-    final map = _map;
-    if (map == null) return;
+    final plan = _plan;
+    if (plan == null) return;
+    final part = plan.partOf(passageWord);
+    if (part != _part) {
+      _follow(part, plan.toEngine(passageWord));
+      _justSwitched = false;
+      return;
+    }
     _recite.resetBuffer();
-    _recite.jumpToWord(map.toEngine(passageWord));
+    _recite.jumpToWord(plan.toEngine(passageWord));
+  }
+
+  /// Comme [resumeAt], mais seulement si le mot est dans une autre
+  /// sourate que celle suivie (indice « mot suivant »).
+  void keepUpWith(int passageWord) {
+    final plan = _plan;
+    if (plan == null || plan.partOf(passageWord) == _part) return;
+    resumeAt(passageWord);
   }
 
   /// Écoute le micro. [onWord] reçoit le mot du passage et s'il a été
-  /// sauté (true) ou reconnu (false).
+  /// sauté (true) ou reconnu (false). À la fin d'une sourate, le moteur
+  /// passe tout seul à la suivante.
   Future<void> start(void Function(int word, bool missed) onWord) async {
-    final map = _map;
-    if (map == null) return;
+    final plan = _plan;
+    if (plan == null) return;
     await _sub?.cancel();
     _sub = _recite.onWordMatched.listen((e) {
       if (e.isNeutral) return;
-      final k = map.toPassage(e.wordId);
-      if (k != null) onWord(k, e.isRed);
+      final part = _part;
+      final k = plan.toPassage(part, e.wordId);
+      if (k == null) return;
+      if (_justSwitched) {
+        if (k - plan.offsets[part] >= _switchWindow) return;
+        _justSwitched = false;
+      }
+      onWord(k, e.isRed);
+      if (k >= plan.lastOf(part) && part < plan.parts.length - 1) {
+        _follow(part + 1, plan.parts[part + 1].startWord);
+      }
     });
     await _audio.start(
       onChunk: (Float32List chunk, bool isFinal) =>
