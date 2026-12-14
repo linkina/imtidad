@@ -8,6 +8,7 @@ import 'src/audio/recitation_player.dart';
 import 'src/app/imtidad_app.dart';
 import 'src/app/official_hijri.dart';
 import 'src/app/settings.dart';
+import 'src/challenges/challenge_control.dart';
 import 'src/firebase/review_sync.dart';
 import 'src/prayer/prayer_settings.dart';
 import 'src/backup/backup_service.dart';
@@ -28,10 +29,13 @@ Future<void> main() async {
   officialHijri
     ..countryOf = (() => prayerSettings.city?.country)
     ..loadCache(await SharedPreferences.getInstance());
+  // Réglages des défis tenus dans la console Firebase (gardés aussi).
+  challengeControl.loadCache(await SharedPreferences.getInstance());
   reviewProgress = await ReviewProgress.open();
   await openLocalStores(await openLocalDb());
   officialHijri.addListener(() => siyamStore.calendarChanged());
   unawaited(refreshOfficialHijri().catchError((_) {}));
+  unawaited(refreshChallengeControl().catchError((_) {}));
   // Sans attendre : le texte du Coran se charge en arrière-plan.
   unawaited(refreshKhatmaPlan().catchError((_) {}));
   // Pas plus de quelques secondes d'attente si le réseau manque.

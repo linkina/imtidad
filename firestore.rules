@@ -241,5 +241,13 @@ service cloud.firestore {
       allow read: if request.auth != null;
       allow write: if false;
     }
+
+    // ---- Défis pilotés depuis la console ----
+    // Activer, dater ou créer des défis (voir docs/defis-firebase.md).
+    // L'app les lit, personne ne les écrit depuis l'app.
+    match /config/challenges {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
   }
 }
