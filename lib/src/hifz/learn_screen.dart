@@ -486,9 +486,17 @@ class _LearnScreenState extends State<LearnScreen> {
                                 foregroundColor: Colors.white,
                               ),
                               onPressed: _reciter == null ? null : _togglePlay,
-                              child: Icon(
-                                playing ? Icons.pause : Icons.play_arrow,
-                                size: 40,
+                              // Le triangle suit le sens de lecture : en arabe
+                              // il pointe vers la gauche.
+                              child: Transform.flip(
+                                flipX:
+                                    !playing &&
+                                    Directionality.of(context) ==
+                                        TextDirection.rtl,
+                                child: Icon(
+                                  playing ? Icons.pause : Icons.play_arrow,
+                                  size: 40,
+                                ),
                               ),
                             ),
                           ),
