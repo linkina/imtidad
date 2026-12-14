@@ -68,7 +68,7 @@ Future<void> openHifzMode(
             Padding(
               padding: const EdgeInsets.all(16),
               child: Text(
-                l10n.hifzChooseTitle,
+                tasmi3 ? l10n.hifzChooseTitleTasmi3 : l10n.hifzChooseTitleLearn,
                 style: theme.textTheme.titleLarge,
               ),
             ),
