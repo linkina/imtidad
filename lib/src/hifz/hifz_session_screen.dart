@@ -424,7 +424,7 @@ class MaskedVerse extends StatelessWidget {
     final firstHidden = switch (hide) {
       HideLevel.none => words.length,
       HideLevel.end => (words.length + 1) ~/ 2,
-      HideLevel.all => 1,
+      HideLevel.all => 0,
     };
     final style = TextStyle(
       fontFamily: riwaya.fontFamily,
