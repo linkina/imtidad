@@ -127,18 +127,25 @@ class _HifzQuizScreenState extends State<HifzQuizScreen> {
             ),
           ),
           const SizedBox(height: 8),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text(
-                q.prompt,
-                textAlign: TextAlign.center,
-                textDirection: TextDirection.rtl,
-                style: quran,
-              ),
+          // La question, encadrée et teintée, pour ne pas la confondre avec
+          // les réponses en dessous.
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: SectionColors.hifz.withValues(alpha: 0.10),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: SectionColors.hifz, width: 2.5),
+            ),
+            child: Text(
+              q.prompt,
+              textAlign: TextAlign.center,
+              textDirection: TextDirection.rtl,
+              style: quran.copyWith(fontWeight: FontWeight.w600),
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 12),
+          const Divider(height: 1),
+          const SizedBox(height: 12),
           for (var i = 0; i < q.options.length; i++)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 4),
