@@ -2016,6 +2016,10 @@
   "tasmi3Suggested": "Note conseillée",
   "tasmi3NotInReview": "Ces versets ne sont pas encore dans ta révision : la note n'est pas enregistrée.",
   "tasmi3Close": "Fermer",
+  "tasmi3Restart": "Recommencer depuis le début",
+  "@tasmi3Restart": {
+    "description": "Bouton en bas du Tasmi3 terminé : refaire le même passage sans sortir."
+  },
   "tasmi3Listening": "J'écoute…",
   "knownTitle": "Ce que je savais déjà",
   "knownHint": "Coche ce que tu avais mémorisé avant l'app. Cocher un juz' coche tous ses versets. Touche « versets » pour une sourate apprise en partie.",

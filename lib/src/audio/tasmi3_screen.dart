@@ -649,6 +649,21 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
   Widget _gradeBar(AppLocalizations l10n, ThemeData theme) {
     final mem = _memorized;
     final suggested = _mode == _Mode.live ? _suggested : null;
+    // Refaire le même passage sans sortir (détection directe terminée).
+    final restart = _mode == _Mode.live && _finished
+        ? Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                foregroundColor: SectionColors.hifz,
+                minimumSize: const Size.fromHeight(44),
+              ),
+              icon: const Icon(Icons.replay),
+              label: Text(l10n.tasmi3Restart),
+              onPressed: _restartLive,
+            ),
+          )
+        : null;
     return SafeArea(
       top: false,
       child: Padding(
@@ -657,6 +672,7 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
             ? Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  ?restart,
                   Text(
                     l10n.tasmi3NotInReview,
                     textAlign: TextAlign.center,
@@ -680,6 +696,7 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
             : Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  ?restart,
                   if (suggested != null)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 6),
@@ -822,14 +839,6 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
         ),
         const SizedBox(height: 12),
         _liveText(theme),
-        const SizedBox(height: 12),
-        Center(
-          child: TextButton.icon(
-            icon: const Icon(Icons.replay),
-            label: Text(l10n.retry),
-            onPressed: _restartLive,
-          ),
-        ),
       ];
     }
     final errorNow = _errors.contains(_view.cursor) && !_view.done;
