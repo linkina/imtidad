@@ -101,7 +101,7 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
   Set<int>? _fault;
   Timer? _faultTimer;
 
-  static const faultPause = Duration(seconds: 3);
+  static const faultPause = Duration(seconds: 15);
 
   // ---- Tasmi3 IA (Hafs, hors ligne, téléchargé seulement sur demande) ----
   final _aiModel = AiTasmi3Model.instance;
