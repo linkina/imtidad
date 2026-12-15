@@ -31,6 +31,18 @@ class ReviewProgress extends ChangeNotifier {
     notifyListeners();
   }
 
+  static const _testerKey = 'review.isTester';
+
+  /// Accès à la partie testeur : admin, ou code testeur saisi. Gardé sur le
+  /// téléphone pour rester visible hors ligne ; revérifié au démarrage.
+  bool get isTester => _prefs.getBool(_testerKey) ?? false;
+
+  Future<void> setTester(bool value) async {
+    if (value == isTester) return;
+    await _prefs.setBool(_testerKey, value);
+    notifyListeners();
+  }
+
   String _validatedKey(Riwaya r) => 'review.${r.name}.validated';
   String _positionKey(Riwaya r) => 'review.${r.name}.position';
 
