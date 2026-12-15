@@ -7,6 +7,12 @@ service cloud.firestore {
       return request.auth != null
         && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
     }
+    // Testeur = admin, ou personne qui a saisi le code testeur.
+    function isReviewer() {
+      return isAdmin()
+        || (request.auth != null
+          && exists(/databases/$(database)/documents/reviewers/$(request.auth.uid)));
+    }
 
     // Chaque testeur n'écrit que sa propre fiche ; l'admin les lit toutes.
     match /testers/{uid} {
@@ -14,6 +20,7 @@ service cloud.firestore {
       // Suppression du compte : on efface sa propre fiche.
       allow delete: if request.auth != null && request.auth.uid == uid;
       allow create, update: if request.auth != null && request.auth.uid == uid
+        && isReviewer()
         && request.resource.data.keys().hasOnly(['name', 'updatedAt', 'hafs', 'warsh'])
         && request.resource.data.name is string
         && request.resource.data.name.size() <= 40;
@@ -24,6 +31,25 @@ service cloud.firestore {
     match /admins/{uid} {
       allow read: if request.auth != null && request.auth.uid == uid;
       allow write: if false;
+    }
+
+    // Code testeur choisi par l'admin depuis l'app ; personne d'autre ne le lit.
+    match /config/testerCode {
+      allow read, write: if isAdmin();
+    }
+
+    // Testeurs désignés : on devient testeur en donnant le bon code.
+    // Changer le code n'enlève pas les testeurs déjà inscrits ; l'admin
+    // peut retirer quelqu'un en supprimant sa fiche.
+    match /reviewers/{uid} {
+      allow read: if request.auth != null && (request.auth.uid == uid || isAdmin());
+      allow delete: if request.auth != null && (request.auth.uid == uid || isAdmin());
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['code', 'createdAt'])
+        && request.resource.data.code is string
+        && exists(/databases/$(database)/documents/config/testerCode)
+        && request.resource.data.code
+          == get(/databases/$(database)/documents/config/testerCode).data.code;
     }
 
     // ---- Signalements (versets, adhkar, membres) ----

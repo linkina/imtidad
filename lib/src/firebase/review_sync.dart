@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
@@ -27,6 +29,11 @@ class ReviewSync {
       );
       instance = sync;
       progress.addListener(() => sync.push(progress));
+      // Au démarrage puis à chaque changement de compte (connexion Google,
+      // suppression du compte…).
+      FirebaseAuth.instance.authStateChanges().listen((user) {
+        if (user != null) unawaited(sync.refreshAccess(progress));
+      });
     } catch (e) {
       debugPrint('Firebase indisponible : $e');
     }
@@ -36,7 +43,7 @@ class ReviewSync {
 
   Future<void> push(ReviewProgress progress) async {
     final name = progress.testerName;
-    if (name == null) return;
+    if (name == null || !progress.isTester) return;
     final data = <String, Object?>{
       'name': name,
       'updatedAt': FieldValue.serverTimestamp(),
@@ -62,6 +69,43 @@ class ReviewSync {
       return false;
     }
   }
+
+  /// Revérifie l'accès testeur (admin ou fiche `reviewers`). Hors ligne,
+  /// on garde la dernière réponse connue.
+  Future<void> refreshAccess(ReviewProgress progress) async {
+    try {
+      if (await isAdmin()) return await progress.setTester(true);
+      final doc = await _db.collection('reviewers').doc(uid).get();
+      await progress.setTester(doc.exists);
+    } catch (e) {
+      debugPrint('Accès testeur non vérifié : $e');
+    }
+  }
+
+  /// Devenir testeur avec le code donné par l'admin. Renvoie false si le
+  /// code est faux (ou s'il n'y a pas de réseau).
+  Future<bool> redeemTesterCode(ReviewProgress progress, String code) async {
+    try {
+      await _db.collection('reviewers').doc(uid).set({
+        'code': code.trim(),
+        'createdAt': FieldValue.serverTimestamp(),
+      });
+      await progress.setTester(true);
+      return true;
+    } catch (e) {
+      debugPrint('Code testeur refusé : $e');
+      return false;
+    }
+  }
+
+  /// Code testeur actuel (lisible par l'admin seulement).
+  Future<String?> testerCode() async {
+    final doc = await _db.collection('config').doc('testerCode').get();
+    return doc.data()?['code'] as String?;
+  }
+
+  Future<void> setTesterCode(String code) =>
+      _db.collection('config').doc('testerCode').set({'code': code.trim()});
 
   Future<List<TesterSummary>> testers() async {
     final snap = await _db.collection('testers').get();
