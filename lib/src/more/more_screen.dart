@@ -11,6 +11,7 @@ import '../quran/sura_list_screen.dart';
 import '../reader/mushaf_reader_screen.dart';
 import '../wird/wird_tab.dart';
 import '../review/admin_screen.dart';
+import '../review/review_progress.dart';
 import '../onboarding/onboarding_screen.dart';
 import '../progress/progress_screen.dart';
 import '../reminders/notifications_screen.dart';
@@ -82,10 +83,17 @@ class MoreScreen extends StatelessWidget {
             title: Text(l10n.likedVerses),
             onTap: () => openLikedVerses(context),
           ),
-          ListTile(
-            leading: const Icon(Icons.fact_check_outlined),
-            title: Text(l10n.reviewSuras),
-            onTap: () => open(SuraListScreen(riwaya: appSettings.riwaya)),
+          // Partie testeur : seulement pour l'admin et les testeurs désignés.
+          ListenableBuilder(
+            listenable: reviewProgress,
+            builder: (context, _) => reviewProgress.isTester
+                ? ListTile(
+                    leading: const Icon(Icons.fact_check_outlined),
+                    title: Text(l10n.reviewSuras),
+                    onTap: () =>
+                        open(SuraListScreen(riwaya: appSettings.riwaya)),
+                  )
+                : const SizedBox.shrink(),
           ),
           ListTile(
             leading: const Icon(Icons.slideshow_outlined),
@@ -129,13 +137,18 @@ class MoreScreen extends StatelessWidget {
                   : const SizedBox.shrink(),
             ),
           if (sync != null)
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: SelectableText(
-                l10n.testerId(sync.uid),
-                style: Theme.of(context).textTheme.bodySmall,
-                textAlign: TextAlign.center,
-              ),
+            ListenableBuilder(
+              listenable: reviewProgress,
+              builder: (context, _) => reviewProgress.isTester
+                  ? Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: SelectableText(
+                        l10n.testerId(sync.uid),
+                        style: Theme.of(context).textTheme.bodySmall,
+                        textAlign: TextAlign.center,
+                      ),
+                    )
+                  : const SizedBox.shrink(),
             ),
         ],
       ),

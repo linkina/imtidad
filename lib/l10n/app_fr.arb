@@ -2309,5 +2309,12 @@
         "type": "int"
       }
     }
-  }
+  },
+  "testerCodeEnter": "J'ai un code testeur",
+  "testerCodeHint": "Code donné par l'administratrice",
+  "testerCodeWrong": "Code incorrect, ou pas de connexion internet.",
+  "testerCodeOk": "Vous êtes testeur : la vérification des sourates est dans le menu Plus.",
+  "adminTesterCode": "Code testeur",
+  "adminTesterCodeHelp": "Donnez ce code aux personnes qui testent l'app. Elles le saisissent dans Réglages. Changer le code n'enlève pas les testeurs déjà inscrits.",
+  "adminTesterCodeSaved": "Code testeur enregistré."
 }
