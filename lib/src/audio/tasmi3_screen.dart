@@ -127,8 +127,15 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
   /// s'affiche et on reprend au mot suivant.
   Set<int>? _fault;
   Timer? _faultTimer;
+  Timer? _watchdog;
+  bool _relaunching = false;
 
-  static const faultPause = Duration(seconds: 3);
+  static const faultPause = Duration(seconds: 15);
+
+  /// Repère invisible posé sur le mot attendu : l'écran le suit pour que
+  /// le mot en cours reste visible, même dans une très longue sourate.
+  final _cursorKey = GlobalKey();
+  (int, bool)? _followed;
 
   // ---- Tasmi3 IA (Hafs, hors ligne, téléchargé seulement sur demande) ----
   final _aiModel = AiTasmi3Model.instance;
@@ -165,6 +172,7 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
   @override
   void dispose() {
     _faultTimer?.cancel();
+    _watchdog?.cancel();
     _aiModel.removeListener(_onAiModel);
     _ai?.dispose();
     _timer?.cancel();
@@ -254,16 +262,7 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
             mounted &&
             _listening &&
             !_finished) {
-          Future.delayed(const Duration(milliseconds: 250), () {
-            if (mounted &&
-                _listening &&
-                !_finished &&
-                _fault == null &&
-                !_speech.isListening) {
-              _commitPending();
-              _listenOnce();
-            }
-          });
+          Future.delayed(const Duration(milliseconds: 250), _relaunch);
         } else if ((s == 'done' || s == 'notListening') &&
             mounted &&
             !_listening) {
@@ -291,7 +290,41 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
     return true;
   }
 
+  /// Relance l'écoute si le téléphone l'a coupée alors que l'élève récite
+  /// encore (fréquent sur les longues sourates).
+  Future<void> _relaunch() async {
+    if (_relaunching ||
+        !mounted ||
+        !_listening ||
+        _finished ||
+        _aiActive ||
+        _fault != null ||
+        _speech.isListening) {
+      return;
+    }
+    _relaunching = true;
+    try {
+      _commitPending();
+      if (mounted && _listening && !_finished) await _listenOnce();
+    } finally {
+      _relaunching = false;
+    }
+  }
+
   Future<void> _listenOnce() async {
+    // Filet de sécurité : si aucune relance n'a eu lieu (statut perdu,
+    // téléphone occupé), on vérifie toutes les 2 secondes.
+    _watchdog ??= Timer.periodic(const Duration(seconds: 2), (_) {
+      if (mounted && _listening) _relaunch();
+    });
+    try {
+      await _listen();
+    } catch (e) {
+      debugPrint('Tasmi3 écoute : $e');
+    }
+  }
+
+  Future<void> _listen() async {
     await _speech.listen(
       listenOptions: SpeechListenOptions(
         localeId: _localeId,
@@ -400,9 +433,7 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
     for (var i = 0; i < 10 && _speech.isListening; i++) {
       await Future<void>.delayed(const Duration(milliseconds: 100));
     }
-    if (mounted && _listening && !_finished && !_speech.isListening) {
-      await _listenOnce();
-    }
+    await _relaunch();
   }
 
   Future<void> _toggleAi() async {
@@ -541,6 +572,7 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
       _signaled.clear();
       _pending = const [];
       _fault = null;
+      _followed = null;
     });
     _faultTimer?.cancel();
     _ai?.restart();
@@ -1119,6 +1151,14 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
       }
       for (final word in words) {
         final k = w++;
+        if (!_finished && k == v.cursor) {
+          spans.add(
+            WidgetSpan(
+              alignment: PlaceholderAlignment.middle,
+              child: SizedBox(key: _cursorKey, width: 0, height: 0),
+            ),
+          );
+        }
         TextStyle? s;
         if (_finished && v.hints.contains(k) && !errors.contains(k)) {
           s = style.copyWith(color: hintColor);
@@ -1165,6 +1205,7 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
         spans.add(TextSpan(text: '${verse.endMarker} ', style: style));
       }
     }
+    _followCursor(v.cursor);
     if (spans.isNotEmpty) blocks.add(_richBlock(spans));
     return Column(children: blocks);
   }
@@ -1216,6 +1257,31 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
           ),
         ),
     ];
+  }
+
+  /// Après une faute ou un nouveau mot, ramène le mot attendu vers le
+  /// milieu de l'écran s'il en sort (au lieu de laisser la page sauter).
+  void _followCursor(int cursor) {
+    final state = (cursor, _fault != null);
+    if (_finished || state == _followed || (cursor == 0 && !state.$2)) return;
+    _followed = state;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final ctx = _cursorKey.currentContext;
+      if (!mounted || ctx == null) return;
+      final marker = ctx.findRenderObject();
+      final viewport = Scrollable.maybeOf(ctx)?.context.findRenderObject();
+      if (marker is! RenderBox || viewport is! RenderBox) return;
+      // On ne bouge que si le mot sort de la zone confortable.
+      final y = marker.localToGlobal(Offset.zero, ancestor: viewport).dy;
+      final h = viewport.size.height;
+      if (y > h * 0.15 && y < h * 0.7) return;
+      Scrollable.ensureVisible(
+        ctx,
+        alignment: 0.4,
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOut,
+      );
+    });
   }
 
   /// Texte du passage, pour vérifier après l'enregistrement.

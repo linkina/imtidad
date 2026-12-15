@@ -261,6 +261,8 @@
   "ramadanWirdToday": "Today: {read} of {goal} pages",
   "ramadanDecor": "Ramadan decorations",
   "ramadanDecorHelp": "Lanterns and lights at the top of the screen during the month",
+  "keepScreenOn": "Keep screen on",
+  "keepScreenOnHelp": "The screen stays on while the app is open (reading, listening)",
   "challengeLaylatQadr": "The last ten nights",
   "challengeLaylatQadrWhen": "End of Ramadan",
   "qadrIntro": "For each of the last ten nights of Ramadan, tick what you did. Odd nights are highlighted.",
@@ -973,5 +975,12 @@
   "shareApp": "Share the app",
   "shareAppHelp": "Invite your loved ones on WhatsApp",
   "shareAppText": "I read the Quran and keep my adhkar with the Imtidad app. Join me: {url}",
-  "tasmi3FaultPause": "Mistake here. The right word appears in {seconds} seconds, then we continue."
+  "tasmi3FaultPause": "Mistake here. The right word appears in {seconds} seconds, then we continue.",
+  "testerCodeEnter": "I have a tester code",
+  "testerCodeHint": "Code given by the admin",
+  "testerCodeWrong": "Wrong code, or no internet connection.",
+  "testerCodeOk": "You are a tester: sura checking is in the More menu.",
+  "adminTesterCode": "Tester code",
+  "adminTesterCodeHelp": "Give this code to the people testing the app. They enter it in Settings. Changing the code does not remove testers who already joined.",
+  "adminTesterCodeSaved": "Tester code saved."
 }

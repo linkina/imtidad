@@ -7,6 +7,7 @@ import '../app/hijri_date.dart';
 import '../contact/contact_screen.dart';
 import '../firebase/review_sync.dart';
 import '../reports/reports.dart';
+import 'tester_code_dialog.dart';
 import '../quran/kfgqpc_document.dart';
 import '../quran/quran_repository.dart';
 
@@ -29,6 +30,13 @@ class _AdminScreenState extends State<AdminScreen> {
       child: Scaffold(
         appBar: AppBar(
           title: Text(l10n.adminTitle),
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.key_outlined),
+              tooltip: l10n.adminTesterCode,
+              onPressed: () => editTesterCode(context),
+            ),
+          ],
           bottom: TabBar(
             tabs: [
               Tab(text: l10n.riwayaHafs),

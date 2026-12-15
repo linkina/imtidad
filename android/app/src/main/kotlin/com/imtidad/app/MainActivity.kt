@@ -10,6 +10,7 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
 import android.provider.Settings
+import android.view.WindowManager
 import com.ryanheise.audioservice.AudioServiceActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -26,6 +27,19 @@ class MainActivity : AudioServiceActivity() {
                             val pattern = (call.argument<List<Int>>("pattern") ?: listOf(0, 40))
                                 .map { it.toLong() }.toLongArray()
                             vibrate(pattern)
+                            result.success(null)
+                        }
+                        "keepScreenOn" -> {
+                            // Écran allumé tant que l'app est au premier plan
+                            // (Android l'éteint de nouveau dès qu'on la quitte).
+                            val on = call.argument<Boolean>("on") ?: true
+                            runOnUiThread {
+                                if (on) {
+                                    window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                                } else {
+                                    window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                                }
+                            }
                             result.success(null)
                         }
                         "batteryOptimized" -> {

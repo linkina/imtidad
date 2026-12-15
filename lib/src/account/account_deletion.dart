@@ -47,11 +47,13 @@ class AccountCloudData {
       }
       await backend.leave(g);
     }
-    try {
-      await _db.collection('testers').doc(uid).delete();
-    } on FirebaseException catch (e) {
-      // Anciennes règles (avant la suppression de compte) : rien de bloquant.
-      if (e.code != 'permission-denied' && e.code != 'not-found') rethrow;
+    for (final col in ['testers', 'reviewers']) {
+      try {
+        await _db.collection(col).doc(uid).delete();
+      } on FirebaseException catch (e) {
+        // Anciennes règles (avant la suppression de compte) : rien de bloquant.
+        if (e.code != 'permission-denied' && e.code != 'not-found') rethrow;
+      }
     }
     try {
       await FirestoreBackupRemote(_db).erase(uid);

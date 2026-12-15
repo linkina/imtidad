@@ -8,6 +8,8 @@ import '../prayer/prayer_settings_screen.dart';
 import '../challenges/laylat_qadr.dart';
 import '../ramadan/ramadan_test_mode.dart';
 import '../ramadan/ramadan_wird.dart';
+import '../review/review_progress.dart';
+import '../review/tester_code_dialog.dart';
 import '../widget/widgets_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -17,7 +19,7 @@ class SettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return ListenableBuilder(
-      listenable: appSettings,
+      listenable: Listenable.merge([appSettings, reviewProgress]),
       builder: (context, _) => Scaffold(
         appBar: AppBar(title: Text(l10n.settings)),
         body: ListView(
@@ -104,9 +106,17 @@ class SettingsScreen extends StatelessWidget {
               value: appSettings.ramadanDecor,
               onChanged: appSettings.setRamadanDecor,
             ),
+            SwitchListTile(
+              title: Text(l10n.keepScreenOn),
+              subtitle: Text(l10n.keepScreenOnHelp),
+              value: appSettings.keepScreenOn,
+              onChanged: appSettings.setKeepScreenOn,
+            ),
             // TEMPORAIRE : test de Ramadan hors Ramadan, à retirer après le
             // test (avec ramadan_test_mode.dart).
-            const _RamadanTest(),
+            // Réservé aux testeurs (reste visible si un test est en cours).
+            if (reviewProgress.isTester || appSettings.testRamadanDay != null)
+              const _RamadanTest(),
             const Divider(),
             ListTile(
               title: Text(
@@ -148,6 +158,14 @@ class SettingsScreen extends StatelessWidget {
               value: appSettings.quranScale,
               onChanged: appSettings.setQuranScale,
             ),
+            if (!reviewProgress.isTester) ...[
+              const Divider(),
+              ListTile(
+                leading: const Icon(Icons.key_outlined),
+                title: Text(l10n.testerCodeEnter),
+                onTap: () => enterTesterCode(context),
+              ),
+            ],
           ],
         ),
       ),
