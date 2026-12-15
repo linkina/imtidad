@@ -73,8 +73,8 @@ class TasbihFormula {
 /// Exception à la règle du README (aucun dhikr tapé dans le dépôt) : les
 /// formules sans `adhkarKey` ni `quran` ne sont pas dans la base d'adhkar.
 /// Elles ont été choisies par la propriétaire du projet le 14 déc. 2026
-/// parmi les sources ci-dessous ; leur texte exact lui est montré avant la
-/// fusion.
+/// parmi les sources ci-dessous ; elle a validé leur texte exact le
+/// 15 déc. 2026.
 /// - tahlil : al-Albani, Sahih at-Targhib wa at-Tarhib 1574 (an-Nasa'i,
 ///   as-Sunan al-Kubra 9916), cité dans https://islamqa.info/ar/220345 ;
 /// - abuUmama : al-Albani, Sahih at-Targhib wa at-Tarhib 1575 (Ahmad
