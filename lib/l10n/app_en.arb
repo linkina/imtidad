@@ -261,6 +261,8 @@
   "ramadanWirdToday": "Today: {read} of {goal} pages",
   "ramadanDecor": "Ramadan decorations",
   "ramadanDecorHelp": "Lanterns and lights at the top of the screen during the month",
+  "keepScreenOn": "Keep screen on",
+  "keepScreenOnHelp": "The screen stays on while the app is open (reading, listening)",
   "challengeLaylatQadr": "The last ten nights",
   "challengeLaylatQadrWhen": "End of Ramadan",
   "qadrIntro": "For each of the last ten nights of Ramadan, tick what you did. Odd nights are highlighted.",
