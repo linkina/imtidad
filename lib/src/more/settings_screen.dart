@@ -106,6 +106,12 @@ class SettingsScreen extends StatelessWidget {
               value: appSettings.ramadanDecor,
               onChanged: appSettings.setRamadanDecor,
             ),
+            SwitchListTile(
+              title: Text(l10n.keepScreenOn),
+              subtitle: Text(l10n.keepScreenOnHelp),
+              value: appSettings.keepScreenOn,
+              onChanged: appSettings.setKeepScreenOn,
+            ),
             // TEMPORAIRE : test de Ramadan hors Ramadan, à retirer après le
             // test (avec ramadan_test_mode.dart).
             // Réservé aux testeurs (reste visible si un test est en cours).

@@ -45,6 +45,14 @@ abstract final class Device {
     }
   }
 
+  /// Garde l'écran allumé tant que l'app est ouverte (au premier plan).
+  static Future<void> keepScreenOn(bool on) async {
+    if (!_android) return;
+    try {
+      await _channel.invokeMethod<void>('keepScreenOn', {'on': on});
+    } catch (_) {}
+  }
+
   static Future<void> openAppSettings() async {
     if (!_android) return;
     try {

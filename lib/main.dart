@@ -7,6 +7,7 @@ import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'src/audio/recitation_player.dart';
 import 'src/app/imtidad_app.dart';
 import 'src/app/official_hijri.dart';
+import 'src/app/device.dart';
 import 'src/app/settings.dart';
 import 'src/challenges/challenge_control.dart';
 import 'src/firebase/review_sync.dart';
@@ -23,6 +24,8 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   tzdata.initializeTimeZones();
   appSettings = await AppSettings.open();
+  // L'écran ne s'éteint pas pendant la lecture ou l'écoute (réglable).
+  unawaited(Device.keepScreenOn(appSettings.keepScreenOn));
   await SuraNames.load();
   prayerSettings = await PrayerSettings.open();
   // Dates hégiriennes officielles du pays (gardées sur le téléphone).

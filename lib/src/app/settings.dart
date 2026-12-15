@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../quran/quran_repository.dart';
+import 'device.dart';
 import '../ramadan/ramadan_test_mode.dart';
 import '../siyam/siyam_store.dart' show realHijriOf;
 
@@ -70,6 +71,16 @@ class AppSettings extends ChangeNotifier {
 
   Future<void> setQuranScale(double scale) async {
     await _prefs.setDouble(_quranScaleKey, scale.clamp(0.8, 2.0));
+    notifyListeners();
+  }
+
+  /// Écran toujours allumé tant que l'app est ouverte (lecture, écoute).
+  /// Activé par défaut.
+  bool get keepScreenOn => _prefs.getBool('settings.keepScreenOn') ?? true;
+
+  Future<void> setKeepScreenOn(bool value) async {
+    await _prefs.setBool('settings.keepScreenOn', value);
+    await Device.keepScreenOn(value);
     notifyListeners();
   }
 

@@ -588,6 +588,8 @@
   },
   "ramadanDecor": "Décor de Ramadan",
   "ramadanDecorHelp": "Fanous et lumières en haut de l'écran pendant le mois",
+  "keepScreenOn": "Garder l'écran allumé",
+  "keepScreenOnHelp": "L'écran ne s'éteint pas tant que l'app est ouverte (lecture, écoute)",
   "challengeLaylatQadr": "Les dix dernières nuits",
   "challengeLaylatQadrWhen": "Fin de Ramadan",
   "qadrIntro": "Pour chacune des dix dernières nuits de Ramadan, coche ce que tu as fait. Les nuits impaires sont mises en avant.",
