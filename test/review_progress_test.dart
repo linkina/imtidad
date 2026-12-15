@@ -24,4 +24,18 @@ void main() {
     final again = await ReviewProgress.open();
     expect(again.isValidated(Riwaya.hafs, 1), isTrue);
   });
+
+  test('partie testeur cachée par défaut, gardée une fois accordée', () async {
+    SharedPreferences.setMockInitialValues({});
+    final p = await ReviewProgress.open();
+    expect(p.isTester, isFalse);
+    var notified = 0;
+    p.addListener(() => notified++);
+    await p.setTester(true);
+    await p.setTester(true);
+    expect(notified, 1);
+    expect((await ReviewProgress.open()).isTester, isTrue);
+    await p.setTester(false);
+    expect(p.isTester, isFalse);
+  });
 }

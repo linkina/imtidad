@@ -980,5 +980,12 @@
   "sacredTasbihNotNow": "This challenge opens during the sacred months: Dhul-Qadah, Dhul-Hijjah, Muharram and Rajab.",
   "sacredTasbihResetConfirm": "Reset this dhikr's count to zero?",
   "eventSacredTitle": "The sacred months",
-  "eventSacredBody": "We are in one of the sacred months. The tasbih challenge is open: pick a dhikr and glorify Allah with no set number."
+  "eventSacredBody": "We are in one of the sacred months. The tasbih challenge is open: pick a dhikr and glorify Allah with no set number.",
+  "testerCodeEnter": "I have a tester code",
+  "testerCodeHint": "Code given by the admin",
+  "testerCodeWrong": "Wrong code, or no internet connection.",
+  "testerCodeOk": "You are a tester: sura checking is in the More menu.",
+  "adminTesterCode": "Tester code",
+  "adminTesterCodeHelp": "Give this code to the people testing the app. They enter it in Settings. Changing the code does not remove testers who already joined.",
+  "adminTesterCodeSaved": "Tester code saved."
 }
