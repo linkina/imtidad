@@ -35,11 +35,16 @@ class Tasmi3Screen extends StatefulWidget {
     required this.riwaya,
     required this.text,
     required this.indexes,
+    this.onLiveScore,
   });
 
   final Riwaya riwaya;
   final QuranText text;
   final List<int> indexes;
+
+  /// Appelé en fin de séance suivie en direct, avec la part de mots récités
+  /// sans erreur ni indice (0 à 1). Sert au hifz du cercle.
+  final ValueChanged<double>? onLiveScore;
 
   @override
   State<Tasmi3Screen> createState() => _Tasmi3ScreenState();
@@ -599,7 +604,14 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
 
   /// Enregistre le tasmi3 ; en détection directe, avec le nombre de mots
   /// vérifiés et d'erreurs (pour le taux d'erreurs de « Mon avancement »).
-  Future<void> _recordTasmi3() => _mode == _Mode.live && _finished
+  Future<void> _recordTasmi3() {
+    if (_mode == _Mode.live && _finished && _words.isNotEmpty) {
+      widget.onLiveScore?.call(_correct / _words.length);
+    }
+    return _recordTasmi3Stats();
+  }
+
+  Future<void> _recordTasmi3Stats() => _mode == _Mode.live && _finished
       ? hifzStore.recordTasmi3(
           words: _words.length,
           errors: _words.length - _correct,

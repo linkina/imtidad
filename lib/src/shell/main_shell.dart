@@ -173,6 +173,8 @@ class _MainShellState extends State<MainShell> {
             groupBody: l10n.groupsReminderBody,
             eventTitle: (e) => eventTitle(l10n, e),
             eventBody: (e) => eventBody(l10n, e),
+            recapTitle: l10n.circleRecapRemindTitle,
+            recapBody: l10n.circleRecapRemindBody,
           ),
         ),
         force: force,

@@ -1566,7 +1566,7 @@
   "reportDhikrSource": "Source ou authenticité à vérifier",
   "reportMemberName": "Nom inapproprié",
   "reportMemberBehavior": "Comportement inapproprié",
-  "reportMemberParts": "Prend des parts sans les lire",
+  "reportMemberParts": "Coche des portions sans les lire",
   "reportOther": "Autre",
   "reportMemberTitle": "Signaler {name}",
   "adminReports": "Signalements",
@@ -2251,5 +2251,329 @@
         "type": "int"
       }
     }
-  }
+  },
+  "quizTitle": "Quiz أسئلة القرآن",
+  "quizDaily": "Nouveau quiz chaque jour",
+  "quizWeekly": "Nouveau quiz chaque semaine",
+  "quizLevelBeginner": "Débutant (juz' 'Amma)",
+  "quizLevelMedium": "Moyen (à partir de Ya-Sin)",
+  "quizLevelAdvanced": "Avancé (tout le Coran)",
+  "quizPlay": "Jouer",
+  "quizStart": "Commencer",
+  "quizRules": "10 questions, 20 secondes chacune. Bonne réponse : 10 points, plus un bonus de rapidité. Un seul essai : un quiz commencé compte même s'il n'est pas fini.",
+  "quizMyScore": "Ta note : {score} / {max}",
+  "@quizMyScore": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "quizAlreadyPlayed": "Tu as déjà joué à ce quiz.",
+  "quizQuestionN": "Question {n} / {total}",
+  "@quizQuestionN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "quizPoints": "{n} points",
+  "@quizPoints": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "quizQSuraOfVerse": "Dans quelle sourate se trouve ce verset ?",
+  "quizQNextVerse": "Quel verset vient juste après celui-ci ?",
+  "quizQVerseCount": "Combien de versets compte la sourate {sura} ?",
+  "@quizQVerseCount": {
+    "placeholders": {
+      "sura": {
+        "type": "String"
+      }
+    }
+  },
+  "quizQNextSura": "Quelle sourate vient juste après la sourate {sura} ?",
+  "@quizQNextSura": {
+    "placeholders": {
+      "sura": {
+        "type": "String"
+      }
+    }
+  },
+  "quizQSuraNumber": "Quel est le numéro de la sourate {sura} ?",
+  "@quizQSuraNumber": {
+    "placeholders": {
+      "sura": {
+        "type": "String"
+      }
+    }
+  },
+  "quizQJuzOfSura": "Dans quel juz' commence la sourate {sura} ?",
+  "@quizQJuzOfSura": {
+    "placeholders": {
+      "sura": {
+        "type": "String"
+      }
+    }
+  },
+  "quizCorrect": "Bonne réponse !",
+  "quizWrong": "Ce n'est pas la bonne réponse.",
+  "quizTimeUp": "Temps écoulé.",
+  "quizReference": "Référence : sourate {sura}, verset {verse}",
+  "@quizReference": {
+    "placeholders": {
+      "sura": {
+        "type": "String"
+      },
+      "verse": {
+        "type": "int"
+      }
+    }
+  },
+  "quizNext": "Question suivante",
+  "quizFinish": "Voir ma note",
+  "quizResult": "{correct} bonnes réponses sur {total}",
+  "@quizResult": {
+    "placeholders": {
+      "correct": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "quizRanking": "Classement du quiz",
+  "quizWeek": "Cette semaine",
+  "quizMonth": "Ce mois-ci",
+  "quizNoScores": "Personne n'a encore joué.",
+  "quizSettings": "Réglages du quiz",
+  "quizRhythm": "Rythme",
+  "quizLevel": "Niveau",
+  "quizSource": "Les questions sont construites à partir du texte officiel du Complexe Roi Fahd et de l'ordre du mushaf.",
+  "reportQuizWrong": "La réponse donnée comme bonne est fausse",
+  "reportQuizUnclear": "Question pas claire ou ambiguë",
+  "reportQuizTitle": "Signaler cette question",
+  "quizSourceTitle": "Questions",
+  "quizSourceQuran": "Coran (automatique)",
+  "quizSourceQuranText": "Construites depuis le texte officiel du mushaf",
+  "quizSourceBank": "Banque Imtidad",
+  "quizSourceBankText": "Questions relues et validées par Imtidad, par thème ou générales",
+  "quizSourceCircle": "Questions du cercle",
+  "quizSourceCircleText": "Écrites par toi, visibles seulement dans ce cercle",
+  "quizTheme": "Thème",
+  "quizThemeAll": "Général (tous les thèmes)",
+  "quizThemeQuran": "Coran",
+  "quizThemeSira": "Sîra",
+  "quizThemeProphets": "Histoires des prophètes",
+  "quizThemeAqida": "Croyance ('aqida)",
+  "quizThemeFiqh": "Fiqh",
+  "quizThemeHadith": "Hadith",
+  "quizThemeOther": "Autre",
+  "quizLang": "Langue des questions",
+  "quizNotEnoughBank": "Pas encore assez de questions validées pour ce thème, cette langue et ce niveau. La personne qui gère le cercle peut choisir un autre thème.",
+  "quizNotEnoughCircle": "Le cercle n'a pas encore assez de questions écrites.",
+  "quizSourceRef": "Source : {ref}",
+  "@quizSourceRef": {
+    "placeholders": {
+      "ref": {
+        "type": "String"
+      }
+    }
+  },
+  "quizNotReviewed": "Question écrite dans le cercle, non relue par Imtidad.",
+  "quizCircleQuestions": "Questions du cercle",
+  "quizCircleQuestionsText": "Ces questions restent dans ton cercle. Il en faut au moins {n} ; chaque quiz en tire jusqu'à 10. N'écris que ce qui est sûr, avec la source si possible.",
+  "@quizCircleQuestionsText": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "quizCircleCount": "{n} questions",
+  "@quizCircleCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "quizNewQuestion": "Nouvelle question",
+  "quizEditQuestion": "Modifier la question",
+  "quizSave": "Enregistrer",
+  "quizDelete": "Supprimer",
+  "quizDeleteQuestion": "Supprimer cette question ?",
+  "quizEditorWarning": "N'écris jamais un verset ni un hadith de mémoire : copie-le depuis une source sûre et indique la référence.",
+  "quizQuestionLabel": "Question",
+  "quizOptionsLabel": "Réponses (coche la bonne)",
+  "quizOptionN": "Réponse {n}",
+  "@quizOptionN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "quizRightAnswer": "Bonne réponse",
+  "quizAddOption": "Ajouter une réponse",
+  "quizReferenceLabel": "Source (obligatoire)",
+  "quizReferenceOptional": "Source (facultatif)",
+  "quizReferenceHelp": "Livre et page, hadith avec son numéro, sourate et verset…",
+  "quizValidated": "Validée",
+  "quizValidatedText": "Seules les questions validées sont jouées dans les cercles.",
+  "quizDraftText": "Ta question reste en brouillon jusqu'à ce que l'admin la valide.",
+  "quizErrNoText": "Écris la question.",
+  "quizErrTooLong": "Texte trop long.",
+  "quizErrOptions": "Il faut 2 à 4 réponses, toutes remplies.",
+  "quizErrDuplicate": "Deux réponses sont identiques.",
+  "quizErrAnswer": "Choisis la bonne réponse.",
+  "quizErrReference": "Indique la source.",
+  "quizBankTitle": "Banque de questions",
+  "quizBankText": "Questions des quiz de cercles, écrites par l'admin et les testeurs. Une question de testeur reste en brouillon tant que l'admin ne l'a pas validée.",
+  "quizAll": "Toutes",
+  "quizDrafts": "Brouillons ({n})",
+  "@quizDrafts": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "quizValidatedList": "Validées",
+  "quizReported": "signalée, retirée du jeu",
+  "circleSura": "Sourate",
+  "circleVerse": "Verset",
+  "circleWeekVerse": "Verset de la semaine",
+  "circleWeekVerseChoose": "Choisir le verset de la semaine",
+  "circleHifz": "Hifz du cercle",
+  "circleHifzChoose": "Choisir la sourate à mémoriser",
+  "circleHifzNone": "Choisis une sourate que tout le cercle mémorise ensemble. Chacun la valide en la récitant avec le tasmi3.",
+  "circleHifzSura": "Sourate {sura}",
+  "@circleHifzSura": {
+    "placeholders": {
+      "sura": {
+        "type": "String"
+      }
+    }
+  },
+  "circleHifzCount": "{done} sur {total} l'ont validée",
+  "@circleHifzCount": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "circleHifzMine": "Tu l'as validée, ma sha Allah !",
+  "circleHifzRecite": "Réciter de mémoire (tasmi3)",
+  "circleHifzHow": "Récite toute la sourate avec la détection en direct : elle est validée à 95 % de mots sans faute.",
+  "circleHifzValidated": "Sourate validée pour le cercle !",
+  "circleHifzNotYet": "{percent} % sans faute : pas encore validée. Révise et réessaie.",
+  "@circleHifzNotYet": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "circleRecap": "Récap de la semaine",
+  "circleRecapReady": "Le récap de la semaine est prêt",
+  "circleRecapWeek": "Semaine du {from} au {to}",
+  "@circleRecapWeek": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "circleRecapReading": "Lecture",
+  "circleRecapNoDays": "Pas de jour de khatma cette semaine.",
+  "circleRecapAllRead": "Tout le cercle a lu {n} jours sur {total}",
+  "@circleRecapAllRead": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "circleRecapMine": "Tu as lu {n} jours sur {total}",
+  "@circleRecapMine": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "circleRecapPortions": "{n} portions lues par les membres",
+  "@circleRecapPortions": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "circleRecapHifz": "Sourate {sura} : {done} sur {total} l'ont validée",
+  "@circleRecapHifz": {
+    "placeholders": {
+      "sura": {
+        "type": "String"
+      },
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "circleBadges": "Insignes du cercle",
+  "circleBadgeKhatma": "{n, plural, =1{1re khatma ensemble} other{{n} khatmas ensemble}}",
+  "@circleBadgeKhatma": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "circleBadgeWeek": "{n, plural, =1{1 semaine complète} other{{n} semaines complètes}}",
+  "@circleBadgeWeek": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "circleBadgeQuiz": "{n} quiz joués",
+  "@circleBadgeQuiz": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "circleRecapRemindTitle": "Récap de la semaine",
+  "circleRecapRemindBody": "Vois ce que ton cercle a lu cette semaine, le classement du quiz et les insignes."
 }

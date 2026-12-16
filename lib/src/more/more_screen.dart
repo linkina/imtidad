@@ -4,6 +4,8 @@ import '../account/account_screen.dart';
 import '../account/account_service.dart';
 import '../contact/contact_screen.dart';
 import '../groups/groups_screen.dart';
+import '../groups/groups_store.dart';
+import '../groups/quiz/question_editor.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../app/settings.dart';
 import '../firebase/review_sync.dart';
@@ -133,6 +135,29 @@ class MoreScreen extends StatelessWidget {
                       leading: const Icon(Icons.admin_panel_settings),
                       title: Text(l10n.adminTitle),
                       onTap: () => open(const AdminScreen()),
+                    )
+                  : const SizedBox.shrink(),
+            ),
+          // Banque de questions des quiz : admin et testeurs.
+          if (sync != null)
+            ListenableBuilder(
+              listenable: reviewProgress,
+              builder: (context, _) => reviewProgress.isTester
+                  ? ListTile(
+                      leading: const Icon(Icons.quiz_outlined),
+                      title: Text(l10n.quizBankTitle),
+                      onTap: () async {
+                        final backend = await groupsStore.connect();
+                        final admin = await sync.isAdmin();
+                        if (backend == null || !context.mounted) return;
+                        open(
+                          QuestionBankScreen(
+                            backend: backend,
+                            isAdmin: admin,
+                            authorName: reviewProgress.testerName ?? '',
+                          ),
+                        );
+                      },
                     )
                   : const SizedBox.shrink(),
             ),

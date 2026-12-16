@@ -44,6 +44,51 @@ await t('un membre ne lance pas la khatma suivante', assertFails(updateDoc(doc(B
 await t('khatma suivante', assertSucceeds(updateDoc(doc(A, 'groups/g1'), { round: 2, startDay: '2027-01-15' })));
 await t('sauter une khatma refusé', assertFails(updateDoc(doc(A, 'groups/g1'), { round: 4, startDay: '2027-01-15' })));
 await t('changer le rythme refusé', assertFails(updateDoc(doc(A, 'groups/g1'), { perDay: 2 })));
+// quiz
+await t('créatrice règle le quiz', assertSucceeds(updateDoc(doc(A, 'groups/g1'), { quizRhythm: 'daily', quizLevel: 'medium' })));
+await t('niveau inconnu refusé', assertFails(updateDoc(doc(A, 'groups/g1'), { quizLevel: 'expert' })));
+await t('membre ne règle pas le quiz', assertFails(updateDoc(doc(B, 'groups/g1'), { quizRhythm: 'weekly' })));
+const qs = { uid: 'b', name: 'Bilal', period: 'w2026-12-14', week: 'w2026-12-14', month: '2026-12', score: 0, correct: 0, done: false, at: new Date() };
+await t('commencer le quiz', assertSucceeds(runTransaction(B, async (tr) => { const r = doc(B, 'groups/g1/quizScores/w2026-12-14_b'); await tr.get(r); tr.set(r, qs); })));
+await t('commencer avec une note refusé', assertFails(setDoc(doc(B, 'groups/g1/quizScores/w2026-12-21_b'), { ...qs, period: 'w2026-12-21', score: 50 })));
+await t('résultat au nom d\'autrui refusé', assertFails(setDoc(doc(A, 'groups/g1/quizScores/w2026-12-14_a'), qs)));
+await t('note trop haute refusée', assertFails(updateDoc(doc(B, 'groups/g1/quizScores/w2026-12-14_b'), { score: 151, correct: 10, done: true })));
+await t('finir le quiz', assertSucceeds(updateDoc(doc(B, 'groups/g1/quizScores/w2026-12-14_b'), { score: 120, correct: 9, done: true })));
+await t('rejouer refusé', assertFails(updateDoc(doc(B, 'groups/g1/quizScores/w2026-12-14_b'), { score: 150, correct: 10, done: true })));
+await t('recommencer refusé', assertFails(setDoc(doc(B, 'groups/g1/quizScores/w2026-12-14_b'), qs)));
+await t('membre lit le classement', assertSucceeds(getDocs(query(collection(A, 'groups/g1/quizScores'), where('week', '==', 'w2026-12-14')))));
+await t('non-membre ne lit pas le classement', assertFails(getDocs(collection(C, 'groups/g1/quizScores'))));
+// quiz : source des questions, séries figées, questions du cercle
+await t('créatrice choisit la banque', assertSucceeds(updateDoc(doc(A, 'groups/g1'), { quizSource: 'bank', quizTheme: 'sira', quizLang: 'ar' })));
+await t('source inconnue refusée', assertFails(updateDoc(doc(A, 'groups/g1'), { quizSource: 'web' })));
+await t('thème inconnu refusé', assertFails(updateDoc(doc(A, 'groups/g1'), { quizTheme: 'musique' })));
+await t('langue inconnue refusée', assertFails(updateDoc(doc(A, 'groups/g1'), { quizLang: 'de' })));
+await t('membre ne change pas la source', assertFails(updateDoc(doc(B, 'groups/g1'), { quizSource: 'circle' })));
+await t('figer une série', assertSucceeds(setDoc(doc(B, 'groups/g1/quizSets/w_bank_sira_ar'), { ids: ['q1', 'q2', 'q3'], at: new Date() })));
+await t('changer une série figée refusé', assertFails(setDoc(doc(A, 'groups/g1/quizSets/w_bank_sira_ar'), { ids: ['q9'], at: new Date() })));
+await t('série trop longue refusée', assertFails(setDoc(doc(B, 'groups/g1/quizSets/x'), { ids: Array.from({ length: 11 }, (_, i) => 'q' + i), at: new Date() })));
+await t('non-membre ne fige pas', assertFails(setDoc(doc(C, 'groups/g1/quizSets/y'), { ids: [], at: new Date() })));
+await t('membre lit la série', assertSucceeds(getDoc(doc(A, 'groups/g1/quizSets/w_bank_sira_ar'))));
+const cq = { text: 'Question ?', options: ['A', 'B', 'C'], answer: 1, reference: '', authorUid: 'a', createdAt: new Date() };
+await t('créatrice écrit une question', assertSucceeds(setDoc(doc(A, 'groups/g1/circleQuestions/c1'), cq)));
+await t('membre n\'écrit pas de question', assertFails(setDoc(doc(B, 'groups/g1/circleQuestions/c2'), { ...cq, authorUid: 'b' })));
+await t('bonne réponse hors liste refusée', assertFails(setDoc(doc(A, 'groups/g1/circleQuestions/c3'), { ...cq, answer: 3 })));
+await t('une seule réponse refusée', assertFails(setDoc(doc(A, 'groups/g1/circleQuestions/c3'), { ...cq, options: ['A'], answer: 0 })));
+await t('question trop longue refusée', assertFails(setDoc(doc(A, 'groups/g1/circleQuestions/c3'), { ...cq, text: 'x'.repeat(301) })));
+await t('créatrice modifie sa question', assertSucceeds(updateDoc(doc(A, 'groups/g1/circleQuestions/c1'), { answer: 2 })));
+await t('membre lit les questions du cercle', assertSucceeds(getDocs(collection(B, 'groups/g1/circleQuestions'))));
+await t('non-membre ne lit pas les questions', assertFails(getDocs(collection(C, 'groups/g1/circleQuestions'))));
+await t('membre ne supprime pas une question', assertFails(deleteDoc(doc(B, 'groups/g1/circleQuestions/c1'))));
+// hifz du cercle et verset de la semaine
+await t('créatrice choisit la sourate du hifz', assertSucceeds(updateDoc(doc(A, 'groups/g1'), { hifzSura: 67 })));
+await t('sourate 115 refusée', assertFails(updateDoc(doc(A, 'groups/g1'), { hifzSura: 115 })));
+await t('membre ne choisit pas la sourate', assertFails(updateDoc(doc(B, 'groups/g1'), { hifzSura: 1 })));
+await t('membre valide la sourate', assertSucceeds(updateDoc(doc(B, 'groups/g1/members/b'), { hifzDone: arrayUnion(67) })));
+await t('valider pour autrui refusé', assertFails(updateDoc(doc(B, 'groups/g1/members/a'), { hifzDone: arrayUnion(67) })));
+await t('créatrice choisit le verset de la semaine', assertSucceeds(updateDoc(doc(A, 'groups/g1'), { weekSura: 2, weekAyah: 255, weekDay: '2026-12-14' })));
+await t('verset hors limites refusé', assertFails(updateDoc(doc(A, 'groups/g1'), { weekSura: 2, weekAyah: 300, weekDay: '2026-12-14' })));
+await t('date mal écrite refusée', assertFails(updateDoc(doc(A, 'groups/g1'), { weekSura: 1, weekAyah: 1, weekDay: '14/12/2026' })));
+await t('membre ne choisit pas le verset', assertFails(updateDoc(doc(B, 'groups/g1'), { weekSura: 1, weekAyah: 1, weekDay: '2026-12-14' })));
 // changer son nom
 await t('changer mon nom', assertSucceeds(updateDoc(doc(B, 'groups/g1/members/b'), { name: 'Bilal B' })));
 // C rejoint puis la créatrice le retire
@@ -57,7 +102,7 @@ await t('transmettre', assertSucceeds(updateDoc(doc(A, 'groups/g1'), { ownerUid:
 bt = writeBatch(A); bt.delete(doc(A, 'groups/g1/members/a')); bt.update(doc(A, 'groups/g1'), { memberUids: arrayRemove('a') });
 await t('A quitte', assertSucceeds(bt.commit()));
 // B supprime
-for (const sub of ['parts', 'members']) { const s = await getDocs(collection(B, 'groups/g1/' + sub)); const b2 = writeBatch(B); s.docs.forEach(d => b2.delete(d.ref)); await t('suppr ' + sub, assertSucceeds(b2.commit())); }
+for (const sub of ['parts', 'quizScores', 'quizSets', 'circleQuestions', 'members']) { const s = await getDocs(collection(B, 'groups/g1/' + sub)); const b2 = writeBatch(B); s.docs.forEach(d => b2.delete(d.ref)); await t('suppr ' + sub, assertSucceeds(b2.commit())); }
 bt = writeBatch(B); bt.delete(doc(B, 'codes/ABCDEF')); bt.delete(doc(B, 'groups/g1'));
 await t('supprimer cercle + code', assertSucceeds(bt.commit()));
 // ---- ancien cercle (parts réparties) converti par la créatrice ----
@@ -78,6 +123,7 @@ await t('reconvertir refusé', assertFails(updateDoc(doc(A, 'groups/d1'), { ...c
 await t('ancien cercle libre converti (khatmas gardées)', assertSucceeds(updateDoc(doc(A, 'groups/f1'), { ...conv, paceUnit: 'juz', total: 30, round: 3 })));
 await t('B efface son ancienne part', assertSucceeds(deleteDoc(doc(B, 'groups/d1/parts/1_1'))));
 // signalements
+await t('signaler une question de quiz', assertSucceeds(setDoc(doc(B, 'reports/rq'), { kind: 'quiz', target: 'hafs:nextVerse:2:255', reason: 'quizWrong', details: '', riwaya: 'hafs', extra: {}, reporterUid: 'b', status: 'new', createdAt: new Date() })));
 const rep = { kind: 'verse', target: '2:255', reason: 'verseText', details: 'x', riwaya: 'hafs', extra: {}, reporterUid: 'b', status: 'new', createdAt: new Date() };
 await t('envoyer un signalement', assertSucceeds(setDoc(doc(B, 'reports/r1'), rep)));
 await t('signalement au nom d\'autrui refusé', assertFails(setDoc(doc(B, 'reports/r2'), { ...rep, reporterUid: 'a' })));
@@ -114,6 +160,31 @@ await t('suppression : confier le cercle', assertSucceeds(updateDoc(doc(D, 'grou
 bt = writeBatch(D); bt.delete(doc(D, 'groups/g9/members/d')); bt.update(doc(D, 'groups/g9'), { memberUids: arrayRemove('d') });
 await t('suppression : quitter le cercle', assertSucceeds(bt.commit()));
 await t('E reste créatrice', assertSucceeds(updateDoc(doc(E, 'groups/g9'), { name: 'Suite' })));
+// banque de questions : A testeur, Z admin, B simple utilisateur
+const bq = { text: 'Question ?', options: ['A', 'B'], answer: 0, reference: 'Livre, p. 1', theme: 'sira', level: 'beginner', lang: 'fr', status: 'draft', authorUid: 'a', authorName: 'A', createdAt: new Date() };
+await t('testeur propose une question', assertSucceeds(setDoc(doc(A, 'quizQuestions/b1'), bq)));
+await t('testeur ne valide pas lui-même', assertFails(setDoc(doc(A, 'quizQuestions/b2'), { ...bq, status: 'validated' })));
+await t('source obligatoire', assertFails(setDoc(doc(A, 'quizQuestions/b2'), { ...bq, reference: '' })));
+await t('thème inconnu refusé (banque)', assertFails(setDoc(doc(A, 'quizQuestions/b2'), { ...bq, theme: 'musique' })));
+await t('non testeur n\'écrit pas', assertFails(setDoc(doc(B, 'quizQuestions/b3'), { ...bq, authorUid: 'b' })));
+await t('signaler un brouillon refusé', assertFails(updateDoc(doc(B, 'quizQuestions/b1'), { reported: true })));
+await t('brouillon invisible pour tous', assertFails(getDoc(doc(B, 'quizQuestions/b1'))));
+await t('testeur lit les brouillons', assertSucceeds(getDocs(collection(A, 'quizQuestions'))));
+await t('testeur corrige son brouillon', assertSucceeds(updateDoc(doc(A, 'quizQuestions/b1'), { text: 'Question corrigée ?' })));
+await t('testeur ne valide pas son brouillon', assertFails(updateDoc(doc(A, 'quizQuestions/b1'), { status: 'validated' })));
+await t('changer l\'autrice refusé', assertFails(updateDoc(doc(Z, 'quizQuestions/b1'), { authorUid: 'z' })));
+await t('admin valide', assertSucceeds(updateDoc(doc(Z, 'quizQuestions/b1'), { status: 'validated' })));
+await t('question validée lisible par tous', assertSucceeds(getDoc(doc(B, 'quizQuestions/b1'))));
+await t('liste des validées', assertSucceeds(getDocs(query(collection(B, 'quizQuestions'), where('status', '==', 'validated'), where('lang', '==', 'fr')))));
+await t('liste complète refusée (non testeur)', assertFails(getDocs(collection(B, 'quizQuestions'))));
+await t('joueur signale une question validée', assertSucceeds(updateDoc(doc(B, 'quizQuestions/b1'), { reported: true })));
+await t('joueur ne modifie pas la question', assertFails(updateDoc(doc(B, 'quizQuestions/b1'), { answer: 1 })));
+await t('joueur ne lève pas le signalement', assertFails(updateDoc(doc(B, 'quizQuestions/b1'), { reported: false })));
+await t('admin relit et remet en jeu', assertSucceeds(updateDoc(doc(Z, 'quizQuestions/b1'), { reported: false })));
+await t('testeur ne modifie plus une validée', assertFails(updateDoc(doc(A, 'quizQuestions/b1'), { text: 'Autre ?' })));
+await t('testeur ne supprime pas une validée', assertFails(deleteDoc(doc(A, 'quizQuestions/b1'))));
+await t('admin écrit une question validée', assertSucceeds(setDoc(doc(Z, 'quizQuestions/b4'), { ...bq, authorUid: 'z', status: 'validated' })));
+await t('admin supprime', assertSucceeds(deleteDoc(doc(Z, 'quizQuestions/b1'))));
 // sauvegarde en ligne
 const part = { data: '{"format":1,"stores":{}}', index: 0 };
 await t('écrire un morceau de sa sauvegarde', assertSucceeds(setDoc(doc(A, 'backups/a/parts/x_0'), part)));
