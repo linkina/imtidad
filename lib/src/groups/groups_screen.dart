@@ -1,8 +1,10 @@
 import 'package:flutter/services.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
 import '../app/settings.dart';
+import '../app/hijri_date.dart' show latinDigits;
 import '../app/share.dart';
 import '../app/theme.dart';
 import '../quran/quran_repository.dart';
@@ -14,35 +16,39 @@ import 'groups_store.dart';
 
 const groupsColor = SectionColors.groups;
 
-String partLabel(AppLocalizations l10n, KhatmaSplit split, int n) =>
-    split == KhatmaSplit.juz ? l10n.juzLabel(n) : l10n.hizbLabel(n);
+String itemLabel(AppLocalizations l10n, PendingItem p) =>
+    portionLabel(l10n, p.unit, p.from, p.to);
 
-String itemLabel(AppLocalizations l10n, PendingItem p) => switch (p.unit) {
-  PartUnit.juz => l10n.juzLabel(p.from),
-  PartUnit.hizb =>
-    p.from == p.to
-        ? l10n.hizbLabel(p.from)
-        : l10n.groupsHizbRange(p.from, p.to),
-  PartUnit.page =>
-    p.from == p.to ? l10n.groupsPage(p.from) : l10n.groupsPages(p.from, p.to),
-};
+String portionLabel(AppLocalizations l10n, PaceUnit unit, int from, int to) =>
+    switch (unit) {
+      PaceUnit.juz =>
+        from == to ? l10n.juzLabel(from) : l10n.groupsJuzRange(from, to),
+      PaceUnit.hizb =>
+        from == to ? l10n.hizbLabel(from) : l10n.groupsHizbRange(from, to),
+      PaceUnit.page =>
+        from == to ? l10n.groupsPage(from) : l10n.groupsPages(from, to),
+    };
 
-String slotLabel(AppLocalizations l10n, Group g, Slot s) =>
-    itemLabel(l10n, PendingItem(slotUnit(g), s.from, s.to));
+/// Portion du jour [day] du cercle [g].
+String dayPortionLabel(AppLocalizations l10n, Group g, int day) {
+  final (from, to) = g.portion(day);
+  return portionLabel(l10n, g.pace.unit, from, to);
+}
 
-String kindLabel(AppLocalizations l10n, GroupKind k) => switch (k) {
-  GroupKind.daily => l10n.groupsKindDaily,
-  GroupKind.weekly => l10n.groupsKindWeekly,
-  GroupKind.open => l10n.groupsKindOpen,
-  GroupKind.free => l10n.groupsKindFree,
-};
+String paceLabel(AppLocalizations l10n, Pace p, int total) {
+  final days = (total / p.perDay).ceil();
+  return switch (p.unit) {
+    PaceUnit.juz => l10n.groupsPaceJuz(p.perDay, days),
+    PaceUnit.hizb => l10n.groupsPaceHizb(p.perDay, days),
+    PaceUnit.page => l10n.groupsPacePages(p.perDay, days),
+  };
+}
 
 String riwayaLabel(String riwaya) => riwaya == 'warsh' ? 'ورش' : 'حفص';
 
 String groupErrorText(AppLocalizations l10n, Object e) => switch (e) {
   GroupException(error: GroupError.unknownCode) => l10n.groupsErrUnknownCode,
   GroupException(error: GroupError.full) => l10n.groupsErrFull,
-  GroupException(error: GroupError.partTaken) => l10n.groupsErrPartTaken,
   GroupException(error: GroupError.offline) => l10n.groupsOffline,
   _ => l10n.groupsErrGeneric,
 };
@@ -230,30 +236,24 @@ class _List extends StatelessWidget {
 
   Future<void> _create(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
+    final riwaya = appSettings.riwaya;
+    final pageCount = (await quranRepository.load(riwaya)).pageCount;
+    if (!context.mounted) return;
     final result = await showDialog<_CreateResult>(
       context: context,
-      builder: (_) => const _CreateDialog(),
+      builder: (_) => _CreateDialog(pageCount: pageCount),
     );
     if (result == null || !context.mounted) return;
     final me = result.me;
     try {
       await groupsStore.setMyName(me);
-      // Entrée libre : les pages du mushaf de la riwaya.
-      final total = result.kind == GroupKind.open
-          ? (await quranRepository.load(appSettings.riwaya)).pageCount
-          : 60;
       final g = await backend.create(
         name: result.name,
-        split: result.split,
-        riwaya: appSettings.riwaya.name,
+        riwaya: riwaya.name,
         memberName: me,
-        kind: result.kind,
-        target:
-            result.kind == GroupKind.daily || result.kind == GroupKind.weekly
-            ? result.target
-            : 0,
-        delayDays: result.delay,
-        total: total,
+        pace: result.pace,
+        total: unitsIn(result.pace.unit, pageCount),
+        startDay: result.start,
       );
       await groupsStore.markJoined();
       if (!context.mounted) return;
@@ -350,23 +350,42 @@ class _GroupTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final g = group;
     return StreamBuilder(
-      stream: backend.parts(group.id, group.round),
+      stream: backend.members(g.id),
       builder: (context, snap) {
-        final parts = snap.data ?? const <Part>[];
+        final members = snap.data ?? const <Member>[];
         final now = DateTime.now();
-        final mine = pendingFor(group, parts, backend.uid, now);
-        final (done, total) = groupProgress(group, parts, now);
+        final today = DateTime(now.year, now.month, now.day);
+        final mine = pendingFor(g, members, backend.uid, today);
         if (snap.hasData) {
           WidgetsBinding.instance.addPostFrameCallback(
-            (_) => groupsStore.updatePending(group, mine),
+            (_) => groupsStore.updatePending(g, mine),
           );
+        }
+        final day = g.dayOn(today);
+        final readToday = members
+            .where((m) => g.memberUids.contains(m.uid))
+            .where((m) => m.hasRead(g.round, day))
+            .length;
+        final String status;
+        if (g.legacy) {
+          status = l10n.groupsConverting;
+        } else if (day < 1) {
+          status = l10n.groupsNotStarted(_day(context, g.startDay!));
+        } else if (g.finishedOn(today)) {
+          status = l10n.groupsKhatmaDone;
+        } else {
+          status = [
+            l10n.groupsDayOf(day, g.totalDays),
+            l10n.groupsReadCount(readToday, g.memberUids.length),
+          ].join(' · ');
         }
         return Card(
           margin: const EdgeInsets.only(bottom: 12),
           child: InkWell(
             borderRadius: BorderRadius.circular(18),
-            onTap: () => openGroup(context, backend, group.id),
+            onTap: () => openGroup(context, backend, g.id),
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Column(
@@ -376,51 +395,32 @@ class _GroupTile extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          group.name,
+                          g.name,
                           style: theme.textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                       ),
-                      if (!group.waiting)
-                        Text(
-                          l10n.groupsKhatmaN(group.round),
-                          style: theme.textTheme.bodySmall,
-                        ),
+                      Text(
+                        l10n.groupsKhatmaN(g.round),
+                        style: theme.textTheme.bodySmall,
+                      ),
                     ],
                   ),
                   const SizedBox(height: 8),
                   LinearProgressIndicator(
-                    value: group.waiting
-                        ? (group.target == 0
-                              ? 0
-                              : (group.memberUids.length / group.target).clamp(
-                                  0.0,
-                                  1.0,
-                                ))
-                        : total == 0
+                    value: g.legacy
                         ? 0
-                        : done / total,
+                        : (g.lastDueDay(today) / g.totalDays).clamp(0.0, 1.0),
                     minHeight: 8,
                     borderRadius: BorderRadius.circular(4),
-                    color: group.waiting
-                        ? SectionColors.groups
-                        : SectionColors.wird,
+                    color: SectionColors.wird,
                   ),
                   const SizedBox(height: 6),
                   Text(
                     [
-                      kindLabel(l10n, group.kind),
-                      if (group.waiting && group.kind == GroupKind.open)
-                        l10n.groupsWaitingStart
-                      else if (group.waiting)
-                        l10n.groupsWaitingShort(
-                          group.memberUids.length,
-                          group.target,
-                        )
-                      else
-                        l10n.groupsDoneOf(done, total),
-                      l10n.groupsMembers(group.memberUids.length),
+                      status,
+                      l10n.groupsMembers(g.memberUids.length),
                     ].join(' · '),
                     style: theme.textTheme.bodySmall,
                   ),
@@ -445,17 +445,21 @@ class _GroupTile extends StatelessWidget {
   }
 }
 
-typedef _CreateResult = ({
-  String name,
-  String me,
-  GroupKind kind,
-  KhatmaSplit split,
-  int target,
-  int delay,
-});
+/// Date courte (« mar. 16 déc. »), en chiffres latins.
+String _day(BuildContext context, DateTime d) {
+  final lang = Localizations.localeOf(context).languageCode;
+  return latinDigits(DateFormat.MMMEd(lang).format(d));
+}
+
+String groupDayText(BuildContext context, DateTime d) => _day(context, d);
+
+typedef _CreateResult = ({String name, String me, Pace pace, DateTime start});
 
 class _CreateDialog extends StatefulWidget {
-  const _CreateDialog();
+  const _CreateDialog({required this.pageCount});
+
+  /// Pages du mushaf de la riwaya, pour le rythme en pages.
+  final int pageCount;
 
   @override
   State<_CreateDialog> createState() => _CreateDialogState();
@@ -464,10 +468,11 @@ class _CreateDialog extends StatefulWidget {
 class _CreateDialogState extends State<_CreateDialog> {
   final _name = TextEditingController();
   final _me = TextEditingController(text: groupsStore.myName);
-  var _kind = GroupKind.daily;
-  var _split = KhatmaSplit.juz;
-  var _target = 30;
-  var _delay = 7;
+
+  /// Un des [paceChoices], ou null pour des pages par jour.
+  Pace? _pace = Pace.juz;
+  var _pages = 10;
+  var _tomorrow = false;
 
   @override
   void dispose() {
@@ -482,12 +487,7 @@ class _CreateDialogState extends State<_CreateDialog> {
     final theme = Theme.of(context);
     final name = cleanName(_name.text, max: maxGroupNameLength);
     final me = cleanName(_me.text);
-    String sub(GroupKind k) => switch (k) {
-      GroupKind.daily => l10n.groupsKindDailySub,
-      GroupKind.weekly => l10n.groupsKindWeeklySub,
-      GroupKind.open => l10n.groupsKindOpenSub,
-      GroupKind.free => l10n.groupsKindFreeSub,
-    };
+    final pages = widget.pageCount;
     return AlertDialog(
       title: Text(l10n.groupsCreate),
       content: SingleChildScrollView(
@@ -514,78 +514,61 @@ class _CreateDialogState extends State<_CreateDialog> {
               onChanged: (_) => setState(() {}),
             ),
             const SizedBox(height: 8),
-            Text(l10n.groupsKind, style: theme.textTheme.titleSmall),
-            RadioGroup<GroupKind>(
-              groupValue: _kind,
-              onChanged: (v) => setState(() => _kind = v ?? _kind),
+            Text(l10n.groupsPace, style: theme.textTheme.titleSmall),
+            Text(l10n.groupsPaceHelp, style: theme.textTheme.bodySmall),
+            RadioGroup<Pace?>(
+              groupValue: _pace,
+              onChanged: (v) => setState(() => _pace = v),
               child: Column(
                 children: [
-                  for (final k in [
-                    GroupKind.daily,
-                    GroupKind.weekly,
-                    GroupKind.open,
-                    GroupKind.free,
-                  ])
-                    RadioListTile(
-                      value: k,
+                  for (final p in paceChoices)
+                    RadioListTile<Pace?>(
+                      value: p,
                       contentPadding: EdgeInsets.zero,
-                      title: Text(kindLabel(l10n, k)),
-                      subtitle: Text(sub(k)),
+                      title: Text(paceLabel(l10n, p, unitsIn(p.unit, pages))),
                     ),
+                  RadioListTile<Pace?>(
+                    value: null,
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(l10n.groupsPaceByPages),
+                  ),
                 ],
               ),
             ),
-            if (_kind == GroupKind.daily || _kind == GroupKind.weekly) ...[
+            if (_pace == null)
               DropdownButtonFormField<int>(
-                initialValue: _target,
-                decoration: InputDecoration(labelText: l10n.groupsTarget),
+                initialValue: _pages,
                 items: [
-                  for (final n in targetChoices)
+                  for (final n in pagesPerDayChoices)
                     DropdownMenuItem(
                       value: n,
-                      child: Text('$n · ${l10n.groupsTargetEach(60 ~/ n)}'),
-                    ),
-                ],
-                onChanged: (v) => setState(() => _target = v ?? _target),
-              ),
-            ],
-            if (_kind == GroupKind.open)
-              DropdownButtonFormField<int>(
-                initialValue: _delay,
-                decoration: InputDecoration(labelText: l10n.groupsDelay),
-                items: [
-                  for (final d in delayChoices)
-                    DropdownMenuItem(
-                      value: d,
                       child: Text(
-                        d == 0 ? l10n.groupsDelayNone : l10n.groupsDelayDays(d),
+                        paceLabel(l10n, Pace(PaceUnit.page, n), pages),
                       ),
                     ),
                 ],
-                onChanged: (v) => setState(() => _delay = v ?? _delay),
+                onChanged: (v) => setState(() => _pages = v ?? _pages),
               ),
-            if (_kind == GroupKind.free) ...[
-              Text(l10n.groupsSplit),
-              RadioGroup<KhatmaSplit>(
-                groupValue: _split,
-                onChanged: (v) => setState(() => _split = v ?? _split),
-                child: Column(
-                  children: [
-                    RadioListTile(
-                      value: KhatmaSplit.juz,
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(l10n.groupsSplitJuz),
-                    ),
-                    RadioListTile(
-                      value: KhatmaSplit.hizb,
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(l10n.groupsSplitHizb),
-                    ),
-                  ],
-                ),
-              ),
-            ],
             const SizedBox(height: 8),
+            Text(l10n.groupsStartDay, style: theme.textTheme.titleSmall),
+            RadioGroup<bool>(
+              groupValue: _tomorrow,
+              onChanged: (v) => setState(() => _tomorrow = v ?? false),
+              child: Column(
+                children: [
+                  RadioListTile(
+                    value: false,
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(l10n.groupsStartToday),
+                  ),
+                  RadioListTile(
+                    value: true,
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(l10n.groupsStartTomorrow),
+                  ),
+                ],
+              ),
+            ),
             Text(
               l10n.groupsRiwaya(riwayaLabel(appSettings.riwaya.name)),
               style: theme.textTheme.bodySmall,
@@ -601,14 +584,19 @@ class _CreateDialogState extends State<_CreateDialog> {
         FilledButton(
           onPressed: name == null || me == null
               ? null
-              : () => Navigator.pop<_CreateResult>(context, (
-                  name: name,
-                  me: me,
-                  kind: _kind,
-                  split: _kind == GroupKind.free ? _split : KhatmaSplit.hizb,
-                  target: _target,
-                  delay: _kind == GroupKind.open ? _delay : 0,
-                )),
+              : () {
+                  final now = DateTime.now();
+                  Navigator.pop<_CreateResult>(context, (
+                    name: name,
+                    me: me,
+                    pace: _pace ?? Pace(PaceUnit.page, _pages),
+                    start: DateTime(
+                      now.year,
+                      now.month,
+                      now.day + (_tomorrow ? 1 : 0),
+                    ),
+                  ));
+                },
           child: Text(l10n.groupsCreate),
         ),
       ],

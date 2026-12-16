@@ -1440,22 +1440,18 @@
   "audioDownloadQuran": "Tout le Coran",
   "audioQuranSize": "Tu peux aussi télécharger tout le Coran d'un coup (environ 1 Go, mieux avec le Wi-Fi).",
   "aboutAudio": "Récitations Hafs : Quran Foundation (quran.foundation), avec ses conditions pour les développeurs. Récitateur : Mishary Rashid Alafasy.",
-  "groupsTitle": "Groupes",
-  "groupsIntro": "Lisez le Coran à plusieurs : une khatma partagée entre la famille, les amies ou la halaqa. Chacun prend une part et la coche quand elle est lue.",
-  "groupsPrivacy": "Seuls le nom que tu choisis et les parts que tu prends sont visibles par les membres du cercle. Rien d'autre n'est partagé.",
+  "groupsTitle": "Cercles coraniques",
+  "groupsIntro": "Lisez le Coran ensemble : chaque membre fait sa propre khatma, et tout le cercle lit la même portion le même jour pour s'encourager.",
+  "groupsPrivacy": "Seuls le nom que tu choisis et les jours où tu as lu sont visibles par les membres du cercle. Rien d'autre n'est partagé.",
   "groupsCreate": "Créer un cercle",
   "groupsJoin": "Rejoindre avec un code",
   "groupsEmpty": "Tu n'as encore aucun cercle.",
   "groupsOffline": "Connexion impossible. Vérifie ta connexion internet puis réessaie.",
-  "groupsWebOnly": "Les groupes sont disponibles dans l'application Android.",
   "groupsRetry": "Réessayer",
   "groupsName": "Nom du cercle",
   "groupsNameHint": "Ex. : Famille, Halaqa du jeudi",
   "groupsMyName": "Ton nom dans le cercle",
   "groupsMyNameHint": "Prénom ou surnom",
-  "groupsSplit": "Partager le Coran par",
-  "groupsSplitJuz": "Juz' (30 parts)",
-  "groupsSplitHizb": "Hizb (60 parts)",
   "groupsRiwaya": "Riwaya : {riwaya}",
   "@groupsRiwaya": {
     "placeholders": {
@@ -1482,29 +1478,9 @@
   "groupsCreated": "Cercle créé. Envoie le code aux personnes que tu veux inviter.",
   "groupsErrUnknownCode": "Ce code ne correspond à aucun cercle.",
   "groupsErrFull": "Ce cercle est complet.",
-  "groupsErrPartTaken": "Cette part vient d'être prise par quelqu'un d'autre.",
   "groupsErrGeneric": "L'opération n'a pas abouti. Réessaie.",
   "groupsKhatmaN": "Khatma n° {n}",
   "@groupsKhatmaN": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
-  "groupsDoneOf": "{done} / {total} parts lues",
-  "@groupsDoneOf": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "groupsFreeParts": "Parts libres : {n}",
-  "@groupsFreeParts": {
     "placeholders": {
       "n": {
         "type": "int"
@@ -1519,40 +1495,8 @@
       }
     }
   },
-  "groupsMyParts": "Mes parts",
-  "groupsNoPart": "Tu n'as pas encore de part dans cette khatma.",
-  "groupsTakeNext": "Prendre la prochaine part libre",
-  "groupsAllParts": "Toutes les parts",
   "groupsRead": "Lire",
-  "groupsMarkDone": "Marquer comme lue",
-  "groupsMarkUndone": "Pas encore lue",
-  "groupsRelease": "Rendre la part",
-  "groupsTakePart": "Prendre {part} ?",
-  "@groupsTakePart": {
-    "placeholders": {
-      "part": {
-        "type": "String"
-      }
-    }
-  },
-  "groupsTake": "Prendre",
-  "groupsTakenBy": "Prise par {name}",
-  "@groupsTakenBy": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "groupsDoneBy": "Lue par {name}",
-  "@groupsDoneBy": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "groupsReadInMushaf": "Les limites des parts ne sont pas encore vérifiées en Warsh : lis cette part dans ton mushaf.",
+  "groupsReadInMushaf": "Les limites de cette portion ne sont pas connues dans cette riwaya : lis-la dans ton mushaf.",
   "groupsKhatmaDone": "Khatma terminée, الحمد لله !",
   "groupsNextKhatma": "Commencer la khatma suivante",
   "groupsMembers": "Membres ({n})",
@@ -1565,29 +1509,10 @@
   },
   "groupsOwner": "Gère le cercle",
   "groupsYou": "toi",
-  "groupsMemberParts": "Parts dans cette khatma : {n}",
-  "@groupsMemberParts": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
-  "groupsLeaderboard": "Classement",
-  "groupsLeaderboardOn": "Afficher le classement",
-  "groupsLeaderboardHelp": "Par parts lues, toutes khatmas confondues. Désactivé par défaut.",
-  "groupsPartsRead": "Parts lues : {n}",
-  "@groupsPartsRead": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
   "groupsRename": "Renommer le cercle",
   "groupsChangeMyName": "Changer mon nom",
   "groupsRemoveMember": "Retirer du cercle",
-  "groupsRemoveConfirm": "Retirer {name} du cercle ? Ses parts non lues redeviendront libres.",
+  "groupsRemoveConfirm": "Retirer {name} du cercle ?",
   "@groupsRemoveConfirm": {
     "placeholders": {
       "name": {
@@ -1596,13 +1521,13 @@
     }
   },
   "groupsLeave": "Quitter le cercle",
-  "groupsLeaveConfirm": "Quitter ce cercle ? Tes parts non lues redeviendront libres.",
+  "groupsLeaveConfirm": "Quitter ce cercle ?",
   "groupsDelete": "Supprimer le cercle",
   "groupsDeleteConfirm": "Supprimer ce cercle pour tous les membres ? C'est définitif.",
   "groupsRemoved": "Tu ne fais plus partie de ce cercle.",
-  "groupsRemindTitle": "Rappel de ma part",
-  "groupsRemindSub": "Chaque jour, tant qu'une de mes parts n'est pas lue",
-  "groupsReminderTitle": "Ta part de la khatma",
+  "groupsRemindTitle": "Rappel de la portion du jour",
+  "groupsRemindSub": "Chaque jour, si je n'ai pas encore lu la portion de mon cercle",
+  "groupsReminderTitle": "La portion du jour de ton cercle",
   "groupsReminderBody": "Il te reste à lire : {parts}",
   "@groupsReminderBody": {
     "placeholders": {
@@ -1611,9 +1536,9 @@
       }
     }
   },
-  "groupsHomeTitle": "Khatma de groupe",
-  "groupsHomeNone": "Lire le Coran à plusieurs : crée ou rejoins un cercle.",
-  "groupsHomePending": "À lire : {parts}",
+  "groupsHomeTitle": "Cercles coraniques",
+  "groupsHomeNone": "Lire le Coran ensemble : crée ou rejoins un cercle.",
+  "groupsHomePending": "À lire aujourd'hui : {parts}",
   "@groupsHomePending": {
     "placeholders": {
       "parts": {
@@ -1621,7 +1546,7 @@
       }
     }
   },
-  "groupsHomeAllDone": "Tes parts sont lues. Tu peux en prendre une autre.",
+  "groupsHomeAllDone": "Tu as lu la portion du jour de tes cercles.",
   "appSlogan": "Prolonge ton lien avec Allah",
   "reportAction": "Signaler",
   "reportReason": "Raison du signalement :",
@@ -1682,123 +1607,7 @@
       }
     }
   },
-  "groupsKind": "Type de cercle",
-  "groupsKindDaily": "Khatma du jour",
-  "groupsKindDailySub": "60 hizb répartis entre les membres, à lire avant le Fajr du lendemain",
-  "groupsKindWeekly": "Khatma de la semaine",
-  "groupsKindWeeklySub": "60 hizb répartis entre les membres, à lire en 7 jours",
-  "groupsKindOpen": "Entrée libre",
-  "groupsKindOpenSub": "Les pages sont réparties selon le nombre de membres (1 page au minimum)",
-  "groupsKindFree": "Parts au choix",
-  "groupsKindFreeSub": "Chacun prend les juz' ou les hizb qu'il veut",
-  "groupsTarget": "Nombre de personnes",
-  "groupsTargetEach": "{n} hizb par personne",
-  "@groupsTargetEach": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
-  "groupsDelay": "Délai pour lire sa part",
-  "groupsDelayDays": "{n} jours",
-  "@groupsDelayDays": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
-  "groupsDelayNone": "Sans limite",
-  "groupsWaiting": "En attente : {n} / {target} personnes. La khatma démarre dès que ce nombre est atteint.",
-  "@groupsWaiting": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      },
-      "target": {
-        "type": "int"
-      }
-    }
-  },
-  "groupsWaitingOpen": "Membres : {n}. Lance la khatma quand tout le monde a rejoint : les pages seront réparties à ce moment-là.",
-  "@groupsWaitingOpen": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
-  "groupsStartNow": "Lancer la khatma maintenant",
-  "groupsStartConfirm": "Lancer la khatma avec {n} membres ? Les parts seront réparties entre eux.",
-  "@groupsStartConfirm": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
-  "groupsDeadline": "À lire avant : {date}",
-  "@groupsDeadline": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "groupsNoDeadline": "Sans date limite",
-  "groupsMarkRead": "J'ai lu ma part",
-  "groupsLate": "En retard",
-  "groupsLateParts": "Parts à reprendre",
-  "groupsLateHelp": "Ces parts n'ont pas été lues à temps. Tu peux les lire à la place de la personne pour ne pas bloquer la khatma.",
-  "groupsReadInstead": "Lire à sa place",
-  "groupsReadInsteadConfirm": "Lire {part} à la place de {name} ?",
-  "@groupsReadInsteadConfirm": {
-    "placeholders": {
-      "part": {
-        "type": "String"
-      },
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "groupsTakenOverBy": "Reprise par {name}",
-  "@groupsTakenOverBy": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "groupsYourPartTaken": "{part} a été reprise par {name}, qui la lit à ta place.",
-  "@groupsYourPartTaken": {
-    "placeholders": {
-      "part": {
-        "type": "String"
-      },
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "groupsInsteadOf": "à la place de {name}",
-  "@groupsInsteadOf": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "groupsNoSlot": "Tu n'as pas de part dans cette khatma (tu as rejoint après son début). Tu en auras une à la prochaine.",
-  "groupsNextKhatmaAt": "La khatma suivante commence le {date}.",
-  "@groupsNextKhatmaAt": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
+  "groupsLateHelp": "Rattrape-les quand tu veux : le cercle continue d'avancer.",
   "groupsHizbRange": "Hizb {from} à {to}",
   "@groupsHizbRange": {
     "placeholders": {
@@ -1829,29 +1638,6 @@
       }
     }
   },
-  "groupsProgressSlots": "{done} / {total} parts lues",
-  "@groupsProgressSlots": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "groupsWaitingShort": "En attente : {n} / {target} personnes",
-  "@groupsWaitingShort": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      },
-      "target": {
-        "type": "int"
-      }
-    }
-  },
-  "groupsWaitingStart": "En attente du lancement",
   "accountTitle": "Compte",
   "accountGuest": "Invité (sans compte)",
   "accountGuestHelp": "Relie l'app à ton compte Google pour garder ta place dans les cercles et retrouver ton compte sur un autre appareil ou sur le web.",
@@ -2318,5 +2104,124 @@
   "testerCodeOk": "Vous êtes testeur : la vérification des sourates est dans le menu Plus.",
   "adminTesterCode": "Code testeur",
   "adminTesterCodeHelp": "Donnez ce code aux personnes qui testent l'app. Elles le saisissent dans Réglages. Changer le code n'enlève pas les testeurs déjà inscrits.",
-  "adminTesterCodeSaved": "Code testeur enregistré."
+  "adminTesterCodeSaved": "Code testeur enregistré.",
+  "groupsPace": "Rythme de lecture",
+  "groupsPaceHelp": "Tout le cercle lit la même portion chaque jour.",
+  "groupsPaceJuz": "{n, plural, =1{1 juz' par jour} other{{n} juz' par jour}} ({days} jours)",
+  "@groupsPaceJuz": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "groupsPaceHizb": "{n, plural, =1{1 hizb par jour} other{{n} hizb par jour}} ({days} jours)",
+  "@groupsPaceHizb": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "groupsPacePages": "{n} pages par jour ({days} jours)",
+  "@groupsPacePages": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "groupsPaceByPages": "Un nombre de pages par jour",
+  "groupsStartDay": "Début de la khatma",
+  "groupsStartToday": "Aujourd'hui",
+  "groupsStartTomorrow": "Demain",
+  "groupsTodayPortion": "Portion du jour",
+  "groupsDayOf": "Jour {day} sur {total}",
+  "@groupsDayOf": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "groupsIReadToday": "J'ai lu la portion du jour",
+  "groupsReadDone": "Lue aujourd'hui",
+  "groupsUndoRead": "Annuler",
+  "groupsReadCount": "{n} sur {total} ont lu aujourd'hui",
+  "@groupsReadCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "groupsLateDays": "Portions en retard",
+  "groupsDayLabel": "Jour {day} : {portion}",
+  "@groupsDayLabel": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "portion": {
+        "type": "String"
+      }
+    }
+  },
+  "groupsStreak": "{n, plural, =1{Série du cercle : 1 jour} other{Série du cercle : {n} jours}}",
+  "@groupsStreak": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "groupsNotStarted": "La khatma commence le {date}.",
+  "@groupsNotStarted": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "groupsFinishedCount": "{n} sur {total} membres ont lu toute la khatma.",
+  "@groupsFinishedCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "groupsNextKhatmaWait": "La personne qui gère le cercle lancera la khatma suivante.",
+  "groupsConverting": "Ce cercle passe à la khatma ensemble : la personne qui gère le cercle doit l'ouvrir pour terminer le changement.",
+  "groupsMemberReadToday": "A lu aujourd'hui",
+  "groupsMemberNotYet": "Pas encore lu",
+  "groupsJuzRange": "Juz' {from} à {to}",
+  "@groupsJuzRange": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  }
 }
