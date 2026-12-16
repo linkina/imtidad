@@ -110,6 +110,9 @@ abstract class GroupBackend {
   /// Crée (id vide) ou modifie une question ; renvoie son id.
   Future<String> saveBankQuestion(WrittenQuestion q);
   Future<void> deleteBankQuestion(String id);
+
+  /// Question signalée par un joueur : retirée du jeu jusqu'à relecture.
+  Future<void> flagBankQuestion(String id);
 }
 
 /// Fiche de [me] après avoir coché ([read]) ou décoché le jour [day] de la
@@ -347,7 +350,7 @@ class MemoryGroupBackend implements GroupBackend {
   @override
   Future<String> saveBankQuestion(WrittenQuestion q) async {
     final id = q.id.isEmpty ? 'b${_next++}' : q.id;
-    bank[id] = q.copyWith(id: id);
+    bank[id] = q.copyWith(id: id, reported: false);
     _changed();
     return id;
   }
@@ -355,6 +358,12 @@ class MemoryGroupBackend implements GroupBackend {
   @override
   Future<void> deleteBankQuestion(String id) async {
     bank.remove(id);
+    _changed();
+  }
+
+  @override
+  Future<void> flagBankQuestion(String id) async {
+    if (bank[id] case final q?) bank[id] = q.copyWith(reported: true);
     _changed();
   }
 

@@ -2422,5 +2422,6 @@
       }
     }
   },
-  "quizValidatedList": "Validées"
+  "quizValidatedList": "Validées",
+  "quizReported": "signalée, retirée du jeu"
 }

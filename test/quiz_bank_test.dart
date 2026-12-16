@@ -110,6 +110,7 @@ void main() {
         q('3', lang: 'ar').copyWith(id: '3'),
         q('4', level: QuizLevel.advanced).copyWith(id: '4'),
         q('5', status: QuestionStatus.draft).copyWith(id: '5'),
+        q('6').copyWith(id: '6', reported: true),
       ];
       List<String> ids(String theme, QuizLevel level) => [
         for (final w in bankCandidates(
@@ -173,6 +174,24 @@ void main() {
       expect(g2.quizLang, 'ar');
       expect(quizLangOf(g2), 'ar');
       expect(quizLangOf(g), 'fr');
+    });
+
+    test('question signalée retirée, remise après relecture', () async {
+      final b = MemoryGroupBackend(uid: 'a');
+      final id = await b.saveBankQuestion(q('Q ?'));
+      await b.flagBankQuestion(id);
+      expect(b.bank[id]!.reported, isTrue);
+      expect(
+        bankCandidates(
+          await b.validatedBank('fr'),
+          theme: quizThemeAll,
+          lang: 'fr',
+          level: QuizLevel.advanced,
+        ),
+        isEmpty,
+      );
+      await b.saveBankQuestion(b.bank[id]!);
+      expect(b.bank[id]!.reported, isFalse);
     });
 
     test('la première série figée est gardée', () async {

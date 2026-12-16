@@ -157,6 +157,7 @@ await t('testeur ne valide pas lui-même', assertFails(setDoc(doc(A, 'quizQuesti
 await t('source obligatoire', assertFails(setDoc(doc(A, 'quizQuestions/b2'), { ...bq, reference: '' })));
 await t('thème inconnu refusé (banque)', assertFails(setDoc(doc(A, 'quizQuestions/b2'), { ...bq, theme: 'musique' })));
 await t('non testeur n\'écrit pas', assertFails(setDoc(doc(B, 'quizQuestions/b3'), { ...bq, authorUid: 'b' })));
+await t('signaler un brouillon refusé', assertFails(updateDoc(doc(B, 'quizQuestions/b1'), { reported: true })));
 await t('brouillon invisible pour tous', assertFails(getDoc(doc(B, 'quizQuestions/b1'))));
 await t('testeur lit les brouillons', assertSucceeds(getDocs(collection(A, 'quizQuestions'))));
 await t('testeur corrige son brouillon', assertSucceeds(updateDoc(doc(A, 'quizQuestions/b1'), { text: 'Question corrigée ?' })));
@@ -166,6 +167,10 @@ await t('admin valide', assertSucceeds(updateDoc(doc(Z, 'quizQuestions/b1'), { s
 await t('question validée lisible par tous', assertSucceeds(getDoc(doc(B, 'quizQuestions/b1'))));
 await t('liste des validées', assertSucceeds(getDocs(query(collection(B, 'quizQuestions'), where('status', '==', 'validated'), where('lang', '==', 'fr')))));
 await t('liste complète refusée (non testeur)', assertFails(getDocs(collection(B, 'quizQuestions'))));
+await t('joueur signale une question validée', assertSucceeds(updateDoc(doc(B, 'quizQuestions/b1'), { reported: true })));
+await t('joueur ne modifie pas la question', assertFails(updateDoc(doc(B, 'quizQuestions/b1'), { answer: 1 })));
+await t('joueur ne lève pas le signalement', assertFails(updateDoc(doc(B, 'quizQuestions/b1'), { reported: false })));
+await t('admin relit et remet en jeu', assertSucceeds(updateDoc(doc(Z, 'quizQuestions/b1'), { reported: false })));
 await t('testeur ne modifie plus une validée', assertFails(updateDoc(doc(A, 'quizQuestions/b1'), { text: 'Autre ?' })));
 await t('testeur ne supprime pas une validée', assertFails(deleteDoc(doc(A, 'quizQuestions/b1'))));
 await t('admin écrit une question validée', assertSucceeds(setDoc(doc(Z, 'quizQuestions/b4'), { ...bq, authorUid: 'z', status: 'validated' })));

@@ -74,7 +74,12 @@ class WrittenQuestion {
     this.status = QuestionStatus.draft,
     this.authorUid = '',
     this.authorName = '',
+    this.reported = false,
   });
+
+  /// Signalée par un joueur : retirée du jeu jusqu'à ce que l'admin la
+  /// relise et l'enregistre de nouveau.
+  final bool reported;
 
   final String id;
   final String text;
@@ -108,6 +113,7 @@ class WrittenQuestion {
     'status': status.name,
     'authorUid': authorUid,
     'authorName': authorName,
+    'reported': false,
   };
 
   /// Champs d'une question écrite dans un cercle.
@@ -136,23 +142,28 @@ class WrittenQuestion {
       status: QuestionStatus.parse(m['status']),
       authorUid: (m['authorUid'] as String?) ?? '',
       authorName: (m['authorName'] as String?) ?? '',
+      reported: (m['reported'] as bool?) ?? false,
     );
   }
 
-  WrittenQuestion copyWith({String? id, QuestionStatus? status}) =>
-      WrittenQuestion(
-        id: id ?? this.id,
-        text: text,
-        options: options,
-        answer: answer,
-        reference: reference,
-        theme: theme,
-        level: level,
-        lang: lang,
-        status: status ?? this.status,
-        authorUid: authorUid,
-        authorName: authorName,
-      );
+  WrittenQuestion copyWith({
+    String? id,
+    QuestionStatus? status,
+    bool? reported,
+  }) => WrittenQuestion(
+    id: id ?? this.id,
+    text: text,
+    options: options,
+    answer: answer,
+    reference: reference,
+    theme: theme,
+    level: level,
+    lang: lang,
+    status: status ?? this.status,
+    authorUid: authorUid,
+    authorName: authorName,
+    reported: reported ?? this.reported,
+  );
 
   /// Erreur de saisie, ou null si la question peut être enregistrée.
   /// [needReference] : obligatoire dans la banque.
@@ -208,6 +219,7 @@ List<WrittenQuestion> bankCandidates(
 }) => [
   for (final q in all)
     if (q.validated &&
+        !q.reported &&
         q.lang == lang &&
         (theme == quizThemeAll || q.theme.name == theme) &&
         q.level.index <= level.index)

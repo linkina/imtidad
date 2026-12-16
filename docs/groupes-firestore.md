@@ -51,7 +51,9 @@ Aucun index composite n'est nécessaire au départ. Si Firebase en demande un
   obligatoire, `status` draft/validated, autrice). Écrite par l'admin et les
   testeurs (Plus → Banque de questions) ; une question de testeur reste en
   brouillon jusqu'à ce que l'admin la valide. Seules les questions validées
-  sont lisibles par tous et jouées dans les cercles.
+  sont lisibles par tous et jouées dans les cercles. Un joueur qui signale
+  une question met `reported` à true : elle sort du jeu jusqu'à ce que
+  l'admin l'enregistre de nouveau.
 - `codes/{code}` : lien entre le code d'invitation et le cercle.
 - `reports/{id}` : signalements (verset, dhikr ou membre d'un cercle), avec la
   raison et les précisions. Seule l'admin (`admins/{uid}`) peut les lire, dans
@@ -63,7 +65,7 @@ Les comptes sont anonymes : aucune adresse e-mail ni numéro n'est stocké.
 
 ## Vérification
 
-Les règles ont été testées avec l'émulateur Firestore (125 cas dans
+Les règles ont été testées avec l'émulateur Firestore (130 cas dans
 `tool/firestore_rules_test` : rejoindre avec le code, cocher ses jours et
 pas ceux des autres, khatma suivante réservée à la créatrice, conversion
 des anciens cercles, retirer un membre, transmettre puis supprimer un

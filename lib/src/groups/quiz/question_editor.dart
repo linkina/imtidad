@@ -549,8 +549,14 @@ class _QuestionBankScreenState extends State<QuestionBankScreen> {
                 _QuestionTile(
                   q: q,
                   leading: Icon(
-                    q.validated ? Icons.verified : Icons.edit_note,
-                    color: q.validated
+                    q.reported
+                        ? Icons.flag
+                        : q.validated
+                        ? Icons.verified
+                        : Icons.edit_note,
+                    color: q.reported
+                        ? Colors.red
+                        : q.validated
                         ? SectionColors.wird
                         : theme.colorScheme.onSurfaceVariant,
                   ),
@@ -559,6 +565,7 @@ class _QuestionBankScreenState extends State<QuestionBankScreen> {
                     levelLabel(l10n, q.level),
                     langLabel(q.lang),
                     if (q.authorName.isNotEmpty) q.authorName,
+                    if (q.reported) l10n.quizReported,
                   ].join(' · '),
                   onTap: () => _canEdit(q) ? _edit(q) : _show(q),
                   onDelete: _canEdit(q)

@@ -752,6 +752,9 @@ class _QuizPlayScreenState extends State<QuizPlayScreen> {
                   'group': widget.group.name,
                   'question': q.text,
                 },
+                onSent: circle
+                    ? null
+                    : () => widget.backend.flagBankQuestion(q.id).ignore(),
               ),
             ],
           ),

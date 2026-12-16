@@ -320,6 +320,10 @@ class FirestoreGroupBackend implements GroupBackend {
   Future<void> deleteBankQuestion(String id) => _bank.doc(id).delete();
 
   @override
+  Future<void> flagBankQuestion(String id) =>
+      _bank.doc(id).update({'reported': true});
+
+  @override
   Future<bool> startQuiz(Group g, QuizScore s) async {
     final ref = _quiz(g.id).doc(QuizScore.docId(s.period, uid));
     try {

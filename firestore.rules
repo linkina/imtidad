@@ -91,14 +91,15 @@ service cloud.firestore {
     // de testeur reste en brouillon tant que l'admin ne l'a pas validée ;
     // seules les questions validées sont lisibles par tous.
     function validBankQuestion(q) {
-      return q.keys().hasOnly(['text', 'options', 'answer', 'reference', 'theme', 'level', 'lang', 'status', 'authorUid', 'authorName', 'createdAt'])
+      return q.keys().hasOnly(['text', 'options', 'answer', 'reference', 'theme', 'level', 'lang', 'status', 'authorUid', 'authorName', 'reported', 'createdAt'])
         && validQuestion(q)
         && q.reference.size() >= 3
         && q.theme in ['quran', 'sira', 'prophets', 'aqida', 'fiqh', 'hadith', 'other']
         && q.level in ['beginner', 'medium', 'advanced']
         && q.lang in ['ar', 'fr', 'en']
         && q.status in ['draft', 'validated']
-        && q.authorName is string && q.authorName.size() <= 40;
+        && q.authorName is string && q.authorName.size() <= 40
+        && q.get('reported', false) is bool;
     }
     match /quizQuestions/{id} {
       allow read: if signedIn()
@@ -107,13 +108,19 @@ service cloud.firestore {
         && validBankQuestion(request.resource.data)
         && request.resource.data.authorUid == request.auth.uid
         && (request.resource.data.status == 'draft' || isAdmin());
-      allow update: if validBankQuestion(request.resource.data)
+      // Un joueur qui signale une question validée la retire du jeu ;
+      // l'admin la remet en l'enregistrant de nouveau.
+      allow update: if (signedIn()
+          && resource.data.status == 'validated'
+          && changedOnly(['reported'])
+          && request.resource.data.reported == true)
+        || (validBankQuestion(request.resource.data)
         && request.resource.data.authorUid == resource.data.authorUid
         && (isAdmin()
           || (isReviewer()
             && resource.data.authorUid == request.auth.uid
             && resource.data.status == 'draft'
-            && request.resource.data.status == 'draft'));
+            && request.resource.data.status == 'draft')));
       allow delete: if isAdmin()
         || (isReviewer()
           && resource.data.authorUid == request.auth.uid

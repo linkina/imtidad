@@ -1040,5 +1040,6 @@
   "quizBankText": "Circle quiz questions, written by the admin and testers. A tester's question stays a draft until the admin approves it.",
   "quizAll": "All",
   "quizDrafts": "Drafts ({n})",
-  "quizValidatedList": "Approved"
+  "quizValidatedList": "Approved",
+  "quizReported": "reported, removed from play"
 }
