@@ -171,6 +171,8 @@ class _MainShellState extends State<MainShell> {
             adhkarBody: l10n.adhkarReminderBody,
             groupTitle: l10n.groupsReminderTitle,
             groupBody: l10n.groupsReminderBody,
+            recapTitle: l10n.circleRecapRemindTitle,
+            recapBody: l10n.circleRecapRemindBody,
           ),
         ),
         force: force,

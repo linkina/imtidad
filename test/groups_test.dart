@@ -257,6 +257,7 @@ void main() {
             adhkarBody: '',
             groupTitle: 'groupe',
             groupBody: _parts,
+            recapTitle: 'récap',
           ),
           now: now,
         );
@@ -282,8 +283,15 @@ void main() {
         expect(groups.pending, isEmpty);
         expect(plan().where((r) => r.kind == ReminderKind.groups), isEmpty);
 
+        // Membre d'un cercle : récap le dimanche à 19 h (13 et 20 déc.).
+        await groups.keepPendingFor([g.id]);
+        final recaps = plan().where((r) => r.title == 'récap').toList();
+        expect([for (final r in recaps) r.time.day], [13, 20]);
+        expect(recaps.first.time.hour, 19);
+
         await groups.keepPendingFor(const []);
         expect(groups.pending, isEmpty);
+        expect(plan().where((r) => r.title == 'récap'), isEmpty);
       },
     );
   });

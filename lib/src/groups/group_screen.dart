@@ -10,6 +10,7 @@ import '../quran/quran_repository.dart';
 import '../reader/mushaf_reader_screen.dart';
 import '../reports/reports.dart';
 import '../wird/wird_store.dart';
+import 'circle_extras.dart';
 import 'group_backend.dart';
 import 'group_models.dart';
 import 'groups_screen.dart';
@@ -333,6 +334,7 @@ class _Body extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
+        if (!g.legacy) WeekVerseCard(backend: backend, group: g, today: today),
 
         if (finished)
           _FinishedCard(backend: backend, group: g, members: current.toList())
@@ -348,6 +350,21 @@ class _Body extends StatelessWidget {
         if (!g.legacy) ...[
           const SizedBox(height: 16),
           QuizCard(backend: backend, group: g),
+          if (g.hifzSura > 0 || g.isOwner(backend.uid)) ...[
+            const SizedBox(height: 16),
+            CircleHifzCard(
+              backend: backend,
+              group: g,
+              members: current.toList(),
+            ),
+          ],
+          const SizedBox(height: 16),
+          RecapCard(
+            backend: backend,
+            group: g,
+            members: current.toList(),
+            today: today,
+          ),
         ],
 
         if (late.isNotEmpty) ...[

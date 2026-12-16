@@ -54,6 +54,13 @@ Aucun index composite n'est nécessaire au départ. Si Firebase en demande un
   sont lisibles par tous et jouées dans les cercles. Un joueur qui signale
   une question met `reported` à true : elle sort du jeu jusqu'à ce que
   l'admin l'enregistre de nouveau.
+- Hifz du cercle : `hifzSura` sur le cercle (choisie par la créatrice) et
+  `hifzDone` (sourates validées par le tasmi3 suivi en direct, 95 % de mots
+  sans faute) sur la fiche de chaque membre.
+- Verset de la semaine : `weekSura`, `weekAyah`, `weekDay` sur le cercle ;
+  le texte affiché vient toujours du fichier officiel de la riwaya du cercle.
+- Récap de la semaine et insignes : calculés dans l'app à partir des jours
+  lus, des résultats du quiz et des khatmas finies (rien de plus en base).
 - `codes/{code}` : lien entre le code d'invitation et le cercle.
 - `reports/{id}` : signalements (verset, dhikr ou membre d'un cercle), avec la
   raison et les précisions. Seule l'admin (`admins/{uid}`) peut les lire, dans
@@ -65,7 +72,7 @@ Les comptes sont anonymes : aucune adresse e-mail ni numéro n'est stocké.
 
 ## Vérification
 
-Les règles ont été testées avec l'émulateur Firestore (130 cas dans
+Les règles ont été testées avec l'émulateur Firestore (139 cas dans
 `tool/firestore_rules_test` : rejoindre avec le code, cocher ses jours et
 pas ceux des autres, khatma suivante réservée à la créatrice, conversion
 des anciens cercles, retirer un membre, transmettre puis supprimer un
