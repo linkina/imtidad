@@ -232,6 +232,7 @@ List<(tz.TZDateTime, CustomChallenge)> customReminderTimes(
           (t, x),
   ];
 }
+
 /// Heure du récap de la semaine des cercles (dimanche, 19 h).
 const circleRecapMinutes = 19 * 60;
 
