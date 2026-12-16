@@ -49,6 +49,11 @@ void main() {
     expect(find.text('Portions en retard'), findsOneWidget);
     expect(find.textContaining('Pas encore lu'), findsNWidgets(2));
     expect(find.text('Classement'), findsNothing);
+    // Créatrice : verset de la semaine et hifz du cercle à choisir, insignes.
+    expect(find.text('Choisir le verset de la semaine'), findsOneWidget);
+    expect(find.text('Hifz du cercle'), findsOneWidget);
+    expect(find.text('Insignes du cercle'), findsOneWidget);
+    expect(find.text('1re khatma ensemble'), findsOneWidget);
 
     await t.tap(find.text('J\'ai lu la portion du jour'));
     await t.pump();

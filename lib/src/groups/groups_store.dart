@@ -90,6 +90,10 @@ class GroupsStore extends ChangeNotifier {
     return _save();
   }
 
+  /// Nombre de cercles dont je suis membre (vu à la dernière ouverture de
+  /// la liste), pour le récap du dimanche.
+  int get circleCount => (_state['circles'] as num?)?.toInt() ?? 0;
+
   /// Oublie les cercles quittés.
   Future<void> keepPendingFor(Iterable<String> groupIds) {
     final ids = groupIds.toSet();
@@ -98,8 +102,11 @@ class GroupsStore extends ChangeNotifier {
       for (final e in list)
         if (e is Map && ids.contains(e['gid'])) e,
     ];
-    if (kept.length == list.length) return Future.value();
+    if (kept.length == list.length && circleCount == ids.length) {
+      return Future.value();
+    }
     _state['pending'] = kept;
+    _state['circles'] = ids.length;
     return _save();
   }
 

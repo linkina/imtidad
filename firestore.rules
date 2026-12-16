@@ -205,6 +205,23 @@ service cloud.firestore {
           && validName(request.resource.data.name, 40)
           && request.resource.data.ownerUid in request.resource.data.memberUids
           && request.resource.data.memberUids.size() <= 60)
+        // La créatrice : hifz du cercle (une sourate, 0 = aucune).
+        || (resource.data.ownerUid == request.auth.uid
+          && changedOnly(['hifzSura'])
+          && request.resource.data.hifzSura is int
+          && request.resource.data.hifzSura >= 0
+          && request.resource.data.hifzSura <= 114)
+        // La créatrice : verset de la semaine.
+        || (resource.data.ownerUid == request.auth.uid
+          && changedOnly(['weekSura', 'weekAyah', 'weekDay'])
+          && request.resource.data.weekSura is int
+          && request.resource.data.weekSura >= 0
+          && request.resource.data.weekSura <= 114
+          && request.resource.data.weekAyah is int
+          && request.resource.data.weekAyah >= 0
+          && request.resource.data.weekAyah <= 286
+          && request.resource.data.weekDay is string
+          && request.resource.data.weekDay.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'))
         // La créatrice : réglages du quiz.
         || (resource.data.ownerUid == request.auth.uid
           && changedOnly(['quizRhythm', 'quizLevel', 'quizSource', 'quizTheme', 'quizLang'])
@@ -247,10 +264,13 @@ service cloud.firestore {
           && request.resource.data.keys().hasOnly(['name', 'doneCount'])
           && validName(request.resource.data.name, 30)
           && request.resource.data.doneCount == 0;
-        // Son nom et les jours lus de la khatma en cours.
+        // Son nom, les jours lus de la khatma en cours et les sourates du
+        // hifz du cercle validées.
         allow update: if isMember(gid) && request.auth.uid == uid
-          && changedOnly(['name', 'doneCount', 'readRound', 'readDays'])
+          && changedOnly(['name', 'doneCount', 'readRound', 'readDays', 'hifzDone'])
           && validName(request.resource.data.name, 30)
+          && request.resource.data.get('hifzDone', []) is list
+          && request.resource.data.get('hifzDone', []).size() <= 114
           && request.resource.data.get('doneCount', 0) is int
           && request.resource.data.get('readRound', 0) is int
           && request.resource.data.get('readDays', []) is list

@@ -113,6 +113,17 @@ abstract class GroupBackend {
 
   /// Question signalée par un joueur : retirée du jeu jusqu'à relecture.
   Future<void> flagBankQuestion(String id);
+
+  // ---- Hifz du cercle et verset de la semaine ----
+
+  /// Sourate à mémoriser ensemble (0 : aucune). Réservé à la créatrice.
+  Future<void> setCircleHifz(Group g, int sura);
+
+  /// Je valide la sourate [sura] par le tasmi3.
+  Future<void> setHifzDone(Group g, int sura);
+
+  /// Verset de la semaine (sourate 0 : aucun). Réservé à la créatrice.
+  Future<void> setWeekVerse(Group g, int sura, int ayah, DateTime day);
 }
 
 /// Fiche de [me] après avoir coché ([read]) ou décoché le jour [day] de la
@@ -126,6 +137,7 @@ Member withRead(Group g, Member me, int day, bool read) {
     doneCount: max(0, me.doneCount + (changed ? (read ? 1 : -1) : 0)),
     readRound: g.round,
     readDays: days,
+    hifzDone: me.hifzDone,
   );
 }
 
@@ -428,6 +440,30 @@ class MemoryGroupBackend implements GroupBackend {
       doneCount: m.doneCount,
       readRound: m.readRound,
       readDays: m.readDays,
+      hifzDone: m.hifzDone,
+    );
+    _changed();
+  }
+
+  @override
+  Future<void> setCircleHifz(Group g, int sura) async {
+    groups[g.id] = groups[g.id]!.copyWith(hifzSura: sura);
+    _changed();
+  }
+
+  @override
+  Future<void> setHifzDone(Group g, int sura) async {
+    final m = membersOf[g.id]![uid]!;
+    membersOf[g.id]![uid] = m.withHifz({...m.hifzDone, sura});
+    _changed();
+  }
+
+  @override
+  Future<void> setWeekVerse(Group g, int sura, int ayah, DateTime day) async {
+    groups[g.id] = groups[g.id]!.copyWith(
+      weekSura: sura,
+      weekAyah: ayah,
+      weekDay: day,
     );
     _changed();
   }

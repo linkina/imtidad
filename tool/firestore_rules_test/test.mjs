@@ -79,6 +79,16 @@ await t('créatrice modifie sa question', assertSucceeds(updateDoc(doc(A, 'group
 await t('membre lit les questions du cercle', assertSucceeds(getDocs(collection(B, 'groups/g1/circleQuestions'))));
 await t('non-membre ne lit pas les questions', assertFails(getDocs(collection(C, 'groups/g1/circleQuestions'))));
 await t('membre ne supprime pas une question', assertFails(deleteDoc(doc(B, 'groups/g1/circleQuestions/c1'))));
+// hifz du cercle et verset de la semaine
+await t('créatrice choisit la sourate du hifz', assertSucceeds(updateDoc(doc(A, 'groups/g1'), { hifzSura: 67 })));
+await t('sourate 115 refusée', assertFails(updateDoc(doc(A, 'groups/g1'), { hifzSura: 115 })));
+await t('membre ne choisit pas la sourate', assertFails(updateDoc(doc(B, 'groups/g1'), { hifzSura: 1 })));
+await t('membre valide la sourate', assertSucceeds(updateDoc(doc(B, 'groups/g1/members/b'), { hifzDone: arrayUnion(67) })));
+await t('valider pour autrui refusé', assertFails(updateDoc(doc(B, 'groups/g1/members/a'), { hifzDone: arrayUnion(67) })));
+await t('créatrice choisit le verset de la semaine', assertSucceeds(updateDoc(doc(A, 'groups/g1'), { weekSura: 2, weekAyah: 255, weekDay: '2026-12-14' })));
+await t('verset hors limites refusé', assertFails(updateDoc(doc(A, 'groups/g1'), { weekSura: 2, weekAyah: 300, weekDay: '2026-12-14' })));
+await t('date mal écrite refusée', assertFails(updateDoc(doc(A, 'groups/g1'), { weekSura: 1, weekAyah: 1, weekDay: '14/12/2026' })));
+await t('membre ne choisit pas le verset', assertFails(updateDoc(doc(B, 'groups/g1'), { weekSura: 1, weekAyah: 1, weekDay: '2026-12-14' })));
 // changer son nom
 await t('changer mon nom', assertSucceeds(updateDoc(doc(B, 'groups/g1/members/b'), { name: 'Bilal B' })));
 // C rejoint puis la créatrice le retire

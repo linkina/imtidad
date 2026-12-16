@@ -90,6 +90,8 @@ class ReminderTexts {
     required this.adhkarBody,
     this.groupTitle = '',
     this.groupBody = _noBody,
+    this.recapTitle = '',
+    this.recapBody = '',
   });
 
   static String _noBody(String parts) => parts;
@@ -104,9 +106,15 @@ class ReminderTexts {
   final String adhkarMorningTitle, adhkarEveningTitle, adhkarBody;
   final String groupTitle;
 
+  /// Récap de la semaine des cercles (le dimanche).
+  final String recapTitle, recapBody;
+
   /// Texte du rappel de groupe, avec la liste des parts à lire.
   final String Function(String parts) groupBody;
 }
+
+/// Heure du récap de la semaine des cercles (dimanche, 19 h).
+const circleRecapMinutes = 19 * 60;
 
 /// Minutes après le Fajr et l'Asr pour le rappel des adhkar.
 const adhkarMinutesAfterPrayer = 20;
@@ -266,6 +274,20 @@ List<PlannedReminder> planReminders({
           t,
           texts.groupTitle,
           texts.groupBody(partLabel?.call(p) ?? '${p.item.from}'),
+        ),
+    // Récap de la semaine des cercles : le dimanche à 19 h.
+    if (groups != null && groups.remind && groups.circleCount > 0)
+      for (final t in dailyTimes(
+        location,
+        circleRecapMinutes,
+        now,
+        onDay: (d) => d.weekday == DateTime.sunday,
+      ))
+        PlannedReminder(
+          ReminderKind.groups,
+          t,
+          texts.recapTitle,
+          texts.recapBody,
         ),
     for (final t in streakReminderTimes(
       wird,

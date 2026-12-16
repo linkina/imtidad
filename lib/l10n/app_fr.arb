@@ -2423,5 +2423,129 @@
     }
   },
   "quizValidatedList": "Validées",
-  "quizReported": "signalée, retirée du jeu"
+  "quizReported": "signalée, retirée du jeu",
+  "circleSura": "Sourate",
+  "circleVerse": "Verset",
+  "circleWeekVerse": "Verset de la semaine",
+  "circleWeekVerseChoose": "Choisir le verset de la semaine",
+  "circleHifz": "Hifz du cercle",
+  "circleHifzChoose": "Choisir la sourate à mémoriser",
+  "circleHifzNone": "Choisis une sourate que tout le cercle mémorise ensemble. Chacun la valide en la récitant avec le tasmi3.",
+  "circleHifzSura": "Sourate {sura}",
+  "@circleHifzSura": {
+    "placeholders": {
+      "sura": {
+        "type": "String"
+      }
+    }
+  },
+  "circleHifzCount": "{done} sur {total} l'ont validée",
+  "@circleHifzCount": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "circleHifzMine": "Tu l'as validée, ma sha Allah !",
+  "circleHifzRecite": "Réciter de mémoire (tasmi3)",
+  "circleHifzHow": "Récite toute la sourate avec la détection en direct : elle est validée à 95 % de mots sans faute.",
+  "circleHifzValidated": "Sourate validée pour le cercle !",
+  "circleHifzNotYet": "{percent} % sans faute : pas encore validée. Révise et réessaie.",
+  "@circleHifzNotYet": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "circleRecap": "Récap de la semaine",
+  "circleRecapReady": "Le récap de la semaine est prêt",
+  "circleRecapWeek": "Semaine du {from} au {to}",
+  "@circleRecapWeek": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "circleRecapReading": "Lecture",
+  "circleRecapNoDays": "Pas de jour de khatma cette semaine.",
+  "circleRecapAllRead": "Tout le cercle a lu {n} jours sur {total}",
+  "@circleRecapAllRead": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "circleRecapMine": "Tu as lu {n} jours sur {total}",
+  "@circleRecapMine": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "circleRecapPortions": "{n} portions lues par les membres",
+  "@circleRecapPortions": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "circleRecapHifz": "Sourate {sura} : {done} sur {total} l'ont validée",
+  "@circleRecapHifz": {
+    "placeholders": {
+      "sura": {
+        "type": "String"
+      },
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "circleBadges": "Insignes du cercle",
+  "circleBadgeKhatma": "{n, plural, =1{1re khatma ensemble} other{{n} khatmas ensemble}}",
+  "@circleBadgeKhatma": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "circleBadgeWeek": "{n, plural, =1{1 semaine complète} other{{n} semaines complètes}}",
+  "@circleBadgeWeek": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "circleBadgeQuiz": "{n} quiz joués",
+  "@circleBadgeQuiz": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "circleRecapRemindTitle": "Récap de la semaine",
+  "circleRecapRemindBody": "Vois ce que ton cercle a lu cette semaine, le classement du quiz et les insignes."
 }

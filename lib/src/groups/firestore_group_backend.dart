@@ -365,4 +365,19 @@ class FirestoreGroupBackend implements GroupBackend {
       (s) => [for (final d in s.docs) QuizScore.fromMap(d.data())],
     );
   }
+
+  @override
+  Future<void> setCircleHifz(Group g, int sura) =>
+      _g(g.id).update({'hifzSura': sura});
+
+  @override
+  Future<void> setHifzDone(Group g, int sura) =>
+      _members(g.id).doc(uid).update({
+        'hifzDone': FieldValue.arrayUnion([sura]),
+      });
+
+  @override
+  Future<void> setWeekVerse(Group g, int sura, int ayah, DateTime day) => _g(
+    g.id,
+  ).update({'weekSura': sura, 'weekAyah': ayah, 'weekDay': dayString(day)});
 }
