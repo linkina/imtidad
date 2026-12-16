@@ -6,4 +6,4 @@ npm i firebase-tools@14 @firebase/rules-unit-testing firebase
 npx firebase emulators:exec --only firestore --project demo-imtidad "node test.mjs"
 ```
 
-Demande Java. Résultat attendu : `86 OK, 0 échecs`.
+Demande Java. Résultat attendu : `125 OK, 0 échecs`.

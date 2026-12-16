@@ -85,6 +85,40 @@ service cloud.firestore {
 
     // ---- Cercles (groupes) ----
     function signedIn() { return request.auth != null; }
+
+    // ---- Banque de questions des quiz ----
+    // Écrite par l'admin et les testeurs, référence obligatoire. Une question
+    // de testeur reste en brouillon tant que l'admin ne l'a pas validée ;
+    // seules les questions validées sont lisibles par tous.
+    function validBankQuestion(q) {
+      return q.keys().hasOnly(['text', 'options', 'answer', 'reference', 'theme', 'level', 'lang', 'status', 'authorUid', 'authorName', 'createdAt'])
+        && validQuestion(q)
+        && q.reference.size() >= 3
+        && q.theme in ['quran', 'sira', 'prophets', 'aqida', 'fiqh', 'hadith', 'other']
+        && q.level in ['beginner', 'medium', 'advanced']
+        && q.lang in ['ar', 'fr', 'en']
+        && q.status in ['draft', 'validated']
+        && q.authorName is string && q.authorName.size() <= 40;
+    }
+    match /quizQuestions/{id} {
+      allow read: if signedIn()
+        && (resource.data.status == 'validated' || isReviewer());
+      allow create: if isReviewer()
+        && validBankQuestion(request.resource.data)
+        && request.resource.data.authorUid == request.auth.uid
+        && (request.resource.data.status == 'draft' || isAdmin());
+      allow update: if validBankQuestion(request.resource.data)
+        && request.resource.data.authorUid == resource.data.authorUid
+        && (isAdmin()
+          || (isReviewer()
+            && resource.data.authorUid == request.auth.uid
+            && resource.data.status == 'draft'
+            && request.resource.data.status == 'draft'));
+      allow delete: if isAdmin()
+        || (isReviewer()
+          && resource.data.authorUid == request.auth.uid
+          && resource.data.status == 'draft');
+    }
     function groupData(gid) {
       return get(/databases/$(database)/documents/groups/$(gid)).data;
     }
@@ -112,10 +146,22 @@ service cloud.firestore {
         && g.startDay is string && g.startDay.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
     }
 
-    // Quiz du cercle : nouveau quiz chaque jour ou chaque semaine.
+    // Quiz du cercle : nouveau quiz chaque jour ou chaque semaine ; questions
+    // automatiques (quran), de la banque (bank, par thème ou général) ou
+    // écrites dans le cercle (circle).
     function validQuiz(g) {
       return g.get('quizRhythm', 'weekly') in ['daily', 'weekly']
-        && g.get('quizLevel', 'beginner') in ['beginner', 'medium', 'advanced'];
+        && g.get('quizLevel', 'beginner') in ['beginner', 'medium', 'advanced']
+        && g.get('quizSource', 'quran') in ['quran', 'bank', 'circle']
+        && g.get('quizTheme', 'all') in ['all', 'quran', 'sira', 'prophets', 'aqida', 'fiqh', 'hadith', 'other']
+        && g.get('quizLang', 'fr') in ['ar', 'fr', 'en'];
+    }
+    // Question écrite (banque ou cercle) : 2 à 4 réponses, une bonne.
+    function validQuestion(q) {
+      return q.text is string && q.text.size() > 0 && q.text.size() <= 300
+        && q.options is list && q.options.size() >= 2 && q.options.size() <= 4
+        && q.answer is int && q.answer >= 0 && q.answer < q.options.size()
+        && q.reference is string && q.reference.size() <= 300;
     }
 
     // Code d'invitation → cercle. On peut lire un code qu'on connaît, pas
@@ -152,9 +198,9 @@ service cloud.firestore {
           && validName(request.resource.data.name, 40)
           && request.resource.data.ownerUid in request.resource.data.memberUids
           && request.resource.data.memberUids.size() <= 60)
-        // La créatrice : rythme et niveau du quiz.
+        // La créatrice : réglages du quiz.
         || (resource.data.ownerUid == request.auth.uid
-          && changedOnly(['quizRhythm', 'quizLevel'])
+          && changedOnly(['quizRhythm', 'quizLevel', 'quizSource', 'quizTheme', 'quizLang'])
           && validQuiz(request.resource.data))
         // La créatrice : khatma suivante, une à la fois.
         || (resource.data.ownerUid == request.auth.uid
@@ -233,6 +279,29 @@ service cloud.firestore {
           && request.resource.data.correct >= 0
           && request.resource.data.correct <= 10;
         allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isGroupOwner(gid));
+      }
+
+      // Questions figées d'un quiz : fixées par le premier membre qui joue,
+      // puis plus modifiables.
+      match /quizSets/{set} {
+        allow read: if isMember(gid);
+        allow create: if isMember(gid)
+          && request.resource.data.keys().hasOnly(['ids', 'at'])
+          && request.resource.data.ids is list
+          && request.resource.data.ids.size() <= 10;
+        allow update: if false;
+        allow delete: if isGroupOwner(gid);
+      }
+
+      // Questions écrites par la créatrice, visibles seulement dans le
+      // cercle (non relues par Imtidad).
+      match /circleQuestions/{q} {
+        allow read: if isMember(gid);
+        allow create, update: if isGroupOwner(gid)
+          && request.resource.data.keys().hasOnly(['text', 'options', 'answer', 'reference', 'authorUid', 'createdAt'])
+          && request.resource.data.authorUid == request.auth.uid
+          && validQuestion(request.resource.data);
+        allow delete: if isGroupOwner(gid);
       }
 
       // Parts des anciens cercles : plus écrites, effacées avec le cercle.
