@@ -80,7 +80,15 @@ class Group {
     this.total = 30,
     this.startDay,
     this.legacySplit,
+    this.quizRhythm = 'weekly',
+    this.quizLevel = 'beginner',
   });
+
+  /// Quiz du cercle : 'daily' ou 'weekly' (voir QuizRhythm).
+  final String quizRhythm;
+
+  /// 'beginner', 'medium' ou 'advanced' (voir QuizLevel).
+  final String quizLevel;
 
   /// Seul type de cercle désormais. Les anciens cercles (parts réparties
   /// entre les membres) ont un autre type ou aucun : ils sont convertis
@@ -153,6 +161,8 @@ class Group {
     'perDay': pace.perDay,
     'total': total,
     'startDay': startDay == null ? null : dayString(startDay!),
+    'quizRhythm': quizRhythm,
+    'quizLevel': quizLevel,
   };
 
   factory Group.fromMap(String id, Map<String, dynamic> m) {
@@ -173,6 +183,8 @@ class Group {
       total: (m['total'] as num?)?.toInt() ?? 30,
       startDay: parseDay(m['startDay']),
       legacySplit: m['split'] as String?,
+      quizRhythm: m['quizRhythm'] == 'daily' ? 'daily' : 'weekly',
+      quizLevel: (m['quizLevel'] as String?) ?? 'beginner',
     );
   }
 
@@ -185,6 +197,8 @@ class Group {
     Pace? pace,
     int? total,
     DateTime? startDay,
+    String? quizRhythm,
+    String? quizLevel,
   }) => Group(
     id: id,
     name: name ?? this.name,
@@ -198,6 +212,8 @@ class Group {
     total: total ?? this.total,
     startDay: startDay ?? this.startDay,
     legacySplit: legacySplit,
+    quizRhythm: quizRhythm ?? this.quizRhythm,
+    quizLevel: quizLevel ?? this.quizLevel,
   );
 }
 

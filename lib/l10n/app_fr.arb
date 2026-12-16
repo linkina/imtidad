@@ -1566,7 +1566,7 @@
   "reportDhikrSource": "Source ou authenticité à vérifier",
   "reportMemberName": "Nom inapproprié",
   "reportMemberBehavior": "Comportement inapproprié",
-  "reportMemberParts": "Prend des parts sans les lire",
+  "reportMemberParts": "Coche des portions sans les lire",
   "reportOther": "Autre",
   "reportMemberTitle": "Signaler {name}",
   "adminReports": "Signalements",
@@ -2223,5 +2223,117 @@
         "type": "int"
       }
     }
-  }
+  },
+  "quizTitle": "Quiz أسئلة القرآن",
+  "quizDaily": "Nouveau quiz chaque jour",
+  "quizWeekly": "Nouveau quiz chaque semaine",
+  "quizLevelBeginner": "Débutant (juz' 'Amma)",
+  "quizLevelMedium": "Moyen (à partir de Ya-Sin)",
+  "quizLevelAdvanced": "Avancé (tout le Coran)",
+  "quizPlay": "Jouer",
+  "quizStart": "Commencer",
+  "quizRules": "10 questions, 20 secondes chacune. Bonne réponse : 10 points, plus un bonus de rapidité. Un seul essai : un quiz commencé compte même s'il n'est pas fini.",
+  "quizMyScore": "Ta note : {score} / {max}",
+  "@quizMyScore": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "quizAlreadyPlayed": "Tu as déjà joué à ce quiz.",
+  "quizQuestionN": "Question {n} / {total}",
+  "@quizQuestionN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "quizPoints": "{n} points",
+  "@quizPoints": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "quizQSuraOfVerse": "Dans quelle sourate se trouve ce verset ?",
+  "quizQNextVerse": "Quel verset vient juste après celui-ci ?",
+  "quizQVerseCount": "Combien de versets compte la sourate {sura} ?",
+  "@quizQVerseCount": {
+    "placeholders": {
+      "sura": {
+        "type": "String"
+      }
+    }
+  },
+  "quizQNextSura": "Quelle sourate vient juste après la sourate {sura} ?",
+  "@quizQNextSura": {
+    "placeholders": {
+      "sura": {
+        "type": "String"
+      }
+    }
+  },
+  "quizQSuraNumber": "Quel est le numéro de la sourate {sura} ?",
+  "@quizQSuraNumber": {
+    "placeholders": {
+      "sura": {
+        "type": "String"
+      }
+    }
+  },
+  "quizQJuzOfSura": "Dans quel juz' commence la sourate {sura} ?",
+  "@quizQJuzOfSura": {
+    "placeholders": {
+      "sura": {
+        "type": "String"
+      }
+    }
+  },
+  "quizCorrect": "Bonne réponse !",
+  "quizWrong": "Ce n'est pas la bonne réponse.",
+  "quizTimeUp": "Temps écoulé.",
+  "quizReference": "Référence : sourate {sura}, verset {verse}",
+  "@quizReference": {
+    "placeholders": {
+      "sura": {
+        "type": "String"
+      },
+      "verse": {
+        "type": "int"
+      }
+    }
+  },
+  "quizNext": "Question suivante",
+  "quizFinish": "Voir ma note",
+  "quizResult": "{correct} bonnes réponses sur {total}",
+  "@quizResult": {
+    "placeholders": {
+      "correct": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "quizRanking": "Classement du quiz",
+  "quizWeek": "Cette semaine",
+  "quizMonth": "Ce mois-ci",
+  "quizNoScores": "Personne n'a encore joué.",
+  "quizSettings": "Réglages du quiz",
+  "quizRhythm": "Rythme",
+  "quizLevel": "Niveau",
+  "quizSource": "Les questions sont construites à partir du texte officiel du Complexe Roi Fahd et de l'ordre du mushaf.",
+  "reportQuizWrong": "La réponse donnée comme bonne est fausse",
+  "reportQuizUnclear": "Question pas claire ou ambiguë",
+  "reportQuizTitle": "Signaler cette question"
 }

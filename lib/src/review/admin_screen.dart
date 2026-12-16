@@ -207,6 +207,7 @@ class _ReportsTabState extends State<_ReportsTab> {
       leading: Icon(switch (r['kind']) {
         'verse' => Icons.menu_book,
         'dhikr' => Icons.radio_button_checked,
+        'quiz' => Icons.quiz_outlined,
         _ => Icons.person,
       }),
       title: Text(
