@@ -82,7 +82,21 @@ class Group {
     this.legacySplit,
     this.quizRhythm = 'weekly',
     this.quizLevel = 'beginner',
+    this.quizSource = 'quran',
+    this.quizTheme = 'all',
+    this.quizLang = '',
   });
+
+  /// 'quran' (questions automatiques), 'bank' (banque validée) ou 'circle'
+  /// (questions écrites dans le cercle). Voir QuizSource.
+  final String quizSource;
+
+  /// Thème des questions de la banque, ou 'all' pour un quiz général.
+  final String quizTheme;
+
+  /// Langue des questions de la banque ('ar', 'fr', 'en') ; vide tant que la
+  /// créatrice ne l'a pas choisie.
+  final String quizLang;
 
   /// Quiz du cercle : 'daily' ou 'weekly' (voir QuizRhythm).
   final String quizRhythm;
@@ -163,6 +177,9 @@ class Group {
     'startDay': startDay == null ? null : dayString(startDay!),
     'quizRhythm': quizRhythm,
     'quizLevel': quizLevel,
+    'quizSource': quizSource,
+    'quizTheme': quizTheme,
+    if (quizLang.isNotEmpty) 'quizLang': quizLang,
   };
 
   factory Group.fromMap(String id, Map<String, dynamic> m) {
@@ -185,6 +202,9 @@ class Group {
       legacySplit: m['split'] as String?,
       quizRhythm: m['quizRhythm'] == 'daily' ? 'daily' : 'weekly',
       quizLevel: (m['quizLevel'] as String?) ?? 'beginner',
+      quizSource: (m['quizSource'] as String?) ?? 'quran',
+      quizTheme: (m['quizTheme'] as String?) ?? 'all',
+      quizLang: (m['quizLang'] as String?) ?? '',
     );
   }
 
@@ -199,6 +219,9 @@ class Group {
     DateTime? startDay,
     String? quizRhythm,
     String? quizLevel,
+    String? quizSource,
+    String? quizTheme,
+    String? quizLang,
   }) => Group(
     id: id,
     name: name ?? this.name,
@@ -214,6 +237,9 @@ class Group {
     legacySplit: legacySplit,
     quizRhythm: quizRhythm ?? this.quizRhythm,
     quizLevel: quizLevel ?? this.quizLevel,
+    quizSource: quizSource ?? this.quizSource,
+    quizTheme: quizTheme ?? this.quizTheme,
+    quizLang: quizLang ?? this.quizLang,
   );
 }
 

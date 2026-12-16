@@ -4,12 +4,16 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'group_backend.dart';
 import 'group_models.dart';
 import 'quiz/quiz_models.dart';
+import 'quiz/written_question.dart';
 
 /// Cercles dans Firestore :
 /// - `groups/{gid}` : nom, code, créatrice, rythme, début et numéro de la
 ///   khatma en cours, liste des membres ;
 /// - `groups/{gid}/members/{uid}` : nom affiché et jours lus ;
-/// - `codes/{code}` : gid du cercle, pour rejoindre avec le code.
+/// - `codes/{code}` : gid du cercle, pour rejoindre avec le code ;
+/// - `groups/{gid}/quizScores`, `quizSets` (questions figées par période)
+///   et `circleQuestions` (questions écrites par la créatrice) ;
+/// - `quizQuestions/{id}` : banque de questions (admin et testeurs).
 /// Les anciens cercles ont aussi une sous-collection `parts` (parts
 /// réparties), qui n'est plus lue et qu'on efface avec le cercle.
 /// Les droits sont vérifiés par les règles (firestore.rules).
@@ -31,6 +35,12 @@ class FirestoreGroupBackend implements GroupBackend {
       _g(id).collection('members');
   CollectionReference<Map<String, dynamic>> _quiz(String id) =>
       _g(id).collection('quizScores');
+  CollectionReference<Map<String, dynamic>> _sets(String id) =>
+      _g(id).collection('quizSets');
+  CollectionReference<Map<String, dynamic>> _circleQ(String id) =>
+      _g(id).collection('circleQuestions');
+  CollectionReference<Map<String, dynamic>> get _bank =>
+      _db.collection('quizQuestions');
 
   @override
   Stream<List<Group>> myGroups() => _groups
@@ -192,6 +202,8 @@ class FirestoreGroupBackend implements GroupBackend {
     for (final sub in [
       _g(g.id).collection('parts'),
       _quiz(g.id),
+      _sets(g.id),
+      _circleQ(g.id),
       _members(g.id),
     ]) {
       final docs = await sub.get();
@@ -214,8 +226,102 @@ class FirestoreGroupBackend implements GroupBackend {
       _members(g.id).doc(uid).update({'name': name});
 
   @override
-  Future<void> setQuizSettings(Group g, QuizRhythm rhythm, QuizLevel level) =>
-      _g(g.id).update({'quizRhythm': rhythm.name, 'quizLevel': level.name});
+  Future<void> setQuizSettings(Group g, QuizSettings s) => _g(g.id).update({
+    'quizRhythm': s.rhythm.name,
+    'quizLevel': s.level.name,
+    'quizSource': s.source.name,
+    'quizTheme': s.theme,
+    'quizLang': s.lang,
+  });
+
+  @override
+  Future<List<String>> quizSet(
+    Group g,
+    String setId,
+    List<String> Function() pick,
+  ) async {
+    final ref = _sets(g.id).doc(setId);
+    List<String> read(Map<String, dynamic> m) => [
+      for (final id in (m['ids'] as List?) ?? const []) '$id',
+    ];
+    try {
+      return await _db.runTransaction((t) async {
+        final cur = await t.get(ref);
+        if (cur.data() case final m?) return read(m);
+        final ids = pick();
+        t.set(ref, {'ids': ids, 'at': FieldValue.serverTimestamp()});
+        return ids;
+      });
+    } on FirebaseException {
+      // Créée entre-temps par un autre membre (les règles refusent la
+      // modification) : on relit.
+      final doc = await ref.get();
+      return read(doc.data() ?? const {});
+    }
+  }
+
+  List<WrittenQuestion> _questions(QuerySnapshot<Map<String, dynamic>> s) =>
+      [for (final d in s.docs) WrittenQuestion.fromMap(d.id, d.data())]
+        ..sort((a, b) => a.id.compareTo(b.id));
+
+  @override
+  Stream<List<WrittenQuestion>> circleQuestions(String gid) =>
+      _circleQ(gid).snapshots().map(_questions);
+
+  @override
+  Future<List<WrittenQuestion>> loadCircleQuestions(String gid) async =>
+      _questions(await _circleQ(gid).get());
+
+  @override
+  Future<void> saveCircleQuestion(Group g, WrittenQuestion q) {
+    final data = {...q.toCircleMap(), 'authorUid': uid};
+    if (q.id.isEmpty) {
+      return _circleQ(g.id)
+          .add({...data, 'createdAt': FieldValue.serverTimestamp()});
+    }
+    return _circleQ(g.id).doc(q.id).update(data);
+  }
+
+  @override
+  Future<void> deleteCircleQuestion(Group g, String id) =>
+      _circleQ(g.id).doc(id).delete();
+
+  @override
+  Stream<List<WrittenQuestion>> bankQuestions({required bool all}) =>
+      (all ? _bank : _bank.where('status', isEqualTo: 'validated'))
+          .snapshots()
+          .map(_questions);
+
+  @override
+  Future<List<WrittenQuestion>> validatedBank(String lang) async => _questions(
+    await _bank
+        .where('status', isEqualTo: 'validated')
+        .where('lang', isEqualTo: lang)
+        .get(),
+  );
+
+  @override
+  Future<String> saveBankQuestion(WrittenQuestion q) async {
+    if (q.id.isEmpty) {
+      final ref = await _bank.add({
+        ...q.toBankMap(),
+        'authorUid': uid,
+        'createdAt': FieldValue.serverTimestamp(),
+      });
+      return ref.id;
+    }
+    // L'autrice d'origine reste la même.
+    final data = q.toBankMap()..remove('authorUid');
+    await _bank.doc(q.id).update(data);
+    return q.id;
+  }
+
+  @override
+  Future<void> deleteBankQuestion(String id) => _bank.doc(id).delete();
+
+  @override
+  Future<void> flagBankQuestion(String id) =>
+      _bank.doc(id).update({'reported': true});
 
   @override
   Future<bool> startQuiz(Group g, QuizScore s) async {

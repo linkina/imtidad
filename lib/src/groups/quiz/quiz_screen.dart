@@ -13,7 +13,9 @@ import '../group_backend.dart';
 import '../group_models.dart';
 import '../groups_screen.dart' show groupRiwaya, showGroupError;
 import '../groups_store.dart';
+import 'question_editor.dart';
 import 'quiz_models.dart';
+import 'written_question.dart';
 
 String rhythmLabel(AppLocalizations l10n, QuizRhythm r) =>
     r == QuizRhythm.daily ? l10n.quizDaily : l10n.quizWeekly;
@@ -22,6 +24,30 @@ String levelLabel(AppLocalizations l10n, QuizLevel l) => switch (l) {
   QuizLevel.beginner => l10n.quizLevelBeginner,
   QuizLevel.medium => l10n.quizLevelMedium,
   QuizLevel.advanced => l10n.quizLevelAdvanced,
+};
+
+String sourceLabel(AppLocalizations l10n, QuizSource s) => switch (s) {
+  QuizSource.quran => l10n.quizSourceQuran,
+  QuizSource.bank => l10n.quizSourceBank,
+  QuizSource.circle => l10n.quizSourceCircle,
+};
+
+String themeLabel(AppLocalizations l10n, String theme) => switch (theme) {
+  'quran' => l10n.quizThemeQuran,
+  'sira' => l10n.quizThemeSira,
+  'prophets' => l10n.quizThemeProphets,
+  'aqida' => l10n.quizThemeAqida,
+  'fiqh' => l10n.quizThemeFiqh,
+  'hadith' => l10n.quizThemeHadith,
+  'other' => l10n.quizThemeOther,
+  _ => l10n.quizThemeAll,
+};
+
+/// Nom de chaque langue dans sa propre langue.
+String langLabel(String lang) => switch (lang) {
+  'ar' => 'العربية',
+  'en' => 'English',
+  _ => 'Français',
 };
 
 /// Couleurs des trophées des trois premiers.
@@ -49,6 +75,7 @@ class QuizCard extends StatelessWidget {
     final g = group;
     final rhythm = QuizRhythm.parse(g.quizRhythm);
     final period = periodKey(rhythm, DateTime.now());
+    final source = QuizSource.parse(g.quizSource);
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(
@@ -81,7 +108,11 @@ class QuizCard extends StatelessWidget {
                 Text(
                   [
                     rhythmLabel(l10n, rhythm),
-                    levelLabel(l10n, QuizLevel.parse(g.quizLevel)),
+                    sourceLabel(l10n, source),
+                    if (source == QuizSource.bank)
+                      themeLabel(l10n, g.quizTheme),
+                    if (source != QuizSource.circle)
+                      levelLabel(l10n, QuizLevel.parse(g.quizLevel)),
                   ].join(' · '),
                   style: theme.textTheme.bodySmall,
                 ),
@@ -91,7 +122,9 @@ class QuizCard extends StatelessWidget {
                   const SizedBox(height: 40)
                 else if (mine != null)
                   Text(
-                    l10n.quizMyScore(mine.score, maxQuizScore),
+                    source == QuizSource.quran
+                        ? l10n.quizMyScore(mine.score, maxQuizScore)
+                        : l10n.quizPoints(mine.score),
                     style: theme.textTheme.titleMedium,
                   )
                 else
@@ -103,18 +136,34 @@ class QuizCard extends StatelessWidget {
                       label: Text(l10n.quizPlay),
                     ),
                   ),
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: TextButton.icon(
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) =>
-                            QuizRankingScreen(backend: backend, groupId: g.id),
+                Wrap(
+                  children: [
+                    TextButton.icon(
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => QuizRankingScreen(
+                            backend: backend,
+                            groupId: g.id,
+                          ),
+                        ),
                       ),
+                      icon: const Icon(Icons.emoji_events_outlined),
+                      label: Text(l10n.quizRanking),
                     ),
-                    icon: const Icon(Icons.emoji_events_outlined),
-                    label: Text(l10n.quizRanking),
-                  ),
+                    if (source == QuizSource.circle && g.isOwner(backend.uid))
+                      TextButton.icon(
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => CircleQuestionsScreen(
+                              backend: backend,
+                              group: g,
+                            ),
+                          ),
+                        ),
+                        icon: const Icon(Icons.edit_note),
+                        label: Text(l10n.quizCircleQuestions),
+                      ),
+                  ],
                 ),
               ],
             );
@@ -153,7 +202,8 @@ class QuizCard extends StatelessWidget {
   }
 }
 
-/// Réglages du quiz (créatrice) : rythme et niveau.
+/// Réglages du quiz (créatrice) : rythme, source des questions, thème,
+/// langue et niveau.
 Future<void> showQuizSettings(
   BuildContext context,
   GroupBackend backend,
@@ -162,6 +212,37 @@ Future<void> showQuizSettings(
   final l10n = AppLocalizations.of(context);
   var rhythm = QuizRhythm.parse(g.quizRhythm);
   var level = QuizLevel.parse(g.quizLevel);
+  var source = QuizSource.parse(g.quizSource);
+  var themeName = g.quizTheme;
+  final appLang = Localizations.localeOf(context).languageCode;
+  var lang = quizLangs.contains(g.quizLang)
+      ? g.quizLang
+      : quizLangs.contains(appLang)
+      ? appLang
+      : 'fr';
+  Widget radios<T>(
+    T value,
+    List<T> values,
+    String Function(T) label,
+    void Function(T) set, {
+    String Function(T)? subtitle,
+  }) => RadioGroup<T>(
+    groupValue: value,
+    onChanged: (v) {
+      if (v != null) set(v);
+    },
+    child: Column(
+      children: [
+        for (final v in values)
+          RadioListTile<T>(
+            value: v,
+            contentPadding: EdgeInsets.zero,
+            title: Text(label(v)),
+            subtitle: subtitle == null ? null : Text(subtitle(v)),
+          ),
+      ],
+    ),
+  );
   final ok = await showDialog<bool>(
     context: context,
     builder: (context) => StatefulBuilder(
@@ -173,35 +254,62 @@ Future<void> showQuizSettings(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(l10n.quizRhythm),
-              RadioGroup<QuizRhythm>(
-                groupValue: rhythm,
-                onChanged: (v) => setState(() => rhythm = v ?? rhythm),
-                child: Column(
-                  children: [
-                    for (final r in QuizRhythm.values)
-                      RadioListTile(
-                        value: r,
-                        contentPadding: EdgeInsets.zero,
-                        title: Text(rhythmLabel(l10n, r)),
+              radios(
+                rhythm,
+                QuizRhythm.values,
+                (r) => rhythmLabel(l10n, r),
+                (v) => setState(() => rhythm = v),
+              ),
+              Text(l10n.quizSourceTitle),
+              radios(
+                source,
+                QuizSource.values,
+                (s) => sourceLabel(l10n, s),
+                (v) => setState(() => source = v),
+                subtitle: (s) => switch (s) {
+                  QuizSource.quran => l10n.quizSourceQuranText,
+                  QuizSource.bank => l10n.quizSourceBankText,
+                  QuizSource.circle => l10n.quizSourceCircleText,
+                },
+              ),
+              if (source == QuizSource.bank) ...[
+                const SizedBox(height: 8),
+                DropdownButtonFormField<String>(
+                  initialValue: themeName,
+                  decoration: InputDecoration(labelText: l10n.quizTheme),
+                  items: [
+                    for (final t in [
+                      quizThemeAll,
+                      for (final t in QuizTheme.values) t.name,
+                    ])
+                      DropdownMenuItem(
+                        value: t,
+                        child: Text(themeLabel(l10n, t)),
                       ),
                   ],
+                  onChanged: (v) => setState(() => themeName = v ?? themeName),
                 ),
-              ),
-              Text(l10n.quizLevel),
-              RadioGroup<QuizLevel>(
-                groupValue: level,
-                onChanged: (v) => setState(() => level = v ?? level),
-                child: Column(
-                  children: [
-                    for (final l in QuizLevel.values)
-                      RadioListTile(
-                        value: l,
-                        contentPadding: EdgeInsets.zero,
-                        title: Text(levelLabel(l10n, l)),
-                      ),
+                const SizedBox(height: 8),
+                DropdownButtonFormField<String>(
+                  initialValue: lang,
+                  decoration: InputDecoration(labelText: l10n.quizLang),
+                  items: [
+                    for (final l in quizLangs)
+                      DropdownMenuItem(value: l, child: Text(langLabel(l))),
                   ],
+                  onChanged: (v) => setState(() => lang = v ?? lang),
                 ),
-              ),
+                const SizedBox(height: 8),
+              ],
+              if (source != QuizSource.circle) ...[
+                Text(l10n.quizLevel),
+                radios(
+                  level,
+                  QuizLevel.values,
+                  (l) => levelLabel(l10n, l),
+                  (v) => setState(() => level = v),
+                ),
+              ],
             ],
           ),
         ),
@@ -220,7 +328,13 @@ Future<void> showQuizSettings(
   );
   if (ok != true || !context.mounted) return;
   try {
-    await backend.setQuizSettings(g, rhythm, level);
+    await backend.setQuizSettings(g, (
+      rhythm: rhythm,
+      level: level,
+      source: source,
+      theme: themeName,
+      lang: lang,
+    ));
   } catch (e) {
     if (context.mounted) showGroupError(context, e);
   }
@@ -243,8 +357,27 @@ class QuizPlayScreen extends StatefulWidget {
   State<QuizPlayScreen> createState() => _QuizPlayScreenState();
 }
 
+/// Questions d'une partie : automatiques (avec le texte du mushaf) ou
+/// écrites (banque ou cercle).
+class _Game {
+  const _Game.auto(QuranText this.text, this.auto) : written = const [];
+  const _Game.written(this.written) : text = null, auto = const [];
+
+  final QuranText? text;
+  final List<QuizQuestion> auto;
+  final List<WrittenQuestion> written;
+
+  int get length => text != null ? auto.length : written.length;
+  int answerOf(int i) => text != null ? auto[i].answer : written[i].answer;
+}
+
+/// Pas assez de questions pour jouer : rien n'est compté.
+class _NotEnough implements Exception {
+  const _NotEnough();
+}
+
 class _QuizPlayScreenState extends State<QuizPlayScreen> {
-  late final Future<(QuranText, List<QuizQuestion>)?> _ready = _prepare();
+  late final Future<_Game?> _ready = _prepare();
   var _index = 0;
   int? _chosen;
   var _revealed = false;
@@ -257,8 +390,25 @@ class _QuizPlayScreenState extends State<QuizPlayScreen> {
   Duration _answeredLeft = Duration.zero;
   Timer? _timer;
 
-  Future<(QuranText, List<QuizQuestion>)?> _prepare() async {
+  QuizSource get _source => QuizSource.parse(widget.group.quizSource);
+
+  Future<bool> _start() {
+    final now = DateTime.now();
+    return widget.backend.startQuiz(
+      widget.group,
+      QuizScore(
+        uid: widget.backend.uid,
+        name: groupsStore.myName ?? '?',
+        period: widget.period,
+        week: weekKey(now),
+        month: monthKey(now),
+      ),
+    );
+  }
+
+  Future<_Game?> _prepare() async {
     final g = widget.group;
+    if (_source != QuizSource.quran) return _prepareWritten();
     final riwaya = groupRiwaya(g);
     final text = await quranRepository.load(riwaya);
     await SuraNames.load();
@@ -266,19 +416,7 @@ class _QuizPlayScreenState extends State<QuizPlayScreen> {
     try {
       divisions = await QuranDivisions.load(riwaya, text);
     } catch (_) {}
-    final now = DateTime.now();
-    final me = groupsStore.myName ?? '?';
-    final started = await widget.backend.startQuiz(
-      g,
-      QuizScore(
-        uid: widget.backend.uid,
-        name: me,
-        period: widget.period,
-        week: weekKey(now),
-        month: monthKey(now),
-      ),
-    );
-    if (!started) return null;
+    if (!await _start()) return null;
     final questions = generateQuiz(
       text,
       divisions,
@@ -286,7 +424,39 @@ class _QuizPlayScreenState extends State<QuizPlayScreen> {
       QuizLevel.parse(g.quizLevel),
     );
     _startTimer();
-    return (text, questions);
+    return _Game.auto(text, questions);
+  }
+
+  Future<_Game?> _prepareWritten() async {
+    final g = widget.group;
+    final lang = quizLangOf(g);
+    final pool = _source == QuizSource.bank
+        ? bankCandidates(
+            await widget.backend.validatedBank(lang),
+            theme: g.quizTheme,
+            lang: lang,
+            level: QuizLevel.parse(g.quizLevel),
+          )
+        : await widget.backend.loadCircleQuestions(g.id);
+    if (pool.length < minWrittenQuestions) throw const _NotEnough();
+    if (!await _start()) return null;
+    final byId = {for (final q in pool) q.id: q};
+    final setId = quizSetId(widget.period, _source, g.quizTheme, lang);
+    final ids = await widget.backend.quizSet(
+      g,
+      setId,
+      () => pickQuestionIds(byId.keys, '${g.id}/$setId'),
+    );
+    var questions = [for (final id in ids) ?byId[id]];
+    // Questions figées supprimées depuis : on reprend la banque actuelle.
+    if (questions.length < minWrittenQuestions) {
+      questions = [
+        for (final id in pickQuestionIds(byId.keys, '${g.id}/$setId'))
+          byId[id]!,
+      ];
+    }
+    _startTimer();
+    return _Game.written(questions);
   }
 
   void _startTimer() {
@@ -317,12 +487,11 @@ class _QuizPlayScreenState extends State<QuizPlayScreen> {
     });
   }
 
-  Future<void> _next(List<QuizQuestion> qs) async {
-    final q = qs[_index];
-    final right = _chosen == q.answer;
+  Future<void> _next(_Game game) async {
+    final right = _chosen == game.answerOf(_index);
     _score += answerPoints(right, _answeredLeft);
     if (right) _correct++;
-    if (_index + 1 >= qs.length) {
+    if (_index + 1 >= game.length) {
       setState(() => _finished = true);
       try {
         await widget.backend.finishQuiz(
@@ -361,22 +530,37 @@ class _QuizPlayScreenState extends State<QuizPlayScreen> {
           if (snap.connectionState != ConnectionState.done) {
             return const Center(child: CircularProgressIndicator());
           }
+          if (snap.error is _NotEnough) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text(
+                  _source == QuizSource.circle
+                      ? l10n.quizNotEnoughCircle
+                      : l10n.quizNotEnoughBank,
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            );
+          }
           if (snap.hasError) {
             return Center(child: Text(l10n.groupsErrGeneric));
           }
-          final data = snap.data;
-          if (data == null) {
+          final game = snap.data;
+          if (game == null) {
             return Center(child: Text(l10n.quizAlreadyPlayed));
           }
-          final (text, qs) = data;
-          if (_finished) return _result(context);
-          return _question(context, text, qs);
+          if (_finished) return _result(context, game);
+          if (game.text case final text?) {
+            return _question(context, text, game);
+          }
+          return _written(context, game);
         },
       ),
     );
   }
 
-  Widget _result(BuildContext context) {
+  Widget _result(BuildContext context, _Game game) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     return Center(
@@ -392,13 +576,13 @@ class _QuizPlayScreenState extends State<QuizPlayScreen> {
             ),
             const SizedBox(height: 16),
             Text(
-              l10n.quizMyScore(_score, maxQuizScore),
+              l10n.quizMyScore(_score, game.length * maxAnswerPoints),
               style: theme.textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
             ),
             const SizedBox(height: 8),
-            Text(l10n.quizResult(_correct, questionsPerQuiz)),
+            Text(l10n.quizResult(_correct, game.length)),
             const SizedBox(height: 24),
             FilledButton(
               onPressed: () => Navigator.pop(context),
@@ -433,43 +617,163 @@ class _QuizPlayScreenState extends State<QuizPlayScreen> {
     );
   }
 
-  Widget _question(
-    BuildContext context,
-    QuranText text,
-    List<QuizQuestion> qs,
-  ) {
+  /// En-tête commun : numéro, points, temps restant.
+  List<Widget> _header(BuildContext context, int count) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final q = qs[_index];
     final left = _revealed ? null : _left;
+    return [
+      Row(
+        children: [
+          Expanded(
+            child: Text(
+              l10n.quizQuestionN(_index + 1, count),
+              style: theme.textTheme.titleSmall,
+            ),
+          ),
+          Text(l10n.quizPoints(_score)),
+        ],
+      ),
+      const SizedBox(height: 8),
+      LinearProgressIndicator(
+        value: left == null
+            ? 0
+            : (left.inMilliseconds / (secondsPerQuestion * 1000)).clamp(
+                0.0,
+                1.0,
+              ),
+        minHeight: 6,
+        borderRadius: BorderRadius.circular(3),
+        color: SectionColors.groups,
+      ),
+      const SizedBox(height: 16),
+    ];
+  }
+
+  /// Bonne réponse, mauvaise réponse ou temps écoulé.
+  Widget _verdict(BuildContext context, int answer) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return Text(
+      _chosen == answer
+          ? l10n.quizCorrect
+          : _chosen == null
+          ? l10n.quizTimeUp
+          : l10n.quizWrong,
+      style: theme.textTheme.titleMedium?.copyWith(
+        color: _chosen == answer ? SectionColors.wird : Colors.red,
+        fontWeight: FontWeight.bold,
+      ),
+    );
+  }
+
+  Widget _nextButton(BuildContext context, _Game game) {
+    final l10n = AppLocalizations.of(context);
+    return FilledButton(
+      onPressed: () => _next(game),
+      child: Text(_index + 1 >= game.length ? l10n.quizFinish : l10n.quizNext),
+    );
+  }
+
+  bool? _optionState(int i, int answer) => !_revealed
+      ? null
+      : i == answer
+      ? true
+      : _chosen == i
+      ? false
+      : null;
+
+  /// Question écrite (banque ou cercle) : texte tel qu'il a été rédigé.
+  Widget _written(BuildContext context, _Game game) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final q = game.written[_index];
+    final circle = _source == QuizSource.circle;
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        ..._header(context, game.length),
+        Text(
+          q.text,
+          textDirection: textDirectionOf(q.text),
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 16),
+        for (final (i, o) in q.options.indexed)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: _OptionTile(
+              selected: _chosen == i,
+              state: _optionState(i, q.answer),
+              onTap: _revealed ? null : () => _answer(i),
+              child: Text(
+                o,
+                textAlign: TextAlign.center,
+                textDirection: textDirectionOf(o),
+                style: theme.textTheme.titleMedium,
+              ),
+            ),
+          ),
+        if (_revealed) ...[
+          const SizedBox(height: 8),
+          _verdict(context, q.answer),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (q.reference.trim().isNotEmpty)
+                      Text(
+                        l10n.quizSourceRef(q.reference),
+                        style: theme.textTheme.bodySmall,
+                      ),
+                    if (circle)
+                      Text(
+                        l10n.quizNotReviewed,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          fontStyle: FontStyle.italic,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              ReportButton(
+                kind: ReportKind.quiz,
+                target: circle
+                    ? 'circle:${widget.group.id}/${q.id}'
+                    : 'bank:${q.id}',
+                title: l10n.reportQuizTitle,
+                riwaya: widget.group.riwaya,
+                extra: {
+                  'quiz': widget.period,
+                  'group': widget.group.name,
+                  'question': q.text,
+                },
+                onSent: circle
+                    ? null
+                    : () => widget.backend.flagBankQuestion(q.id).ignore(),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          _nextButton(context, game),
+        ],
+      ],
+    );
+  }
+
+  Widget _question(BuildContext context, QuranText text, _Game game) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final q = game.auto[_index];
     final ref = text.allVerses[q.refVerse];
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                l10n.quizQuestionN(_index + 1, qs.length),
-                style: theme.textTheme.titleSmall,
-              ),
-            ),
-            Text(l10n.quizPoints(_score)),
-          ],
-        ),
-        const SizedBox(height: 8),
-        LinearProgressIndicator(
-          value: left == null
-              ? 0
-              : (left.inMilliseconds / (secondsPerQuestion * 1000)).clamp(
-                  0.0,
-                  1.0,
-                ),
-          minHeight: 6,
-          borderRadius: BorderRadius.circular(3),
-          color: SectionColors.groups,
-        ),
-        const SizedBox(height: 16),
+        ..._header(context, game.length),
         Text(
           _prompt(l10n, q),
           style: theme.textTheme.titleMedium?.copyWith(
@@ -492,13 +796,7 @@ class _QuizPlayScreenState extends State<QuizPlayScreen> {
             padding: const EdgeInsets.only(bottom: 8),
             child: _OptionTile(
               selected: _chosen == i,
-              state: !_revealed
-                  ? null
-                  : i == q.answer
-                  ? true
-                  : _chosen == i
-                  ? false
-                  : null,
+              state: _optionState(i, q.answer),
               onTap: _revealed ? null : () => _answer(i),
               child: switch (o) {
                 QuizOption(verse: final v?) => _verseText(text, v, size: 18),
@@ -518,17 +816,7 @@ class _QuizPlayScreenState extends State<QuizPlayScreen> {
           ),
         if (_revealed) ...[
           const SizedBox(height: 8),
-          Text(
-            _chosen == q.answer
-                ? l10n.quizCorrect
-                : _chosen == null
-                ? l10n.quizTimeUp
-                : l10n.quizWrong,
-            style: theme.textTheme.titleMedium?.copyWith(
-              color: _chosen == q.answer ? SectionColors.wird : Colors.red,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
+          _verdict(context, q.answer),
           Row(
             children: [
               Expanded(
@@ -548,12 +836,7 @@ class _QuizPlayScreenState extends State<QuizPlayScreen> {
             ],
           ),
           const SizedBox(height: 8),
-          FilledButton(
-            onPressed: () => _next(qs),
-            child: Text(
-              _index + 1 >= qs.length ? l10n.quizFinish : l10n.quizNext,
-            ),
-          ),
+          _nextButton(context, game),
         ],
       ],
     );
@@ -692,8 +975,10 @@ class _QuizRankingScreenState extends State<QuizRankingScreen> {
                   );
                 },
               ),
-              const SizedBox(height: 16),
-              Text(l10n.quizSource, style: theme.textTheme.bodySmall),
+              if (QuizSource.parse(g.quizSource) == QuizSource.quran) ...[
+                const SizedBox(height: 16),
+                Text(l10n.quizSource, style: theme.textTheme.bodySmall),
+              ],
             ],
           );
         },
