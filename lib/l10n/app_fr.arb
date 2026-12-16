@@ -1697,7 +1697,7 @@
   "retry": "Réessayer",
   "privacyPolicy": "Politique de confidentialité",
   "accountDeleteTitle": "Supprimer mon compte",
-  "accountDeleteHelp": "Efface ton compte et tes données en ligne : tu quittes tes cercles, ton nom est retiré de tes parts et ta sauvegarde en ligne est supprimée. Les données de ce téléphone (wird, hifz, siyam…) restent : pour les effacer, désinstalle l'app ou efface ses données dans les réglages Android.",
+  "accountDeleteHelp": "Efface ton compte et tes données en ligne : tu quittes tes cercles, tes jours lus et tes résultats de quiz sont effacés, et ta sauvegarde en ligne est supprimée. Les données de ce téléphone (wird, hifz, siyam…) restent : pour les effacer, désinstalle l'app ou efface ses données dans les réglages Android.",
   "accountDeleteConfirm": "Supprimer définitivement ton compte ? Tu quitteras tous tes cercles (un cercle que tu as créé est confié au membre suivant, ou supprimé si tu es seule ou seul). Cette action est irréversible.",
   "accountDeleteGoogleNote": "Pour confirmer, Google va te demander de choisir à nouveau ton compte.",
   "accountDeleteAction": "Supprimer",

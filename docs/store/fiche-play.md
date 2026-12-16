@@ -36,7 +36,7 @@ Imtidad (امتداد) t'aide à garder un lien quotidien avec le Coran, à ton 
 • Tasmi3 : enregistre ta récitation pour la réécouter.
 
 🎧 ÉCOUTE
-• Récitation audio verset par verset (Hafs), avec répétition.
+• Récitation audio verset par verset (Hafs et Warsh), avec répétition.
 
 🤲 ADHKAR
 • Adhkar du matin et du soir, avec compteur.
@@ -48,7 +48,7 @@ Imtidad (امتداد) t'aide à garder un lien quotidien avec le Coran, à ton 
 • Calendrier de tes jours de jeûne, jours à rattraper, rappels du lundi et du jeudi et des jours blancs.
 
 👥 CERCLES
-• Khatma en groupe avec un simple code : parts réparties, khatma du jour ou de la semaine, rappels.
+• Cercles privés avec un simple code : khatma ensemble (tout le cercle lit la même portion chaque jour), quiz avec classement, hifz du cercle, récap de la semaine.
 
 🏆 DÉFIS ET RAPPELS
 • Défis de la semaine, rappels doux avec mode calme, widget pour l'écran d'accueil.
@@ -91,7 +91,7 @@ Une remarque sur le texte ? Utilise le bouton « Signaler » dans l'app ou écri
 • التسميع: سجّل تلاوتك لتستمع إليها.
 
 🎧 الاستماع
-• تلاوة صوتية آية آية (حفص) مع التكرار.
+• تلاوة صوتية آية آية (حفص وورش) مع التكرار.
 
 🤲 الأذكار
 • أذكار الصباح والمساء مع عدّاد.
@@ -103,7 +103,7 @@ Une remarque sur le texte ? Utilise le bouton « Signaler » dans l'app ou écri
 • تقويم أيام صيامك، والأيام التي عليك قضاؤها، وتذكير بصيام الاثنين والخميس والأيام البيض.
 
 👥 الحلقات
-• ختمة جماعية برمز بسيط: توزيع الأجزاء، ختمة اليوم أو الأسبوع، وتذكيرات.
+• حلقات خاصة برمز بسيط: ختمة معًا (تقرأ الحلقة كلها الورد نفسه كل يوم)، ومسابقة بترتيب، وحفظ الحلقة، وحصيلة الأسبوع.
 
 🏆 التحديات والتذكيرات
 • تحديات أسبوعية، وتذكيرات لطيفة مع وضع الهدوء، وأداة للشاشة الرئيسية.
@@ -146,7 +146,7 @@ Imtidad (امتداد) helps you keep a daily bond with the Quran, at your own p
 • Tasmi3: record your recitation to listen back.
 
 🎧 LISTEN
-• Verse-by-verse audio recitation (Hafs), with repeat.
+• Verse-by-verse audio recitation (Hafs and Warsh), with repeat.
 
 🤲 ADHKAR
 • Morning and evening adhkar, with a counter.
@@ -158,7 +158,7 @@ Imtidad (امتداد) helps you keep a daily bond with the Quran, at your own p
 • Calendar of your fasting days, days to make up, Monday/Thursday and white days reminders.
 
 👥 CIRCLES
-• Group khatma with a simple code: shared portions, daily or weekly khatma, reminders.
+• Private circles with a simple code: khatma together (the whole circle reads the same portion each day), quiz with ranking, circle hifz, weekly recap.
 
 🏆 CHALLENGES AND REMINDERS
 • Weekly challenges, gentle reminders with a quiet mode, home screen widget.
