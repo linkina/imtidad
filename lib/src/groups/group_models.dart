@@ -80,7 +80,43 @@ class Group {
     this.total = 30,
     this.startDay,
     this.legacySplit,
+    this.quizRhythm = 'weekly',
+    this.quizLevel = 'beginner',
+    this.quizSource = 'quran',
+    this.quizTheme = 'all',
+    this.quizLang = '',
+    this.hifzSura = 0,
+    this.weekSura = 0,
+    this.weekAyah = 0,
+    this.weekDay,
   });
+
+  /// Hifz du cercle : sourate à mémoriser choisie par la créatrice (0 :
+  /// aucune).
+  final int hifzSura;
+
+  /// Verset de la semaine (sourate et numéro dans la riwaya du cercle ; 0 :
+  /// aucun), choisi le [weekDay].
+  final int weekSura;
+  final int weekAyah;
+  final DateTime? weekDay;
+
+  /// 'quran' (questions automatiques), 'bank' (banque validée) ou 'circle'
+  /// (questions écrites dans le cercle). Voir QuizSource.
+  final String quizSource;
+
+  /// Thème des questions de la banque, ou 'all' pour un quiz général.
+  final String quizTheme;
+
+  /// Langue des questions de la banque ('ar', 'fr', 'en') ; vide tant que la
+  /// créatrice ne l'a pas choisie.
+  final String quizLang;
+
+  /// Quiz du cercle : 'daily' ou 'weekly' (voir QuizRhythm).
+  final String quizRhythm;
+
+  /// 'beginner', 'medium' ou 'advanced' (voir QuizLevel).
+  final String quizLevel;
 
   /// Seul type de cercle désormais. Les anciens cercles (parts réparties
   /// entre les membres) ont un autre type ou aucun : ils sont convertis
@@ -153,6 +189,17 @@ class Group {
     'perDay': pace.perDay,
     'total': total,
     'startDay': startDay == null ? null : dayString(startDay!),
+    'quizRhythm': quizRhythm,
+    'quizLevel': quizLevel,
+    'quizSource': quizSource,
+    'quizTheme': quizTheme,
+    if (quizLang.isNotEmpty) 'quizLang': quizLang,
+    if (hifzSura > 0) 'hifzSura': hifzSura,
+    if (weekSura > 0) ...{
+      'weekSura': weekSura,
+      'weekAyah': weekAyah,
+      'weekDay': weekDay == null ? null : dayString(weekDay!),
+    },
   };
 
   factory Group.fromMap(String id, Map<String, dynamic> m) {
@@ -173,6 +220,15 @@ class Group {
       total: (m['total'] as num?)?.toInt() ?? 30,
       startDay: parseDay(m['startDay']),
       legacySplit: m['split'] as String?,
+      quizRhythm: m['quizRhythm'] == 'daily' ? 'daily' : 'weekly',
+      quizLevel: (m['quizLevel'] as String?) ?? 'beginner',
+      quizSource: (m['quizSource'] as String?) ?? 'quran',
+      quizTheme: (m['quizTheme'] as String?) ?? 'all',
+      quizLang: (m['quizLang'] as String?) ?? '',
+      hifzSura: (m['hifzSura'] as num?)?.toInt() ?? 0,
+      weekSura: (m['weekSura'] as num?)?.toInt() ?? 0,
+      weekAyah: (m['weekAyah'] as num?)?.toInt() ?? 0,
+      weekDay: parseDay(m['weekDay']),
     );
   }
 
@@ -185,6 +241,15 @@ class Group {
     Pace? pace,
     int? total,
     DateTime? startDay,
+    String? quizRhythm,
+    String? quizLevel,
+    String? quizSource,
+    String? quizTheme,
+    String? quizLang,
+    int? hifzSura,
+    int? weekSura,
+    int? weekAyah,
+    DateTime? weekDay,
   }) => Group(
     id: id,
     name: name ?? this.name,
@@ -198,6 +263,15 @@ class Group {
     total: total ?? this.total,
     startDay: startDay ?? this.startDay,
     legacySplit: legacySplit,
+    quizRhythm: quizRhythm ?? this.quizRhythm,
+    quizLevel: quizLevel ?? this.quizLevel,
+    quizSource: quizSource ?? this.quizSource,
+    quizTheme: quizTheme ?? this.quizTheme,
+    quizLang: quizLang ?? this.quizLang,
+    hifzSura: hifzSura ?? this.hifzSura,
+    weekSura: weekSura ?? this.weekSura,
+    weekAyah: weekAyah ?? this.weekAyah,
+    weekDay: weekDay ?? this.weekDay,
   );
 }
 
@@ -214,6 +288,7 @@ class Member {
     this.doneCount = 0,
     this.readRound = 0,
     this.readDays = const {},
+    this.hifzDone = const {},
   });
 
   final String uid;
@@ -225,6 +300,19 @@ class Member {
   /// Khatma à laquelle [readDays] se rapporte.
   final int readRound;
   final Set<int> readDays;
+
+  /// Sourates du hifz du cercle validées par le tasmi3.
+  final Set<int> hifzDone;
+
+  /// Même fiche avec d'autres sourates validées.
+  Member withHifz(Set<int> suras) => Member(
+    uid: uid,
+    name: name,
+    doneCount: doneCount,
+    readRound: readRound,
+    readDays: readDays,
+    hifzDone: suras,
+  );
 
   /// Jours lus dans la khatma [round].
   Set<int> daysIn(int round) => readRound == round ? readDays : const {};
@@ -239,6 +327,7 @@ class Member {
     'doneCount': doneCount,
     'readRound': readRound,
     'readDays': (readDays.toList()..sort()),
+    if (hifzDone.isNotEmpty) 'hifzDone': (hifzDone.toList()..sort()),
   };
 
   factory Member.fromMap(String uid, Map<String, dynamic> m) => Member(
@@ -248,6 +337,10 @@ class Member {
     readRound: (m['readRound'] as num?)?.toInt() ?? 0,
     readDays: {
       for (final d in (m['readDays'] as List?) ?? const [])
+        if (d is num) d.toInt(),
+    },
+    hifzDone: {
+      for (final d in (m['hifzDone'] as List?) ?? const [])
         if (d is num) d.toInt(),
     },
   );

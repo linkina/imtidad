@@ -177,6 +177,8 @@ class _MainShellState extends State<MainShell> {
             eventTitle: (e) => eventTitle(l10n, e),
             eventBody: (e) => eventBody(l10n, e),
             lang: Localizations.localeOf(context).languageCode,
+            recapTitle: l10n.circleRecapRemindTitle,
+            recapBody: l10n.circleRecapRemindBody,
           ),
         ),
         force: force,

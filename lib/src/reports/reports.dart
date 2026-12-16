@@ -6,7 +6,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../firebase/firebase_boot.dart';
 
 /// Ce qu'on signale.
-enum ReportKind { verse, dhikr, member }
+enum ReportKind { verse, dhikr, member, quiz }
 
 /// Raisons proposées, selon ce qu'on signale.
 enum ReportReason {
@@ -24,6 +24,9 @@ enum ReportReason {
   memberName,
   memberBehavior,
   memberParts,
+  // Question de quiz
+  quizWrong,
+  quizUnclear,
   // Partout
   other;
 
@@ -43,6 +46,7 @@ enum ReportReason {
       other,
     ],
     ReportKind.member => [memberName, memberBehavior, memberParts, other],
+    ReportKind.quiz => [quizWrong, quizUnclear, other],
   };
 
   String label(AppLocalizations l10n) => switch (this) {
@@ -57,6 +61,8 @@ enum ReportReason {
     memberName => l10n.reportMemberName,
     memberBehavior => l10n.reportMemberBehavior,
     memberParts => l10n.reportMemberParts,
+    quizWrong => l10n.reportQuizWrong,
+    quizUnclear => l10n.reportQuizUnclear,
     other => l10n.reportOther,
   };
 }
@@ -146,6 +152,7 @@ class ReportButton extends StatelessWidget {
     this.riwaya,
     this.extra = const {},
     this.color,
+    this.onSent,
   });
 
   final ReportKind kind;
@@ -154,6 +161,9 @@ class ReportButton extends StatelessWidget {
   final String? riwaya;
   final Map<String, String> extra;
   final Color? color;
+
+  /// Appelé une fois le signalement envoyé.
+  final VoidCallback? onSent;
 
   @override
   Widget build(BuildContext context) => IconButton(
@@ -166,6 +176,7 @@ class ReportButton extends StatelessWidget {
       title: title,
       riwaya: riwaya,
       extra: extra,
+      onSent: onSent,
     ),
   );
 }
@@ -178,6 +189,7 @@ Future<void> showReportDialog(
   required String title,
   String? riwaya,
   Map<String, String> extra = const {},
+  VoidCallback? onSent,
 }) async {
   final report = await showDialog<Report>(
     context: context,
@@ -192,6 +204,7 @@ Future<void> showReportDialog(
   if (report == null || !context.mounted) return;
   final l10n = AppLocalizations.of(context);
   final ok = await Reports.send(report);
+  if (ok) onSent?.call();
   if (!context.mounted) return;
   ScaffoldMessenger.of(context).showSnackBar(
     SnackBar(content: Text(ok ? l10n.reportSent : l10n.reportFailed)),

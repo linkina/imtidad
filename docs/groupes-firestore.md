@@ -35,6 +35,32 @@ Aucun index composite n'est nécessaire au départ. Si Firebase en demande un
   écrites ; effacées avec le cercle. Un ancien cercle est converti en khatma
   ensemble quand sa créatrice l'ouvre (1 hizb par jour s'il était partagé
   en hizb, sinon 1 juz' par jour, à partir de ce jour-là).
+- `groups/{id}/quizScores/{période}_{uid}` : résultat du quiz أسئلة القرآن
+  (nom, période, semaine, mois, note, bonnes réponses). Créé à 0 quand la
+  partie commence, complété une seule fois à la fin : un seul essai.
+  Le cercle porte aussi `quizRhythm` (daily/weekly), `quizLevel`,
+  `quizSource` (quran = questions automatiques, bank = banque, circle =
+  questions du cercle), `quizTheme` (un thème ou all) et `quizLang`.
+- `groups/{id}/quizSets/{période}_{source}…` : questions tirées pour la
+  période, fixées par le premier membre qui joue (tout le cercle a les mêmes
+  questions) ; plus modifiables ensuite.
+- `groups/{id}/circleQuestions/{id}` : questions écrites par la créatrice
+  (question, 2 à 4 réponses, bonne réponse, source facultative). Visibles
+  seulement par les membres, avec la mention « non relue par Imtidad ».
+- `quizQuestions/{id}` : banque de questions (thème, niveau, langue, source
+  obligatoire, `status` draft/validated, autrice). Écrite par l'admin et les
+  testeurs (Plus → Banque de questions) ; une question de testeur reste en
+  brouillon jusqu'à ce que l'admin la valide. Seules les questions validées
+  sont lisibles par tous et jouées dans les cercles. Un joueur qui signale
+  une question met `reported` à true : elle sort du jeu jusqu'à ce que
+  l'admin l'enregistre de nouveau.
+- Hifz du cercle : `hifzSura` sur le cercle (choisie par la créatrice) et
+  `hifzDone` (sourates validées par le tasmi3 suivi en direct, 95 % de mots
+  sans faute) sur la fiche de chaque membre.
+- Verset de la semaine : `weekSura`, `weekAyah`, `weekDay` sur le cercle ;
+  le texte affiché vient toujours du fichier officiel de la riwaya du cercle.
+- Récap de la semaine et insignes : calculés dans l'app à partir des jours
+  lus, des résultats du quiz et des khatmas finies (rien de plus en base).
 - `codes/{code}` : lien entre le code d'invitation et le cercle.
 - `reports/{id}` : signalements (verset, dhikr ou membre d'un cercle), avec la
   raison et les précisions. Seule l'admin (`admins/{uid}`) peut les lire, dans
@@ -46,8 +72,8 @@ Les comptes sont anonymes : aucune adresse e-mail ni numéro n'est stocké.
 
 ## Vérification
 
-Les règles ont été testées avec l'émulateur Firestore (72 cas dans
+Les règles ont été testées avec l'émulateur Firestore (139 cas dans
 `tool/firestore_rules_test` : rejoindre avec le code, cocher ses jours et
 pas ceux des autres, khatma suivante réservée à la créatrice, conversion
 des anciens cercles, retirer un membre, transmettre puis supprimer un
-cercle, signalements…).
+cercle, quiz et banque de questions, signalements…).

@@ -10,10 +10,12 @@ import '../quran/quran_repository.dart';
 import '../reader/mushaf_reader_screen.dart';
 import '../reports/reports.dart';
 import '../wird/wird_store.dart';
+import 'circle_extras.dart';
 import 'group_backend.dart';
 import 'group_models.dart';
 import 'groups_screen.dart';
 import 'groups_store.dart';
+import 'quiz/quiz_screen.dart';
 
 /// Un cercle : portion du jour, retards, membres, réglages.
 class GroupScreen extends StatelessWidget {
@@ -204,6 +206,8 @@ class _Menu extends StatelessWidget {
                 await _run(context, () => backend.setMyName(group, n));
               }
             }
+          case 'quiz':
+            await showQuizSettings(context, backend, group);
           case 'leave':
             if (await _confirm(
                   context,
@@ -231,6 +235,7 @@ class _Menu extends StatelessWidget {
         if (owner)
           PopupMenuItem(value: 'rename', child: Text(l10n.groupsRename)),
         PopupMenuItem(value: 'me', child: Text(l10n.groupsChangeMyName)),
+        if (owner) PopupMenuItem(value: 'quiz', child: Text(l10n.quizSettings)),
         PopupMenuItem(value: 'leave', child: Text(l10n.groupsLeave)),
         if (owner)
           PopupMenuItem(value: 'delete', child: Text(l10n.groupsDelete)),
@@ -329,6 +334,7 @@ class _Body extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
+        if (!g.legacy) WeekVerseCard(backend: backend, group: g, today: today),
 
         if (finished)
           _FinishedCard(backend: backend, group: g, members: current.toList())
@@ -340,6 +346,26 @@ class _Body extends StatelessWidget {
             members: current.toList(),
             day: day,
           ),
+
+        if (!g.legacy) ...[
+          const SizedBox(height: 16),
+          QuizCard(backend: backend, group: g),
+          if (g.hifzSura > 0 || g.isOwner(backend.uid)) ...[
+            const SizedBox(height: 16),
+            CircleHifzCard(
+              backend: backend,
+              group: g,
+              members: current.toList(),
+            ),
+          ],
+          const SizedBox(height: 16),
+          RecapCard(
+            backend: backend,
+            group: g,
+            members: current.toList(),
+            today: today,
+          ),
+        ],
 
         if (late.isNotEmpty) ...[
           const SizedBox(height: 20),
