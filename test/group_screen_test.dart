@@ -1,0 +1,63 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:imtidad/l10n/gen/app_localizations.dart';
+import 'package:imtidad/src/groups/group_backend.dart';
+import 'package:imtidad/src/groups/group_models.dart';
+import 'package:imtidad/src/groups/group_screen.dart';
+import 'package:imtidad/src/groups/groups_store.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:sembast/sembast_memory.dart';
+
+void main() {
+  setUp(() async {
+    final db = await newDatabaseFactoryMemory().openDatabase('gs.db');
+    groupsStore = await GroupsStore.open(db);
+  });
+
+  testWidgets('khatma ensemble : portion du jour, retards, membres', (t) async {
+    final now = DateTime.now();
+    final b = MemoryGroupBackend(uid: 'a');
+    final g = await b.create(
+      name: 'Famille',
+      riwaya: 'hafs',
+      memberName: 'Amina',
+      pace: Pace.juz,
+      total: 30,
+      // Jour 3 aujourd'hui : deux portions en retard.
+      startDay: DateTime(now.year, now.month, now.day - 2),
+    );
+    b.uid = 'b';
+    await b.join(g.code, 'Bilal');
+    b.uid = 'a';
+
+    t.view.physicalSize = const Size(1080, 4000);
+    t.view.devicePixelRatio = 2;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(
+      MaterialApp(
+        locale: const Locale('fr'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: GroupScreen(backend: b, groupId: g.id),
+      ),
+    );
+    await t.pump();
+    await t.pump();
+
+    expect(find.text('Portion du jour'), findsOneWidget);
+    expect(find.text('Jour 3 sur 30'), findsOneWidget);
+    expect(find.text('0 sur 2 ont lu aujourd\'hui'), findsOneWidget);
+    expect(find.text('Portions en retard'), findsOneWidget);
+    expect(find.textContaining('Pas encore lu'), findsNWidgets(2));
+    expect(find.textContaining('Classement'), findsNothing);
+
+    await t.tap(find.text('J\'ai lu la portion du jour'));
+    await t.pump();
+    await t.pump();
+    expect(find.text('Lue aujourd\'hui'), findsOneWidget);
+    expect(find.text('1 sur 2 ont lu aujourd\'hui'), findsOneWidget);
+    expect(groupsStore.pending, isEmpty);
+
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 5));
+  });
+}

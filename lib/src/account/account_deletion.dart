@@ -4,14 +4,11 @@ import '../backup/cloud_backup.dart';
 import '../groups/firestore_group_backend.dart';
 import '../groups/group_models.dart';
 
-/// Nom laissé sur les parts déjà lues d'une personne qui a supprimé son
-/// compte (la khatma du cercle reste juste, mais le nom disparaît).
-const deletedMemberName = '—';
-
 /// Efface les données en ligne d'un compte (Firestore), avant la suppression
 /// du compte Firebase lui-même :
 /// - quitte chaque cercle (la créatrice le confie au membre suivant, ou le
-///   supprime si elle est seule), après avoir retiré son nom de ses parts ;
+///   supprime si elle est seule), après avoir effacé ses parts des anciens
+///   cercles (parts réparties), qui portaient son nom ;
 /// - supprime sa fiche testeur et sa sauvegarde en ligne.
 /// Les signalements et messages envoyés ne sont pas lisibles par leur auteur :
 /// ils sont effacés sur demande (voir la politique de confidentialité).
@@ -32,7 +29,6 @@ class AccountCloudData {
       final g = Group.fromMap(d.id, d.data());
       final others = g.memberUids.where((u) => u != uid);
       if (others.isNotEmpty) {
-        // Seules ses parts gardent une trace : on enlève le nom.
         final mine = await d.reference
             .collection('parts')
             .where('uid', isEqualTo: uid)
@@ -40,7 +36,7 @@ class AccountCloudData {
         if (mine.docs.isNotEmpty) {
           final batch = _db.batch();
           for (final p in mine.docs) {
-            batch.update(p.reference, {'name': deletedMemberName});
+            batch.delete(p.reference);
           }
           await batch.commit();
         }

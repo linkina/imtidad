@@ -85,7 +85,6 @@ void main() {
       name: 'Famille',
       code: 'ABC123',
       ownerUid: 'u',
-      split: KhatmaSplit.hizb,
       riwaya: 'hafs',
       round: 1,
       memberUids: ['u'],
