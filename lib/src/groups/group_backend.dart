@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'group_models.dart';
+import 'quiz/quiz_models.dart';
 
 /// Erreurs prévues, affichées avec un message clair.
 enum GroupError { unknownCode, full, offline }
@@ -60,6 +61,24 @@ abstract class GroupBackend {
   Future<void> delete(Group g);
 
   Future<void> setMyName(Group g, String name);
+
+  // ---- Quiz ----
+
+  /// Rythme et niveau du quiz. Réservé à la créatrice.
+  Future<void> setQuizSettings(Group g, QuizRhythm rhythm, QuizLevel level);
+
+  /// Commence le quiz [s.period] : un seul essai. Faux s'il était déjà
+  /// commencé.
+  Future<bool> startQuiz(Group g, QuizScore s);
+
+  /// Note finale du quiz commencé.
+  Future<void> finishQuiz(Group g, String period, int score, int correct);
+
+  /// Mon résultat pour la période, ou null si je n'ai pas joué.
+  Stream<QuizScore?> myQuizScore(String gid, String period);
+
+  /// Résultats de la semaine ([week]) ou du mois ([month]).
+  Stream<List<QuizScore>> quizScores(String gid, {String? week, String? month});
 }
 
 /// Fiche de [me] après avoir coché ([read]) ou décoché le jour [day] de la
@@ -222,6 +241,74 @@ class MemoryGroupBackend implements GroupBackend {
     membersOf.remove(g.id);
     _changed();
   }
+
+  /// gid → docId → résultat.
+  final quizOf = <String, Map<String, QuizScore>>{};
+
+  @override
+  Future<void> setQuizSettings(
+    Group g,
+    QuizRhythm rhythm,
+    QuizLevel level,
+  ) async {
+    groups[g.id] = groups[g.id]!.copyWith(
+      quizRhythm: rhythm.name,
+      quizLevel: level.name,
+    );
+    _changed();
+  }
+
+  @override
+  Future<bool> startQuiz(Group g, QuizScore s) async {
+    final q = quizOf.putIfAbsent(g.id, () => {});
+    final id = QuizScore.docId(s.period, uid);
+    if (q.containsKey(id)) return false;
+    q[id] = s;
+    _changed();
+    return true;
+  }
+
+  @override
+  Future<void> finishQuiz(
+    Group g,
+    String period,
+    int score,
+    int correct,
+  ) async {
+    final q = quizOf[g.id]!;
+    final id = QuizScore.docId(period, uid);
+    final cur = q[id]!;
+    if (cur.done) return;
+    q[id] = QuizScore(
+      uid: cur.uid,
+      name: cur.name,
+      period: cur.period,
+      week: cur.week,
+      month: cur.month,
+      score: score,
+      correct: correct,
+      done: true,
+    );
+    _changed();
+  }
+
+  @override
+  Stream<QuizScore?> myQuizScore(String gid, String period) =>
+      _watch(() => quizOf[gid]?[QuizScore.docId(period, uid)]);
+
+  @override
+  Stream<List<QuizScore>> quizScores(
+    String gid, {
+    String? week,
+    String? month,
+  }) => _watch(
+    () => [
+      for (final s in (quizOf[gid] ?? const {}).values)
+        if ((week == null || s.week == week) &&
+            (month == null || s.month == month))
+          s,
+    ],
+  );
 
   @override
   Future<void> setMyName(Group g, String name) async {

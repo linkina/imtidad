@@ -6,7 +6,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../firebase/firebase_boot.dart';
 
 /// Ce qu'on signale.
-enum ReportKind { verse, dhikr, member }
+enum ReportKind { verse, dhikr, member, quiz }
 
 /// Raisons proposées, selon ce qu'on signale.
 enum ReportReason {
@@ -24,6 +24,9 @@ enum ReportReason {
   memberName,
   memberBehavior,
   memberParts,
+  // Question de quiz
+  quizWrong,
+  quizUnclear,
   // Partout
   other;
 
@@ -43,6 +46,7 @@ enum ReportReason {
       other,
     ],
     ReportKind.member => [memberName, memberBehavior, memberParts, other],
+    ReportKind.quiz => [quizWrong, quizUnclear, other],
   };
 
   String label(AppLocalizations l10n) => switch (this) {
@@ -57,6 +61,8 @@ enum ReportReason {
     memberName => l10n.reportMemberName,
     memberBehavior => l10n.reportMemberBehavior,
     memberParts => l10n.reportMemberParts,
+    quizWrong => l10n.reportQuizWrong,
+    quizUnclear => l10n.reportQuizUnclear,
     other => l10n.reportOther,
   };
 }

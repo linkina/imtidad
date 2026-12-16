@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 
 import 'group_backend.dart';
 import 'group_models.dart';
+import 'quiz/quiz_models.dart';
 
 /// Cercles dans Firestore :
 /// - `groups/{gid}` : nom, code, créatrice, rythme, début et numéro de la
@@ -28,6 +29,8 @@ class FirestoreGroupBackend implements GroupBackend {
   DocumentReference<Map<String, dynamic>> _g(String id) => _groups.doc(id);
   CollectionReference<Map<String, dynamic>> _members(String id) =>
       _g(id).collection('members');
+  CollectionReference<Map<String, dynamic>> _quiz(String id) =>
+      _g(id).collection('quizScores');
 
   @override
   Stream<List<Group>> myGroups() => _groups
@@ -186,7 +189,11 @@ class FirestoreGroupBackend implements GroupBackend {
   Future<void> delete(Group g) async {
     // Les sous-collections d'abord : les règles ne les autorisent plus une
     // fois le cercle supprimé.
-    for (final sub in [_g(g.id).collection('parts'), _members(g.id)]) {
+    for (final sub in [
+      _g(g.id).collection('parts'),
+      _quiz(g.id),
+      _members(g.id),
+    ]) {
       final docs = await sub.get();
       for (var i = 0; i < docs.docs.length; i += 400) {
         final batch = _db.batch();
@@ -205,4 +212,51 @@ class FirestoreGroupBackend implements GroupBackend {
   @override
   Future<void> setMyName(Group g, String name) =>
       _members(g.id).doc(uid).update({'name': name});
+
+  @override
+  Future<void> setQuizSettings(Group g, QuizRhythm rhythm, QuizLevel level) =>
+      _g(g.id).update({'quizRhythm': rhythm.name, 'quizLevel': level.name});
+
+  @override
+  Future<bool> startQuiz(Group g, QuizScore s) async {
+    final ref = _quiz(g.id).doc(QuizScore.docId(s.period, uid));
+    try {
+      return await _db.runTransaction((t) async {
+        if ((await t.get(ref)).exists) return false;
+        t.set(ref, {...s.toMap(), 'at': FieldValue.serverTimestamp()});
+        return true;
+      });
+    } on FirebaseException catch (e) {
+      // Les règles refusent un second essai.
+      if (e.code == 'permission-denied') return false;
+      rethrow;
+    }
+  }
+
+  @override
+  Future<void> finishQuiz(Group g, String period, int score, int correct) =>
+      _quiz(g.id)
+          .doc(QuizScore.docId(period, uid))
+          .update({'score': score, 'correct': correct, 'done': true});
+
+  @override
+  Stream<QuizScore?> myQuizScore(String gid, String period) =>
+      _quiz(gid)
+          .doc(QuizScore.docId(period, uid))
+          .snapshots()
+          .map((d) => d.data() == null ? null : QuizScore.fromMap(d.data()!));
+
+  @override
+  Stream<List<QuizScore>> quizScores(
+    String gid, {
+    String? week,
+    String? month,
+  }) {
+    Query<Map<String, dynamic>> q = _quiz(gid);
+    if (week != null) q = q.where('week', isEqualTo: week);
+    if (month != null) q = q.where('month', isEqualTo: month);
+    return q.snapshots().map(
+      (s) => [for (final d in s.docs) QuizScore.fromMap(d.data())],
+    );
+  }
 }

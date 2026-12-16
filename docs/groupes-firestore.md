@@ -35,6 +35,10 @@ Aucun index composite n'est nécessaire au départ. Si Firebase en demande un
   écrites ; effacées avec le cercle. Un ancien cercle est converti en khatma
   ensemble quand sa créatrice l'ouvre (1 hizb par jour s'il était partagé
   en hizb, sinon 1 juz' par jour, à partir de ce jour-là).
+- `groups/{id}/quizScores/{période}_{uid}` : résultat du quiz أسئلة القرآن
+  (nom, période, semaine, mois, note, bonnes réponses). Créé à 0 quand la
+  partie commence, complété une seule fois à la fin : un seul essai.
+  Le cercle porte aussi `quizRhythm` (daily/weekly) et `quizLevel`.
 - `codes/{code}` : lien entre le code d'invitation et le cercle.
 - `reports/{id}` : signalements (verset, dhikr ou membre d'un cercle), avec la
   raison et les précisions. Seule l'admin (`admins/{uid}`) peut les lire, dans
@@ -46,7 +50,7 @@ Les comptes sont anonymes : aucune adresse e-mail ni numéro n'est stocké.
 
 ## Vérification
 
-Les règles ont été testées avec l'émulateur Firestore (72 cas dans
+Les règles ont été testées avec l'émulateur Firestore (86 cas dans
 `tool/firestore_rules_test` : rejoindre avec le code, cocher ses jours et
 pas ceux des autres, khatma suivante réservée à la créatrice, conversion
 des anciens cercles, retirer un membre, transmettre puis supprimer un

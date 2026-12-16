@@ -14,6 +14,7 @@ import 'group_backend.dart';
 import 'group_models.dart';
 import 'groups_screen.dart';
 import 'groups_store.dart';
+import 'quiz/quiz_screen.dart';
 
 /// Un cercle : portion du jour, retards, membres, réglages.
 class GroupScreen extends StatelessWidget {
@@ -204,6 +205,8 @@ class _Menu extends StatelessWidget {
                 await _run(context, () => backend.setMyName(group, n));
               }
             }
+          case 'quiz':
+            await showQuizSettings(context, backend, group);
           case 'leave':
             if (await _confirm(
                   context,
@@ -231,6 +234,7 @@ class _Menu extends StatelessWidget {
         if (owner)
           PopupMenuItem(value: 'rename', child: Text(l10n.groupsRename)),
         PopupMenuItem(value: 'me', child: Text(l10n.groupsChangeMyName)),
+        if (owner) PopupMenuItem(value: 'quiz', child: Text(l10n.quizSettings)),
         PopupMenuItem(value: 'leave', child: Text(l10n.groupsLeave)),
         if (owner)
           PopupMenuItem(value: 'delete', child: Text(l10n.groupsDelete)),
@@ -340,6 +344,11 @@ class _Body extends StatelessWidget {
             members: current.toList(),
             day: day,
           ),
+
+        if (!g.legacy) ...[
+          const SizedBox(height: 16),
+          QuizCard(backend: backend, group: g),
+        ],
 
         if (late.isNotEmpty) ...[
           const SizedBox(height: 20),

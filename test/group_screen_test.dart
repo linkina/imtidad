@@ -48,7 +48,7 @@ void main() {
     expect(find.text('0 sur 2 ont lu aujourd\'hui'), findsOneWidget);
     expect(find.text('Portions en retard'), findsOneWidget);
     expect(find.textContaining('Pas encore lu'), findsNWidgets(2));
-    expect(find.textContaining('Classement'), findsNothing);
+    expect(find.text('Classement'), findsNothing);
 
     await t.tap(find.text('J\'ai lu la portion du jour'));
     await t.pump();
