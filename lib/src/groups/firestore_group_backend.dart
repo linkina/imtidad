@@ -5,11 +5,12 @@ import 'group_backend.dart';
 import 'group_models.dart';
 
 /// Cercles dans Firestore :
-/// - `groups/{gid}` : nom, code, créatrice, découpage, khatma en cours,
-///   liste des membres ;
-/// - `groups/{gid}/members/{uid}` : nom affiché et parts terminées ;
-/// - `groups/{gid}/parts/{round}_{n}` : qui a pris la part, terminée ou non ;
+/// - `groups/{gid}` : nom, code, créatrice, rythme, début et numéro de la
+///   khatma en cours, liste des membres ;
+/// - `groups/{gid}/members/{uid}` : nom affiché et jours lus ;
 /// - `codes/{code}` : gid du cercle, pour rejoindre avec le code.
+/// Les anciens cercles ont aussi une sous-collection `parts` (parts
+/// réparties), qui n'est plus lue et qu'on efface avec le cercle.
 /// Les droits sont vérifiés par les règles (firestore.rules).
 class FirestoreGroupBackend implements GroupBackend {
   FirestoreGroupBackend([FirebaseFirestore? db, FirebaseAuth? auth])
@@ -27,8 +28,6 @@ class FirestoreGroupBackend implements GroupBackend {
   DocumentReference<Map<String, dynamic>> _g(String id) => _groups.doc(id);
   CollectionReference<Map<String, dynamic>> _members(String id) =>
       _g(id).collection('members');
-  CollectionReference<Map<String, dynamic>> _parts(String id) =>
-      _g(id).collection('parts');
 
   @override
   Stream<List<Group>> myGroups() => _groups
@@ -54,22 +53,13 @@ class FirestoreGroupBackend implements GroupBackend {
           .map((s) => [for (final d in s.docs) Member.fromMap(d.id, d.data())]);
 
   @override
-  Stream<List<Part>> parts(String id, int round) =>
-      _parts(id)
-          .where('round', isEqualTo: round)
-          .snapshots()
-          .map((s) => [for (final d in s.docs) Part.fromMap(d.data())]);
-
-  @override
   Future<Group> create({
     required String name,
-    required KhatmaSplit split,
     required String riwaya,
     required String memberName,
-    GroupKind kind = GroupKind.free,
-    int target = 0,
-    int delayDays = 0,
-    int total = 60,
+    required Pace pace,
+    required int total,
+    required DateTime startDay,
   }) async {
     final ref = _groups.doc();
     for (var attempt = 0; ; attempt++) {
@@ -79,14 +69,12 @@ class FirestoreGroupBackend implements GroupBackend {
         name: name,
         code: code,
         ownerUid: uid,
-        split: split,
         riwaya: riwaya,
-        round: kind.assigned ? 0 : 1,
+        round: 1,
         memberUids: [uid],
-        kind: kind,
-        target: target,
-        delayDays: delayDays,
+        pace: pace,
         total: total,
+        startDay: startDay,
       );
       try {
         await _db.runTransaction((t) async {
@@ -94,10 +82,10 @@ class FirestoreGroupBackend implements GroupBackend {
           if ((await t.get(codeRef)).exists) throw StateError('code pris');
           t.set(ref, {...g.toMap(), 'createdAt': FieldValue.serverTimestamp()});
           t.set(codeRef, {'gid': ref.id});
-          t.set(
-            _members(ref.id).doc(uid),
-            Member(uid: uid, name: memberName).toMap(),
-          );
+          t.set(_members(ref.id).doc(uid), {
+            'name': memberName,
+            'doneCount': 0,
+          });
         });
         return g;
       } on StateError {
@@ -130,113 +118,45 @@ class FirestoreGroupBackend implements GroupBackend {
   }
 
   @override
-  Future<void> startRound(Group g, DateTime start, DateTime? deadline) =>
+  Future<void> convert(Group g, Pace pace, int total, DateTime startDay) =>
+      _db.runTransaction((t) async {
+        final snap = await t.get(_g(g.id));
+        final data = snap.data();
+        if (data == null || !Group.fromMap(g.id, data).legacy) return;
+        t.update(_g(g.id), {
+          'kind': Group.togetherKind,
+          'paceUnit': pace.unit.name,
+          'perDay': pace.perDay,
+          'total': total,
+          'startDay': dayString(startDay),
+          // Les khatmas déjà terminées restent comptées.
+          'round': Group.fromMap(g.id, data).round,
+        });
+      });
+
+  @override
+  Future<void> nextKhatma(Group g, DateTime startDay) =>
       _db.runTransaction((t) async {
         final snap = await t.get(_g(g.id));
         final data = snap.data();
         if (data == null) return;
         final cur = Group.fromMap(g.id, data);
-        if (cur.round != g.round) return; // déjà lancée par quelqu'un
+        if (cur.round != g.round) return; // déjà lancée
         t.update(_g(g.id), {
           'round': cur.round + 1,
-          'roundMembers': cur.memberUids,
-          'roundStart': start.millisecondsSinceEpoch,
-          'deadline': deadline?.millisecondsSinceEpoch,
+          'startDay': dayString(startDay),
         });
       });
 
-  Future<void> _createSlotPart(Group g, Part part, {bool count = false}) async {
-    final ref = _parts(g.id).doc(Part.docId(g.round, part.number));
-    try {
-      await _db.runTransaction((t) async {
-        if ((await t.get(ref)).exists) {
-          throw const GroupException(GroupError.partTaken);
-        }
-        t.set(ref, part.toMap());
-        if (count) {
-          t.update(_members(g.id).doc(uid), {
-            'doneCount': FieldValue.increment(1),
-          });
-        }
+  @override
+  Future<void> setRead(Group g, Member me, int day, bool read) =>
+      _db.runTransaction((t) async {
+        final ref = _members(g.id).doc(uid);
+        final snap = await t.get(ref);
+        final data = snap.data();
+        final cur = data == null ? me : Member.fromMap(uid, data);
+        t.update(ref, withRead(g, cur, day, read).toMap()..remove('name'));
       });
-    } on FirebaseException catch (e) {
-      if (e.code == 'permission-denied') {
-        throw const GroupException(GroupError.partTaken);
-      }
-      rethrow;
-    }
-  }
-
-  @override
-  Future<void> completeSlot(Group g, Slot slot, String memberName) =>
-      _createSlotPart(
-        g,
-        Part(
-          number: slot.number,
-          round: g.round,
-          uid: uid,
-          name: memberName,
-          done: true,
-        ),
-        count: true,
-      );
-
-  @override
-  Future<void> takeOver(Group g, Slot slot, String memberName) =>
-      _createSlotPart(
-        g,
-        Part(
-          number: slot.number,
-          round: g.round,
-          uid: uid,
-          name: memberName,
-          takenFrom: slot.assignee,
-        ),
-      );
-
-  @override
-  Future<void> claim(Group g, int number, String memberName) async {
-    final ref = _parts(g.id).doc(Part.docId(g.round, number));
-    try {
-      await _db.runTransaction((t) async {
-        if ((await t.get(ref)).exists) {
-          throw const GroupException(GroupError.partTaken);
-        }
-        t.set(
-          ref,
-          Part(
-            number: number,
-            round: g.round,
-            uid: uid,
-            name: memberName,
-          ).toMap(),
-        );
-      });
-    } on FirebaseException catch (e) {
-      if (e.code == 'permission-denied') {
-        throw const GroupException(GroupError.partTaken);
-      }
-      rethrow;
-    }
-  }
-
-  @override
-  Future<void> release(Group g, Part p) =>
-      _parts(g.id).doc(Part.docId(p.round, p.number)).delete();
-
-  @override
-  Future<void> setDone(Group g, Part p, bool done) async {
-    if (p.done == done) return;
-    final batch = _db.batch()
-      ..update(_parts(g.id).doc(Part.docId(p.round, p.number)), {'done': done})
-      ..update(_members(g.id).doc(p.uid), {
-        'doneCount': FieldValue.increment(done ? 1 : -1),
-      });
-    await batch.commit();
-  }
-
-  @override
-  Future<void> nextRound(Group g) => _g(g.id).update({'round': g.round + 1});
 
   @override
   Future<void> leave(Group g) async {
@@ -251,15 +171,7 @@ class FirestoreGroupBackend implements GroupBackend {
   Future<void> removeMember(Group g, String who) => _remove(g, who);
 
   Future<void> _remove(Group g, String who) async {
-    final pending = await _parts(g.id)
-        .where('round', isEqualTo: g.round)
-        .where('uid', isEqualTo: who)
-        .get();
-    final batch = _db.batch();
-    for (final d in pending.docs) {
-      if (d.data()['done'] != true) batch.delete(d.reference);
-    }
-    batch
+    final batch = _db.batch()
       ..delete(_members(g.id).doc(who))
       ..update(_g(g.id), {
         'memberUids': FieldValue.arrayRemove([who]),
@@ -271,14 +183,10 @@ class FirestoreGroupBackend implements GroupBackend {
   Future<void> rename(Group g, String name) => _g(g.id).update({'name': name});
 
   @override
-  Future<void> setLeaderboard(Group g, bool on) =>
-      _g(g.id).update({'leaderboard': on});
-
-  @override
   Future<void> delete(Group g) async {
     // Les sous-collections d'abord : les règles ne les autorisent plus une
     // fois le cercle supprimé.
-    for (final sub in [_parts(g.id), _members(g.id)]) {
+    for (final sub in [_g(g.id).collection('parts'), _members(g.id)]) {
       final docs = await sub.get();
       for (var i = 0; i < docs.docs.length; i += 400) {
         final batch = _db.batch();
@@ -295,12 +203,6 @@ class FirestoreGroupBackend implements GroupBackend {
   }
 
   @override
-  Future<void> setMyName(Group g, String name) async {
-    final mine = await _parts(g.id).where('uid', isEqualTo: uid).get();
-    final batch = _db.batch()..update(_members(g.id).doc(uid), {'name': name});
-    for (final d in mine.docs) {
-      batch.update(d.reference, {'name': name});
-    }
-    await batch.commit();
-  }
+  Future<void> setMyName(Group g, String name) =>
+      _members(g.id).doc(uid).update({'name': name});
 }
