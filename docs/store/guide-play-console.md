@@ -33,8 +33,8 @@ Textes de la fiche : [fiche-play.md](fiche-play.md). Images : `docs/store/`.
 
 | Champ | Réponse |
 |---|---|
-| **App name** | Imtidad : Coran, Wird et Hifz |
-| **Default language** | French – fr-FR |
+| **App name** | امتداد - رفيقك مع القرآن |
+| **Default language** | Arabic – ar |
 | **App or game** | App |
 | **Free or paid** | Free |
 | **Declarations** | cocher **Developer Program Policies** et **US export laws** |
@@ -44,18 +44,18 @@ Textes de la fiche : [fiche-play.md](fiche-play.md). Images : `docs/store/`.
 ## 2. Fiche du Store
 
 **Grow users** → **Store presence** → **Main store listing** : coller les textes
-français de `fiche-play.md`, puis :
+arabes de `fiche-play.md` (langue par défaut), puis :
 
 - **App icon** : `docs/store/icone-512.png`
-- **Feature graphic** : `docs/store/image-presentation-fr.png`
-- **Phone screenshots** : les 6 images de `docs/store/captures/fr/` dans l'ordre
+- **Feature graphic** : `docs/store/image-presentation-ar.png`
+- **Phone screenshots** : les 6 images de `docs/store/captures/ar/` dans l'ordre
   (1-accueil … 6-siyam)
 - **Save**.
 
 Puis **Manage translations** → **Add your own translations** → cocher
-**Arabic – ar** et **English (United States) – en-US** → pour chaque langue :
-textes de `fiche-play.md`, image `image-presentation-ar.png` / `-en.png`,
-captures `captures/ar/` / `captures/en/` → **Save**.
+**French – fr-FR** et **English (United States) – en-US** → pour chaque langue :
+textes de `fiche-play.md`, image `image-presentation-fr.png` / `-en.png`,
+captures `captures/fr/` / `captures/en/` → **Save**.
 
 **Store settings** (même menu) :
 
