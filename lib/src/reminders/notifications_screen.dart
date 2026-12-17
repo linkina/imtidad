@@ -419,6 +419,8 @@ class _NotificationCheckState extends State<_NotificationCheck>
                       await PrayerNotifications.scheduleTest(
                         l10n.notifTestTitle,
                         l10n.notifTestBody,
+                        settings: prayerSettings,
+                        stopLabel: l10n.soundStop,
                       );
                       messenger.showSnackBar(SnackBar(content: Text(text)));
                       await _refresh();

@@ -44,6 +44,7 @@ AndroidNotificationDetails soundDetails({
   required String channelName,
   required String? raw,
   required bool silent,
+  String? stopLabel,
 }) {
   final key = silent ? 'silent' : (raw ?? 'system');
   return AndroidNotificationDetails(
@@ -53,8 +54,24 @@ AndroidNotificationDetails soundDetails({
     priority: silent ? Priority.low : Priority.high,
     playSound: !silent,
     sound: raw == null ? null : RawResourceAndroidNotificationSound(raw),
+    // Visible en entier sur l'écran verrouillé, avec un bouton qui coupe
+    // le son sans déverrouiller : effacer la notification arrête son son.
+    visibility: stopLabel == null ? null : NotificationVisibility.public,
+    actions: stopLabel == null || silent
+        ? null
+        : [
+            AndroidNotificationAction(
+              stopAction,
+              stopLabel,
+              cancelNotification: true,
+              showsUserInterface: false,
+            ),
+          ],
   );
 }
+
+/// Bouton « Arrêter » des notifications de prière.
+const stopAction = 'stop';
 
 String voiceNameOr(String raw) => switch (raw) {
   'rappel_cloche' => 'Cloche',
