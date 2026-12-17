@@ -9,7 +9,6 @@ import '../challenges/laylat_qadr.dart';
 import '../ramadan/ramadan_test_mode.dart';
 import '../ramadan/ramadan_wird.dart';
 import '../review/review_progress.dart';
-import '../review/tester_code_dialog.dart';
 import '../widget/widgets_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -158,14 +157,6 @@ class SettingsScreen extends StatelessWidget {
               value: appSettings.quranScale,
               onChanged: appSettings.setQuranScale,
             ),
-            if (!reviewProgress.isTester) ...[
-              const Divider(),
-              ListTile(
-                leading: const Icon(Icons.key_outlined),
-                title: Text(l10n.testerCodeEnter),
-                onTap: () => enterTesterCode(context),
-              ),
-            ],
           ],
         ),
       ),
