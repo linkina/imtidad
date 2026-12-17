@@ -24,6 +24,7 @@ enum ChallengeId {
   salawat(ChallengeTab.adhkar, dhikr: true),
   kursi(ChallengeTab.adhkar, dhikr: true),
   dhulHijja(ChallengeTab.adhkar, firstTen: true),
+  sacredTasbih(ChallengeTab.adhkar, monthTasbih: true),
   shawwal(ChallengeTab.siyam, fasting: true),
   arafa(ChallengeTab.siyam, fasting: true),
   ashura(ChallengeTab.siyam, fasting: true);
@@ -38,6 +39,7 @@ enum ChallengeId {
     this.ramadan = false,
     this.qadr = false,
     this.firstTen = false,
+    this.monthTasbih = false,
   });
 
   final ChallengeTab tab;
@@ -66,6 +68,10 @@ enum ChallengeId {
   /// Défi des dix premiers jours de Dhul-Hijja (dhikr renforcé).
   final bool firstTen;
 
+  /// Tasbih libre pendant les quatre mois sacrés : plusieurs formules,
+  /// sans nombre cible, total gardé jusqu'à la remise à zéro.
+  final bool monthTasbih;
+
   /// Suivi dans un onglet, toujours en cours.
   bool get ongoing => hifz || adhkar;
 
@@ -76,7 +82,8 @@ enum ChallengeId {
       dhikr ||
       ramadan ||
       qadr ||
-      firstTen;
+      firstTen ||
+      monthTasbih;
 }
 
 /// Heure à partir de laquelle commence « le soir » (jeudi soir pour
@@ -179,7 +186,25 @@ bool challengeOpen(ChallengeId id, DateTime now, int hijriAdjust) =>
     (id.ramadan && ramadanDays(now, hijriAdjust) != null) ||
     (id.qadr && qadrNight(now, hijriAdjust) != null) ||
     (id.firstTen && dhulHijjaDates(adhkarDay(now), hijriAdjust) != null) ||
+    (id.monthTasbih && monthTasbihOpen(now, hijriAdjust)) ||
     id.ongoing;
+
+/// Les quatre mois sacrés (At-Tawba 36) : Muharram, Rajab, Dhul-Qa'da et
+/// Dhul-Hijja.
+const sacredHijriMonths = {1, 7, 11, 12};
+
+/// Le tasbih des mois sacrés est-il ouvert à [now] ?
+bool monthTasbihOpen(DateTime now, int hijriAdjust) =>
+    sacredHijriMonths.contains(hijriOf(now, hijriAdjust).hMonth);
+
+/// Période du tasbih en cours : Rajab seul, ou Dhul-Qa'da, Dhul-Hijja et
+/// Muharram qui se suivent (Muharram ouvre l'année suivante). Les comptes
+/// sont gardés pour toute la période, jusqu'à la remise à zéro.
+String monthTasbihPeriod(DateTime now, int hijriAdjust) {
+  final h = hijriOf(now, hijriAdjust);
+  if (h.hMonth == 7) return '${h.hYear}-7';
+  return '${h.hMonth == 1 ? h.hYear - 1 : h.hYear}-11';
+}
 
 /// Le défi de jeûne [id] est-il en cours à [now] (dates hégiriennes avec
 /// le décalage des réglages) ?
@@ -293,6 +318,7 @@ List<ChallengeId> currentChallenges(
         (id.ramadan && ramadanDays(now, hijriAdjust) != null) ||
         (id.qadr && qadrNight(now, hijriAdjust) != null) ||
         (id.firstTen && dhulHijjaDates(adhkarDay(now), hijriAdjust) != null) ||
+        (id.monthTasbih && monthTasbihOpen(now, hijriAdjust)) ||
         (id.hifz && withHifz) ||
         (id.adhkar && withAdhkar))
       id,

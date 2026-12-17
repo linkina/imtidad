@@ -66,6 +66,16 @@ void main() {
         contains('فجر'),
       );
     }
+    // At-Tawba 36, même numéro dans les deux riwayat.
+    for (final (docx, r) in [
+      (hafsDocx, Riwaya.hafs),
+      (warshDocx, Riwaya.warsh),
+    ]) {
+      expect(
+        verseText(docx, eventVerse(AppEvent.sacredMonths, r)!),
+        allOf(contains('شهور'), contains('حرم')),
+      );
+    }
     // Arafa, Achoura et Shawwal ont un hadith à la place.
     for (final e in [AppEvent.arafa, AppEvent.ashura, AppEvent.shawwal]) {
       expect(eventHadith(e), isNotNull);
