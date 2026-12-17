@@ -735,7 +735,7 @@
   "retry": "Try again",
   "privacyPolicy": "Privacy policy",
   "accountDeleteTitle": "Delete my account",
-  "accountDeleteHelp": "Erases your account and your online data: you leave your circles, your name is removed from your portions and your online backup is deleted. Data on this phone (wird, hifz, siyam…) stays: to erase it, uninstall the app or clear its data in Android settings.",
+  "accountDeleteHelp": "Erases your account and your online data: you leave your circles, your days read and quiz results are erased, and your online backup is deleted. Data on this phone (wird, hifz, siyam…) stays: to erase it, uninstall the app or clear its data in Android settings.",
   "accountDeleteConfirm": "Permanently delete your account? You will leave all your circles (a circle you created is handed to the next member, or deleted if you are alone). This cannot be undone.",
   "accountDeleteGoogleNote": "To confirm, Google will ask you to choose your account again.",
   "accountDeleteAction": "Delete",
