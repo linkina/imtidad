@@ -60,7 +60,7 @@ Aucun texte coranique ni dhikr n'apparaît dans ces textes (règle du projet).
 
 اللغات: العربية، الفرنسية، الإنجليزية.
 
-لديك ملاحظة على النص؟ استعمل زر «إبلاغ» في التطبيق أو راسلنا على contact@imtidad.com.
+لديك ملاحظة على النص؟ استعمل زر «إبلاغ» في التطبيق أو راسلنا على admin@preprodlab.com.
 
 ---
 
@@ -115,7 +115,7 @@ Imtidad (امتداد) t'aide à garder un lien quotidien avec le Coran, à ton 
 
 Langues : arabe, français, anglais.
 
-Une remarque sur le texte ? Utilise le bouton « Signaler » dans l'app ou écris à contact@imtidad.com.
+Une remarque sur le texte ? Utilise le bouton « Signaler » dans l'app ou écris à admin@preprodlab.com.
 
 ---
 
@@ -170,7 +170,7 @@ Imtidad (امتداد) helps you keep a daily bond with the Quran, at your own p
 
 Languages: Arabic, French, English.
 
-A remark about the text? Use the "Report" button in the app or write to contact@imtidad.com.
+A remark about the text? Use the "Report" button in the app or write to admin@preprodlab.com.
 
 ---
 
@@ -183,6 +183,6 @@ A remark about the text? Use the "Report" button in the app or write to contact@
 | **Phone screenshots** (2 à 8) | `docs/store/captures/<langue>/` |
 | **App category** | Books & Reference (ou Lifestyle) |
 | **Tags** | Religion, Books, Education (au choix dans la liste) |
-| **Email address** | contact@imtidad.com |
+| **Email address** | admin@preprodlab.com |
 | **Website** | https://imtidad-e7f1e.web.app |
 | **Privacy policy** | https://imtidad-e7f1e.web.app/privacy/ |

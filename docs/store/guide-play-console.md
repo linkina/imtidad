@@ -63,7 +63,7 @@ captures `captures/fr/` / `captures/en/` → **Save**.
 |---|---|
 | **App category** | Books & Reference |
 | **Tags** | choisir 2 à 5 tags proches (Religion, Books & reference…) |
-| **Email address** | contact@imtidad.com |
+| **Email address** | admin@preprodlab.com |
 | **Website** | https://imtidad-e7f1e.web.app |
 | **Phone number** | laisser vide |
 
@@ -83,7 +83,7 @@ Chaque carte se remplit avec **Start** puis **Save**.
 
 ### Content rating
 **Start questionnaire** :
-- **Email address** : contact@imtidad.com
+- **Email address** : admin@preprodlab.com
 - **Category** : **All Other App Types** (si proposé : *Reference, News, or Educational*)
 - Violence, sexualité, langage, substances, jeux d'argent, peur : **No** partout.
 - **Does the app allow users to interact or exchange content?** → **Yes**.
