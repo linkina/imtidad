@@ -7,7 +7,6 @@ import '../app/settings.dart';
 import '../app/theme.dart';
 import '../challenges/challenges.dart';
 import '../challenges/challenges_screen.dart';
-import '../prayer/city_picker_screen.dart';
 import '../prayer/prayer_settings.dart';
 import '../app/compact_ui.dart';
 import 'siyam_store.dart';
@@ -212,10 +211,6 @@ class _SiyamTabState extends State<SiyamTab> {
               onMonth: (m) => setState(() => _month = m),
               onDay: _dayActions,
             ),
-            const SizedBox(height: 16),
-            SectionTitle(l10n.siyamReminders, color: SectionColors.siyam),
-            const SizedBox(height: 8),
-            const _RemindersCard(),
             const SizedBox(height: 16),
             SectionTitle(l10n.challengesSiyam, color: SectionColors.siyam),
             const SizedBox(height: 8),
@@ -464,80 +459,6 @@ class _QadaCard extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _RemindersCard extends StatelessWidget {
-  const _RemindersCard();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final any = siyamStore.remindMondayThursday || siyamStore.remindWhiteDays;
-    Widget item(IconData icon, String title, bool on, ValueChanged<bool> f) =>
-        CompactBanner(
-          icon: icon,
-          color: SectionColors.siyam,
-          title: title,
-          onTap: () => f(!on),
-          trailing: Switch(
-            value: on,
-            activeThumbColor: SectionColors.siyam,
-            onChanged: f,
-          ),
-        );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        item(
-          Icons.event_repeat,
-          l10n.siyamRemindMT,
-          siyamStore.remindMondayThursday,
-          (v) => siyamStore.setReminders(mondayThursday: v),
-        ),
-        const SizedBox(height: 8),
-        item(
-          Icons.brightness_3_outlined,
-          l10n.siyamRemindBid,
-          siyamStore.remindWhiteDays,
-          (v) => siyamStore.setReminders(whiteDays: v),
-        ),
-        if (any) ...[
-          const SizedBox(height: 8),
-          SegmentedButton<ReminderTime>(
-            showSelectedIcon: false,
-            style: const ButtonStyle(visualDensity: VisualDensity.compact),
-            segments: [
-              ButtonSegment(
-                value: ReminderTime.eve,
-                label: Text(l10n.siyamRemindEve),
-              ),
-              ButtonSegment(
-                value: ReminderTime.suhoor,
-                label: Text(l10n.siyamRemindSuhoor),
-              ),
-              ButtonSegment(
-                value: ReminderTime.both,
-                label: Text(l10n.siyamRemindBoth),
-              ),
-            ],
-            selected: {siyamStore.reminderTime},
-            onSelectionChanged: (s) => siyamStore.setReminders(time: s.first),
-          ),
-        ],
-        if (any && prayerSettings.city == null) ...[
-          const SizedBox(height: 8),
-          CompactBanner(
-            icon: Icons.location_off_outlined,
-            color: SectionColors.siyam,
-            title: l10n.siyamRemindNeedCity,
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const CityPickerScreen()),
-            ),
-          ),
-        ],
-      ],
     );
   }
 }
