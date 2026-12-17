@@ -104,6 +104,7 @@ class _MainShellState extends State<MainShell> {
         prayerSettings,
         (p, t) => '${prayerLabel(l10n, p)} · ${hhmm(t)}',
         l10n.prayerNotificationBody,
+        stopLabel: l10n.soundStop,
       );
       PrayerNotifications.lastError = null;
     } catch (e) {

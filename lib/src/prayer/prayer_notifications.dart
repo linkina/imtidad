@@ -37,6 +37,8 @@ class PrayerNotifications {
         android: AndroidInitializationSettings('@mipmap/ic_launcher'),
       ),
       onDidReceiveNotificationResponse: (r) {
+        // « Arrêter » coupe seulement l'adhan, sans ouvrir l'app.
+        if (r.actionId == stopAction) return;
         final uri = notificationUri(r.payload);
         if (uri != null) _taps.add(uri);
       },
@@ -116,14 +118,31 @@ class PrayerNotifications {
     );
   }
 
-  /// Notification de test programmée dans une minute (comme une prière).
-  static Future<void> scheduleTest(String title, String body) async {
+  /// Notification de test programmée dans une minute, comme une vraie
+  /// prière : avec le son du Dhuhr et le bouton « Arrêter », pour essayer
+  /// téléphone verrouillé.
+  static Future<void> scheduleTest(
+    String title,
+    String body, {
+    PrayerSettings? settings,
+    String? stopLabel,
+  }) async {
     await init();
     final exact = await _android?.canScheduleExactNotifications() ?? false;
     await _plugin.zonedSchedule(
       id: 1998,
       scheduledDate: tz.TZDateTime.now(tz.UTC).add(const Duration(minutes: 1)),
-      notificationDetails: _testDetails,
+      notificationDetails: settings == null
+          ? _testDetails
+          : NotificationDetails(
+              android: soundDetails(
+                channel: 'prayer',
+                channelName: 'Prières',
+                raw: settings.soundFile(PrayerName.dhuhr),
+                silent: settings.sound(PrayerName.dhuhr) == PrayerSound.silent,
+                stopLabel: stopLabel,
+              ),
+            ),
       androidScheduleMode: exact
           ? AndroidScheduleMode.exactAllowWhileIdle
           : AndroidScheduleMode.inexactAllowWhileIdle,
@@ -137,8 +156,9 @@ class PrayerNotifications {
   static Future<void> reschedule(
     PrayerSettings settings,
     String Function(PrayerName prayer, tz.TZDateTime time) titleFor,
-    String body,
-  ) async {
+    String body, {
+    String? stopLabel,
+  }) async {
     if (!supported) return;
     await init();
     // Seulement les notifications de prière (numéros 0 à 69).
@@ -165,6 +185,7 @@ class PrayerNotifications {
         channelName: 'Prières',
         raw: settings.soundFile(p),
         silent: settings.sound(p) == PrayerSound.silent,
+        stopLabel: stopLabel,
       ),
     );
     for (var d = 0; d < 7; d++) {

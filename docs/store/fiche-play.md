@@ -1,11 +1,66 @@
 # Fiche Google Play : textes à copier
 
 Play Console → **Grow users** → **Store presence** → **Main store listing**.
-Langue par défaut : **French – fr-FR**. Puis **Manage translations** → **Add your own translations** → **Arabic – ar** et **English (United States) – en-US**, et coller les textes de chaque langue.
+Langue par défaut : **Arabic – ar** (choix de Sarah, 16/12). Puis **Manage translations** → **Add your own translations** → **French – fr-FR** et **English (United States) – en-US**, et coller les textes de chaque langue.
 
 Limites de Google : nom 30 caractères, courte description 80, description complète 4000. Les longueurs ci-dessous sont vérifiées par `python3 tool/store/check_listing.py`.
 
 Aucun texte coranique ni dhikr n'apparaît dans ces textes (règle du projet).
+
+---
+
+## العربية (ar)
+
+### App name
+امتداد - رفيقك مع القرآن
+
+### Short description
+اقرأ القرآن (حفص وورش)، حافظ على وردك، احفظ، أذكار، مواقيت الصلاة والصيام.
+
+### Full description
+امتداد يساعدك على المحافظة على صلة يومية بالقرآن، بالوتيرة التي تناسبك.
+
+📖 القرآن بالنص الرسمي
+• النص والخطوط الرسمية لمجمع الملك فهد لطباعة المصحف الشريف (المدينة المنورة)، دون أي تعديل.
+• روايتان: حفص وورش.
+• القراءة بالصفحة (كالمصحف) أو آية آية.
+• التنقل بالسورة والجزء والحزب والصفحة والآية، والبحث دون تشكيل، والعلامات، والآيات المفضلة، والوضع الليلي، وتكبير الخط.
+
+🌙 وردك اليومي
+• هدف يومي بالصفحات أو بالآيات، والمتابعة من حيث توقفت.
+• سلسلة الأيام، ووقت القراءة، والختمات، وإحصاءات يومية وأسبوعية وشهرية.
+
+🧠 الحفظ
+• خطة السبق والسبقي والمنزل حسب وتيرتك.
+• وضع الحفظ بإخفاء الكلمات، والمراجعة المتباعدة، والاختبارات، وسجل الأخطاء، والتقويم.
+• التسميع: سجّل تلاوتك لتستمع إليها.
+
+🎧 الاستماع
+• تلاوة صوتية آية آية (حفص وورش) مع التكرار.
+
+🤲 الأذكار
+• أذكار الصباح والمساء مع عدّاد.
+
+🕌 الصلاة والقبلة
+• مواقيت الصلاة تُحسب على هاتفك (طريقة وزارة الأوقاف للمغرب)، مع التذكيرات واتجاه القبلة.
+
+🍃 الصيام
+• تقويم أيام صيامك، والأيام التي عليك قضاؤها، وتذكير بصيام الاثنين والخميس والأيام البيض.
+
+👥 الحلقات
+• حلقات خاصة برمز بسيط: ختمة معًا (تقرأ الحلقة كلها الورد نفسه كل يوم)، ومسابقة بترتيب، وحفظ الحلقة، وحصيلة الأسبوع.
+
+🏆 التحديات والتذكيرات
+• تحديات أسبوعية، وتذكيرات لطيفة مع وضع الهدوء، وأداة للشاشة الرئيسية.
+
+🔒 احترام خصوصيتك
+• لا إعلانات ولا إحصاءات استخدام.
+• وردك وحفظك وصيامك تبقى على هاتفك.
+• حساب ضيف افتراضيًا، وتسجيل الدخول بـ Google اختياري، وحذف الحساب من داخل التطبيق.
+
+اللغات: العربية، الفرنسية، الإنجليزية.
+
+لديك ملاحظة على النص؟ استعمل زر «إبلاغ» في التطبيق أو راسلنا على contact@imtidad.com.
 
 ---
 
@@ -36,7 +91,7 @@ Imtidad (امتداد) t'aide à garder un lien quotidien avec le Coran, à ton 
 • Tasmi3 : enregistre ta récitation pour la réécouter.
 
 🎧 ÉCOUTE
-• Récitation audio verset par verset (Hafs), avec répétition.
+• Récitation audio verset par verset (Hafs et Warsh), avec répétition.
 
 🤲 ADHKAR
 • Adhkar du matin et du soir, avec compteur.
@@ -48,7 +103,7 @@ Imtidad (امتداد) t'aide à garder un lien quotidien avec le Coran, à ton 
 • Calendrier de tes jours de jeûne, jours à rattraper, rappels du lundi et du jeudi et des jours blancs.
 
 👥 CERCLES
-• Khatma en groupe avec un simple code : parts réparties, khatma du jour ou de la semaine, rappels.
+• Cercles privés avec un simple code : khatma ensemble (tout le cercle lit la même portion chaque jour), quiz avec classement, hifz du cercle, récap de la semaine.
 
 🏆 DÉFIS ET RAPPELS
 • Défis de la semaine, rappels doux avec mode calme, widget pour l'écran d'accueil.
@@ -61,61 +116,6 @@ Imtidad (امتداد) t'aide à garder un lien quotidien avec le Coran, à ton 
 Langues : arabe, français, anglais.
 
 Une remarque sur le texte ? Utilise le bouton « Signaler » dans l'app ou écris à contact@imtidad.com.
-
----
-
-## العربية (ar)
-
-### App name
-امتداد: القرآن والورد والحفظ
-
-### Short description
-اقرأ القرآن (حفص وورش)، حافظ على وردك، احفظ، أذكار، مواقيت الصلاة والصيام.
-
-### Full description
-امتداد يساعدك على المحافظة على صلة يومية بالقرآن، بالوتيرة التي تناسبك.
-
-📖 القرآن بالنص الرسمي
-• النص والخطوط الرسمية لمجمع الملك فهد لطباعة المصحف الشريف (المدينة المنورة)، دون أي تعديل.
-• روايتان: حفص وورش.
-• القراءة بالصفحة (كالمصحف) أو آية آية.
-• التنقل بالسورة والجزء والحزب والصفحة والآية، والبحث دون تشكيل، والعلامات، والآيات المفضلة، والوضع الليلي، وتكبير الخط.
-
-🌙 وردك اليومي
-• هدف يومي بالصفحات أو بالآيات، والمتابعة من حيث توقفت.
-• سلسلة الأيام، ووقت القراءة، والختمات، وإحصاءات يومية وأسبوعية وشهرية.
-
-🧠 الحفظ
-• خطة السبق والسبقي والمنزل حسب وتيرتك.
-• وضع الحفظ بإخفاء الكلمات، والمراجعة المتباعدة، والاختبارات، وسجل الأخطاء، والتقويم.
-• التسميع: سجّل تلاوتك لتستمع إليها.
-
-🎧 الاستماع
-• تلاوة صوتية آية آية (حفص) مع التكرار.
-
-🤲 الأذكار
-• أذكار الصباح والمساء مع عدّاد.
-
-🕌 الصلاة والقبلة
-• مواقيت الصلاة تُحسب على هاتفك (طريقة وزارة الأوقاف للمغرب)، مع التذكيرات واتجاه القبلة.
-
-🍃 الصيام
-• تقويم أيام صيامك، والأيام التي عليك قضاؤها، وتذكير بصيام الاثنين والخميس والأيام البيض.
-
-👥 الحلقات
-• ختمة جماعية برمز بسيط: توزيع الأجزاء، ختمة اليوم أو الأسبوع، وتذكيرات.
-
-🏆 التحديات والتذكيرات
-• تحديات أسبوعية، وتذكيرات لطيفة مع وضع الهدوء، وأداة للشاشة الرئيسية.
-
-🔒 احترام خصوصيتك
-• لا إعلانات ولا إحصاءات استخدام.
-• وردك وحفظك وصيامك تبقى على هاتفك.
-• حساب ضيف افتراضيًا، وتسجيل الدخول بـ Google اختياري، وحذف الحساب من داخل التطبيق.
-
-اللغات: العربية، الفرنسية، الإنجليزية.
-
-لديك ملاحظة على النص؟ استعمل زر «إبلاغ» في التطبيق أو راسلنا على contact@imtidad.com.
 
 ---
 
@@ -146,7 +146,7 @@ Imtidad (امتداد) helps you keep a daily bond with the Quran, at your own p
 • Tasmi3: record your recitation to listen back.
 
 🎧 LISTEN
-• Verse-by-verse audio recitation (Hafs), with repeat.
+• Verse-by-verse audio recitation (Hafs and Warsh), with repeat.
 
 🤲 ADHKAR
 • Morning and evening adhkar, with a counter.
@@ -158,7 +158,7 @@ Imtidad (امتداد) helps you keep a daily bond with the Quran, at your own p
 • Calendar of your fasting days, days to make up, Monday/Thursday and white days reminders.
 
 👥 CIRCLES
-• Group khatma with a simple code: shared portions, daily or weekly khatma, reminders.
+• Private circles with a simple code: khatma together (the whole circle reads the same portion each day), quiz with ranking, circle hifz, weekly recap.
 
 🏆 CHALLENGES AND REMINDERS
 • Weekly challenges, gentle reminders with a quiet mode, home screen widget.

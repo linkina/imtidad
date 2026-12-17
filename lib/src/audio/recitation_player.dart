@@ -62,8 +62,9 @@ class RecitationPlayer extends ChangeNotifier {
     _ => e.runtimeType.toString(),
   };
 
-  /// Lance l'écoute. Seuls les fichiers téléchargés sont lus (jamais en
-  /// ligne) : renvoie false sans rien jouer s'il en manque un.
+  /// Lance l'écoute. Sur le téléphone, seuls les fichiers téléchargés sont
+  /// lus : renvoie false sans rien jouer s'il en manque un. Sur le web
+  /// (pas de stockage), les versets sont lus en ligne.
   Future<bool> play(
     PlaybackPlan plan,
     Reciter reciter,
@@ -73,23 +74,36 @@ class RecitationPlayer extends ChangeNotifier {
     await stop();
     final sources = <AudioSource>[];
     final items = <int?>[];
-    final silence = plan.pause > Duration.zero
-        ? await AudioDownloads.instance.silenceFile(plan.pause)
-        : null;
+    // Le web n'a pas de fichiers : silence en données intégrées.
+    final silence = plan.pause <= Duration.zero
+        ? null
+        : kIsWeb
+        ? Uri.dataFromBytes(
+            AudioDownloads.silenceWav(plan.pause.inMilliseconds),
+            mimeType: 'audio/wav',
+          )
+        : (await AudioDownloads.instance.silenceFile(plan.pause)).uri;
     // Chaque élément a son identifiant (un verset répété revient
     // plusieurs fois dans la liste).
     var n = 0;
     for (final i in plan.sequence) {
       final v = text.allVerses[i];
-      final local = await AudioDownloads.instance.localFile(
-        reciter,
-        v.sura,
-        v.number,
-      );
-      if (local == null) return false;
+      // Sur le web, rien n'est téléchargé : lecture en ligne.
+      final Uri uri;
+      if (kIsWeb) {
+        uri = reciter.verseUrl(v.sura, v.number);
+      } else {
+        final local = await AudioDownloads.instance.localFile(
+          reciter,
+          v.sura,
+          v.number,
+        );
+        if (local == null) return false;
+        uri = local.uri;
+      }
       sources.add(
         AudioSource.uri(
-          local.uri,
+          uri,
           tag: MediaItem(
             id: '${reciter.id}:$i:${n++}',
             title: title?.call(i) ?? '${v.sura}:${v.number}',
@@ -101,7 +115,7 @@ class RecitationPlayer extends ChangeNotifier {
       if (silence != null) {
         sources.add(
           AudioSource.uri(
-            silence.uri,
+            silence,
             tag: MediaItem(
               id: '${reciter.id}:$i:${n++}:pause',
               title: title?.call(i) ?? '${v.sura}:${v.number}',
