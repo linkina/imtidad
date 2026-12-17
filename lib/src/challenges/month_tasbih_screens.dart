@@ -8,6 +8,7 @@ import '../app/settings.dart';
 import '../app/theme.dart';
 import '../quran/kfgqpc_document.dart';
 import '../quran/quran_repository.dart';
+import 'challenge_control.dart';
 import 'challenges.dart';
 import 'dhikr_challenges.dart';
 import 'month_tasbih.dart';
@@ -23,17 +24,70 @@ Future<(AdhkarData, QuranText)> _loadTexts() async {
 String _fontOf(TasbihFormula f) =>
     f.quran != null ? appSettings.riwaya.fontFamily : dhikrFontFamily;
 
-/// Défi du tasbih des mois sacrés : les formules dans des encadrés, l'une sous
-/// l'autre, avec leur compte du mois. Un appui ouvre le compteur.
+/// Défi du tasbih des mois sacrés : les formules dans des encadrés, l'une
+/// sous l'autre, avec leur compte de la période.
 class SacredTasbihScreen extends StatelessWidget {
   const SacredTasbihScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final now = DateTime.now();
+    final adj = appSettings.hijriAdjust;
+    return TasbihChallengeScreen(
+      title: l10n.challengeSacredTasbih,
+      formulas: sacredFormulas,
+      period: monthTasbihPeriod(now, adj),
+      open: challengeOpen(ChallengeId.sacredTasbih, now, adj),
+      notNow: l10n.sacredTasbihNotNow,
+    );
+  }
+}
+
+/// Défi tasbih créé dans la console Firebase.
+class CustomTasbihScreen extends StatelessWidget {
+  const CustomTasbihScreen({super.key, required this.challenge});
+
+  final CustomChallenge challenge;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final lang = Localizations.localeOf(context).languageCode;
+    return TasbihChallengeScreen(
+      title: CustomChallenge.pick(challenge.title, lang),
+      formulas: challenge.formulas,
+      period: challenge.period,
+      open: challenge.isOpen(DateTime.now()),
+      notNow: l10n.challengeNotNow,
+    );
+  }
+}
+
+/// Page d'un défi tasbih : les formules dans des encadrés, l'une sous
+/// l'autre, avec leur compte. Un appui ouvre le compteur.
+class TasbihChallengeScreen extends StatelessWidget {
+  const TasbihChallengeScreen({
+    super.key,
+    required this.title,
+    required this.formulas,
+    required this.period,
+    required this.open,
+    required this.notNow,
+  });
+
+  final String title;
+  final List<TasbihFormula> formulas;
+  final String period;
+  final bool open;
+  final String notNow;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.challengeSacredTasbih)),
+      appBar: AppBar(title: Text(title)),
       body: FutureBuilder(
         future: _loadTexts(),
         builder: (context, snap) {
@@ -42,10 +96,6 @@ class SacredTasbihScreen extends StatelessWidget {
             return const Center(child: CircularProgressIndicator());
           }
           final (data, mushaf) = loaded;
-          final now = DateTime.now();
-          final adj = appSettings.hijriAdjust;
-          final open = monthTasbihOpen(now, adj);
-          final period = monthTasbihPeriod(now, adj);
           return ListenableBuilder(
             listenable: Listenable.merge([dhikrChallengeStore, adhkarStore]),
             builder: (context, _) => ListView(
@@ -55,7 +105,7 @@ class SacredTasbihScreen extends StatelessWidget {
                   Card(
                     child: ListTile(
                       leading: const Icon(Icons.schedule),
-                      title: Text(l10n.sacredTasbihNotNow),
+                      title: Text(notNow),
                     ),
                   )
                 else
@@ -69,7 +119,7 @@ class SacredTasbihScreen extends StatelessWidget {
                       ),
                     ),
                   ),
-                for (final f in sacredFormulas)
+                for (final f in formulas)
                   _FormulaBox(
                     text: f.text(data, mushaf, appSettings.riwaya),
                     fontFamily: _fontOf(f),
@@ -79,6 +129,7 @@ class SacredTasbihScreen extends StatelessWidget {
                         ? () => Navigator.of(context).push(
                             MaterialPageRoute<void>(
                               builder: (_) => MonthTasbihCounterScreen(
+                                title: title,
                                 formula: f,
                                 period: period,
                               ),
@@ -176,10 +227,12 @@ class _FormulaBox extends StatelessWidget {
 class MonthTasbihCounterScreen extends StatelessWidget {
   const MonthTasbihCounterScreen({
     super.key,
+    required this.title,
     required this.formula,
     required this.period,
   });
 
+  final String title;
   final TasbihFormula formula;
   final String period;
 
@@ -211,7 +264,7 @@ class MonthTasbihCounterScreen extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.challengeSacredTasbih)),
+      appBar: AppBar(title: Text(title)),
       body: FutureBuilder(
         future: _loadTexts(),
         builder: (context, snap) {

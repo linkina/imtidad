@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../challenges/challenges.dart' show ChallengeId;
-import '../challenges/challenges_screen.dart' show openChallenge;
+import '../challenges/challenge_control.dart';
+import '../challenges/challenges_screen.dart'
+    show openChallenge, openCustomChallenge;
 import '../groups/groups_screen.dart' show itemLabel, openGroups;
 import '../groups/groups_store.dart';
 import '../../l10n/gen/app_localizations.dart';
@@ -124,6 +126,7 @@ class _MainShellState extends State<MainShell> {
     wirdStore,
     adhkarStore,
     groupsStore,
+    challengeControl,
   ];
 
   Timer? _reminderTimer;
@@ -174,6 +177,7 @@ class _MainShellState extends State<MainShell> {
             groupBody: l10n.groupsReminderBody,
             eventTitle: (e) => eventTitle(l10n, e),
             eventBody: (e) => eventBody(l10n, e),
+            lang: Localizations.localeOf(context).languageCode,
             recapTitle: l10n.circleRecapRemindTitle,
             recapBody: l10n.circleRecapRemindBody,
           ),
@@ -331,6 +335,9 @@ class _MainShellState extends State<MainShell> {
             .where((m) => m.name == uri.queryParameters['m'])
             .firstOrNull;
         await openAdhkarSession(context, m ?? currentMoment(DateTime.now()));
+      case 'challenge' when uri.queryParameters['custom'] != null:
+        final c = challengeControl.customById(uri.queryParameters['custom']!);
+        if (c != null) await openCustomChallenge(context, c);
       case 'challenge':
         final id = ChallengeId.values
             .where((c) => c.name == uri.queryParameters['id'])

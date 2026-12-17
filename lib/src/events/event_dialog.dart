@@ -4,7 +4,10 @@ import '../../l10n/gen/app_localizations.dart';
 import '../app/settings.dart';
 import '../app/theme.dart';
 import '../challenges/challenge_art.dart';
-import '../challenges/challenges_screen.dart' show challengeWhen, openChallenge;
+import '../challenges/challenge_control.dart';
+import '../challenges/challenges.dart' show ChallengeId;
+import '../challenges/challenges_screen.dart'
+    show challengeWhen, openChallenge, openCustomChallenge;
 import '../quran/kfgqpc_document.dart';
 import '../quran/quran_repository.dart';
 import '../quran/sura_names.dart';
@@ -41,7 +44,10 @@ Future<void> maybeShowEvent(BuildContext context, {DateTime? now}) async {
   final at = now ?? DateTime.now();
   final adj = appSettings.hijriAdjust;
   final event = eventToAnnounce(at, adj, appSettings.seenEvents);
-  if (event == null) return;
+  if (event == null) {
+    await _maybeShowCustom(context, at);
+    return;
+  }
   _showing = true;
   try {
     await appSettings.markEventsSeen(seenKeysFor(event, at, adj));
@@ -63,18 +69,49 @@ Future<void> maybeShowEvent(BuildContext context, {DateTime? now}) async {
   }
 }
 
+/// Défi de la console à annoncer à [now] : ouvert, avec fenêtre, pas encore
+/// vu.
+CustomChallenge? customToAnnounce(DateTime now, Set<String> seen) {
+  for (final c in challengeControl.openCustom(now)) {
+    if (c.popup && !seen.contains(customSeenKey(c))) return c;
+  }
+  return null;
+}
+
+Future<void> _maybeShowCustom(BuildContext context, DateTime at) async {
+  final c = customToAnnounce(at, appSettings.seenEvents);
+  if (c == null) return;
+  _showing = true;
+  try {
+    await appSettings.markEventsSeen([customSeenKey(c)]);
+    if (!context.mounted) return;
+    final open = await showDialog<bool>(
+      context: context,
+      builder: (_) => EventDialog(custom: c),
+    );
+    if (open == true && context.mounted) {
+      await openCustomChallenge(context, c);
+    }
+  } finally {
+    _showing = false;
+  }
+}
+
 /// Fenêtre d'annonce façon flyer, sur toute la largeur : illustration du
 /// défi en fond, titre, verset lu dans le mushaf de l'app avec sa
 /// référence, court texte, bouton vers le défi et croix pour fermer.
 class EventDialog extends StatelessWidget {
   const EventDialog({
     super.key,
-    required this.event,
+    this.event,
+    this.custom,
     this.riwaya = Riwaya.hafs,
     this.quran,
-  });
+  }) : assert(event != null || custom != null);
 
-  final AppEvent event;
+  /// Événement de l'app, ou défi de la console ([custom]).
+  final AppEvent? event;
+  final CustomChallenge? custom;
   final Riwaya riwaya;
 
   /// Texte du mushaf, pour le verset du flyer.
@@ -86,10 +123,19 @@ class EventDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final colors = challengeColors(event.challenge);
-    final verse = eventVerse(event, riwaya);
-    final title = eventTitle(l10n, event);
-    final when = challengeWhen(l10n, event.challenge);
+    final lang = Localizations.localeOf(context).languageCode;
+    final event = this.event;
+    final id = event?.challenge ?? ChallengeId.sacredTasbih;
+    final colors = challengeColors(id);
+    final verse = event == null ? null : eventVerse(event, riwaya);
+    final title = event == null
+        ? CustomChallenge.pick(custom!.title, lang)
+        : eventTitle(l10n, event);
+    final when = event == null ? title : challengeWhen(l10n, id);
+    final body = event == null
+        ? CustomChallenge.pick(custom!.body, lang)
+        : eventBody(l10n, event);
+    final hadith = event == null ? null : eventHadith(event);
     return Dialog(
       backgroundColor: Colors.transparent,
       insetPadding: const EdgeInsets.symmetric(vertical: 24),
@@ -112,7 +158,7 @@ class EventDialog extends StatelessWidget {
                 Positioned.fill(
                   child: CustomPaint(
                     painter: ChallengeArtPainter(
-                      challengeArt(event.challenge),
+                      event == null ? ChallengeArt.moon : challengeArt(id),
                       rtl: Directionality.of(context) == TextDirection.rtl,
                     ),
                   ),
@@ -155,7 +201,7 @@ class EventDialog extends StatelessWidget {
                       if (verse != null) ...[
                         const SizedBox(height: 20),
                         _VerseFrame(verse: verse, riwaya: riwaya, quran: quran),
-                      ] else if (eventHadith(event) case final hadith?) ...[
+                      ] else if (hadith != null) ...[
                         const SizedBox(height: 20),
                         _TextFrame(
                           text: hadith,
@@ -163,9 +209,9 @@ class EventDialog extends StatelessWidget {
                           source: l10n.eventHadithMuslim,
                         ),
                       ],
-                      const SizedBox(height: 20),
+                      if (body.isNotEmpty) const SizedBox(height: 20),
                       Text(
-                        eventBody(l10n, event),
+                        body,
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           color: _ink.withValues(alpha: 0.88),
