@@ -44,6 +44,19 @@ class AccountService extends ChangeNotifier {
   AuthCredential? _pending;
   bool _googleReady = false;
 
+  /// Détail technique du dernier échec de connexion Google (code renvoyé par
+  /// Google ou Firebase), affiché à la personne pour pouvoir diagnostiquer.
+  String? lastError;
+
+  /// Vrai si le dernier « annulé » ne vient pas d'un geste de la personne
+  /// (Google renvoie aussi « canceled » quand la configuration est refusée,
+  /// juste après le choix du compte).
+  bool get lastCancelLooksLikeError {
+    final e = lastError?.toLowerCase();
+    if (e == null) return false;
+    return !e.contains('by the user') && !e.contains('user cancel');
+  }
+
   User? get user => _user;
 
   bool get isGoogle =>
@@ -83,6 +96,7 @@ class AccountService extends ChangeNotifier {
     await start();
     final auth = FirebaseAuth.instance;
     final current = auth.currentUser;
+    lastError = null;
     if (current == null) return LinkOutcome.failed;
     try {
       if (kIsWeb) {
@@ -97,13 +111,15 @@ class AccountService extends ChangeNotifier {
       notifyListeners();
       return LinkOutcome.linked;
     } on GoogleSignInException catch (e) {
+      lastError = '${e.code.name}: ${e.description ?? ''}'.trim();
+      debugPrint('Google : $e');
       if (e.code == GoogleSignInExceptionCode.canceled ||
           e.code == GoogleSignInExceptionCode.interrupted) {
         return LinkOutcome.cancelled;
       }
-      debugPrint('Google : $e');
       return LinkOutcome.failed;
     } on FirebaseAuthException catch (e) {
+      lastError = '${e.code}: ${e.message ?? ''}'.trim();
       switch (e.code) {
         case 'credential-already-in-use':
         case 'email-already-in-use':
@@ -121,6 +137,7 @@ class AccountService extends ChangeNotifier {
       debugPrint('Google : ${e.code} ${e.message}');
       return LinkOutcome.failed;
     } catch (e) {
+      lastError = '$e';
       debugPrint('Google : $e');
       return LinkOutcome.failed;
     }
@@ -217,7 +234,10 @@ class AccountService extends ChangeNotifier {
     }
     final account = await google.authenticate();
     final idToken = account.authentication.idToken;
-    if (idToken == null) return null;
+    if (idToken == null) {
+      lastError = 'no idToken';
+      return null;
+    }
     return GoogleAuthProvider.credential(idToken: idToken);
   }
 }

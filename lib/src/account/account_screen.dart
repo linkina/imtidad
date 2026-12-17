@@ -19,12 +19,20 @@ Future<bool> connectGoogle(BuildContext context) async {
       if (context.mounted) await offerRestore(context);
       return true;
     case LinkOutcome.cancelled:
+      // Google renvoie aussi « annulé » quand il refuse la configuration
+      // (empreinte, client OAuth) : on montre alors le détail.
+      if (account.lastCancelLooksLikeError) {
+        say('${l10n.accountError}\n(${account.lastError})');
+      }
       return false;
     case LinkOutcome.unavailable:
       say(l10n.accountUnavailable);
       return false;
     case LinkOutcome.failed:
-      say(l10n.accountError);
+      final detail = account.lastError;
+      say(
+        detail == null ? l10n.accountError : '${l10n.accountError}\n($detail)',
+      );
       return false;
     case LinkOutcome.alreadyUsed:
       if (!context.mounted) return false;
