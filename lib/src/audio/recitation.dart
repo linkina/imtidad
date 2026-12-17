@@ -75,9 +75,8 @@ const List<Reciter> reciters = [
   ),
 ];
 
-List<Reciter> recitersFor(Riwaya riwaya) => reciters
-    .where((r) => r.riwaya == riwaya && r.approved)
-    .toList();
+List<Reciter> recitersFor(Riwaya riwaya) =>
+    reciters.where((r) => r.riwaya == riwaya && r.approved).toList();
 
 /// Réglages d'une écoute : plage de versets, répétitions, pause, vitesse.
 class PlaybackPlan {
