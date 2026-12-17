@@ -160,22 +160,6 @@ class AdhkarTab extends StatelessWidget {
                 ],
                 const SizedBox(height: 16),
                 SectionTitle(
-                  l10n.adhkarOtherMoments,
-                  color: SectionColors.adhkar,
-                ),
-                const SizedBox(height: 8),
-                Opacity(
-                  opacity: 0.6,
-                  child: CompactBanner(
-                    icon: Icons.schedule,
-                    color: SectionColors.adhkar,
-                    title: l10n.adhkarOtherMomentsList,
-                    subtitle: l10n.sectionSoon,
-                    trailing: const SizedBox.shrink(),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                SectionTitle(
                   l10n.challengesAdhkar,
                   color: SectionColors.adhkar,
                 ),
