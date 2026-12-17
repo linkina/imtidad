@@ -92,13 +92,15 @@ class AudioDownloads extends ChangeNotifier {
   }
 
   /// Sourates des versets [indexes] (index globaux) pas encore téléchargées.
-  /// L'écoute ne lit que des fichiers téléchargés : ces sourates doivent
-  /// l'être d'abord.
+  /// Sur le téléphone, l'écoute ne lit que des fichiers téléchargés : ces
+  /// sourates doivent l'être d'abord. Sur le web : liste vide.
   Future<List<Sura>> missingSuras(
     Reciter r,
     QuranText text,
     Iterable<int> indexes,
   ) async {
+    // Sur le web, rien ne se télécharge : la récitation est lue en ligne.
+    if (!supported) return const [];
     final numbers = {for (final i in indexes) text.allVerses[i].sura};
     return [
       for (final n in numbers.toList()..sort())
