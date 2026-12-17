@@ -10,6 +10,7 @@ import '../hifz/hifz_store.dart';
 import '../prayer/prayer_labels.dart';
 import '../prayer/prayer_notifications.dart';
 import '../prayer/prayer_settings.dart';
+import '../review/review_progress.dart';
 import '../siyam/siyam_store.dart';
 import '../wird/wird_store.dart';
 import 'sounds.dart';
@@ -410,22 +411,24 @@ class _NotificationCheckState extends State<_NotificationCheck>
                       await _refresh();
                     },
                   ),
-                  OutlinedButton.icon(
-                    icon: const Icon(Icons.schedule),
-                    label: Text(l10n.notifTestLater),
-                    onPressed: () async {
-                      final messenger = ScaffoldMessenger.of(context);
-                      final text = l10n.notifTestLaterDone;
-                      await PrayerNotifications.scheduleTest(
-                        l10n.notifTestTitle,
-                        l10n.notifTestBody,
-                        settings: prayerSettings,
-                        stopLabel: l10n.soundStop,
-                      );
-                      messenger.showSnackBar(SnackBar(content: Text(text)));
-                      await _refresh();
-                    },
-                  ),
+                  // Test différé : réservé aux testeurs.
+                  if (reviewProgress.isTester)
+                    OutlinedButton.icon(
+                      icon: const Icon(Icons.schedule),
+                      label: Text(l10n.notifTestLater),
+                      onPressed: () async {
+                        final messenger = ScaffoldMessenger.of(context);
+                        final text = l10n.notifTestLaterDone;
+                        await PrayerNotifications.scheduleTest(
+                          l10n.notifTestTitle,
+                          l10n.notifTestBody,
+                          settings: prayerSettings,
+                          stopLabel: l10n.soundStop,
+                        );
+                        messenger.showSnackBar(SnackBar(content: Text(text)));
+                        await _refresh();
+                      },
+                    ),
                 ],
               ),
             ),

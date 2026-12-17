@@ -7,7 +7,7 @@ import html
 import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-CONTACT = "contact@imtidad.com"
+CONTACT = "admin@preprodlab.com"
 UPDATED = {
     "fr": "Dernière mise à jour : 16 décembre 2026",
     "en": "Last updated: December 16, 2026",

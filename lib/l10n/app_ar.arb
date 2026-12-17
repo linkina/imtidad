@@ -738,7 +738,7 @@
   "accountDeleteGoogleNote": "للتأكيد، سيطلب منك Google اختيار حسابك من جديد.",
   "accountDeleteAction": "حذف",
   "accountDeleteDone": "تم حذف حسابك. تستمر كضيف.",
-  "accountDeleteError": "تعذّر الحذف. تحقق من اتصالك بالإنترنت وأعد المحاولة، أو راسلنا على contact@imtidad.com.",
+  "accountDeleteError": "تعذّر الحذف. تحقق من اتصالك بالإنترنت وأعد المحاولة، أو راسلنا على admin@preprodlab.com.",
   "aboutPrivacy": "لا إعلانات، ولا إحصاءات استخدام، ولا بيع لأي بيانات. التفاصيل في سياسة الخصوصية.",
   "khatmaPlanTitle": "مخطّط الختمة",
   "khatmaPlanIntro": "اختر موعد إتمام ختمتك، ويُحسب هدفك اليومي بالصفحات تلقائيًا.",

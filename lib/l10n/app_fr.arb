@@ -1702,7 +1702,7 @@
   "accountDeleteGoogleNote": "Pour confirmer, Google va te demander de choisir à nouveau ton compte.",
   "accountDeleteAction": "Supprimer",
   "accountDeleteDone": "Ton compte a été supprimé. Tu continues en invité.",
-  "accountDeleteError": "La suppression n'a pas abouti. Vérifie ta connexion Internet et réessaie, ou écris-nous à contact@imtidad.com.",
+  "accountDeleteError": "La suppression n'a pas abouti. Vérifie ta connexion Internet et réessaie, ou écris-nous à admin@preprodlab.com.",
   "aboutPrivacy": "Pas de publicité, pas de statistiques d'usage, aucune donnée vendue. Détails dans la politique de confidentialité.",
   "khatmaPlanTitle": "Planificateur de khatma",
   "khatmaPlanIntro": "Choisis quand finir ta khatma : l'objectif du jour se calcule tout seul, en pages.",

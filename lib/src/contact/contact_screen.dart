@@ -9,7 +9,7 @@ import '../app/theme.dart';
 import '../firebase/firebase_boot.dart';
 
 /// Adresse de contact de l'app (à changer ici seulement).
-const contactEmail = 'contact@imtidad.com';
+const contactEmail = 'admin@preprodlab.com';
 
 /// Sujets proposés dans le formulaire.
 enum ContactTopic { question, suggestion, bug, content, other }
