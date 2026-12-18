@@ -20,6 +20,10 @@ class RecitationPlayer extends ChangeNotifier {
   PlaybackPlan? _plan;
   List<int?> _items = const [];
 
+  /// Pour chaque élément : premier fichier d'un verset (un verset Warsh
+  /// peut avoir deux fichiers, comptés comme une seule répétition).
+  List<bool> _starts = const [];
+
   /// Verset (index global) en cours de lecture, ou null.
   int? get currentVerse => _current;
   int? _current;
@@ -74,6 +78,7 @@ class RecitationPlayer extends ChangeNotifier {
     await stop();
     final sources = <AudioSource>[];
     final items = <int?>[];
+    final starts = <bool>[];
     // Le web n'a pas de fichiers : silence en données intégrées.
     final silence = plan.pause <= Duration.zero
         ? null
@@ -86,33 +91,45 @@ class RecitationPlayer extends ChangeNotifier {
     // Chaque élément a son identifiant (un verset répété revient
     // plusieurs fois dans la liste).
     var n = 0;
+    int? previous;
     for (final i in plan.sequence) {
       final v = text.allVerses[i];
-      // Sur le web, rien n'est téléchargé : lecture en ligne.
-      final Uri uri;
-      if (kIsWeb) {
-        uri = reciter.verseUrl(v.sura, v.number);
-      } else {
-        final local = await AudioDownloads.instance.localFile(
-          reciter,
-          v.sura,
-          v.number,
-        );
-        if (local == null) return false;
-        uri = local.uri;
+      final sura = text.suras[v.sura - 1];
+      // Récitations Warsh numérotées en Hafs : un verset peut avoir deux
+      // fichiers, ou aucun s'il est la suite du fichier du verset d'avant.
+      var files = audioFilesFor(reciter, sura, v.number);
+      if (files.isEmpty && previous != i - 1) {
+        files = [audioFileContaining(reciter, sura, v.number)];
       }
-      sources.add(
-        AudioSource.uri(
-          uri,
-          tag: MediaItem(
-            id: '${reciter.id}:$i:${n++}',
-            title: title?.call(i) ?? '${v.sura}:${v.number}',
-            artist: reciter.nameLatin,
+      previous = i;
+      for (final f in files) {
+        // Sur le web, rien n'est téléchargé : lecture en ligne.
+        final Uri uri;
+        if (kIsWeb) {
+          uri = reciter.verseUrl(v.sura, f);
+        } else {
+          final local = await AudioDownloads.instance.localFile(
+            reciter,
+            v.sura,
+            f,
+          );
+          if (local == null) return false;
+          uri = local.uri;
+        }
+        sources.add(
+          AudioSource.uri(
+            uri,
+            tag: MediaItem(
+              id: '${reciter.id}:$i:${n++}',
+              title: title?.call(i) ?? '${v.sura}:${v.number}',
+              artist: reciter.nameLatin,
+            ),
           ),
-        ),
-      );
-      items.add(i);
-      if (silence != null) {
+        );
+        items.add(i);
+        starts.add(f == files.first);
+      }
+      if (silence != null && files.isNotEmpty) {
         sources.add(
           AudioSource.uri(
             silence,
@@ -124,11 +141,13 @@ class RecitationPlayer extends ChangeNotifier {
           ),
         );
         items.add(null);
+        starts.add(false);
       }
     }
     final player = _player ??= AudioPlayer();
     _plan = plan;
     _items = items;
+    _starts = starts;
     _subs.add(player.currentIndexStream.listen(_onIndex));
     _subs.add(player.playbackEventStream.listen((_) {}, onError: _fail));
     _subs.add(player.playerStateStream.listen(_onState));
@@ -156,12 +175,12 @@ class RecitationPlayer extends ChangeNotifier {
   void _onIndex(int? index) {
     if (index == null || index >= _items.length) return;
     final verse = _items[index];
-    if (verse == null) return;
+    if (verse == null || !_starts[index]) return;
     // Numéro de la répétition : versets identiques juste avant.
     var rep = 1;
     for (var j = index - 1; j >= 0; j--) {
       final x = _items[j];
-      if (x == null) continue;
+      if (x == null || !_starts[j]) continue;
       if (x != verse) break;
       rep++;
     }
@@ -202,6 +221,7 @@ class RecitationPlayer extends ChangeNotifier {
     await _player?.stop();
     _plan = null;
     _items = const [];
+    _starts = const [];
     _current = null;
     _repetition = 1;
     notifyListeners();

@@ -1,4 +1,6 @@
+import '../quran/kfgqpc_document.dart';
 import '../quran/quran_repository.dart';
+import 'warsh_hafs_audio.g.dart';
 
 /// Une récitation verset par verset.
 class Reciter {
@@ -10,6 +12,7 @@ class Reciter {
     required this.urlPattern,
     required this.credit,
     this.approved = true,
+    this.hafsFiles = false,
   });
 
   final String id;
@@ -27,6 +30,11 @@ class Reciter {
   /// Licence ou autorisation écrite obtenue. Sinon, la récitation est
   /// prête dans le code mais n'est pas proposée.
   final bool approved;
+
+  /// Fichiers découpés et numérotés selon le compte Hafs, alors que la
+  /// récitation est en Warsh (cas d'EveryAyah : Al-Baqara a 286 fichiers
+  /// pour 285 versets Warsh). Voir [audioFilesFor].
+  final bool hafsFiles;
 
   Uri verseUrl(int sura, int verse) => Uri.parse(
     urlPattern
@@ -62,6 +70,7 @@ const List<Reciter> reciters = [
         'https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/'
         '{sss}{vvv}.mp3',
     credit: 'Récitateur : Ibrahim Al-Dosary (riwaya Warsh). Source : EveryAyah.com.',
+    hafsFiles: true,
   ),
   Reciter(
     id: 'warsh-jazairi',
@@ -72,8 +81,42 @@ const List<Reciter> reciters = [
         'https://everyayah.com/data/warsh/warsh_yassin_al_jazaery_64kbps/'
         '{sss}{vvv}.mp3',
     credit: 'Récitateur : Yassin Al-Jazairi (riwaya Warsh). Source : EveryAyah.com.',
+    hafsFiles: true,
   ),
 ];
+
+/// Correspondance verset Warsh → fichiers, ou null si verset n = fichier n.
+List<List<int>>? _warshFiles(Reciter r, int sura, int verseCount) {
+  if (!r.hafsFiles) return null;
+  final m = warshHafsAudioFiles[sura];
+  return m != null && m.length == verseCount ? m : null;
+}
+
+/// Fichiers audio qui commencent dans le verset [verse] de [sura] (souvent
+/// un seul, parfois deux quand Warsh réunit deux versets Hafs, ou aucun
+/// quand le verset Warsh est la suite du fichier précédent).
+List<int> audioFilesFor(Reciter r, Sura sura, int verse) =>
+    _warshFiles(r, sura.number, sura.verses.length)?[verse - 1] ?? [verse];
+
+/// Fichier où commence le verset [verse] (pour démarrer l'écoute sur un
+/// verset qui est la suite d'un fichier).
+int audioFileContaining(Reciter r, Sura sura, int verse) {
+  final m = _warshFiles(r, sura.number, sura.verses.length);
+  if (m == null) return verse;
+  for (var v = verse; v >= 1; v--) {
+    if (m[v - 1].isNotEmpty) return m[v - 1].last;
+  }
+  return 1;
+}
+
+/// Tous les fichiers audio de la sourate, dans l'ordre.
+List<int> audioFilesOfSura(Reciter r, Sura sura) =>
+    _warshFiles(
+      r,
+      sura.number,
+      sura.verses.length,
+    )?.expand((f) => f).toList() ??
+    [for (final v in sura.verses) v.number];
 
 List<Reciter> recitersFor(Riwaya riwaya) =>
     reciters.where((r) => r.riwaya == riwaya && r.approved).toList();

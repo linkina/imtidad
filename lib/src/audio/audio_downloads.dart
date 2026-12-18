@@ -33,6 +33,8 @@ class AudioDownloads extends ChangeNotifier {
       '${sura.toString().padLeft(3, '0')}${verse.toString().padLeft(3, '0')}'
       '.mp3';
 
+  /// Fichier audio [verse] : numéro de fichier de la récitation (compte
+  /// Hafs pour les récitations Warsh d'EveryAyah, voir [audioFilesFor]).
   Future<File> fileFor(Reciter r, int sura, int verse) async =>
       File('${(await _dir()).path}/${r.id}/${_name(sura, verse)}');
 
@@ -84,8 +86,8 @@ class AudioDownloads extends ChangeNotifier {
 
   Future<bool> hasSura(Reciter r, Sura sura) async {
     if (!supported) return false;
-    for (final v in sura.verses) {
-      if (!await (await fileFor(r, sura.number, v.number)).exists()) {
+    for (final n in audioFilesOfSura(r, sura)) {
+      if (!await (await fileFor(r, sura.number, n)).exists()) {
         return false;
       }
     }
@@ -152,7 +154,10 @@ class AudioDownloads extends ChangeNotifier {
     progress = 0;
     _cancel = false;
     notifyListeners();
-    final total = suras.fold<int>(0, (n, s) => n + s.verses.length);
+    final total = suras.fold<int>(
+      0,
+      (n, s) => n + audioFilesOfSura(r, s).length,
+    );
     // Les serveurs des récitations peuvent refuser l'identité par défaut
     // du client Dart (« Dart/x (dart:io) ») : on se présente comme un
     // navigateur, comme la vérification des adresses qui passait.
@@ -163,13 +168,13 @@ class AudioDownloads extends ChangeNotifier {
     try {
       var done = 0;
       for (final sura in suras) {
-        for (final v in sura.verses) {
+        for (final n in audioFilesOfSura(r, sura)) {
           if (_cancel) return;
-          final f = await fileFor(r, sura.number, v.number);
+          final f = await fileFor(r, sura.number, n);
           if (!await f.exists()) {
             await f.parent.create(recursive: true);
             final req = await client
-                .getUrl(r.verseUrl(sura.number, v.number))
+                .getUrl(r.verseUrl(sura.number, n))
                 .timeout(stallTimeout);
             final res = await req.close().timeout(stallTimeout);
             if (res.statusCode != 200) {
@@ -237,8 +242,8 @@ class AudioDownloads extends ChangeNotifier {
   }
 
   Future<void> deleteSura(Reciter r, Sura sura) async {
-    for (final v in sura.verses) {
-      final f = await fileFor(r, sura.number, v.number);
+    for (final n in audioFilesOfSura(r, sura)) {
+      final f = await fileFor(r, sura.number, n);
       if (await f.exists()) await f.delete();
     }
     notifyListeners();
