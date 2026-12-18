@@ -81,12 +81,14 @@ class _DownloadDialogState extends State<_DownloadDialog> {
   bool _all = false;
   bool _stopped = false;
   int _done = 0;
+  String? _error;
 
   Future<void> _download({required bool all}) async {
     final dl = AudioDownloads.instance;
     setState(() {
       _busy = true;
       _all = all;
+      _error = null;
     });
     try {
       if (all) {
@@ -105,16 +107,15 @@ class _DownloadDialogState extends State<_DownloadDialog> {
       }
       if (mounted) Navigator.of(context).pop(true);
     } catch (e) {
+      // L'erreur reste dans la fenêtre (un message en bas de l'écran était
+      // caché par le panneau d'écoute) et on peut réessayer.
       if (!mounted) return;
-      final l10n = AppLocalizations.of(context);
-      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        SnackBar(
-          content: Text(
-            '${l10n.audioDownloadError} (${AudioDownloads.errorReason(e)})',
-          ),
-        ),
-      );
-      Navigator.of(context).pop(false);
+      setState(() {
+        _busy = false;
+        _stopped = false;
+        _done = 0;
+        _error = AudioDownloads.errorReason(e);
+      });
     }
   }
 
@@ -132,6 +133,14 @@ class _DownloadDialogState extends State<_DownloadDialog> {
           Text(l10n.audioNeedDownload(names)),
           const SizedBox(height: 8),
           Text(l10n.audioQuranSize),
+          if (_error != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Text(
+                '${l10n.audioDownloadError} ($_error)',
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+            ),
           if (!_busy)
             Padding(
               padding: const EdgeInsets.only(top: 12),

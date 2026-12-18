@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -122,8 +123,31 @@ class AudioDownloads extends ChangeNotifier {
   /// Arrête le téléchargement en cours après le verset en cours.
   void cancelDownload() => _cancel = true;
 
+  /// Téléchargement en cours : un nouveau attend qu'il soit fini (avant,
+  /// il ne faisait rien, et la fenêtre de téléchargement restait muette).
+  Future<void>? _running;
+
+  /// Délai sans aucune donnée reçue avant d'abandonner un verset : un
+  /// serveur qui ne répond plus bloquait le téléchargement pour toujours.
+  static const stallTimeout = Duration(seconds: 30);
+
   Future<void> _download(Reciter r, String id, List<Sura> suras) async {
-    if (!supported || downloading != null) return;
+    if (!supported) return;
+    while (_running != null) {
+      try {
+        await _running;
+      } catch (_) {}
+    }
+    final run = _run(r, id, suras);
+    _running = run;
+    try {
+      await run;
+    } finally {
+      if (identical(_running, run)) _running = null;
+    }
+  }
+
+  Future<void> _run(Reciter r, String id, List<Sura> suras) async {
     downloading = id;
     progress = 0;
     _cancel = false;
@@ -132,7 +156,10 @@ class AudioDownloads extends ChangeNotifier {
     // Les serveurs des récitations peuvent refuser l'identité par défaut
     // du client Dart (« Dart/x (dart:io) ») : on se présente comme un
     // navigateur, comme la vérification des adresses qui passait.
-    final client = HttpClient()..userAgent = userAgent;
+    final client = HttpClient()
+      ..userAgent = userAgent
+      ..connectionTimeout = const Duration(seconds: 20)
+      ..idleTimeout = const Duration(seconds: 15);
     try {
       var done = 0;
       for (final sura in suras) {
@@ -141,13 +168,15 @@ class AudioDownloads extends ChangeNotifier {
           final f = await fileFor(r, sura.number, v.number);
           if (!await f.exists()) {
             await f.parent.create(recursive: true);
-            final req = await client.getUrl(r.verseUrl(sura.number, v.number));
-            final res = await req.close();
+            final req = await client
+                .getUrl(r.verseUrl(sura.number, v.number))
+                .timeout(stallTimeout);
+            final res = await req.close().timeout(stallTimeout);
             if (res.statusCode != 200) {
               throw HttpException('HTTP ${res.statusCode}');
             }
             final tmp = File('${f.path}.part');
-            await res.pipe(tmp.openWrite());
+            await res.timeout(stallTimeout).pipe(tmp.openWrite());
             if (!looksLikeMp3(await _head(tmp))) {
               await tmp.delete();
               throw const FormatException('fichier audio invalide');
@@ -178,6 +207,7 @@ class AudioDownloads extends ChangeNotifier {
     SocketException(:final osError, :final message) =>
       'réseau : ${osError?.message ?? message}',
     FormatException() => 'fichier invalide',
+    TimeoutException() => 'pas de réponse du serveur',
     _ => e.runtimeType.toString(),
   };
 
