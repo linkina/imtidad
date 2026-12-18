@@ -1,25 +1,9 @@
 [
  {
   "reciter": "dosary",
-  "url": "https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/001001.mp3",
-  "status": 200,
-  "type": "audio/mpeg",
-  "length": "105324",
-  "final": "https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/001001.mp3",
-  "head": "fff3c0c4000000000000000000496e66"
- },
- {
-  "reciter": "dosary",
-  "url": "https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/001007.mp3",
-  "status": 200,
-  "type": "audio/mpeg",
-  "length": "285047",
-  "final": "https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/001007.mp3",
-  "head": "fff3c0c4000000000000000000496e66"
- },
- {
-  "reciter": "dosary",
   "url": "https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/002001.mp3",
+  "first_nonzero": 417,
+  "at_nonzero": "fffb90c000024230",
   "status": 200,
   "type": "audio/mpeg",
   "length": "125517",
@@ -29,6 +13,8 @@
  {
   "reciter": "dosary",
   "url": "https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/002002.mp3",
+  "first_nonzero": 417,
+  "at_nonzero": "fffb90c000004204",
   "status": 200,
   "type": "audio/mpeg",
   "length": "184835",
@@ -38,6 +24,8 @@
  {
   "reciter": "dosary",
   "url": "https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/002100.mp3",
+  "first_nonzero": 417,
+  "at_nonzero": "fffb90c00000c270",
   "status": 200,
   "type": "audio/mpeg",
   "length": "251971",
@@ -47,6 +35,8 @@
  {
   "reciter": "dosary",
   "url": "https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/002285.mp3",
+  "first_nonzero": 417,
+  "at_nonzero": "fffb90c000004170",
   "status": 200,
   "type": "audio/mpeg",
   "length": "782704",
@@ -55,16 +45,31 @@
  },
  {
   "reciter": "dosary",
-  "url": "https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/002286.mp3",
+  "url": "https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/003001.mp3",
+  "first_nonzero": 0,
+  "at_nonzero": "fff3c0c400000000",
   "status": 200,
   "type": "audio/mpeg",
-  "length": "1177376",
-  "final": "https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/002286.mp3",
-  "head": "00000000000000000000000000000000"
+  "length": "169690",
+  "final": "https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/003001.mp3",
+  "head": "fff3c0c4000000000000000000496e66"
+ },
+ {
+  "reciter": "dosary",
+  "url": "https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/018001.mp3",
+  "first_nonzero": 0,
+  "at_nonzero": "fff3c0c400000000",
+  "status": 200,
+  "type": "audio/mpeg",
+  "length": "227368",
+  "final": "https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/018001.mp3",
+  "head": "fff3c0c4000000000000000000496e66"
  },
  {
   "reciter": "dosary",
   "url": "https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/036001.mp3",
+  "first_nonzero": 0,
+  "at_nonzero": "fff3c0c400000000",
   "status": 200,
   "type": "audio/mpeg",
   "length": "84008",
@@ -73,173 +78,24 @@
  },
  {
   "reciter": "dosary",
-  "url": "https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/114006.mp3",
+  "url": "https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/067001.mp3",
+  "first_nonzero": 0,
+  "at_nonzero": "fff3c0c400000000",
   "status": 200,
   "type": "audio/mpeg",
-  "length": "127894",
-  "final": "https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/114006.mp3",
+  "length": "189752",
+  "final": "https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/067001.mp3",
   "head": "fff3c0c4000000000000000000496e66"
  },
  {
-  "reciter": "jazairi",
-  "url": "https://everyayah.com/data/warsh/warsh_yassin_al_jazaery_64kbps/001001.mp3",
+  "reciter": "dosary",
+  "url": "https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/112001.mp3",
+  "first_nonzero": 0,
+  "at_nonzero": "fff3c0c400000000",
   "status": 200,
   "type": "audio/mpeg",
-  "length": "84890",
-  "final": "https://everyayah.com/data/warsh/warsh_yassin_al_jazaery_64kbps/001001.mp3",
-  "head": "49443303000000001f76544954320000"
- },
- {
-  "reciter": "jazairi",
-  "url": "https://everyayah.com/data/warsh/warsh_yassin_al_jazaery_64kbps/001007.mp3",
-  "status": 200,
-  "type": "audio/mpeg",
-  "length": "105228",
-  "final": "https://everyayah.com/data/warsh/warsh_yassin_al_jazaery_64kbps/001007.mp3",
-  "head": "49443303000000003556545945520000"
- },
- {
-  "reciter": "jazairi",
-  "url": "https://everyayah.com/data/warsh/warsh_yassin_al_jazaery_64kbps/002001.mp3",
-  "status": 200,
-  "type": "audio/mpeg",
-  "length": "126467",
-  "final": "https://everyayah.com/data/warsh/warsh_yassin_al_jazaery_64kbps/002001.mp3",
-  "head": "4944330300000000016a545353450000"
- },
- {
-  "reciter": "jazairi",
-  "url": "https://everyayah.com/data/warsh/warsh_yassin_al_jazaery_64kbps/002002.mp3",
-  "status": 200,
-  "type": "audio/mpeg",
-  "length": "51444",
-  "final": "https://everyayah.com/data/warsh/warsh_yassin_al_jazaery_64kbps/002002.mp3",
-  "head": "4944330300000000016a545353450000"
- },
- {
-  "reciter": "jazairi",
-  "url": "https://everyayah.com/data/warsh/warsh_yassin_al_jazaery_64kbps/002100.mp3",
-  "status": 200,
-  "type": "audio/mpeg",
-  "length": "97078",
-  "final": "https://everyayah.com/data/warsh/warsh_yassin_al_jazaery_64kbps/002100.mp3",
-  "head": "49443303000000003556545945520000"
- },
- {
-  "reciter": "jazairi",
-  "url": "https://everyayah.com/data/warsh/warsh_yassin_al_jazaery_64kbps/002285.mp3",
-  "status": 200,
-  "type": "audio/mpeg",
-  "length": "270348",
-  "final": "https://everyayah.com/data/warsh/warsh_yassin_al_jazaery_64kbps/002285.mp3",
-  "head": "49443303000000000000fffb50c00000"
- },
- {
-  "reciter": "jazairi",
-  "url": "https://everyayah.com/data/warsh/warsh_yassin_al_jazaery_64kbps/002286.mp3",
-  "status": 200,
-  "type": "audio/mpeg",
-  "length": "444219",
-  "final": "https://everyayah.com/data/warsh/warsh_yassin_al_jazaery_64kbps/002286.mp3",
-  "head": "49443303000000000000fffb50c00000"
- },
- {
-  "reciter": "jazairi",
-  "url": "https://everyayah.com/data/warsh/warsh_yassin_al_jazaery_64kbps/036001.mp3",
-  "status": 200,
-  "type": "audio/mpeg",
-  "length": "42651",
-  "final": "https://everyayah.com/data/warsh/warsh_yassin_al_jazaery_64kbps/036001.mp3",
-  "head": "4944330300000000015a545353450000"
- },
- {
-  "reciter": "jazairi",
-  "url": "https://everyayah.com/data/warsh/warsh_yassin_al_jazaery_64kbps/114006.mp3",
-  "status": 200,
-  "type": "audio/mpeg",
-  "length": "39844",
-  "final": "https://everyayah.com/data/warsh/warsh_yassin_al_jazaery_64kbps/114006.mp3",
-  "head": "49443303000000000000fffb50c00003"
- },
- {
-  "reciter": "alafasy",
-  "url": "https://verses.quran.foundation/Alafasy/mp3/001001.mp3",
-  "status": 200,
-  "type": "audio/mpeg",
-  "length": "146830",
-  "final": "https://verses.quran.foundation/Alafasy/mp3/001001.mp3",
-  "head": "fffbb000000000000000000000000000"
- },
- {
-  "reciter": "alafasy",
-  "url": "https://verses.quran.foundation/Alafasy/mp3/001007.mp3",
-  "status": 200,
-  "type": "audio/mpeg",
-  "length": "212450",
-  "final": "https://verses.quran.foundation/Alafasy/mp3/001007.mp3",
-  "head": "fffa916c0f6e00000000000000000000"
- },
- {
-  "reciter": "alafasy",
-  "url": "https://verses.quran.foundation/Alafasy/mp3/002001.mp3",
-  "status": 200,
-  "type": "audio/mpeg",
-  "length": "123007",
-  "final": "https://verses.quran.foundation/Alafasy/mp3/002001.mp3",
-  "head": "fffa916c0f6e00000000000000000000"
- },
- {
-  "reciter": "alafasy",
-  "url": "https://verses.quran.foundation/Alafasy/mp3/002002.mp3",
-  "status": 200,
-  "type": "audio/mpeg",
-  "length": "144322",
-  "final": "https://verses.quran.foundation/Alafasy/mp3/002002.mp3",
-  "head": "fffa916c0f6e00000000000000000000"
- },
- {
-  "reciter": "alafasy",
-  "url": "https://verses.quran.foundation/Alafasy/mp3/002100.mp3",
-  "status": 200,
-  "type": "audio/mpeg",
-  "length": "199493",
-  "final": "https://verses.quran.foundation/Alafasy/mp3/002100.mp3",
-  "head": "fffa916c0f6e00000000000000000000"
- },
- {
-  "reciter": "alafasy",
-  "url": "https://verses.quran.foundation/Alafasy/mp3/002285.mp3",
-  "status": 200,
-  "type": "audio/mpeg",
-  "length": "525501",
-  "final": "https://verses.quran.foundation/Alafasy/mp3/002285.mp3",
-  "head": "fffa916c0f6e00000000000000000000"
- },
- {
-  "reciter": "alafasy",
-  "url": "https://verses.quran.foundation/Alafasy/mp3/002286.mp3",
-  "status": 200,
-  "type": "audio/mpeg",
-  "length": "849838",
-  "final": "https://verses.quran.foundation/Alafasy/mp3/002286.mp3",
-  "head": "fffa916c0f6e00000000000000000000"
- },
- {
-  "reciter": "alafasy",
-  "url": "https://verses.quran.foundation/Alafasy/mp3/036001.mp3",
-  "status": 200,
-  "type": "audio/mpeg",
-  "length": "74523",
-  "final": "https://verses.quran.foundation/Alafasy/mp3/036001.mp3",
-  "head": "fffa916c0f6e00000000000000000000"
- },
- {
-  "reciter": "alafasy",
-  "url": "https://verses.quran.foundation/Alafasy/mp3/114006.mp3",
-  "status": 200,
-  "type": "audio/mpeg",
-  "length": "132620",
-  "final": "https://verses.quran.foundation/Alafasy/mp3/114006.mp3",
-  "head": "fffa916c0f6e00000000000000000000"
+  "length": "59767",
+  "final": "https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/112001.mp3",
+  "head": "fff3c0c4000000000000000000496e66"
  }
 ]
