@@ -45,9 +45,6 @@ jobs:
       - name: Repérer les récitations (Complexe Roi Fahd)
         if: steps.mode.outputs.mode == 'audio-discover'
         run: python -I tool/audio_import/discover.py tool/audio_import/discovery
-      - name: Sonder les serveurs des récitations
-        if: steps.mode.outputs.mode == 'audio-probe'
-        run: python -I tool/audio_probe/probe.py tool/audio_probe/result.json
       - name: Repérer les adhans (AlAdhan)
         if: steps.mode.outputs.mode == 'adhan-discover'
         run: python -I tool/adhan_import/discover.py tool/adhan_import/discovery
@@ -58,7 +55,7 @@ jobs:
         run: |
           git config user.name "imtidad-import[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A assets third_party test/fixtures tool/quran_import tool/audio_import tool/audio_probe tool/adhan_import
+          git add -A assets third_party test/fixtures tool/quran_import tool/audio_import tool/adhan_import
           if git diff --cached --quiet; then echo "Rien de nouveau."; exit 0; fi
           git commit -m "Import automatique (${{ steps.mode.outputs.mode }}) depuis les sources officielles"
           target="${GITHUB_REF_NAME}"

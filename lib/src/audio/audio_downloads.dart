@@ -213,19 +213,27 @@ class AudioDownloads extends ChangeNotifier {
 
   Future<List<int>> _head(File f) async {
     final out = <int>[];
-    await for (final chunk in f.openRead(0, 4)) {
+    await for (final chunk in f.openRead(0, 4096)) {
       out.addAll(chunk);
     }
     return out;
   }
 
-  /// Début d'un fichier MP3 : balise ID3 ou trame audio. Une page d'erreur
-  /// enregistrée à la place du son est refusée.
+  /// Début d'un fichier MP3 : balise ID3 ou trame audio, éventuellement
+  /// après quelques octets nuls (les fichiers Warsh d'Al-Dosary pour
+  /// Al-Baqara commencent par 417 zéros). Une page d'erreur enregistrée à
+  /// la place du son est refusée.
   @visibleForTesting
   static bool looksLikeMp3(List<int> head) {
-    if (head.length < 3) return false;
-    if (head[0] == 0x49 && head[1] == 0x44 && head[2] == 0x33) return true;
-    return head[0] == 0xFF && (head[1] & 0xE0) == 0xE0;
+    var i = 0;
+    while (i < head.length && head[i] == 0) {
+      i++;
+    }
+    if (head.length - i < 3) return false;
+    if (head[i] == 0x49 && head[i + 1] == 0x44 && head[i + 2] == 0x33) {
+      return true;
+    }
+    return head[i] == 0xFF && (head[i + 1] & 0xE0) == 0xE0;
   }
 
   Future<void> deleteSura(Reciter r, Sura sura) async {
