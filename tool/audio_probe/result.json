@@ -1,0 +1,228 @@
+[
+ {
+  "reciter": "dosary",
+  "url": "https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/002285.mp3",
+  "first_nonzero": 417,
+  "at_nonzero": "fffb90c000004170",
+  "status": 200,
+  "type": "audio/mpeg",
+  "length": "782704",
+  "final": "https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/002285.mp3",
+  "head": "00000000000000000000000000000000"
+ },
+ {
+  "reciter": "dosary",
+  "url": "https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/002286.mp3",
+  "first_nonzero": 417,
+  "at_nonzero": "fffb90c0000042ec",
+  "status": 200,
+  "type": "audio/mpeg",
+  "length": "1177376",
+  "final": "https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/002286.mp3",
+  "head": "00000000000000000000000000000000"
+ },
+ {
+  "reciter": "dosary",
+  "url": "https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/002287.mp3",
+  "error": "<HTTPError 404: 'Not Found'>"
+ },
+ {
+  "reciter": "dosary",
+  "url": "https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/018105.mp3",
+  "first_nonzero": 0,
+  "at_nonzero": "fff3c0c400000000",
+  "status": 200,
+  "type": "audio/mpeg",
+  "length": "346905",
+  "final": "https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/018105.mp3",
+  "head": "fff3c0c4000000000000000000496e66"
+ },
+ {
+  "reciter": "dosary",
+  "url": "https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/018110.mp3",
+  "first_nonzero": 0,
+  "at_nonzero": "fff3c0c400000000",
+  "status": 200,
+  "type": "audio/mpeg",
+  "length": "796211",
+  "final": "https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/018110.mp3",
+  "head": "fff3c0c4000000000000000000496e66"
+ },
+ {
+  "reciter": "dosary",
+  "url": "https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/018111.mp3",
+  "error": "<HTTPError 404: 'Not Found'>"
+ },
+ {
+  "reciter": "dosary",
+  "url": "https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/056096.mp3",
+  "first_nonzero": 0,
+  "at_nonzero": "fff3c0c400000000",
+  "status": 200,
+  "type": "audio/mpeg",
+  "length": "108250",
+  "final": "https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/056096.mp3",
+  "head": "fff3c0c4000000000000000000496e66"
+ },
+ {
+  "reciter": "dosary",
+  "url": "https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/056097.mp3",
+  "error": "<HTTPError 404: 'Not Found'>"
+ },
+ {
+  "reciter": "dosary",
+  "url": "https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/056099.mp3",
+  "error": "<HTTPError 404: 'Not Found'>"
+ },
+ {
+  "reciter": "dosary",
+  "url": "https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/001001.mp3",
+  "first_nonzero": 0,
+  "at_nonzero": "fff3c0c400000000",
+  "status": 200,
+  "type": "audio/mpeg",
+  "length": "105324",
+  "final": "https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/001001.mp3",
+  "head": "fff3c0c4000000000000000000496e66"
+ },
+ {
+  "reciter": "dosary",
+  "url": "https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/001007.mp3",
+  "first_nonzero": 0,
+  "at_nonzero": "fff3c0c400000000",
+  "status": 200,
+  "type": "audio/mpeg",
+  "length": "285047",
+  "final": "https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/001007.mp3",
+  "head": "fff3c0c4000000000000000000496e66"
+ },
+ {
+  "reciter": "dosary",
+  "url": "https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/106004.mp3",
+  "first_nonzero": 0,
+  "at_nonzero": "fff3c0c400000000",
+  "status": 200,
+  "type": "audio/mpeg",
+  "length": "280031",
+  "final": "https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/106004.mp3",
+  "head": "fff3c0c4000000000000000000496e66"
+ },
+ {
+  "reciter": "dosary",
+  "url": "https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/106005.mp3",
+  "error": "<HTTPError 404: 'Not Found'>"
+ },
+ {
+  "reciter": "jazairi",
+  "url": "https://everyayah.com/data/warsh/warsh_yassin_al_jazaery_64kbps/002285.mp3",
+  "first_nonzero": 0,
+  "at_nonzero": "4944330300000000",
+  "status": 200,
+  "type": "audio/mpeg",
+  "length": "270348",
+  "final": "https://everyayah.com/data/warsh/warsh_yassin_al_jazaery_64kbps/002285.mp3",
+  "head": "49443303000000000000fffb50c00000"
+ },
+ {
+  "reciter": "jazairi",
+  "url": "https://everyayah.com/data/warsh/warsh_yassin_al_jazaery_64kbps/002286.mp3",
+  "first_nonzero": 0,
+  "at_nonzero": "4944330300000000",
+  "status": 200,
+  "type": "audio/mpeg",
+  "length": "444219",
+  "final": "https://everyayah.com/data/warsh/warsh_yassin_al_jazaery_64kbps/002286.mp3",
+  "head": "49443303000000000000fffb50c00000"
+ },
+ {
+  "reciter": "jazairi",
+  "url": "https://everyayah.com/data/warsh/warsh_yassin_al_jazaery_64kbps/002287.mp3",
+  "error": "<HTTPError 404: 'Not Found'>"
+ },
+ {
+  "reciter": "jazairi",
+  "url": "https://everyayah.com/data/warsh/warsh_yassin_al_jazaery_64kbps/018105.mp3",
+  "first_nonzero": 0,
+  "at_nonzero": "4944330300000000",
+  "status": 200,
+  "type": "audio/mpeg",
+  "length": "158753",
+  "final": "https://everyayah.com/data/warsh/warsh_yassin_al_jazaery_64kbps/018105.mp3",
+  "head": "49443303000000000000fffb50c00000"
+ },
+ {
+  "reciter": "jazairi",
+  "url": "https://everyayah.com/data/warsh/warsh_yassin_al_jazaery_64kbps/018110.mp3",
+  "first_nonzero": 0,
+  "at_nonzero": "4944330300000000",
+  "status": 200,
+  "type": "audio/mpeg",
+  "length": "419560",
+  "final": "https://everyayah.com/data/warsh/warsh_yassin_al_jazaery_64kbps/018110.mp3",
+  "head": "49443303000000000000fffb50c00003"
+ },
+ {
+  "reciter": "jazairi",
+  "url": "https://everyayah.com/data/warsh/warsh_yassin_al_jazaery_64kbps/018111.mp3",
+  "error": "<HTTPError 404: 'Not Found'>"
+ },
+ {
+  "reciter": "jazairi",
+  "url": "https://everyayah.com/data/warsh/warsh_yassin_al_jazaery_64kbps/056096.mp3",
+  "first_nonzero": 0,
+  "at_nonzero": "4944330300000000",
+  "status": 200,
+  "type": "audio/mpeg",
+  "length": "36291",
+  "final": "https://everyayah.com/data/warsh/warsh_yassin_al_jazaery_64kbps/056096.mp3",
+  "head": "49443303000000000000fffb50c00002"
+ },
+ {
+  "reciter": "jazairi",
+  "url": "https://everyayah.com/data/warsh/warsh_yassin_al_jazaery_64kbps/056097.mp3",
+  "error": "<HTTPError 404: 'Not Found'>"
+ },
+ {
+  "reciter": "jazairi",
+  "url": "https://everyayah.com/data/warsh/warsh_yassin_al_jazaery_64kbps/056099.mp3",
+  "error": "<HTTPError 404: 'Not Found'>"
+ },
+ {
+  "reciter": "jazairi",
+  "url": "https://everyayah.com/data/warsh/warsh_yassin_al_jazaery_64kbps/001001.mp3",
+  "first_nonzero": 0,
+  "at_nonzero": "4944330300000000",
+  "status": 200,
+  "type": "audio/mpeg",
+  "length": "84890",
+  "final": "https://everyayah.com/data/warsh/warsh_yassin_al_jazaery_64kbps/001001.mp3",
+  "head": "49443303000000001f76544954320000"
+ },
+ {
+  "reciter": "jazairi",
+  "url": "https://everyayah.com/data/warsh/warsh_yassin_al_jazaery_64kbps/001007.mp3",
+  "first_nonzero": 0,
+  "at_nonzero": "4944330300000000",
+  "status": 200,
+  "type": "audio/mpeg",
+  "length": "105228",
+  "final": "https://everyayah.com/data/warsh/warsh_yassin_al_jazaery_64kbps/001007.mp3",
+  "head": "49443303000000003556545945520000"
+ },
+ {
+  "reciter": "jazairi",
+  "url": "https://everyayah.com/data/warsh/warsh_yassin_al_jazaery_64kbps/106004.mp3",
+  "first_nonzero": 0,
+  "at_nonzero": "4944330300000000",
+  "status": 200,
+  "type": "audio/mpeg",
+  "length": "57069",
+  "final": "https://everyayah.com/data/warsh/warsh_yassin_al_jazaery_64kbps/106004.mp3",
+  "head": "49443303000000000159545353450000"
+ },
+ {
+  "reciter": "jazairi",
+  "url": "https://everyayah.com/data/warsh/warsh_yassin_al_jazaery_64kbps/106005.mp3",
+  "error": "<HTTPError 404: 'Not Found'>"
+ }
+]
