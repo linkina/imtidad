@@ -91,7 +91,8 @@ PRIVACY = {
                 "https://policies.google.com/privacy",
                 "Connexion Google (Google Sign-In), si tu la choisis.",
                 "Récitations audio : les fichiers sont téléchargés depuis les serveurs de Quran "
-                "Foundation (quran.foundation) pour Hafs et d'EveryAyah (everyayah.com) pour "
+                "Foundation (quran.foundation) et de MP3Quran.net (mp3quran.net, sourates et "
+                "minutages des versets) pour Hafs et Warsh, et d'EveryAyah (everyayah.com) pour "
                 "Warsh ; comme pour toute page web, ces serveurs voient ton adresse IP. Aucune "
                 "autre donnée ne leur est envoyée.",
             ]]),
@@ -191,7 +192,8 @@ PRIVACY = {
                 "https://policies.google.com/privacy",
                 "Google Sign-In, if you choose it.",
                 "Audio recitations: files are downloaded from Quran Foundation servers "
-                "(quran.foundation) for Hafs and from EveryAyah (everyayah.com) for Warsh; as "
+                "(quran.foundation) and MP3Quran.net (mp3quran.net, surahs and verse timings) "
+                "for Hafs and Warsh, and from EveryAyah (everyayah.com) for Warsh; as "
                 "with any web page, these servers see your IP address. No other data is sent "
                 "to them.",
             ]]),
@@ -285,7 +287,8 @@ PRIVACY = {
                 "https://policies.google.com/privacy",
                 "تسجيل الدخول بحساب Google، إن اخترته.",
                 "التلاوات الصوتية: تُحمّل الملفات من خوادم Quran Foundation (quran.foundation) "
-                "لرواية حفص، ومن EveryAyah (everyayah.com) لرواية ورش، وترى هذه الخوادم عنوان "
+                "ومن MP3Quran.net (mp3quran.net، السور وتوقيت الآيات) لروايتي حفص وورش، "
+                "ومن EveryAyah (everyayah.com) لرواية ورش، وترى هذه الخوادم عنوان "
                 "IP كأي صفحة ويب. ولا تُرسل إليها أي بيانات أخرى.",
             ]]),
             ("الأمان", [

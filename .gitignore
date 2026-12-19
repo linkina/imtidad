@@ -55,3 +55,4 @@ app.*.map.json
 *.jks
 *.keystore
 tool/adhan_import/discovery/audio/
+tool/mp3quran/discovery/samples.json

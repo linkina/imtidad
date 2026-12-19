@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -5,6 +7,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../quran/kfgqpc_document.dart';
 import 'recitation.dart';
+import 'sura_timings.dart';
 
 /// Récitations téléchargées à la demande, sourate par sourate, dans le
 /// stockage privé de l'app (jamais partagées ni réutilisées ailleurs).
@@ -32,6 +35,8 @@ class AudioDownloads extends ChangeNotifier {
       '${sura.toString().padLeft(3, '0')}${verse.toString().padLeft(3, '0')}'
       '.mp3';
 
+  /// Fichier audio [verse] : numéro de fichier de la récitation (compte
+  /// Hafs pour les récitations Warsh d'EveryAyah, voir [audioFilesFor]).
   Future<File> fileFor(Reciter r, int sura, int verse) async =>
       File('${(await _dir()).path}/${r.id}/${_name(sura, verse)}');
 
@@ -74,6 +79,23 @@ class AudioDownloads extends ChangeNotifier {
     return b.buffer.asUint8List();
   }
 
+  String _sss(int sura) => sura.toString().padLeft(3, '0');
+
+  /// Sourate entière (récitations MP3Quran) et ses minutages par verset.
+  Future<File> suraFile(Reciter r, int sura) async =>
+      File('${(await _dir()).path}/${r.id}/${_sss(sura)}.mp3');
+
+  Future<File> timingFile(Reciter r, int sura) async =>
+      File('${(await _dir()).path}/${r.id}/${_sss(sura)}.json');
+
+  /// Minutages enregistrés avec la sourate, ou null.
+  Future<List<VerseTiming>?> localTimings(Reciter r, int sura) async {
+    if (!supported) return null;
+    final f = await timingFile(r, sura);
+    if (!await f.exists()) return null;
+    return SuraTimings.decode(await f.readAsString());
+  }
+
   /// Fichier local du verset s'il a été téléchargé.
   Future<File?> localFile(Reciter r, int sura, int verse) async {
     if (!supported) return null;
@@ -83,8 +105,12 @@ class AudioDownloads extends ChangeNotifier {
 
   Future<bool> hasSura(Reciter r, Sura sura) async {
     if (!supported) return false;
-    for (final v in sura.verses) {
-      if (!await (await fileFor(r, sura.number, v.number)).exists()) {
+    if (r.wholeSura) {
+      return await (await suraFile(r, sura.number)).exists() &&
+          await (await timingFile(r, sura.number)).exists();
+    }
+    for (final n in audioFilesOfSura(r, sura)) {
+      if (!await (await fileFor(r, sura.number, n)).exists()) {
         return false;
       }
     }
@@ -122,32 +148,76 @@ class AudioDownloads extends ChangeNotifier {
   /// Arrête le téléchargement en cours après le verset en cours.
   void cancelDownload() => _cancel = true;
 
+  /// Téléchargement en cours : un nouveau attend qu'il soit fini (avant,
+  /// il ne faisait rien, et la fenêtre de téléchargement restait muette).
+  Future<void>? _running;
+
+  /// Délai sans aucune donnée reçue avant d'abandonner un verset : un
+  /// serveur qui ne répond plus bloquait le téléchargement pour toujours.
+  static const stallTimeout = Duration(seconds: 30);
+
   Future<void> _download(Reciter r, String id, List<Sura> suras) async {
-    if (!supported || downloading != null) return;
+    if (!supported) return;
+    while (_running != null) {
+      try {
+        await _running;
+      } catch (_) {}
+    }
+    final run = _run(r, id, suras);
+    _running = run;
+    try {
+      await run;
+    } finally {
+      if (identical(_running, run)) _running = null;
+    }
+  }
+
+  Future<void> _run(Reciter r, String id, List<Sura> suras) async {
     downloading = id;
     progress = 0;
     _cancel = false;
     notifyListeners();
-    final total = suras.fold<int>(0, (n, s) => n + s.verses.length);
+    // Unités d'avancement : un fichier par verset, ou une par sourate
+    // entière (avec l'avancement en octets de la sourate en cours).
+    final total = r.wholeSura
+        ? suras.length
+        : suras.fold<int>(0, (n, s) => n + audioFilesOfSura(r, s).length);
     // Les serveurs des récitations peuvent refuser l'identité par défaut
     // du client Dart (« Dart/x (dart:io) ») : on se présente comme un
     // navigateur, comme la vérification des adresses qui passait.
-    final client = HttpClient()..userAgent = userAgent;
+    final client = HttpClient()
+      ..userAgent = userAgent
+      ..connectionTimeout = const Duration(seconds: 20)
+      ..idleTimeout = const Duration(seconds: 15);
     try {
       var done = 0;
       for (final sura in suras) {
-        for (final v in sura.verses) {
+        if (r.wholeSura) {
           if (_cancel) return;
-          final f = await fileFor(r, sura.number, v.number);
+          await _downloadWholeSura(client, r, sura, (part) {
+            progress = (done + part) / total;
+            notifyListeners();
+          });
+          if (_cancel) return;
+          done++;
+          progress = done / total;
+          notifyListeners();
+          continue;
+        }
+        for (final n in audioFilesOfSura(r, sura)) {
+          if (_cancel) return;
+          final f = await fileFor(r, sura.number, n);
           if (!await f.exists()) {
             await f.parent.create(recursive: true);
-            final req = await client.getUrl(r.verseUrl(sura.number, v.number));
-            final res = await req.close();
+            final req = await client
+                .getUrl(r.verseUrl(sura.number, n))
+                .timeout(stallTimeout);
+            final res = await req.close().timeout(stallTimeout);
             if (res.statusCode != 200) {
               throw HttpException('HTTP ${res.statusCode}');
             }
             final tmp = File('${f.path}.part');
-            await res.pipe(tmp.openWrite());
+            await res.timeout(stallTimeout).pipe(tmp.openWrite());
             if (!looksLikeMp3(await _head(tmp))) {
               await tmp.delete();
               throw const FormatException('fichier audio invalide');
@@ -167,6 +237,67 @@ class AudioDownloads extends ChangeNotifier {
     }
   }
 
+  /// Sourate entière + minutages. Les minutages d'abord (petits) : leur
+  /// numérotation est vérifiée avant de télécharger le son.
+  Future<void> _downloadWholeSura(
+    HttpClient client,
+    Reciter r,
+    Sura sura,
+    void Function(double part) onProgress,
+  ) async {
+    final mp3 = await suraFile(r, sura.number);
+    final json = await timingFile(r, sura.number);
+    if (await mp3.exists() && await json.exists()) return;
+    await mp3.parent.create(recursive: true);
+    final timingRes =
+        await (await client
+                .getUrl(SuraTimings.apiUrl(r.timingRead!, sura.number))
+                .timeout(stallTimeout))
+            .close()
+            .timeout(stallTimeout);
+    if (timingRes.statusCode != 200) {
+      throw HttpException('minutages : HTTP ${timingRes.statusCode}');
+    }
+    final timings = SuraTimings.parseApi(
+      await timingRes.timeout(stallTimeout).transform(utf8.decoder).join(),
+    );
+    final problem = SuraTimings.problem(timings, sura.verses.length);
+    if (problem != null) throw FormatException(problem);
+    if (!await mp3.exists()) {
+      final res =
+          await (await client
+                  .getUrl(r.suraUrl(sura.number))
+                  .timeout(stallTimeout))
+              .close()
+              .timeout(stallTimeout);
+      if (res.statusCode != 200) throw HttpException('HTTP ${res.statusCode}');
+      final length = res.contentLength;
+      final tmp = File('${mp3.path}.part');
+      final sink = tmp.openWrite();
+      var received = 0;
+      try {
+        await for (final chunk in res.timeout(stallTimeout)) {
+          if (_cancel) break;
+          sink.add(chunk);
+          received += chunk.length;
+          if (length > 0) onProgress(received / length);
+        }
+      } finally {
+        await sink.close();
+      }
+      if (_cancel) {
+        await tmp.delete();
+        return;
+      }
+      if (!looksLikeMp3(await _head(tmp))) {
+        await tmp.delete();
+        throw const FormatException('fichier audio invalide');
+      }
+      await tmp.rename(mp3.path);
+    }
+    await json.writeAsString(SuraTimings.encode(timings), flush: true);
+  }
+
   static const userAgent =
       'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 '
       '(KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36';
@@ -177,30 +308,51 @@ class AudioDownloads extends ChangeNotifier {
     HandshakeException() => 'TLS',
     SocketException(:final osError, :final message) =>
       'réseau : ${osError?.message ?? message}',
+    FormatException(:final message) when message.startsWith('minutages') =>
+      message,
     FormatException() => 'fichier invalide',
+    TimeoutException() => 'pas de réponse du serveur',
     _ => e.runtimeType.toString(),
   };
 
   Future<List<int>> _head(File f) async {
     final out = <int>[];
-    await for (final chunk in f.openRead(0, 4)) {
+    await for (final chunk in f.openRead(0, 4096)) {
       out.addAll(chunk);
     }
     return out;
   }
 
-  /// Début d'un fichier MP3 : balise ID3 ou trame audio. Une page d'erreur
-  /// enregistrée à la place du son est refusée.
+  /// Début d'un fichier MP3 : balise ID3 ou trame audio, éventuellement
+  /// après quelques octets nuls (les fichiers Warsh d'Al-Dosary pour
+  /// Al-Baqara commencent par 417 zéros). Une page d'erreur enregistrée à
+  /// la place du son est refusée.
   @visibleForTesting
   static bool looksLikeMp3(List<int> head) {
-    if (head.length < 3) return false;
-    if (head[0] == 0x49 && head[1] == 0x44 && head[2] == 0x33) return true;
-    return head[0] == 0xFF && (head[1] & 0xE0) == 0xE0;
+    var i = 0;
+    while (i < head.length && head[i] == 0) {
+      i++;
+    }
+    if (head.length - i < 3) return false;
+    if (head[i] == 0x49 && head[i + 1] == 0x44 && head[i + 2] == 0x33) {
+      return true;
+    }
+    return head[i] == 0xFF && (head[i + 1] & 0xE0) == 0xE0;
   }
 
   Future<void> deleteSura(Reciter r, Sura sura) async {
-    for (final v in sura.verses) {
-      final f = await fileFor(r, sura.number, v.number);
+    if (r.wholeSura) {
+      for (final f in [
+        await suraFile(r, sura.number),
+        await timingFile(r, sura.number),
+      ]) {
+        if (await f.exists()) await f.delete();
+      }
+      notifyListeners();
+      return;
+    }
+    for (final n in audioFilesOfSura(r, sura)) {
+      final f = await fileFor(r, sura.number, n);
       if (await f.exists()) await f.delete();
     }
     notifyListeners();
