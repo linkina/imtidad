@@ -7,6 +7,7 @@ import 'package:just_audio_background/just_audio_background.dart';
 import '../quran/kfgqpc_document.dart';
 import 'audio_downloads.dart';
 import 'recitation.dart';
+import 'sura_timings.dart';
 
 /// Lecteur des récitations : suit le verset en cours pour le surligner.
 class RecitationPlayer extends ChangeNotifier {
@@ -92,9 +93,69 @@ class RecitationPlayer extends ChangeNotifier {
     // plusieurs fois dans la liste).
     var n = 0;
     int? previous;
+    // Récitations en sourates entières : minutages et fichier par sourate.
+    final timings = <int, List<VerseTiming>>{};
+    final suraUris = <int, Uri>{};
     for (final i in plan.sequence) {
       final v = text.allVerses[i];
       final sura = text.suras[v.sura - 1];
+      if (reciter.wholeSura) {
+        if (!timings.containsKey(v.sura)) {
+          try {
+            if (kIsWeb) {
+              timings[v.sura] = await SuraTimings.fetch(reciter, v.sura);
+              suraUris[v.sura] = reciter.suraUrl(v.sura);
+            } else {
+              final t = await AudioDownloads.instance.localTimings(
+                reciter,
+                v.sura,
+              );
+              final f = await AudioDownloads.instance.suraFile(reciter, v.sura);
+              if (t == null || !await f.exists()) return false;
+              timings[v.sura] = t;
+              suraUris[v.sura] = f.uri;
+            }
+          } catch (e) {
+            await _fail(e);
+            return true;
+          }
+        }
+        final (start, end) = SuraTimings.clip(
+          timings[v.sura]!,
+          v.number,
+          withIntro: previous != i,
+        );
+        sources.add(
+          ClippingAudioSource(
+            child: AudioSource.uri(suraUris[v.sura]!),
+            start: start,
+            end: end,
+            tag: MediaItem(
+              id: '${reciter.id}:$i:${n++}',
+              title: title?.call(i) ?? '${v.sura}:${v.number}',
+              artist: reciter.nameLatin,
+            ),
+          ),
+        );
+        items.add(i);
+        starts.add(true);
+        previous = i;
+        if (silence != null) {
+          sources.add(
+            AudioSource.uri(
+              silence,
+              tag: MediaItem(
+                id: '${reciter.id}:$i:${n++}:pause',
+                title: title?.call(i) ?? '${v.sura}:${v.number}',
+                artist: reciter.nameLatin,
+              ),
+            ),
+          );
+          items.add(null);
+          starts.add(false);
+        }
+        continue;
+      }
       // Récitations Warsh numérotées en Hafs : un verset peut avoir deux
       // fichiers, ou aucun s'il est la suite du fichier du verset d'avant.
       var files = audioFilesFor(reciter, sura, v.number);

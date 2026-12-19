@@ -26,6 +26,9 @@ Textes de la fiche : [fiche-play.md](fiche-play.md). Images : `docs/store/`.
 4. Warsh audio : **inclus** dans la version publiée (Ibrahim Al-Dosary et Yassin
    Al-Jazairi, fichiers d'EveryAyah, crédit affiché dans l'app). Décision de Sarah
    du 12/12, sans attendre la réponse du Complexe Roi Fahd.
+5. Récitateurs MP3Quran.net (Hafs et Warsh, sourates entières + minutages des
+   versets) : inclus, source citée dans l'app. Décision de Sarah du 19/12 (app
+   gratuite, sans pub ni vente).
 
 ## 1. Créer l'application
 

@@ -9,6 +9,7 @@ import 'audio_downloads.dart';
 import 'listen_flow.dart';
 import 'recitation.dart';
 import 'recitation_player.dart';
+import 'reciter_picker.dart';
 
 /// Ouvre les réglages d'écoute à partir du verset [start] (index global),
 /// jusqu'à la fin de sa sourate par défaut.
@@ -44,12 +45,15 @@ Future<void> showListenSheet(
       text.indexOf(sura.number, sura.verses.first.number) +
       sura.verses.length -
       1;
+  final preferred = await ReciterPrefs.load(riwaya, available);
+  if (!context.mounted) return;
   await showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     builder: (context) => _ListenSheet(
       text: text,
       reciters: available,
+      reciter: preferred,
       first: text.indexOf(sura.number, sura.verses.first.number),
       last: suraEnd,
       plan: PlaybackPlan(from: start, to: end ?? suraEnd),
@@ -61,6 +65,7 @@ class _ListenSheet extends StatefulWidget {
   const _ListenSheet({
     required this.text,
     required this.reciters,
+    required this.reciter,
     required this.first,
     required this.last,
     required this.plan,
@@ -68,6 +73,7 @@ class _ListenSheet extends StatefulWidget {
 
   final QuranText text;
   final List<Reciter> reciters;
+  final Reciter reciter;
 
   /// Bornes de la sourate (index globaux).
   final int first, last;
@@ -79,7 +85,7 @@ class _ListenSheet extends StatefulWidget {
 
 class _ListenSheetState extends State<_ListenSheet> {
   late PlaybackPlan _plan = widget.plan;
-  late Reciter _reciter = widget.reciters.first;
+  late Reciter _reciter = widget.reciter;
 
   int _number(int index) => widget.text.allVerses[index].number;
 
@@ -139,23 +145,11 @@ class _ListenSheetState extends State<_ListenSheet> {
                 style: theme.textTheme.titleLarge,
               ),
             ),
-            if (widget.reciters.length > 1)
-              ListTile(
-                title: Text(l10n.audioReciter),
-                trailing: DropdownButton<Reciter>(
-                  value: _reciter,
-                  items: [
-                    for (final r in widget.reciters)
-                      DropdownMenuItem(value: r, child: Text(r.nameLatin)),
-                  ],
-                  onChanged: (r) => setState(() => _reciter = r ?? _reciter),
-                ),
-              )
-            else
-              ListTile(
-                title: Text(l10n.audioReciter),
-                trailing: Text(_reciter.nameLatin),
-              ),
+            ReciterTile(
+              reciters: widget.reciters,
+              selected: _reciter,
+              onChanged: (r) => setState(() => _reciter = r),
+            ),
             ListTile(
               title: Text(l10n.audioRange),
               trailing: Row(
