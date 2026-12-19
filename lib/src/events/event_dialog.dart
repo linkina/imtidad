@@ -230,6 +230,7 @@ class EventVerseFrame extends StatelessWidget {
     required this.quran,
     this.compact = false,
     this.fontSize,
+    this.accent,
   });
 
   final EventVerse verse;
@@ -241,6 +242,9 @@ class EventVerseFrame extends StatelessWidget {
 
   /// Taille du texte, si autre que celle par défaut.
   final double? fontSize;
+
+  /// Couleur du cadre et de la référence (or par défaut).
+  final Color? accent;
 
   @override
   Widget build(BuildContext context) {
@@ -265,6 +269,7 @@ class EventVerseFrame extends StatelessWidget {
           source: '${suraName(verse.sura).replaceAll('\u200E', '')} · $ref',
           fontSize: fontSize ?? (compact ? 20 : 26),
           framed: !compact,
+          accent: accent,
         );
       },
     );
@@ -280,6 +285,7 @@ class EventTextFrame extends StatelessWidget {
     required this.source,
     this.fontSize = 26,
     this.framed = true,
+    this.accent,
   });
 
   final String text;
@@ -290,6 +296,9 @@ class EventTextFrame extends StatelessWidget {
   /// Cadre doré autour du texte.
   final bool framed;
 
+  /// Couleur du cadre et de la source (or par défaut).
+  final Color? accent;
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -299,7 +308,10 @@ class EventTextFrame extends StatelessWidget {
           ? BoxDecoration(
               color: Colors.black.withValues(alpha: 0.22),
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: EventDialog._gold, width: 1.2),
+              border: Border.all(
+                color: accent ?? EventDialog._gold,
+                width: 1.2,
+              ),
             )
           : null,
       child: Column(
@@ -319,7 +331,7 @@ class EventTextFrame extends StatelessWidget {
           Text(
             source,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: EventDialog._gold, fontSize: 14),
+            style: TextStyle(color: accent ?? EventDialog._gold, fontSize: 14),
           ),
         ],
       ),

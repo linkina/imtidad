@@ -84,13 +84,13 @@ class SacredMonthsDialog extends StatelessWidget {
     final h = hijriOf(today, hijriAdjust);
     final months = sacredPeriodMonths(today, hijriAdjust);
     return NightFlyer(
-      crescent: true,
+      style: NightFlyerStyle.emerald,
       label: l10n.challengeSacredTasbih,
       title: eventTitle(l10n, AppEvent.sacredMonths),
       rows: [
         for (final m in months)
           NightFlyerRow(
-            icon: Icons.nightlight_round,
+            icon: Icons.star_rounded,
             title: '${hijriMonthName(m.month, lang)} ${num(m.year)}',
             subtitle: '${greg(m.start)} – ${greg(m.end)}',
             current: m.month == h.hMonth,
@@ -101,6 +101,7 @@ class SacredMonthsDialog extends StatelessWidget {
         riwaya: riwaya,
         quran: quran,
         fontSize: 21,
+        accent: NightFlyerStyle.emerald.accent,
       ),
       body: eventBody(l10n, AppEvent.sacredMonths),
       primary: NightFlyerAction(

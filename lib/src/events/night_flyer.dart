@@ -97,6 +97,135 @@ class FullMoonPainter extends CustomPainter {
       old.rtl != rtl || old.crescent != crescent;
 }
 
+/// Couleurs et dessin d'un flyer : nuit bleue et pleine lune (jours
+/// blancs) ou nuit émeraude, croissant et étoiles (mois sacrés).
+class NightFlyerStyle {
+  const NightFlyerStyle({
+    required this.gradient,
+    required this.accent,
+    required this.button,
+    required this.badgeInk,
+    required this.art,
+    this.squareBadges = false,
+  });
+
+  final LinearGradient gradient;
+  final Color accent;
+  final Color button;
+  final Color badgeInk;
+  final CustomPainter Function(bool rtl) art;
+
+  /// Pastilles carrées arrondies au lieu de rondes.
+  final bool squareBadges;
+
+  static final moon = NightFlyerStyle(
+    gradient: nightFlyerGradient,
+    accent: ImtidadColors.lightGold,
+    button: ImtidadColors.deepGold,
+    badgeInk: const Color(0xFF15254A),
+    art: (rtl) => FullMoonPainter(rtl: rtl),
+  );
+
+  static final emerald = NightFlyerStyle(
+    gradient: const LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      colors: [Color(0xFF1F5E55), Color(0xFF14433D), Color(0xFF082421)],
+    ),
+    accent: const Color(0xFFEBC9A4),
+    button: const Color(0xFFB07A52),
+    badgeInk: const Color(0xFF14433D),
+    art: (rtl) => SacredArtPainter(rtl: rtl),
+    squareBadges: true,
+  );
+}
+
+/// Croissant qui tient une étoile à huit branches, et frise d'étoiles à
+/// huit branches en haut, très légère.
+class SacredArtPainter extends CustomPainter {
+  const SacredArtPainter({this.rtl = false});
+
+  final bool rtl;
+
+  static Path star8(Offset c, double r) {
+    final p = Path();
+    for (var i = 0; i < 16; i++) {
+      final a = -math.pi / 2 + i * math.pi / 8;
+      final rr = i.isEven ? r : r * 0.62;
+      final pt = c + Offset(math.cos(a) * rr, math.sin(a) * rr);
+      i == 0 ? p.moveTo(pt.dx, pt.dy) : p.lineTo(pt.dx, pt.dy);
+    }
+    return p..close();
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const glow = Color(0xFFFFE9CF);
+    // Frise : une rangée d'étoiles en filigrane le long du haut.
+    final line = Paint()
+      ..color = glow.withValues(alpha: 0.10)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2;
+    final step = size.width / 7;
+    for (var row = 0; row < 2; row++) {
+      for (var i = -1; i < 9; i++) {
+        final c = Offset(
+          i * step + (row.isOdd ? step / 2 : 0),
+          18 + row * step * 0.9,
+        );
+        canvas.drawPath(star8(c, step * 0.34), line);
+      }
+    }
+    // Croissant et étoile, côté début de ligne (à l'opposé de la croix).
+    final r = size.width * 0.12;
+    final c = Offset(rtl ? size.width - r * 1.4 : r * 1.4, r * 1.5);
+    canvas.drawCircle(
+      c,
+      r * 2.0,
+      Paint()..color = glow.withValues(alpha: 0.05),
+    );
+    canvas.drawCircle(
+      c,
+      r * 1.45,
+      Paint()..color = glow.withValues(alpha: 0.07),
+    );
+    final disc = Path()..addOval(Rect.fromCircle(center: c, radius: r));
+    final dir = rtl ? -1.0 : 1.0;
+    final cut = Path()
+      ..addOval(
+        Rect.fromCircle(
+          center: c + Offset(dir * r * 0.42, -r * 0.12),
+          radius: r * 0.86,
+        ),
+      );
+    canvas.drawPath(
+      Path.combine(PathOperation.difference, disc, cut),
+      Paint()..color = glow.withValues(alpha: 0.85),
+    );
+    canvas.drawPath(
+      star8(c + Offset(dir * r * 0.5, -r * 0.05), r * 0.32),
+      Paint()..color = glow.withValues(alpha: 0.85),
+    );
+    // Quelques étoiles.
+    final rnd = math.Random(7);
+    for (var i = 0; i < 20; i++) {
+      final p = Offset(
+        rnd.nextDouble() * size.width,
+        size.height * 0.15 + rnd.nextDouble() * size.height * 0.5,
+      );
+      if ((p - c).distance < r * 2.2) continue;
+      canvas.drawCircle(
+        p,
+        0.6 + rnd.nextDouble(),
+        Paint()..color = glow.withValues(alpha: 0.15 + rnd.nextDouble() * 0.3),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(SacredArtPainter old) => old.rtl != rtl;
+}
+
 /// Ligne d'un flyer de nuit : rond à gauche (texte ou icône), titre,
 /// sous-titre, mise en valeur dorée pour le jour ou le mois en cours.
 class NightFlyerRow {
@@ -140,7 +269,7 @@ class NightFlyer extends StatelessWidget {
     this.primary,
     this.secondary,
     this.footer,
-    this.crescent = false,
+    this.style,
   });
 
   final String label;
@@ -151,14 +280,17 @@ class NightFlyer extends StatelessWidget {
   final NightFlyerAction? primary;
   final NightFlyerAction? secondary;
   final Widget? footer;
-  final bool crescent;
+
+  /// Couleurs et dessin ; pleine lune bleue par défaut.
+  final NightFlyerStyle? style;
 
   static const ink = Colors.white;
-  static const gold = ImtidadColors.lightGold;
 
   @override
   Widget build(BuildContext context) {
     final rtl = Directionality.of(context) == TextDirection.rtl;
+    final st = style ?? NightFlyerStyle.moon;
+    final gold = st.accent;
     final primary = this.primary;
     final secondary = this.secondary;
     return Dialog(
@@ -170,17 +302,13 @@ class NightFlyer extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(28),
             border: Border.all(color: gold.withValues(alpha: 0.6), width: 1.5),
-            gradient: nightFlyerGradient,
+            gradient: st.gradient,
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(27),
             child: Stack(
               children: [
-                Positioned.fill(
-                  child: CustomPaint(
-                    painter: FullMoonPainter(rtl: rtl, crescent: crescent),
-                  ),
-                ),
+                Positioned.fill(child: CustomPaint(painter: st.art(rtl))),
                 SingleChildScrollView(
                   padding: const EdgeInsets.fromLTRB(22, 16, 22, 22),
                   child: Column(
@@ -197,7 +325,7 @@ class NightFlyer extends StatelessWidget {
                       Text(
                         label,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: gold,
                           fontSize: 13,
                           letterSpacing: 1.2,
@@ -215,7 +343,7 @@ class NightFlyer extends StatelessWidget {
                         ),
                       ),
                       if (rows.isNotEmpty) const SizedBox(height: 18),
-                      for (final r in rows) _Row(r),
+                      for (final r in rows) _Row(r, st),
                       if (frame != null) ...[
                         const SizedBox(height: 14),
                         frame!,
@@ -239,7 +367,7 @@ class NightFlyer extends StatelessWidget {
                           height: 52,
                           child: FilledButton.icon(
                             style: FilledButton.styleFrom(
-                              backgroundColor: ImtidadColors.deepGold,
+                              backgroundColor: st.button,
                               foregroundColor: Colors.white,
                               disabledBackgroundColor: Colors.white.withValues(
                                 alpha: 0.12,
@@ -289,13 +417,15 @@ class NightFlyer extends StatelessWidget {
 }
 
 class _Row extends StatelessWidget {
-  const _Row(this.row);
+  const _Row(this.row, this.style);
 
   final NightFlyerRow row;
+  final NightFlyerStyle style;
 
   @override
   Widget build(BuildContext context) {
-    const gold = NightFlyer.gold;
+    final gold = style.accent;
+    final ink = style.badgeInk;
     final current = row.current;
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
@@ -317,7 +447,10 @@ class _Row extends StatelessWidget {
             height: 40,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              shape: BoxShape.circle,
+              shape: style.squareBadges ? BoxShape.rectangle : BoxShape.circle,
+              borderRadius: style.squareBadges
+                  ? BorderRadius.circular(12)
+                  : null,
               color: current ? gold : Colors.white.withValues(alpha: 0.85),
               boxShadow: [
                 BoxShadow(
@@ -327,11 +460,11 @@ class _Row extends StatelessWidget {
               ],
             ),
             child: row.icon != null
-                ? Icon(row.icon, color: const Color(0xFF15254A), size: 20)
+                ? Icon(row.icon, color: ink, size: 20)
                 : Text(
                     row.badge ?? '',
-                    style: const TextStyle(
-                      color: Color(0xFF15254A),
+                    style: TextStyle(
+                      color: ink,
                       fontWeight: FontWeight.bold,
                       fontSize: 16,
                     ),
@@ -360,7 +493,7 @@ class _Row extends StatelessWidget {
               ],
             ),
           ),
-          if (row.done) const Icon(Icons.check_circle, color: gold, size: 22),
+          if (row.done) Icon(Icons.check_circle, color: gold, size: 22),
         ],
       ),
     );
