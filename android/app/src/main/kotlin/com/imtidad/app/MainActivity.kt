@@ -19,6 +19,25 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : AudioServiceActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "imtidad/adhan")
+            .setMethodCallHandler { call, result ->
+                try {
+                    when (call.method) {
+                        "replace" -> {
+                            val from = call.argument<Int>("from") ?: 0
+                            val to = call.argument<Int>("to") ?: 0
+                            val list = (call.argument<List<Map<*, *>>>("entries") ?: emptyList())
+                                .map { AdhanEntry.fromMap(it) }
+                            AdhanAlarms.replace(applicationContext, from..to, list)
+                            result.success(null)
+                        }
+                        "count" -> result.success(AdhanAlarms.count(applicationContext))
+                        else -> result.notImplemented()
+                    }
+                } catch (e: Exception) {
+                    result.error("adhan", e.message, null)
+                }
+            }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "imtidad/device")
             .setMethodCallHandler { call, result ->
                 try {

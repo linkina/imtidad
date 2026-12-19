@@ -578,6 +578,7 @@ class _PrayerTile extends StatelessWidget {
                     value: s,
                     child: Text(switch (s) {
                       PrayerSound.adhan => l10n.soundAdhan,
+                      PrayerSound.adhanShort => l10n.soundAdhanShort,
                       PrayerSound.bip => l10n.soundBip,
                       PrayerSound.system => l10n.soundSystem,
                       PrayerSound.silent => l10n.soundSilent,
