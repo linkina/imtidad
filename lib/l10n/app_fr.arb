@@ -2575,5 +2575,19 @@
     }
   },
   "circleRecapRemindTitle": "Récap de la semaine",
-  "circleRecapRemindBody": "Vois ce que ton cercle a lu cette semaine, le classement du quiz et les insignes."
+  "circleRecapRemindBody": "Vois ce que ton cercle a lu cette semaine, le classement du quiz et les insignes.",
+  "whiteDaysLabel": "Les jours blancs",
+  "whiteDaysTitleEve": "Demain commencent les jours blancs",
+  "whiteDaysTitle1": "Premier jour blanc",
+  "whiteDaysTitle2": "Deuxième jour blanc",
+  "whiteDaysTitle3": "Troisième et dernier jour blanc",
+  "whiteDaysBodyEve": "Jeûner les 13, 14 et 15 de chaque mois hégirien : prépare ton intention et ton suhoor.",
+  "whiteDaysBodyDay": "Si tu jeûnes aujourd'hui, note-le : il s'ajoute à ton suivi dans Siyam.",
+  "whiteDaysFasted": "J'ai jeûné aujourd'hui",
+  "whiteDaysFastedDone": "Jeûne noté",
+  "whiteDaysOpenSiyam": "Voir Siyam",
+  "whiteDaysHadithSource": "Rapporté par At-Tirmidhi (761), hadith hasan",
+  "whiteDaysPopupSetting": "Fenêtre des jours blancs",
+  "whiteDaysPopupSettingSub": "Du 12 au 15 de chaque mois hégirien, à la première ouverture du jour (sauf Ramadan et Dhou al-Hijja).",
+  "whiteDaysPreview": "Aperçu de la fenêtre des jours blancs"
 }

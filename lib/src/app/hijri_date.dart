@@ -18,6 +18,16 @@ String hijriDateLabel(DateTime now, String languageCode, int adjustDays) {
   }
 }
 
+/// Nom du mois hégirien [month] (1 à 12) dans la langue [languageCode].
+String hijriMonthName(int month, String languageCode) => switch (languageCode) {
+  'ar' => _monthsAr[month - 1],
+  'fr' => _monthsFr[month - 1],
+  _ => _monthsEn[month - 1],
+};
+
+/// Nombre en chiffres arabes-orientaux (dates hégiriennes en arabe).
+String arabicDigits(int n) => _arabicDigits(n);
+
 String _arabicDigits(int n) => n
     .toString()
     .split('')

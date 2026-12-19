@@ -1077,5 +1077,19 @@
   "circleBadgeWeek": "{n, plural, =1{أسبوع كامل} other{{n} أسابيع كاملة}}",
   "circleBadgeQuiz": "{n} اختبارًا",
   "circleRecapRemindTitle": "حصيلة الأسبوع",
-  "circleRecapRemindBody": "اطّلع على ما قرأته حلقتك هذا الأسبوع وترتيب الاختبار والأوسمة."
+  "circleRecapRemindBody": "اطّلع على ما قرأته حلقتك هذا الأسبوع وترتيب الاختبار والأوسمة.",
+  "whiteDaysLabel": "الأيام البيض",
+  "whiteDaysTitleEve": "غدًا تبدأ الأيام البيض",
+  "whiteDaysTitle1": "أول الأيام البيض",
+  "whiteDaysTitle2": "ثاني الأيام البيض",
+  "whiteDaysTitle3": "ثالث الأيام البيض وآخرها",
+  "whiteDaysBodyEve": "صيام الثالث عشر والرابع عشر والخامس عشر من كل شهر هجري: جهّز نيتك وسحورك.",
+  "whiteDaysBodyDay": "إن صمت اليوم فسجّله ليُضاف إلى متابعتك في قسم الصيام.",
+  "whiteDaysFasted": "صمت اليوم",
+  "whiteDaysFastedDone": "تم تسجيل الصيام",
+  "whiteDaysOpenSiyam": "افتح الصيام",
+  "whiteDaysHadithSource": "رواه الترمذي (٧٦١)، حديث حسن",
+  "whiteDaysPopupSetting": "نافذة الأيام البيض",
+  "whiteDaysPopupSettingSub": "من 12 إلى 15 من كل شهر هجري، عند أول فتح للتطبيق في اليوم (ما عدا رمضان وذي الحجة).",
+  "whiteDaysPreview": "معاينة نافذة الأيام البيض"
 }
