@@ -159,6 +159,7 @@ class AppSettings extends ChangeNotifier {
           }, month: month);
     // Chaque jour simulé peut montrer sa fenêtre d'annonce.
     await _prefs.remove(_seenEventsKey);
+    await _prefs.remove(_whiteDaysShownKey);
     if (shift == null) {
       await _prefs.remove(_testDayKey);
       await _prefs.remove(_testShiftKey);
@@ -187,6 +188,26 @@ class AppSettings extends ChangeNotifier {
       all.length > 40 ? all.sublist(all.length - 40) : all,
     );
   }
+
+  // ---- Fenêtre des jours blancs ----
+
+  static const _whiteDaysPopupKey = 'settings.whiteDaysPopup';
+  static const _whiteDaysShownKey = 'settings.whiteDaysShown';
+
+  /// Fenêtre des jours blancs (12 au 15 du mois hégirien), activée par
+  /// défaut.
+  bool get whiteDaysPopup => _prefs.getBool(_whiteDaysPopupKey) ?? true;
+
+  Future<void> setWhiteDaysPopup(bool value) async {
+    await _prefs.setBool(_whiteDaysPopupKey, value);
+    notifyListeners();
+  }
+
+  /// Dernier jour (aaaa-mm-jj) où la fenêtre des jours blancs a été montrée.
+  String? get whiteDaysShownDay => _prefs.getString(_whiteDaysShownKey);
+
+  Future<void> markWhiteDaysShown(String day) =>
+      _prefs.setString(_whiteDaysShownKey, day);
 
   // ---- Widgets d'écran d'accueil ----
 

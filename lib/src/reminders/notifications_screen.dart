@@ -12,6 +12,7 @@ import '../prayer/prayer_notifications.dart';
 import '../prayer/prayer_settings.dart';
 import '../review/review_progress.dart';
 import '../siyam/siyam_store.dart';
+import '../siyam/white_days.dart';
 import '../wird/wird_store.dart';
 import 'sounds.dart';
 
@@ -186,6 +187,33 @@ class NotificationsScreen extends StatelessWidget {
               title: Text(l10n.siyamRemindBid),
               onChanged: (v) => siyamStore.setReminders(whiteDays: v),
             ),
+            SwitchListTile(
+              value: appSettings.whiteDaysPopup,
+              title: Text(l10n.whiteDaysPopupSetting),
+              subtitle: Text(l10n.whiteDaysPopupSettingSub),
+              onChanged: appSettings.setWhiteDaysPopup,
+            ),
+            // Aperçu réservé aux testeurs, pour voir la fenêtre hors des
+            // jours 12 à 15.
+            if (reviewProgress.isTester)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Wrap(
+                  spacing: 8,
+                  children: [
+                    for (final d in const [12, 13])
+                      OutlinedButton.icon(
+                        icon: const Icon(Icons.nightlight_round),
+                        label: Text('${l10n.whiteDaysPreview} ($d)'),
+                        onPressed: () => showWhiteDaysDialog(
+                          context,
+                          openSiyam: () {},
+                          previewDay: d,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
             if (siyamStore.remindMondayThursday || siyamStore.remindWhiteDays)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),

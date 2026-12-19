@@ -27,6 +27,7 @@ import '../reader/mushaf_reader_screen.dart' show formatRead, unitLabel;
 import '../reminders/reminders.dart';
 import '../siyam/siyam_store.dart';
 import '../siyam/siyam_tab.dart';
+import '../siyam/white_days.dart';
 import '../tabs/home_tab.dart';
 import '../wird/wird_tab.dart';
 import '../widget/home_widget_sync.dart';
@@ -73,8 +74,14 @@ class _MainShellState extends State<MainShell> {
 
   /// Fenêtre d'annonce d'un grand événement (une fois par an), à
   /// l'ouverture ou quand le jour simulé du mode test change.
-  void _announce() {
-    if (mounted) maybeShowEvent(context);
+  /// Sinon, du 12 au 15 du mois hégirien, la fenêtre des jours blancs (une
+  /// fois par jour) : jamais deux fenêtres à la suite.
+  Future<void> _announce() async {
+    if (!mounted) return;
+    if (await maybeShowEvent(context)) return;
+    if (mounted) {
+      await maybeShowWhiteDays(context, openSiyam: () => _showTab(4));
+    }
   }
 
   void _announceLater() =>

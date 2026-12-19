@@ -9,8 +9,10 @@ import '../quran/kfgqpc_document.dart';
 import '../quran/quran_repository.dart';
 import '../quran/sura_names.dart';
 import '../adhkar/adhkar_data.dart' show dhikrFontFamily;
+import '../adhkar/adhkar_store.dart' show adhkarDay;
 import 'event_announce.dart';
 import 'event_texts.dart';
+import 'sacred_months.dart';
 
 String eventTitle(AppLocalizations l10n, AppEvent e) => switch (e) {
   AppEvent.ramadan => l10n.eventRamadanTitle,
@@ -35,29 +37,38 @@ String eventBody(AppLocalizations l10n, AppEvent e) => switch (e) {
 bool _showing = false;
 
 /// Montre la fenêtre de l'événement en cours s'il n'a pas encore été
-/// annoncé cette année. Notée vue dès qu'elle s'affiche.
-Future<void> maybeShowEvent(BuildContext context, {DateTime? now}) async {
-  if (_showing) return;
+/// annoncé cette année. Notée vue dès qu'elle s'affiche. Renvoie true si
+/// une fenêtre a été montrée (ou l'est déjà).
+Future<bool> maybeShowEvent(BuildContext context, {DateTime? now}) async {
+  if (_showing) return true;
   final at = now ?? DateTime.now();
   final adj = appSettings.hijriAdjust;
   final event = eventToAnnounce(at, adj, appSettings.seenEvents);
-  if (event == null) return;
+  if (event == null) return false;
   _showing = true;
   try {
     await appSettings.markEventsSeen(seenKeysFor(event, at, adj));
-    if (!context.mounted) return;
+    if (!context.mounted) return true;
     final riwaya = appSettings.riwaya;
     final open = await showDialog<bool>(
       context: context,
-      builder: (_) => EventDialog(
-        event: event,
-        riwaya: riwaya,
-        quran: quranRepository.load(riwaya),
-      ),
+      builder: (_) => event == AppEvent.sacredMonths
+          ? SacredMonthsDialog(
+              today: adhkarDay(at),
+              hijriAdjust: adj,
+              riwaya: riwaya,
+              quran: quranRepository.load(riwaya),
+            )
+          : EventDialog(
+              event: event,
+              riwaya: riwaya,
+              quran: quranRepository.load(riwaya),
+            ),
     );
     if (open == true && context.mounted) {
       await openChallenge(context, event.challenge);
     }
+    return true;
   } finally {
     _showing = false;
   }
@@ -154,10 +165,14 @@ class EventDialog extends StatelessWidget {
                       ),
                       if (verse != null) ...[
                         const SizedBox(height: 20),
-                        _VerseFrame(verse: verse, riwaya: riwaya, quran: quran),
+                        EventVerseFrame(
+                          verse: verse,
+                          riwaya: riwaya,
+                          quran: quran,
+                        ),
                       ] else if (eventHadith(event) case final hadith?) ...[
                         const SizedBox(height: 20),
-                        _TextFrame(
+                        EventTextFrame(
                           text: hadith,
                           fontFamily: dhikrFontFamily,
                           source: l10n.eventHadithMuslim,
@@ -207,16 +222,29 @@ class EventDialog extends StatelessWidget {
 
 /// Cadre doré du verset, lu dans le mushaf de la riwaya choisie, avec sa
 /// référence.
-class _VerseFrame extends StatelessWidget {
-  const _VerseFrame({
+class EventVerseFrame extends StatelessWidget {
+  const EventVerseFrame({
+    super.key,
     required this.verse,
     required this.riwaya,
     required this.quran,
+    this.compact = false,
+    this.fontSize,
+    this.accent,
   });
 
   final EventVerse verse;
   final Riwaya riwaya;
   final Future<QuranText>? quran;
+
+  /// Petit rappel sans cadre, en bas d'une fenêtre.
+  final bool compact;
+
+  /// Taille du texte, si autre que celle par défaut.
+  final double? fontSize;
+
+  /// Couleur du cadre et de la référence (or par défaut).
+  final Color? accent;
 
   @override
   Widget build(BuildContext context) {
@@ -233,12 +261,15 @@ class _VerseFrame extends StatelessWidget {
         final ref = verse.from == verse.to
             ? '${verse.from}'
             : '${verse.from}-${verse.to}';
-        return _TextFrame(
+        return EventTextFrame(
           text: [for (final v in verses) '${v.text}${v.endMarker}'].join(' '),
           fontFamily: riwaya.fontFamily,
           // Sans la marque LRM de suraName, utile seulement dans une phrase
           // française.
           source: '${suraName(verse.sura).replaceAll('\u200E', '')} · $ref',
+          fontSize: fontSize ?? (compact ? 20 : 26),
+          framed: !compact,
+          accent: accent,
         );
       },
     );
@@ -246,27 +277,43 @@ class _VerseFrame extends StatelessWidget {
 }
 
 /// Cadre doré d'un texte (verset ou hadith) avec sa source dessous.
-class _TextFrame extends StatelessWidget {
-  const _TextFrame({
+class EventTextFrame extends StatelessWidget {
+  const EventTextFrame({
+    super.key,
     required this.text,
     required this.fontFamily,
     required this.source,
+    this.fontSize = 26,
+    this.framed = true,
+    this.accent,
   });
 
   final String text;
   final String fontFamily;
   final String source;
+  final double fontSize;
+
+  /// Cadre doré autour du texte.
+  final bool framed;
+
+  /// Couleur du cadre et de la source (or par défaut).
+  final Color? accent;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(18, 18, 18, 14),
-      decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.22),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: EventDialog._gold, width: 1.2),
-      ),
+      decoration: framed
+          ? BoxDecoration(
+              color: Colors.black.withValues(alpha: 0.22),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: accent ?? EventDialog._gold,
+                width: 1.2,
+              ),
+            )
+          : null,
       child: Column(
         children: [
           Text(
@@ -275,7 +322,7 @@ class _TextFrame extends StatelessWidget {
             textDirection: TextDirection.rtl,
             style: TextStyle(
               fontFamily: fontFamily,
-              fontSize: 26,
+              fontSize: fontSize,
               height: 1.8,
               color: EventDialog._ink,
             ),
@@ -284,7 +331,7 @@ class _TextFrame extends StatelessWidget {
           Text(
             source,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: EventDialog._gold, fontSize: 14),
+            style: TextStyle(color: accent ?? EventDialog._gold, fontSize: 14),
           ),
         ],
       ),
