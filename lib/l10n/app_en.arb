@@ -761,6 +761,7 @@
   "khatmaPlanDaysLeft": "{count, plural, one{Last day} other{{count} days left, including today}}",
   "hifzLearnCardSub": "Listen to each verse several times to memorize it",
   "hifzTasmi3Card": "Tasmi3",
+  "hifzTasmi3Tile": "Tasmi3",
   "hifzTasmi3CardSub": "Recite from memory: the app spots mistakes",
   "hifzKnownButton": "What I already knew before the app",
   "hifzChooseTitleTasmi3": "Verses for tasmi3",
