@@ -13,6 +13,7 @@ import '../adhkar/adhkar_data.dart';
 import '../adhkar/adhkar_session_screen.dart';
 import '../adhkar/adhkar_store.dart';
 import '../adhkar/adhkar_tab.dart';
+import '../app/app_update.dart';
 import '../app/hijri_date.dart';
 import '../app/settings.dart';
 import '../app/theme.dart';
@@ -56,12 +57,20 @@ class _MainShellState extends State<MainShell> {
       l.addListener(_scheduleReminders);
     }
     appSettings.addListener(_announceLater);
+    appUpdate.addListener(_showUpdate);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _reschedule();
       _announce();
       _applyTasbihTaps();
+      appUpdate.check();
     });
-    _lifecycle = AppLifecycleListener(onResume: _applyTasbihTaps);
+    _lifecycle = AppLifecycleListener(
+      onResume: () {
+        _applyTasbihTaps();
+        // Téléchargement fini pendant que l'app était en arrière-plan.
+        appUpdate.check();
+      },
+    );
     _launches = HomeWidgetSync.launches().listen(_openFromWidget);
     // Une notification touchée ouvre son propre contenu.
     _taps = PrayerNotifications.taps.listen(_openFromWidget);
@@ -86,6 +95,38 @@ class _MainShellState extends State<MainShell> {
     }
   }
 
+  AppUpdateState? _updateShown;
+
+  /// Bandeau de mise à jour : une fois quand une nouvelle version est sur
+  /// le Play Store, puis quand elle est téléchargée (il reste jusqu'au
+  /// redémarrage).
+  void _showUpdate() {
+    final state = appUpdate.state;
+    if (!mounted || state == _updateShown) return;
+    if (state != AppUpdateState.available &&
+        state != AppUpdateState.downloaded) {
+      return;
+    }
+    _updateShown = state;
+    final l10n = AppLocalizations.of(context);
+    final downloaded = state == AppUpdateState.downloaded;
+    final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          downloaded ? l10n.updateDownloaded : l10n.updateAvailable,
+        ),
+        duration: downloaded
+            ? const Duration(days: 1)
+            : const Duration(seconds: 12),
+        action: SnackBarAction(
+          label: downloaded ? l10n.updateRestart : l10n.updateAction,
+          onPressed: downloaded ? appUpdate.complete : appUpdate.start,
+        ),
+      ),
+    );
+  }
+
   void _announceLater() =>
       WidgetsBinding.instance.addPostFrameCallback((_) => _announce());
 
@@ -93,6 +134,7 @@ class _MainShellState extends State<MainShell> {
   void dispose() {
     prayerSettings.removeListener(_reschedule);
     appSettings.removeListener(_announceLater);
+    appUpdate.removeListener(_showUpdate);
     for (final l in _reminderSources) {
       l.removeListener(_scheduleReminders);
     }

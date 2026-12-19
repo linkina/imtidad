@@ -2599,5 +2599,21 @@
   "ramadanMubarak": "Ramadan moubarak",
   "ramadanRowStart": "Premier jour de jeûne",
   "ramadanRowLastTen": "Début des dix dernières nuits",
-  "ramadanRowEnd": "Dernier jour (estimé)"
+  "ramadanRowEnd": "Dernier jour (estimé)",
+  "updateAvailable": "Mise à jour disponible",
+  "@updateAvailable": {
+    "description": "Bandeau en bas de l'écran quand une nouvelle version est sur le Play Store."
+  },
+  "updateAction": "Mettre à jour",
+  "@updateAction": {
+    "description": "Bouton du bandeau : télécharge la nouvelle version sans quitter l'app."
+  },
+  "updateDownloaded": "Mise à jour téléchargée",
+  "@updateDownloaded": {
+    "description": "Bandeau quand la nouvelle version est téléchargée."
+  },
+  "updateRestart": "Redémarrer",
+  "@updateRestart": {
+    "description": "Bouton du bandeau : redémarre l'app pour installer la nouvelle version."
+  }
 }
