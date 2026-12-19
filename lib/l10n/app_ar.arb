@@ -1092,5 +1092,13 @@
   "whiteDaysHadithSource": "رواه الترمذي (٧٦١)، حديث حسن",
   "whiteDaysPopupSetting": "نافذة الأيام البيض",
   "whiteDaysPopupSettingSub": "من 12 إلى 15 من كل شهر هجري، عند أول فتح للتطبيق في اليوم (ما عدا رمضان وذي الحجة).",
-  "whiteDaysPreview": "معاينة نافذة الأيام البيض"
+  "whiteDaysPreview": "معاينة نافذة الأيام البيض",
+  "adminChallenges": "التحديات",
+  "adminChallengesHelp": "عطّل تحديًا أو نافذة للجميع: يختفي من الصفحة الرئيسية وصفحة التحديات ونوافذ الإعلان والإشعارات. يمكنك إعادة تفعيله في أي وقت.",
+  "adminChallengesError": "تعذّر الحفظ. تحقّق من الاتصال وحاول مجددًا.",
+  "adminCustomChallenges": "تحديات أُنشئت من لوحة Firebase",
+  "ramadanMubarak": "رمضان مبارك",
+  "ramadanRowStart": "أول أيام الصيام",
+  "ramadanRowLastTen": "بداية العشر الأواخر",
+  "ramadanRowEnd": "آخر يوم (تقديري)"
 }

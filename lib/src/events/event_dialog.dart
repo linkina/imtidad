@@ -15,6 +15,7 @@ import '../adhkar/adhkar_data.dart' show dhikrFontFamily;
 import '../adhkar/adhkar_store.dart' show adhkarDay;
 import 'event_announce.dart';
 import 'event_texts.dart';
+import 'ramadan_flyer.dart';
 import 'sacred_months.dart';
 
 String eventTitle(AppLocalizations l10n, AppEvent e) => switch (e) {
@@ -55,18 +56,25 @@ Future<bool> maybeShowEvent(BuildContext context, {DateTime? now}) async {
     final riwaya = appSettings.riwaya;
     final open = await showDialog<bool>(
       context: context,
-      builder: (_) => event == AppEvent.sacredMonths
-          ? SacredMonthsDialog(
-              today: adhkarDay(at),
-              hijriAdjust: adj,
-              riwaya: riwaya,
-              quran: quranRepository.load(riwaya),
-            )
-          : EventDialog(
-              event: event,
-              riwaya: riwaya,
-              quran: quranRepository.load(riwaya),
-            ),
+      builder: (_) => switch (event) {
+        AppEvent.sacredMonths => SacredMonthsDialog(
+          today: adhkarDay(at),
+          hijriAdjust: adj,
+          riwaya: riwaya,
+          quran: quranRepository.load(riwaya),
+        ),
+        AppEvent.ramadan => RamadanDialog(
+          today: adhkarDay(at),
+          hijriAdjust: adj,
+          riwaya: riwaya,
+          quran: quranRepository.load(riwaya),
+        ),
+        _ => EventDialog(
+          event: event,
+          riwaya: riwaya,
+          quran: quranRepository.load(riwaya),
+        ),
+      },
     );
     if (open == true && context.mounted) {
       await openChallenge(context, event.challenge);

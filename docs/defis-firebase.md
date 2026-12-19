@@ -7,6 +7,8 @@ Les défis de l'app (Kahf, Mulk, tasbih des mois sacrés…) s'ouvrent seuls sel
 
 Tant que le document n'existe pas, tout reste comme prévu dans l'app.
 
+**Le plus simple : l'onglet Défis de l'écran Admin**, dans l'app. Un interrupteur par défi de l'app, un pour la fenêtre des jours blancs (`whiteDays`) et un par défi créé dans la console. Il écrit `enabled` dans ce même document, pour tout le monde. La console reste utile pour les dates (`from`, `to`) et pour créer un défi.
+
 ## Où le saisir
 
 Console Firebase, projet `imtidad-e7f1e`, Firestore Database, collection `config`, document `challenges` :

@@ -116,6 +116,30 @@ class ChallengeControl extends ChangeNotifier {
     }
   }
 
+  /// Identifiant de la fenêtre des jours blancs dans `builtin` (elle n'est
+  /// pas un défi, mais se pilote de la même façon).
+  static const whiteDaysId = 'whiteDays';
+
+  /// Active ou désactive pour tout le monde le défi de l'app [id] (ou
+  /// [whiteDaysId]) ; [custom] : un défi créé dans la console. Réservé à
+  /// l'admin (règles Firestore). Met aussi à jour la copie du téléphone.
+  static Future<void> setEnabled(
+    String id,
+    bool enabled, {
+    bool custom = false,
+  }) async {
+    if (!await FirebaseBoot.ensure()) {
+      throw StateError('Firebase indisponible');
+    }
+    await FirebaseFirestore.instance.doc('config/challenges').set({
+      'format': format,
+      custom ? 'custom' : 'builtin': {
+        id: {'enabled': enabled},
+      },
+    }, SetOptions(merge: true));
+    await refreshChallengeControl();
+  }
+
   static final _dateValue = RegExp(r'^(\d{4})-(\d{2})-(\d{2})$');
   static final _idValue = RegExp(r'^[A-Za-z0-9_-]{1,40}$');
 

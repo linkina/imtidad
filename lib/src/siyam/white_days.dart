@@ -7,6 +7,7 @@ import '../adhkar/adhkar_data.dart' show dhikrFontFamily;
 import '../adhkar/adhkar_store.dart' show adhkarDay;
 import '../app/hijri_date.dart';
 import '../app/settings.dart';
+import '../challenges/challenge_control.dart';
 import '../events/event_dialog.dart';
 import '../events/event_texts.dart' show EventVerse;
 import '../events/night_flyer.dart';
@@ -72,7 +73,9 @@ Future<void> maybeShowWhiteDays(
   final key = whiteDaysPopupKey(
     at,
     appSettings.hijriAdjust,
-    enabled: appSettings.whiteDaysPopup,
+    enabled:
+        appSettings.whiteDaysPopup &&
+        challengeControl.allows(ChallengeControl.whiteDaysId, at),
     shownDay: appSettings.whiteDaysShownDay,
   );
   if (key == null) return;

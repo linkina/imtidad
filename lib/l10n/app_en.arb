@@ -1092,5 +1092,13 @@
   "whiteDaysHadithSource": "Reported by At-Tirmidhi (761), hasan hadith",
   "whiteDaysPopupSetting": "White Days window",
   "whiteDaysPopupSettingSub": "From the 12th to the 15th of each Hijri month, the first time you open the app that day (except Ramadan and Dhu al-Hijjah).",
-  "whiteDaysPreview": "Preview the White Days window"
+  "whiteDaysPreview": "Preview the White Days window",
+  "adminChallenges": "Challenges",
+  "adminChallengesHelp": "Turn a challenge or window off for everyone: it disappears from Home, the Challenges page, announcement windows and notifications. You can turn it back on at any time.",
+  "adminChallengesError": "Could not save. Check your connection and try again.",
+  "adminCustomChallenges": "Challenges created in the console",
+  "ramadanMubarak": "Ramadan Mubarak",
+  "ramadanRowStart": "First day of fasting",
+  "ramadanRowLastTen": "The last ten nights begin",
+  "ramadanRowEnd": "Last day (estimated)"
 }
