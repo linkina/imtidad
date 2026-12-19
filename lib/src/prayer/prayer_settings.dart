@@ -183,6 +183,8 @@ class PrayerSettings extends ChangeNotifier {
   /// Fichier joué pour la prière [p] (null : son du téléphone ou aucun).
   String? soundFile(PrayerName p) => switch (sound(p)) {
     PrayerSound.adhan => p == PrayerName.fajr ? fajrVoice : adhanVoice,
+    PrayerSound.adhanShort =>
+      '${p == PrayerName.fajr ? fajrVoice : adhanVoice}$shortSuffix',
     PrayerSound.bip => ReminderSound.bip.raw,
     _ => null,
   };
