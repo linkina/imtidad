@@ -1101,5 +1101,9 @@
   "ramadanMubarak": "رمضان مبارك",
   "ramadanRowStart": "أول أيام الصيام",
   "ramadanRowLastTen": "بداية العشر الأواخر",
-  "ramadanRowEnd": "آخر يوم (تقديري)"
+  "ramadanRowEnd": "آخر يوم (تقديري)",
+  "updateAvailable": "تحديث جديد متوفر",
+  "updateAction": "تحديث",
+  "updateDownloaded": "تم تنزيل التحديث",
+  "updateRestart": "إعادة التشغيل"
 }

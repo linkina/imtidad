@@ -1101,5 +1101,9 @@
   "ramadanMubarak": "Ramadan Mubarak",
   "ramadanRowStart": "First day of fasting",
   "ramadanRowLastTen": "The last ten nights begin",
-  "ramadanRowEnd": "Last day (estimated)"
+  "ramadanRowEnd": "Last day (estimated)",
+  "updateAvailable": "Update available",
+  "updateAction": "Update",
+  "updateDownloaded": "Update downloaded",
+  "updateRestart": "Restart"
 }
