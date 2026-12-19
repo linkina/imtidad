@@ -2591,5 +2591,13 @@
   "whiteDaysHadithSource": "Rapporté par At-Tirmidhi (761), hadith hasan",
   "whiteDaysPopupSetting": "Fenêtre des jours blancs",
   "whiteDaysPopupSettingSub": "Du 12 au 15 de chaque mois hégirien, à la première ouverture du jour (sauf Ramadan et Dhou al-Hijja).",
-  "whiteDaysPreview": "Aperçu de la fenêtre des jours blancs"
+  "whiteDaysPreview": "Aperçu de la fenêtre des jours blancs",
+  "adminChallenges": "Défis",
+  "adminChallengesHelp": "Désactive un défi ou une fenêtre pour tout le monde : il disparaît de l'accueil, de la page Défis, des fenêtres d'annonce et des notifications. Tu peux le réactiver à tout moment.",
+  "adminChallengesError": "Impossible d'enregistrer. Vérifie ta connexion et réessaie.",
+  "adminCustomChallenges": "Défis créés dans la console",
+  "ramadanMubarak": "Ramadan moubarak",
+  "ramadanRowStart": "Premier jour de jeûne",
+  "ramadanRowLastTen": "Début des dix dernières nuits",
+  "ramadanRowEnd": "Dernier jour (estimé)"
 }

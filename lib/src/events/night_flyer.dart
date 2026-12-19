@@ -126,6 +126,18 @@ class NightFlyerStyle {
     art: (rtl) => FullMoonPainter(rtl: rtl),
   );
 
+  static final indigo = NightFlyerStyle(
+    gradient: const LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      colors: [Color(0xFF3B2F6E), Color(0xFF271F50), Color(0xFF120E2A)],
+    ),
+    accent: const Color(0xFFF2C879),
+    button: const Color(0xFFC48A2C),
+    badgeInk: const Color(0xFF271F50),
+    art: (rtl) => LanternsPainter(rtl: rtl),
+  );
+
   static final emerald = NightFlyerStyle(
     gradient: const LinearGradient(
       begin: Alignment.topCenter,
@@ -138,6 +150,104 @@ class NightFlyerStyle {
     art: (rtl) => SacredArtPainter(rtl: rtl),
     squareBadges: true,
   );
+}
+
+/// Croissant fin et trois lanternes suspendues, d'une lumière chaude.
+class LanternsPainter extends CustomPainter {
+  const LanternsPainter({this.rtl = false});
+
+  final bool rtl;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const warm = Color(0xFFFFD98A);
+    final w = size.width;
+    double x(double v) => rtl ? w - v : v;
+    // Croissant, côté début de ligne (à l'opposé de la croix).
+    final r = w * 0.085;
+    final c = Offset(x(w * 0.13), r * 1.9);
+    canvas.drawCircle(
+      c,
+      r * 1.8,
+      Paint()..color = warm.withValues(alpha: 0.06),
+    );
+    final disc = Path()..addOval(Rect.fromCircle(center: c, radius: r));
+    final cut = Path()
+      ..addOval(
+        Rect.fromCircle(
+          center: c + Offset((rtl ? -1 : 1) * r * 0.45, -r * 0.15),
+          radius: r * 0.9,
+        ),
+      );
+    canvas.drawPath(
+      Path.combine(PathOperation.difference, disc, cut),
+      Paint()..color = warm.withValues(alpha: 0.8),
+    );
+    // Lanternes : fil, chapeau, corps arrondi qui luit, pointe.
+    // Toutes du côté du croissant, pour laisser le titre libre.
+    for (final (fx, len, s) in const [(0.28, 0.02, 0.75), (0.37, 0.07, 0.6)]) {
+      final cx = x(w * fx);
+      final top = w * len;
+      final bw = w * 0.07 * s;
+      final bh = w * 0.11 * s;
+      final string = Paint()
+        ..color = warm.withValues(alpha: 0.35)
+        ..strokeWidth = 1;
+      canvas.drawLine(Offset(cx, 0), Offset(cx, top), string);
+      final body = Rect.fromCenter(
+        center: Offset(cx, top + bh * 0.2 + bh / 2),
+        width: bw,
+        height: bh,
+      );
+      canvas.drawCircle(
+        body.center,
+        bh * 0.9,
+        Paint()..color = warm.withValues(alpha: 0.07),
+      );
+      final cap = Path()
+        ..moveTo(cx - bw * 0.35, top + bh * 0.2)
+        ..lineTo(cx + bw * 0.35, top + bh * 0.2)
+        ..lineTo(cx, top)
+        ..close();
+      canvas.drawPath(cap, Paint()..color = warm.withValues(alpha: 0.55));
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(body, Radius.circular(bw * 0.45)),
+        Paint()..color = warm.withValues(alpha: 0.30),
+      );
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          body.deflate(bw * 0.18),
+          Radius.circular(bw * 0.3),
+        ),
+        Paint()..color = warm.withValues(alpha: 0.45),
+      );
+      final tip = Path()
+        ..moveTo(cx - bw * 0.2, body.bottom)
+        ..lineTo(cx + bw * 0.2, body.bottom)
+        ..lineTo(cx, body.bottom + bh * 0.18)
+        ..close();
+      canvas.drawPath(tip, Paint()..color = warm.withValues(alpha: 0.55));
+    }
+    // Étoiles.
+    final rnd = math.Random(9);
+    for (var i = 0; i < 22; i++) {
+      final p = Offset(
+        rnd.nextDouble() * w,
+        size.height * 0.12 + rnd.nextDouble() * size.height * 0.5,
+      );
+      canvas.drawCircle(
+        p,
+        0.6 + rnd.nextDouble(),
+        Paint()
+          ..color = Colors.white.withValues(
+            alpha: 0.15 + rnd.nextDouble() * 0.35,
+          ),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(LanternsPainter old) => old.rtl != rtl;
 }
 
 /// Croissant qui tient une étoile à huit branches, et frise d'étoiles à
