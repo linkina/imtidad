@@ -9,8 +9,10 @@ import '../quran/kfgqpc_document.dart';
 import '../quran/quran_repository.dart';
 import '../quran/sura_names.dart';
 import '../adhkar/adhkar_data.dart' show dhikrFontFamily;
+import '../adhkar/adhkar_store.dart' show adhkarDay;
 import 'event_announce.dart';
 import 'event_texts.dart';
+import 'sacred_months.dart';
 
 String eventTitle(AppLocalizations l10n, AppEvent e) => switch (e) {
   AppEvent.ramadan => l10n.eventRamadanTitle,
@@ -50,11 +52,18 @@ Future<bool> maybeShowEvent(BuildContext context, {DateTime? now}) async {
     final riwaya = appSettings.riwaya;
     final open = await showDialog<bool>(
       context: context,
-      builder: (_) => EventDialog(
-        event: event,
-        riwaya: riwaya,
-        quran: quranRepository.load(riwaya),
-      ),
+      builder: (_) => event == AppEvent.sacredMonths
+          ? SacredMonthsDialog(
+              today: adhkarDay(at),
+              hijriAdjust: adj,
+              riwaya: riwaya,
+              quran: quranRepository.load(riwaya),
+            )
+          : EventDialog(
+              event: event,
+              riwaya: riwaya,
+              quran: quranRepository.load(riwaya),
+            ),
     );
     if (open == true && context.mounted) {
       await openChallenge(context, event.challenge);
@@ -220,6 +229,7 @@ class EventVerseFrame extends StatelessWidget {
     required this.riwaya,
     required this.quran,
     this.compact = false,
+    this.fontSize,
   });
 
   final EventVerse verse;
@@ -228,6 +238,9 @@ class EventVerseFrame extends StatelessWidget {
 
   /// Petit rappel sans cadre, en bas d'une fenêtre.
   final bool compact;
+
+  /// Taille du texte, si autre que celle par défaut.
+  final double? fontSize;
 
   @override
   Widget build(BuildContext context) {
@@ -250,7 +263,7 @@ class EventVerseFrame extends StatelessWidget {
           // Sans la marque LRM de suraName, utile seulement dans une phrase
           // française.
           source: '${suraName(verse.sura).replaceAll('\u200E', '')} · $ref',
-          fontSize: compact ? 20 : 26,
+          fontSize: fontSize ?? (compact ? 20 : 26),
           framed: !compact,
         );
       },
