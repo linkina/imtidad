@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../quran/kfgqpc_document.dart';
+import 'mp3_silence.dart';
 import 'recitation.dart';
 import 'sura_timings.dart';
 
@@ -40,15 +41,46 @@ class AudioDownloads extends ChangeNotifier {
   Future<File> fileFor(Reciter r, int sura, int verse) async =>
       File('${(await _dir()).path}/${r.id}/${_name(sura, verse)}');
 
-  /// Silence de [d] entre deux versets (fichier WAV créé une fois). Le
-  /// silence intégré au lecteur ne passait pas sur certains téléphones.
-  Future<File> silenceFile(Duration d) async {
+  /// Silence de [d] entre deux versets, créé une fois. Le silence intégré
+  /// au lecteur ne passait pas sur certains téléphones.
+  ///
+  /// Avec [like] (un fichier de la récitation), le silence est un MP3 au
+  /// même format : un silence WAV 16 kHz mono obligeait Android à refaire
+  /// sa sortie audio à chaque pause, et le début du verset suivant se
+  /// perdait parfois. Le WAV ne sert que si ce format n'est pas reconnu.
+  Future<File> silenceFile(Duration d, {File? like}) async {
+    final format = like == null ? null : await _formatOf(like);
+    if (format != null) {
+      final f = File(
+        '${(await _dir()).path}/silence_${d.inMilliseconds}_${format.key}.mp3',
+      );
+      if (!await f.exists()) {
+        await f.parent.create(recursive: true);
+        await f.writeAsBytes(silentMp3(format, d.inMilliseconds), flush: true);
+      }
+      return f;
+    }
     final f = File('${(await _dir()).path}/silence_${d.inMilliseconds}.wav');
     if (!await f.exists()) {
       await f.parent.create(recursive: true);
       await f.writeAsBytes(silenceWav(d.inMilliseconds), flush: true);
     }
     return f;
+  }
+
+  /// Format MP3 lu au début de [f] (tag ID3 compris), ou null.
+  Future<Mp3Format?> _formatOf(File f) async {
+    try {
+      final raf = await f.open();
+      try {
+        final head = await raf.read(256 * 1024);
+        return Mp3Format.read(head);
+      } finally {
+        await raf.close();
+      }
+    } catch (_) {
+      return null;
+    }
   }
 
   /// WAV 16 kHz mono 16 bits, rempli de zéros.

@@ -2616,6 +2616,18 @@
   "@updateRestart": {
     "description": "Bouton du bandeau : redémarre l'app pour installer la nouvelle version."
   },
+  "audioThisPage": "Cette page",
+  "audioToPageEnd": "Jusqu'à la fin de la page",
+  "audioToSuraEnd": "Jusqu'à la fin de la sourate",
+  "audioToJuzEnd": "Jusqu'à la fin du juz'",
+  "readerListenFromHere": "Écouter à partir d'ici",
+  "readerLearnFromHere": "Mémoriser jusqu'à la fin de la page",
+  "readerTasmi3FromHere": "Tasmi3 jusqu'à la fin de la page",
+  "readerShortcutLearn": "Mémoriser",
+  "readerShortcutTasmi3": "Tasmi3",
+  "@readerShortcutLearn": {
+    "description": "Raccourci sous une page du mushaf : ouvre Apprendre (hifz) sur la page."
+  },
   "sectionWirdSub": "Ta lecture quotidienne, objectif et série",
   "sectionHifzSub": "Mémorisation, révision et tasmi3",
   "sectionAdhkarSub": "Adhkar du matin et du soir, tasbih",
