@@ -65,4 +65,62 @@ void main() {
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 5));
   });
+
+  testWidgets('hifz du cercle : portion du jour et coche', (t) async {
+    final now = DateTime.now();
+    final b = MemoryGroupBackend(uid: 'a');
+    var g = await b.create(
+      name: 'Famille',
+      riwaya: 'hafs',
+      memberName: 'Amina',
+      pace: Pace.juz,
+      total: 30,
+      startDay: DateTime(now.year, now.month, now.day),
+    );
+    b.uid = 'b';
+    await b.join(g.code, 'Bilal');
+    b.uid = 'a';
+    // Jour 2 : versets 6 à 10, le jour 1 est à rattraper.
+    await b.setCircleHifz(
+      g,
+      2,
+      from: 1,
+      to: 286,
+      perDay: 5,
+      start: DateTime(now.year, now.month, now.day - 1),
+    );
+
+    t.view.physicalSize = const Size(1080, 6000);
+    t.view.devicePixelRatio = 2;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(
+      MaterialApp(
+        locale: const Locale('fr'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: GroupScreen(backend: b, groupId: g.id),
+      ),
+    );
+    await t.pump();
+    await t.pump();
+
+    expect(find.text('Jour 2 sur 58'), findsOneWidget);
+    expect(find.text('Aujourd\'hui : versets 6 à 10'), findsOneWidget);
+    expect(find.text('0 sur 2 ont appris la portion du jour'), findsOneWidget);
+    expect(find.text('Portions à rattraper'), findsOneWidget);
+    expect(find.text('Jour 1 : versets 1 à 5'), findsOneWidget);
+    expect(find.text('Avancement de chacun'), findsOneWidget);
+
+    await t.ensureVisible(find.text('Je l\'ai appris'));
+    await t.tap(find.text('Je l\'ai appris'));
+    await t.pump();
+    await t.pump();
+    expect(find.text('Appris'), findsOneWidget);
+    expect(find.text('1 sur 2 ont appris la portion du jour'), findsOneWidget);
+    g = b.groups[g.id]!;
+    expect(b.membersOf[g.id]!['a']!.learnedAyat(g), 5);
+
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 5));
+  });
 }

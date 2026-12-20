@@ -57,6 +57,13 @@ Aucun index composite n'est nécessaire au départ. Si Firebase en demande un
 - Hifz du cercle : `hifzSura` sur le cercle (choisie par la créatrice) et
   `hifzDone` (sourates validées par le tasmi3 suivi en direct, 95 % de mots
   sans faute) sur la fiche de chaque membre.
+- Programme de hifz du cercle : `hifzFrom`, `hifzTo`, `hifzPerDay` (1 à 20
+  versets par jour) et `hifzStart` sur le cercle ; `hifzRound` augmente de 1
+  à chaque nouveau programme. Chaque membre coche « Je l'ai appris » :
+  `hifzRound` et `hifzDays` (jours du programme appris) sur sa fiche. Les
+  jours d'un ancien programme ne comptent plus. Une portion cochée compte
+  aussi dans le Hifz personnel (base locale). Le tasmi3 final (`hifzDone`)
+  reste la validation de l'objectif.
 - Verset de la semaine : `weekSura`, `weekAyah`, `weekDay` sur le cercle ;
   le texte affiché vient toujours du fichier officiel de la riwaya du cercle.
 - Récap de la semaine et insignes : calculés dans l'app à partir des jours

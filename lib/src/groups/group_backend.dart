@@ -117,7 +117,20 @@ abstract class GroupBackend {
   // ---- Hifz du cercle et verset de la semaine ----
 
   /// Sourate à mémoriser ensemble (0 : aucune). Réservé à la créatrice.
-  Future<void> setCircleHifz(Group g, int sura);
+  ///
+  /// Avec un rythme ([perDay] > 0), programme quotidien des versets [from]
+  /// à [to] à partir de [start] ; les jours cochés repartent de zéro.
+  Future<void> setCircleHifz(
+    Group g,
+    int sura, {
+    int from = 1,
+    int to = 0,
+    int perDay = 0,
+    DateTime? start,
+  });
+
+  /// Je coche ([learned]) ou décoche le jour [day] du programme de hifz.
+  Future<void> setHifzDay(Group g, Member me, int day, bool learned);
 
   /// Je valide la sourate [sura] par le tasmi3.
   Future<void> setHifzDone(Group g, int sura);
@@ -126,18 +139,36 @@ abstract class GroupBackend {
   Future<void> setWeekVerse(Group g, int sura, int ayah, DateTime day);
 }
 
+/// Champs du cercle pour un nouveau hifz (voir
+/// [GroupBackend.setCircleHifz]).
+Map<String, Object?> circleHifzFields(
+  Group g,
+  int sura,
+  int from,
+  int to,
+  int perDay,
+  DateTime? start,
+) {
+  final plan = sura > 0 && perDay > 0 && start != null && to >= from;
+  return {
+    'hifzSura': sura,
+    'hifzFrom': plan ? from : 1,
+    'hifzTo': plan ? to : 0,
+    'hifzPerDay': plan ? perDay : 0,
+    'hifzStart': plan ? dayString(start) : null,
+    'hifzRound': g.hifzRound + 1,
+  };
+}
+
 /// Fiche de [me] après avoir coché ([read]) ou décoché le jour [day] de la
 /// khatma en cours de [g].
 Member withRead(Group g, Member me, int day, bool read) {
   final days = {...me.daysIn(g.round)};
   final changed = read ? days.add(day) : days.remove(day);
-  return Member(
-    uid: me.uid,
-    name: me.name,
+  return me.copyWith(
     doneCount: max(0, me.doneCount + (changed ? (read ? 1 : -1) : 0)),
     readRound: g.round,
     readDays: days,
-    hifzDone: me.hifzDone,
   );
 }
 
@@ -434,20 +465,36 @@ class MemoryGroupBackend implements GroupBackend {
   @override
   Future<void> setMyName(Group g, String name) async {
     final m = membersOf[g.id]![uid]!;
-    membersOf[g.id]![uid] = Member(
-      uid: uid,
-      name: name,
-      doneCount: m.doneCount,
-      readRound: m.readRound,
-      readDays: m.readDays,
-      hifzDone: m.hifzDone,
+    membersOf[g.id]![uid] = m.copyWith(name: name);
+    _changed();
+  }
+
+  @override
+  Future<void> setCircleHifz(
+    Group g,
+    int sura, {
+    int from = 1,
+    int to = 0,
+    int perDay = 0,
+    DateTime? start,
+  }) async {
+    final cur = groups[g.id]!;
+    final f = circleHifzFields(cur, sura, from, to, perDay, start);
+    groups[g.id] = cur.copyWith(
+      hifzSura: sura,
+      hifzFrom: f['hifzFrom']! as int,
+      hifzTo: f['hifzTo']! as int,
+      hifzPerDay: f['hifzPerDay']! as int,
+      hifzStart: parseDay(f['hifzStart']),
+      hifzRound: cur.hifzRound + 1,
     );
     _changed();
   }
 
   @override
-  Future<void> setCircleHifz(Group g, int sura) async {
-    groups[g.id] = groups[g.id]!.copyWith(hifzSura: sura);
+  Future<void> setHifzDay(Group g, Member me, int day, bool learned) async {
+    final cur = membersOf[g.id]![uid] ?? me;
+    membersOf[g.id]![uid] = withLearned(g, cur, day, learned);
     _changed();
   }
 
