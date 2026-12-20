@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../challenges/challenges.dart' show ChallengeId;
 import '../challenges/challenge_control.dart';
+import '../contact/inbox.dart';
+import '../contact/inbox_screen.dart';
 import '../challenges/challenges_screen.dart'
     show openChallenge, openCustomChallenge;
 import '../groups/groups_screen.dart' show itemLabel, openGroups;
@@ -62,12 +64,14 @@ class _MainShellState extends State<MainShell> {
       _announce();
       _applyTasbihTaps();
       appUpdate.check();
+      _refreshInbox();
     });
     _lifecycle = AppLifecycleListener(
       onResume: () {
         _applyTasbihTaps();
         // Téléchargement fini pendant que l'app était en arrière-plan.
         appUpdate.check();
+        _refreshInbox();
       },
     );
     _launches = HomeWidgetSync.launches().listen(_openFromWidget);
@@ -76,6 +80,13 @@ class _MainShellState extends State<MainShell> {
     PrayerNotifications.launchUri().then((uri) {
       if (uri != null) _openFromWidget(uri);
     });
+  }
+
+  /// Admin : nombre de messages reçus et vérification en arrière-plan,
+  /// avec la langue de l'app pour le texte des notifications.
+  void _refreshInbox() {
+    if (!mounted) return;
+    contactInbox.refresh(lang: Localizations.localeOf(context).languageCode);
   }
 
   AppLifecycleListener? _lifecycle;
@@ -396,6 +407,9 @@ class _MainShellState extends State<MainShell> {
             .where((c) => c.name == uri.queryParameters['id'])
             .firstOrNull;
         if (id != null) await openChallenge(context, id);
+      case 'messages':
+        await Navigator.of(context)
+            .push(MaterialPageRoute<void>(builder: (_) => const InboxScreen()));
       case 'tasbih':
         await Navigator.of(
           context,
@@ -479,7 +493,15 @@ class _MainShellState extends State<MainShell> {
                     label: sectionLabel(l10n, s),
                   ),
                 NavigationDestination(
-                  icon: const Icon(Icons.menu),
+                  // Admin : nombre de messages « Nous contacter » à traiter.
+                  icon: ListenableBuilder(
+                    listenable: contactInbox,
+                    builder: (context, _) => Badge(
+                      isLabelVisible: contactInbox.unread > 0,
+                      label: Text('${contactInbox.unread}'),
+                      child: const Icon(Icons.menu),
+                    ),
+                  ),
                   label: l10n.more,
                 ),
               ],
@@ -492,6 +514,7 @@ class _MainShellState extends State<MainShell> {
 
   /// Menu « Plus » en panneau qui monte depuis le bas.
   static void _openMore(BuildContext context) {
+    contactInbox.refresh();
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,

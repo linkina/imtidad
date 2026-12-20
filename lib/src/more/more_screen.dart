@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../account/account_screen.dart';
 import '../account/account_service.dart';
 import '../contact/contact_screen.dart';
+import '../contact/inbox.dart';
+import '../contact/inbox_screen.dart';
 import '../groups/groups_screen.dart';
 import '../groups/groups_store.dart';
 import '../groups/quiz/question_editor.dart';
@@ -23,7 +25,8 @@ import 'sections_screen.dart';
 import 'settings_screen.dart';
 
 /// Menu « Plus » : mon avancement, Coran complet, réglages, signaler une
-/// erreur, à propos et sources (et le suivi admin pour l'administratrice).
+/// erreur, à propos et sources (et, pour l'admin, les messages reçus et
+/// l'administration).
 class MoreScreen extends StatelessWidget {
   const MoreScreen({super.key, this.asSheet = false});
 
@@ -167,17 +170,31 @@ class MoreScreen extends StatelessWidget {
             title: Text(l10n.aboutSources),
             onTap: () => open(const AboutScreen()),
           ),
-          if (sync != null)
-            FutureBuilder<bool>(
-              future: sync.isAdmin(),
-              builder: (context, snap) => snap.data == true
-                  ? ListTile(
-                      leading: const Icon(Icons.admin_panel_settings),
-                      title: Text(l10n.adminTitle),
-                      onTap: () => open(const AdminScreen()),
-                    )
-                  : const SizedBox.shrink(),
-            ),
+          // Admin : messages reçus (avec le nombre à traiter) et
+          // administration.
+          ListenableBuilder(
+            listenable: contactInbox,
+            builder: (context, _) => !contactInbox.isAdmin
+                ? const SizedBox.shrink()
+                : Column(
+                    children: [
+                      ListTile(
+                        leading: Badge(
+                          isLabelVisible: contactInbox.unread > 0,
+                          label: Text('${contactInbox.unread}'),
+                          child: const Icon(Icons.inbox_outlined),
+                        ),
+                        title: Text(l10n.inboxTitle),
+                        onTap: () => open(const InboxScreen()),
+                      ),
+                      ListTile(
+                        leading: const Icon(Icons.admin_panel_settings),
+                        title: Text(l10n.adminTitle),
+                        onTap: () => open(const AdminScreen()),
+                      ),
+                    ],
+                  ),
+          ),
           // Banque de questions des quiz : admin et testeurs.
           if (sync != null)
             ListenableBuilder(

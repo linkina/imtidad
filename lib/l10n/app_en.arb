@@ -24,7 +24,7 @@
   "testerNameHint": "So the team knows who checked",
   "ok": "OK",
   "cancel": "Cancel",
-  "adminTitle": "Review tracking",
+  "adminTitle": "Administration",
   "adminTesters": "{count} testers",
   "adminSuraValidatedBy": "Validated by {count}",
   "adminNoData": "No reviews yet.",
@@ -1152,5 +1152,12 @@
   "setupNotifBody": "Everything is off. Choose what you would like to receive.",
   "setupNotifNeedCity": "Choose a city to get the adhan at prayer times.",
   "setupNotifAdhan": "The adhan at each prayer time",
-  "setupNotifLater": "You can change everything later in More → Notifications."
+  "setupNotifLater": "You can change everything later in More → Notifications.",
+  "inboxTitle": "Received messages",
+  "inboxHelp": "Messages sent from “Contact us”. Your phone checks about every 15 minutes and notifies you when new ones arrive.",
+  "inboxNotifTitle": "{count, plural, =1{1 new message} other{{count} new messages}}",
+  "inboxNotifChannel": "Received messages (admin)",
+  "inboxReply": "Reply by email",
+  "inboxReplySubject": "Re: your message to Imtidad",
+  "inboxNew": "New"
 }

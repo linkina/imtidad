@@ -77,7 +77,7 @@
   "testerNameHint": "Pour que l'équipe sache qui a vérifié",
   "ok": "Valider",
   "cancel": "Annuler",
-  "adminTitle": "Suivi des vérifications",
+  "adminTitle": "Administration",
   "adminTesters": "{count} testeurs",
   "@adminTesters": {
     "placeholders": {
@@ -2753,5 +2753,19 @@
   "setupNotifBody": "Tout est éteint. Choisis ce que tu veux recevoir.",
   "setupNotifNeedCity": "Choisis une ville pour recevoir l'adhan aux heures de prière.",
   "setupNotifAdhan": "L'adhan à l'heure de chaque prière",
-  "setupNotifLater": "Tu pourras tout changer plus tard dans Plus → Notifications."
+  "setupNotifLater": "Tu pourras tout changer plus tard dans Plus → Notifications.",
+  "inboxTitle": "Messages reçus",
+  "inboxHelp": "Messages envoyés depuis « Nous contacter ». Ton téléphone vérifie toutes les 15 minutes environ et te prévient quand il y en a de nouveaux.",
+  "inboxNotifTitle": "{count, plural, =1{1 nouveau message} other{{count} nouveaux messages}}",
+  "@inboxNotifTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inboxNotifChannel": "Messages reçus (admin)",
+  "inboxReply": "Répondre par e-mail",
+  "inboxReplySubject": "Re : votre message à Imtidad",
+  "inboxNew": "Nouveau"
 }
