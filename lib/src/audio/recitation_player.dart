@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
@@ -88,7 +89,10 @@ class RecitationPlayer extends ChangeNotifier {
             AudioDownloads.silenceWav(plan.pause.inMilliseconds),
             mimeType: 'audio/wav',
           )
-        : (await AudioDownloads.instance.silenceFile(plan.pause)).uri;
+        : (await AudioDownloads.instance.silenceFile(
+            plan.pause,
+            like: await _firstLocalFile(plan, reciter, text),
+          )).uri;
     // Chaque élément a son identifiant (un verset répété revient
     // plusieurs fois dans la liste).
     var n = 0;
@@ -222,6 +226,25 @@ class RecitationPlayer extends ChangeNotifier {
     notifyListeners();
     unawaited(player.play().catchError(_fail));
     return true;
+  }
+
+  /// Premier fichier téléchargé du passage : le silence entre les versets
+  /// est fabriqué dans son format.
+  Future<File?> _firstLocalFile(
+    PlaybackPlan plan,
+    Reciter reciter,
+    QuranText text,
+  ) async {
+    final v = text.allVerses[plan.from];
+    final dl = AudioDownloads.instance;
+    if (reciter.wholeSura) {
+      final f = await dl.suraFile(reciter, v.sura);
+      return await f.exists() ? f : null;
+    }
+    final sura = text.suras[v.sura - 1];
+    var files = audioFilesFor(reciter, sura, v.number);
+    if (files.isEmpty) files = [audioFileContaining(reciter, sura, v.number)];
+    return dl.localFile(reciter, v.sura, files.first);
   }
 
   /// Un fichier ne se lit pas : arrêter (sinon le bouton reste sur pause,

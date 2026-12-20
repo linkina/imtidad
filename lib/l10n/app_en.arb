@@ -1105,5 +1105,14 @@
   "updateAvailable": "Update available",
   "updateAction": "Update",
   "updateDownloaded": "Update downloaded",
-  "updateRestart": "Restart"
+  "updateRestart": "Restart",
+  "audioThisPage": "This page",
+  "audioToPageEnd": "To the end of the page",
+  "audioToSuraEnd": "To the end of the surah",
+  "audioToJuzEnd": "To the end of the juz'",
+  "readerListenFromHere": "Listen from here",
+  "readerLearnFromHere": "Memorize to the end of the page",
+  "readerTasmi3FromHere": "Tasmi3 to the end of the page",
+  "readerShortcutLearn": "Memorize",
+  "readerShortcutTasmi3": "Tasmi3"
 }

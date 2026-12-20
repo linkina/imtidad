@@ -1105,5 +1105,14 @@
   "updateAvailable": "تحديث جديد متوفر",
   "updateAction": "تحديث",
   "updateDownloaded": "تم تنزيل التحديث",
-  "updateRestart": "إعادة التشغيل"
+  "updateRestart": "إعادة التشغيل",
+  "audioThisPage": "هذه الصفحة",
+  "audioToPageEnd": "إلى آخر الصفحة",
+  "audioToSuraEnd": "إلى آخر السورة",
+  "audioToJuzEnd": "إلى آخر الجزء",
+  "readerListenFromHere": "الاستماع من هنا",
+  "readerLearnFromHere": "الحفظ إلى آخر الصفحة",
+  "readerTasmi3FromHere": "التسميع إلى آخر الصفحة",
+  "readerShortcutLearn": "حفظ",
+  "readerShortcutTasmi3": "تسميع"
 }
