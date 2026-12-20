@@ -66,6 +66,27 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Date hégirienne'), findsOneWidget);
 
+    // Sections : toutes cochées ; on retire Siyam.
+    await tester.tap(find.text('Suivant'));
+    await tester.pumpAndSettle();
+    expect(find.text('Que veux-tu afficher ?'), findsOneWidget);
+    await tester.dragUntilVisible(
+      find.text('Siyam'),
+      find.text('Que veux-tu afficher ?'),
+      const Offset(0, -200),
+    );
+    await tester.tap(find.text('Siyam'));
+    await tester.pumpAndSettle();
+    expect(appSettings.shows(AppSection.siyam), isFalse);
+
+    // Notifications : tout est éteint, rien pour Siyam.
+    await tester.tap(find.text('Suivant'));
+    await tester.pumpAndSettle();
+    expect(find.text('Quelles notifications ?'), findsOneWidget);
+    expect(prayerSettings.notifies(PrayerName.fajr), isFalse);
+    expect(groupsStore.remind, isFalse);
+    expect(find.text('Siyam'), findsNothing);
+
     await tester.tap(find.text('Suivant'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('versets').first);
@@ -82,6 +103,25 @@ void main() {
     await tester.pumpAndSettle();
     expect(appSettings.onboarded, isTrue);
     expect(find.byType(MainShell), findsOneWidget);
+    // Siyam n'a pas d'onglet : il est dans « Plus ».
+    expect(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Siyam'),
+      ),
+      findsNothing,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Hifz'),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  test('installation existante : toutes les sections', () {
+    expect(appSettings.sections, AppSection.values);
   });
 
   testWidgets('arabe : présentation de droite à gauche', (tester) async {

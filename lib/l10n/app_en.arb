@@ -1105,5 +1105,20 @@
   "updateAvailable": "Update available",
   "updateAction": "Update",
   "updateDownloaded": "Update downloaded",
-  "updateRestart": "Restart"
+  "updateRestart": "Restart",
+  "sectionWirdSub": "Your daily reading, goal and streak",
+  "sectionHifzSub": "Memorisation, review and tasmi3",
+  "sectionAdhkarSub": "Morning and evening adhkar, tasbih",
+  "sectionSiyamSub": "Fasting tracker: Mondays and Thursdays, white days",
+  "otherSections": "Other sections",
+  "mySections": "My sections",
+  "mySectionsHelp": "Sections shown at the bottom of the screen",
+  "mySectionsBody": "Sections switched on get a tab at the bottom of the screen. The others stay in “More”, with no reminders. If you bring a section back, turn its reminders on in Notifications.",
+  "setupSectionsTitle": "What would you like to see?",
+  "setupSectionsBody": "The sections you choose appear at the bottom of the screen. The others stay in “More”, and you can change this later.",
+  "setupNotifTitle": "Which notifications?",
+  "setupNotifBody": "Everything is off. Choose what you would like to receive.",
+  "setupNotifNeedCity": "Choose a city to get the adhan at prayer times.",
+  "setupNotifAdhan": "The adhan at each prayer time",
+  "setupNotifLater": "You can change everything later in More → Notifications."
 }
