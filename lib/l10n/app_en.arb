@@ -1128,5 +1128,14 @@
   "circleHifzFinalTitle": "Final check (tasmi3)",
   "circleHifzFinalLater": "Once you have learned every portion, recite them from memory to complete the goal.",
   "circleHifzHowFrom": "Recite from verse {from} to the end of the sura from memory with live detection: it is validated at 95% of words without mistakes.",
-  "circleRecapHifzAyat": "{count, plural, =0{No verses learned this week} =1{1 verse learned by the circle this week} other{{count} verses learned by the circle this week}}"
+  "circleRecapHifzAyat": "{count, plural, =0{No verses learned this week} =1{1 verse learned by the circle this week} other{{count} verses learned by the circle this week}}",
+  "audioThisPage": "This page",
+  "audioToPageEnd": "To the end of the page",
+  "audioToSuraEnd": "To the end of the surah",
+  "audioToJuzEnd": "To the end of the juz'",
+  "readerListenFromHere": "Listen from here",
+  "readerLearnFromHere": "Memorize to the end of the page",
+  "readerTasmi3FromHere": "Tasmi3 to the end of the page",
+  "readerShortcutLearn": "Memorize",
+  "readerShortcutTasmi3": "Tasmi3"
 }

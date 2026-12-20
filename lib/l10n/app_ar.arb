@@ -1128,5 +1128,14 @@
   "circleHifzFinalTitle": "المصادقة النهائية (التسميع)",
   "circleHifzFinalLater": "عندما تحفظ كل الأوراد، سمّعها عن ظهر قلب لإتمام الهدف.",
   "circleHifzHowFrom": "سمّع عن ظهر قلب من الآية {from} إلى آخر السورة مع المتابعة المباشرة: تتمّ المصادقة عند 95٪ من الكلمات دون خطأ.",
-  "circleRecapHifzAyat": "{count, plural, =0{لم تُحفظ أي آية هذا الأسبوع} =1{آية واحدة حفظتها الحلقة هذا الأسبوع} =2{آيتان حفظتهما الحلقة هذا الأسبوع} few{{count} آيات حفظتها الحلقة هذا الأسبوع} other{{count} آية حفظتها الحلقة هذا الأسبوع}}"
+  "circleRecapHifzAyat": "{count, plural, =0{لم تُحفظ أي آية هذا الأسبوع} =1{آية واحدة حفظتها الحلقة هذا الأسبوع} =2{آيتان حفظتهما الحلقة هذا الأسبوع} few{{count} آيات حفظتها الحلقة هذا الأسبوع} other{{count} آية حفظتها الحلقة هذا الأسبوع}}",
+  "audioThisPage": "هذه الصفحة",
+  "audioToPageEnd": "إلى آخر الصفحة",
+  "audioToSuraEnd": "إلى آخر السورة",
+  "audioToJuzEnd": "إلى آخر الجزء",
+  "readerListenFromHere": "الاستماع من هنا",
+  "readerLearnFromHere": "الحفظ إلى آخر الصفحة",
+  "readerTasmi3FromHere": "التسميع إلى آخر الصفحة",
+  "readerShortcutLearn": "حفظ",
+  "readerShortcutTasmi3": "تسميع"
 }
