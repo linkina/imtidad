@@ -1159,5 +1159,16 @@
   "inboxNotifChannel": "Received messages (admin)",
   "inboxReply": "Reply by email",
   "inboxReplySubject": "Re: your message to Imtidad",
-  "inboxNew": "New"
+  "inboxNew": "New",
+  "inboxReplyInApp": "Reply in the app",
+  "inboxReplyHint": "Your reply. They will see it in “Contact us” and get a notification.",
+  "inboxReplied": "Your reply",
+  "inboxReplyFailed": "Reply not sent. Check your connection and try again.",
+  "contactAttachIdentity": "Include my name and email",
+  "contactRepliesHere": "The reply will appear here, in “My messages”. You will get a notification.",
+  "contactMine": "My messages",
+  "contactWaiting": "Awaiting reply",
+  "contactAnswer": "Reply from Imtidad",
+  "contactReplyNotifTitle": "Imtidad replied to your message",
+  "contactReplyChannel": "Replies to my messages"
 }

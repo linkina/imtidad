@@ -33,5 +33,18 @@ void main() {
 
   test('la notification ouvre les messages reçus', () {
     expect(notificationUri(InboxWatch.payload)!.host, 'messages');
+    expect(notificationUri(InboxWatch.replyPayload)!.host, 'contact');
+  });
+
+  test('réponses pas encore vues par l\'auteur', () {
+    Map<String, dynamic> mine(String reply, int ms) => {
+      'reply': reply,
+      'repliedAt': Timestamp.fromMillisecondsSinceEpoch(ms),
+    };
+    final list = [mine('Wa alaykum salam', 400), mine('', 0), mine('Ok', 100)];
+    expect(unseenReplies(list, 0), hasLength(2));
+    expect(unseenReplies(list, 100).single['reply'], 'Wa alaykum salam');
+    expect(unseenReplies(list, 400), isEmpty);
+    expect(newestMillis(list, 'repliedAt'), 400);
   });
 }

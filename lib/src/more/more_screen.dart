@@ -161,7 +161,14 @@ class MoreScreen extends StatelessWidget {
             subtitle: Text(l10n.reportErrorText),
           ),
           ListTile(
-            leading: const Icon(Icons.mail_outline),
+            leading: ListenableBuilder(
+              listenable: contactInbox,
+              builder: (context, _) => Badge(
+                isLabelVisible: contactInbox.unreadReplies > 0,
+                label: Text('${contactInbox.unreadReplies}'),
+                child: const Icon(Icons.mail_outline),
+              ),
+            ),
             title: Text(l10n.contactTitle),
             onTap: () => open(const ContactScreen()),
           ),

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../challenges/challenges.dart' show ChallengeId;
 import '../challenges/challenge_control.dart';
+import '../contact/contact_screen.dart';
 import '../contact/inbox.dart';
 import '../contact/inbox_screen.dart';
 import '../challenges/challenges_screen.dart'
@@ -407,6 +408,10 @@ class _MainShellState extends State<MainShell> {
             .where((c) => c.name == uri.queryParameters['id'])
             .firstOrNull;
         if (id != null) await openChallenge(context, id);
+      case 'contact':
+        await Navigator.of(
+          context,
+        ).push(MaterialPageRoute<void>(builder: (_) => const ContactScreen()));
       case 'messages':
         await Navigator.of(context)
             .push(MaterialPageRoute<void>(builder: (_) => const InboxScreen()));
@@ -493,12 +498,13 @@ class _MainShellState extends State<MainShell> {
                     label: sectionLabel(l10n, s),
                   ),
                 NavigationDestination(
-                  // Admin : nombre de messages « Nous contacter » à traiter.
+                  // Messages « Nous contacter » à traiter (admin) et réponses
+                  // pas encore lues.
                   icon: ListenableBuilder(
                     listenable: contactInbox,
                     builder: (context, _) => Badge(
-                      isLabelVisible: contactInbox.unread > 0,
-                      label: Text('${contactInbox.unread}'),
+                      isLabelVisible: contactInbox.badge > 0,
+                      label: Text('${contactInbox.badge}'),
                       child: const Icon(Icons.menu),
                     ),
                   ),

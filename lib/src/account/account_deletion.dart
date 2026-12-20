@@ -13,8 +13,9 @@ import '../groups/group_models.dart';
 /// - supprime ses questions en brouillon dans la banque de questions (les
 ///   questions validées restent dans la banque d'Imtidad) ;
 /// - supprime sa fiche testeur et sa sauvegarde en ligne.
-/// Les signalements et messages envoyés ne sont pas lisibles par leur auteur :
-/// ils sont effacés sur demande (voir la politique de confidentialité).
+/// Les signalements et messages envoyés (l'auteur relit ses messages mais ne
+/// peut pas les effacer) sont effacés sur demande (voir la politique de
+/// confidentialité).
 class AccountCloudData {
   AccountCloudData(this.uid, [FirebaseFirestore? db])
     : _db = db ?? FirebaseFirestore.instance;
