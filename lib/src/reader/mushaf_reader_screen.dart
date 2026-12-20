@@ -528,11 +528,13 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
               },
             ),
           ],
-          IconButton(
-            tooltip: l10n.audioTitle,
-            icon: const Icon(Icons.headphones),
-            onPressed: () => _listen(text, divisions),
-          ),
+          // En lecture libre, « Écouter » est dans les raccourcis du bas.
+          if (_counted)
+            IconButton(
+              tooltip: l10n.audioTitle,
+              icon: const Icon(Icons.headphones),
+              onPressed: () => _listen(text, divisions),
+            ),
           IconButton(
             tooltip: l10n.bookmarks,
             icon: const Icon(Icons.bookmarks_outlined),
