@@ -643,13 +643,13 @@ class _PageShortcuts extends StatelessWidget {
               item(
                 Icons.psychology_outlined,
                 l10n.readerShortcutLearn,
-                SectionColors.adhkar,
+                SectionColors.hifz,
                 onLearn,
               ),
               item(
                 Icons.mic_none,
                 l10n.readerShortcutTasmi3,
-                SectionColors.hifz,
+                SectionColors.adhkar,
                 onTasmi3,
               ),
             ],
