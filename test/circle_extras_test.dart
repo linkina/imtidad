@@ -108,4 +108,83 @@ void main() {
     expect(me.hifzDone, {67});
     expect(Member.fromMap('a', me.toMap()).hifzDone, {67});
   });
+
+  test('programme de hifz : portions, retards, versets appris', () async {
+    final b = MemoryGroupBackend(uid: 'a');
+    var c = await b.create(
+      name: 'Famille',
+      riwaya: 'hafs',
+      memberName: 'A',
+      pace: Pace.juz,
+      total: 30,
+      startDay: DateTime(2026, 12, 7),
+    );
+    // Al-Baqara (286 versets), 5 par jour à partir du lundi 7 décembre.
+    await b.setCircleHifz(
+      c,
+      2,
+      from: 1,
+      to: 286,
+      perDay: 5,
+      start: DateTime(2026, 12, 7),
+    );
+    c = b.groups[c.id]!;
+    expect(c.hasHifzPlan, isTrue);
+    expect(c.hifzRound, 1);
+    expect(c.hifzTotalDays, 58);
+    expect(c.hifzEnd, DateTime(2027, 2, 2));
+    expect(c.hifzPortion(1), (1, 5));
+    expect(c.hifzPortion(2), (6, 10));
+    expect(c.hifzPortion(58), (286, 286));
+    final back = Group.fromMap(c.id, c.toMap());
+    expect(
+      (back.hifzFrom, back.hifzTo, back.hifzPerDay, back.hifzStart),
+      (1, 286, 5, DateTime(2026, 12, 7)),
+    );
+
+    final today = DateTime(2026, 12, 10); // jour 4
+    var me = b.membersOf[c.id]!['a']!;
+    expect(hifzLateDays(c, me, today), [1, 2, 3]);
+    await b.setHifzDay(c, me, 1, true);
+    await b.setHifzDay(c, me, 3, true);
+    me = b.membersOf[c.id]!['a']!;
+    expect(hifzLateDays(c, me, today), [2]);
+    expect(me.learnedAyat(c), 10);
+    expect(Member.fromMap('a', me.toMap()).learnedAyat(c), 10);
+    // Lire la khatma ne touche pas au hifz.
+    await b.setRead(c, me, 1, true);
+    me = b.membersOf[c.id]!['a']!;
+    expect(me.learnedAyat(c), 10);
+    await b.setHifzDay(c, me, 3, false);
+    me = b.membersOf[c.id]!['a']!;
+    expect(me.learnedAyat(c), 5);
+
+    // Récap : semaine du lundi 7, jours 1 à 4 passés.
+    expect(weekRecap(c, [me], 'a', today).ayat, 5);
+
+    // Nouveau programme (depuis le verset 255, 3 par jour) : on repart de
+    // zéro.
+    await b.setCircleHifz(
+      c,
+      2,
+      from: 255,
+      to: 286,
+      perDay: 3,
+      start: DateTime(2026, 12, 10),
+    );
+    c = b.groups[c.id]!;
+    expect(c.hifzRound, 2);
+    expect(c.hifzTotalDays, 11);
+    expect(c.hifzPortion(1), (255, 257));
+    expect(c.hifzPortion(11), (285, 286));
+    expect(me.learnedAyat(c), 0);
+    expect(hifzLateDays(c, me, today), isEmpty);
+
+    // Sans rythme : sourate seule (comme avant).
+    await b.setCircleHifz(c, 67);
+    c = b.groups[c.id]!;
+    expect(c.hasHifzPlan, isFalse);
+    expect(c.hifzSura, 67);
+    expect(Group.fromMap(c.id, c.toMap()).hasHifzPlan, isFalse);
+  });
 }

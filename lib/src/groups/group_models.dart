@@ -86,6 +86,11 @@ class Group {
     this.quizTheme = 'all',
     this.quizLang = '',
     this.hifzSura = 0,
+    this.hifzFrom = 1,
+    this.hifzTo = 0,
+    this.hifzPerDay = 0,
+    this.hifzStart,
+    this.hifzRound = 0,
     this.weekSura = 0,
     this.weekAyah = 0,
     this.weekDay,
@@ -94,6 +99,48 @@ class Group {
   /// Hifz du cercle : sourate à mémoriser choisie par la créatrice (0 :
   /// aucune).
   final int hifzSura;
+
+  /// Programme du hifz : de [hifzFrom] à [hifzTo] (versets de [hifzSura]),
+  /// [hifzPerDay] versets par jour à partir de [hifzStart]. Sans rythme
+  /// ([hifzPerDay] = 0), seule la sourate entière se valide au tasmi3.
+  final int hifzFrom;
+  final int hifzTo;
+  final int hifzPerDay;
+  final DateTime? hifzStart;
+
+  /// Augmente à chaque nouveau programme : les jours cochés d'un ancien
+  /// programme ne comptent plus.
+  final int hifzRound;
+
+  /// Le cercle a un programme quotidien de hifz.
+  bool get hasHifzPlan =>
+      hifzSura > 0 && hifzPerDay > 0 && hifzStart != null && hifzTo >= hifzFrom;
+
+  /// Versets du programme.
+  int get hifzAyat => hasHifzPlan ? hifzTo - hifzFrom + 1 : 0;
+
+  /// Jours du programme.
+  int get hifzTotalDays => hasHifzPlan ? (hifzAyat / hifzPerDay).ceil() : 0;
+
+  /// Jour du programme le [today] (1 = premier jour) : 0 ou moins avant le
+  /// début, plus que [hifzTotalDays] une fois fini.
+  int hifzDayOn(DateTime today) =>
+      hifzStart == null ? 0 : daysBetween(hifzStart!, today) + 1;
+
+  /// Dernier jour du programme (date).
+  DateTime? get hifzEnd => hifzStart == null
+      ? null
+      : DateTime(
+          hifzStart!.year,
+          hifzStart!.month,
+          hifzStart!.day + hifzTotalDays - 1,
+        );
+
+  /// Versets (premier, dernier) du jour [day] du programme.
+  (int, int) hifzPortion(int day) {
+    final from = hifzFrom + (day - 1) * hifzPerDay;
+    return (from, min(from + hifzPerDay - 1, hifzTo));
+  }
 
   /// Verset de la semaine (sourate et numéro dans la riwaya du cercle ; 0 :
   /// aucun), choisi le [weekDay].
@@ -195,6 +242,13 @@ class Group {
     'quizTheme': quizTheme,
     if (quizLang.isNotEmpty) 'quizLang': quizLang,
     if (hifzSura > 0) 'hifzSura': hifzSura,
+    if (hasHifzPlan) ...{
+      'hifzFrom': hifzFrom,
+      'hifzTo': hifzTo,
+      'hifzPerDay': hifzPerDay,
+      'hifzStart': dayString(hifzStart!),
+    },
+    if (hifzRound > 0) 'hifzRound': hifzRound,
     if (weekSura > 0) ...{
       'weekSura': weekSura,
       'weekAyah': weekAyah,
@@ -226,6 +280,11 @@ class Group {
       quizTheme: (m['quizTheme'] as String?) ?? 'all',
       quizLang: (m['quizLang'] as String?) ?? '',
       hifzSura: (m['hifzSura'] as num?)?.toInt() ?? 0,
+      hifzFrom: max(1, (m['hifzFrom'] as num?)?.toInt() ?? 1),
+      hifzTo: (m['hifzTo'] as num?)?.toInt() ?? 0,
+      hifzPerDay: (m['hifzPerDay'] as num?)?.toInt() ?? 0,
+      hifzStart: parseDay(m['hifzStart']),
+      hifzRound: (m['hifzRound'] as num?)?.toInt() ?? 0,
       weekSura: (m['weekSura'] as num?)?.toInt() ?? 0,
       weekAyah: (m['weekAyah'] as num?)?.toInt() ?? 0,
       weekDay: parseDay(m['weekDay']),
@@ -247,6 +306,11 @@ class Group {
     String? quizTheme,
     String? quizLang,
     int? hifzSura,
+    int? hifzFrom,
+    int? hifzTo,
+    int? hifzPerDay,
+    DateTime? hifzStart,
+    int? hifzRound,
     int? weekSura,
     int? weekAyah,
     DateTime? weekDay,
@@ -269,6 +333,11 @@ class Group {
     quizTheme: quizTheme ?? this.quizTheme,
     quizLang: quizLang ?? this.quizLang,
     hifzSura: hifzSura ?? this.hifzSura,
+    hifzFrom: hifzFrom ?? this.hifzFrom,
+    hifzTo: hifzTo ?? this.hifzTo,
+    hifzPerDay: hifzPerDay ?? this.hifzPerDay,
+    hifzStart: hifzStart ?? this.hifzStart,
+    hifzRound: hifzRound ?? this.hifzRound,
     weekSura: weekSura ?? this.weekSura,
     weekAyah: weekAyah ?? this.weekAyah,
     weekDay: weekDay ?? this.weekDay,
@@ -289,6 +358,8 @@ class Member {
     this.readRound = 0,
     this.readDays = const {},
     this.hifzDone = const {},
+    this.hifzRound = 0,
+    this.hifzDays = const {},
   });
 
   final String uid;
@@ -304,15 +375,54 @@ class Member {
   /// Sourates du hifz du cercle validées par le tasmi3.
   final Set<int> hifzDone;
 
-  /// Même fiche avec d'autres sourates validées.
-  Member withHifz(Set<int> suras) => Member(
+  /// Programme de hifz auquel [hifzDays] se rapporte.
+  final int hifzRound;
+
+  /// Jours du programme de hifz cochés « appris ».
+  final Set<int> hifzDays;
+
+  Member copyWith({
+    String? name,
+    int? doneCount,
+    int? readRound,
+    Set<int>? readDays,
+    Set<int>? hifzDone,
+    int? hifzRound,
+    Set<int>? hifzDays,
+  }) => Member(
     uid: uid,
-    name: name,
-    doneCount: doneCount,
-    readRound: readRound,
-    readDays: readDays,
-    hifzDone: suras,
+    name: name ?? this.name,
+    doneCount: doneCount ?? this.doneCount,
+    readRound: readRound ?? this.readRound,
+    readDays: readDays ?? this.readDays,
+    hifzDone: hifzDone ?? this.hifzDone,
+    hifzRound: hifzRound ?? this.hifzRound,
+    hifzDays: hifzDays ?? this.hifzDays,
   );
+
+  /// Même fiche avec d'autres sourates validées.
+  Member withHifz(Set<int> suras) => copyWith(hifzDone: suras);
+
+  /// Jours appris du programme de hifz [round].
+  Set<int> hifzDaysIn(int round) =>
+      round > 0 && hifzRound == round ? hifzDays : const {};
+
+  bool hasLearned(Group g, int day) => hifzDaysIn(g.hifzRound).contains(day);
+
+  /// Versets appris du programme de hifz de [g].
+  int learnedAyat(Group g) {
+    if (!g.hasHifzPlan) return 0;
+    var n = 0;
+    for (final d in hifzDaysIn(g.hifzRound)) {
+      if (d < 1 || d > g.hifzTotalDays) continue;
+      final (a, b) = g.hifzPortion(d);
+      n += b - a + 1;
+    }
+    return n;
+  }
+
+  /// A appris toutes les portions du programme de hifz de [g].
+  bool finishedHifz(Group g) => g.hasHifzPlan && learnedAyat(g) >= g.hifzAyat;
 
   /// Jours lus dans la khatma [round].
   Set<int> daysIn(int round) => readRound == round ? readDays : const {};
@@ -328,6 +438,10 @@ class Member {
     'readRound': readRound,
     'readDays': (readDays.toList()..sort()),
     if (hifzDone.isNotEmpty) 'hifzDone': (hifzDone.toList()..sort()),
+    if (hifzRound > 0) ...{
+      'hifzRound': hifzRound,
+      'hifzDays': (hifzDays.toList()..sort()),
+    },
   };
 
   factory Member.fromMap(String uid, Map<String, dynamic> m) => Member(
@@ -341,6 +455,11 @@ class Member {
     },
     hifzDone: {
       for (final d in (m['hifzDone'] as List?) ?? const [])
+        if (d is num) d.toInt(),
+    },
+    hifzRound: (m['hifzRound'] as num?)?.toInt() ?? 0,
+    hifzDays: {
+      for (final d in (m['hifzDays'] as List?) ?? const [])
         if (d is num) d.toInt(),
     },
   );
@@ -364,6 +483,28 @@ List<int> dueDays(Group g, Member m, DateTime today) {
     if (day >= 1 && day <= g.totalDays && !m.hasRead(g.round, day)) day,
   ];
 }
+
+/// Jours du programme de hifz passés et pas encore appris par [m]
+/// (aujourd'hui exclu).
+List<int> hifzLateDays(Group g, Member m, DateTime today) {
+  if (!g.hasHifzPlan) return const [];
+  final last = min(g.hifzDayOn(today) - 1, g.hifzTotalDays);
+  return [
+    for (var d = 1; d <= last; d++)
+      if (!m.hasLearned(g, d)) d,
+  ];
+}
+
+/// Fiche de [me] après avoir coché ([learned]) ou décoché le jour [day]
+/// du programme de hifz de [g].
+Member withLearned(Group g, Member me, int day, bool learned) {
+  final days = {...me.hifzDaysIn(g.hifzRound)};
+  learned ? days.add(day) : days.remove(day);
+  return me.copyWith(hifzRound: g.hifzRound, hifzDays: days);
+}
+
+/// Rythmes proposés pour le hifz du cercle (versets par jour).
+const hifzPerDayChoices = [1, 2, 3, 5, 7, 10, 15, 20];
 
 /// Série du cercle : jours consécutifs où tous les membres ont lu la
 /// portion, en comptant aujourd'hui si tout le monde a déjà lu, sinon à

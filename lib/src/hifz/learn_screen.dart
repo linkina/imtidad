@@ -22,7 +22,12 @@ class LearnScreen extends StatefulWidget {
     required this.riwaya,
     required this.text,
     required this.indexes,
+    this.onLearned,
   });
+
+  /// Appelé quand l'utilisatrice confirme en partant avoir appris les
+  /// versets (hifz du cercle).
+  final VoidCallback? onLearned;
 
   final Riwaya riwaya;
   final QuranText text;
@@ -220,6 +225,7 @@ class _LearnScreenState extends State<LearnScreen> {
     // Fenêtre fermée sans réponse : on reste sur l'écran.
     if (ok == null || !mounted) return;
     if (ok) {
+      widget.onLearned?.call();
       await hifzStore.markLearned(widget.riwaya, fresh);
       if (mounted) {
         ScaffoldMessenger.of(

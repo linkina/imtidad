@@ -2460,7 +2460,7 @@
   "circleWeekVerseChoose": "Choisir le verset de la semaine",
   "circleHifz": "Hifz du cercle",
   "circleHifzChoose": "Choisir la sourate à mémoriser",
-  "circleHifzNone": "Choisis une sourate que tout le cercle mémorise ensemble. Chacun la valide en la récitant avec le tasmi3.",
+  "circleHifzNone": "Choisis une sourate et un rythme (par exemple 5 versets par jour) : tout le cercle l'apprend ensemble, puis chacun la valide en la récitant avec le tasmi3.",
   "circleHifzSura": "Sourate {sura}",
   "@circleHifzSura": {
     "placeholders": {
@@ -2615,6 +2615,117 @@
   "updateRestart": "Redémarrer",
   "@updateRestart": {
     "description": "Bouton du bandeau : redémarre l'app pour installer la nouvelle version."
+  },
+  "circleHifzPlanTitle": "Programme de hifz",
+  "circleHifzFrom": "À partir du verset",
+  "circleHifzPerDay": "Versets par jour",
+  "circleHifzSummary": "{ayat} versets en {days} jours : fin le {date}",
+  "@circleHifzSummary": {
+    "placeholders": {
+      "ayat": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "circleHifzRestartNote": "Un nouveau programme repart de zéro pour tout le cercle (les sourates déjà validées au tasmi3 restent).",
+  "circleHifzRemove": "Retirer",
+  "circleHifzRhythm": "Sourate {sura} · {perDay, plural, =1{1 verset par jour} other{{perDay} versets par jour}}",
+  "@circleHifzRhythm": {
+    "placeholders": {
+      "sura": {
+        "type": "String"
+      },
+      "perDay": {
+        "type": "int"
+      }
+    }
+  },
+  "circleHifzDayOf": "Jour {day} sur {total}",
+  "@circleHifzDayOf": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "circleHifzToday": "Aujourd'hui : {portion}",
+  "@circleHifzToday": {
+    "placeholders": {
+      "portion": {
+        "type": "String"
+      }
+    }
+  },
+  "circleHifzVerses": "versets {from} à {to}",
+  "@circleHifzVerses": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "circleHifzOneVerse": "verset {verse}",
+  "@circleHifzOneVerse": {
+    "placeholders": {
+      "verse": {
+        "type": "int"
+      }
+    }
+  },
+  "circleHifzStartsOn": "Le programme commence le {date}.",
+  "@circleHifzStartsOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "circleHifzPlanOver": "Programme terminé, ma sha Allah !",
+  "circleHifzLearn": "Apprendre",
+  "circleHifzLearned": "Je l'ai appris",
+  "circleHifzLearnedDone": "Appris",
+  "circleHifzTodayCount": "{done} sur {total} ont appris la portion du jour",
+  "@circleHifzTodayCount": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "circleHifzLate": "Portions à rattraper",
+  "circleHifzProgress": "Avancement de chacun",
+  "circleHifzFinalTitle": "Validation finale (tasmi3)",
+  "circleHifzFinalLater": "Quand tu auras appris toutes les portions, récite-les de mémoire pour valider l'objectif.",
+  "circleHifzHowFrom": "Récite de mémoire du verset {from} à la fin de la sourate avec la détection en direct : c'est validé à 95 % de mots sans faute.",
+  "@circleHifzHowFrom": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      }
+    }
+  },
+  "circleRecapHifzAyat": "{count, plural, =0{Aucun verset appris cette semaine} =1{1 verset appris par le cercle cette semaine} other{{count} versets appris par le cercle cette semaine}}",
+  "@circleRecapHifzAyat": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "audioThisPage": "Cette page",
   "audioToPageEnd": "Jusqu'à la fin de la page",

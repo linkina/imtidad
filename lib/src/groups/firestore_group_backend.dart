@@ -367,8 +367,31 @@ class FirestoreGroupBackend implements GroupBackend {
   }
 
   @override
-  Future<void> setCircleHifz(Group g, int sura) =>
-      _g(g.id).update({'hifzSura': sura});
+  Future<void> setCircleHifz(
+    Group g,
+    int sura, {
+    int from = 1,
+    int to = 0,
+    int perDay = 0,
+    DateTime? start,
+  }) => _g(g.id).update({
+    ...circleHifzFields(g, sura, from, to, perDay, start),
+    'hifzRound': FieldValue.increment(1),
+  });
+
+  @override
+  Future<void> setHifzDay(Group g, Member me, int day, bool learned) =>
+      _db.runTransaction((t) async {
+        final ref = _members(g.id).doc(uid);
+        final snap = await t.get(ref);
+        final data = snap.data();
+        final cur = data == null ? me : Member.fromMap(uid, data);
+        final next = withLearned(g, cur, day, learned);
+        t.update(ref, {
+          'hifzRound': next.hifzRound,
+          'hifzDays': (next.hifzDays.toList()..sort()),
+        });
+      });
 
   @override
   Future<void> setHifzDone(Group g, int sura) =>
