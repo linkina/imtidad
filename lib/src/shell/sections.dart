@@ -7,6 +7,8 @@ import '../app/settings.dart';
 import '../app/theme.dart';
 import '../hifz/hifz_store.dart';
 import '../hifz/hifz_tab.dart';
+import '../reader/mushaf_reader_screen.dart';
+import '../reader/quran_tab.dart';
 import '../siyam/siyam_store.dart';
 import '../siyam/siyam_tab.dart';
 import '../wird/wird_store.dart';
@@ -14,6 +16,7 @@ import '../wird/wird_tab.dart';
 
 /// Nom de la section, comme sur son onglet.
 String sectionLabel(AppLocalizations l10n, AppSection s) => switch (s) {
+  AppSection.quran => l10n.tabQuran,
   AppSection.wird => l10n.tabWird,
   AppSection.hifz => l10n.tabHifz,
   AppSection.adhkar => l10n.tabAdhkar,
@@ -22,6 +25,7 @@ String sectionLabel(AppLocalizations l10n, AppSection s) => switch (s) {
 
 /// Courte description, pour le choix des sections.
 String sectionDescription(AppLocalizations l10n, AppSection s) => switch (s) {
+  AppSection.quran => l10n.sectionQuranSub,
   AppSection.wird => l10n.sectionWirdSub,
   AppSection.hifz => l10n.sectionHifzSub,
   AppSection.adhkar => l10n.sectionAdhkarSub,
@@ -29,6 +33,7 @@ String sectionDescription(AppLocalizations l10n, AppSection s) => switch (s) {
 };
 
 Color sectionColor(AppSection s) => switch (s) {
+  AppSection.quran => SectionColors.coran,
   AppSection.wird => SectionColors.wird,
   AppSection.hifz => SectionColors.hifz,
   AppSection.adhkar => SectionColors.adhkar,
@@ -36,6 +41,8 @@ Color sectionColor(AppSection s) => switch (s) {
 };
 
 IconData sectionIcon(AppSection s, {bool selected = false}) => switch (s) {
+  AppSection.quran =>
+    selected ? Icons.auto_stories : Icons.auto_stories_outlined,
   AppSection.wird => selected ? Icons.menu_book : Icons.menu_book_outlined,
   AppSection.hifz => selected ? Icons.psychology : Icons.psychology_outlined,
   AppSection.adhkar =>
@@ -45,6 +52,7 @@ IconData sectionIcon(AppSection s, {bool selected = false}) => switch (s) {
 
 /// Contenu de l'onglet de la section.
 Widget sectionBody(AppSection s) => switch (s) {
+  AppSection.quran => const QuranTab(),
   AppSection.wird => const WirdTab(),
   AppSection.hifz => const HifzTab(),
   AppSection.adhkar => const AdhkarTab(),
@@ -54,6 +62,17 @@ Widget sectionBody(AppSection s) => switch (s) {
 /// Ouvre une section en page (quand elle n'a pas d'onglet).
 Future<void> openSectionPage(BuildContext context, AppSection s) {
   final l10n = AppLocalizations.of(context);
+  // Le Coran a déjà sa propre barre (sourate, recherche, marque-pages).
+  if (s == AppSection.quran) {
+    return Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => MushafReaderScreen(
+          riwaya: appSettings.riwaya,
+          mode: ReaderMode.free,
+        ),
+      ),
+    );
+  }
   return Navigator.of(context).push(
     MaterialPageRoute<void>(
       builder: (_) => Scaffold(
@@ -76,6 +95,8 @@ Future<void> setSectionShown(AppSection s, bool shown) async {
 
 Future<void> turnOffSectionReminders(AppSection s) async {
   switch (s) {
+    case AppSection.quran:
+      return; // Pas de rappel propre au Coran.
     case AppSection.wird:
       if (wirdStore.remind || wirdStore.remindStreak) {
         await wirdStore.setReminders(remind: false, remindStreak: false);

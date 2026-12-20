@@ -10,7 +10,7 @@ import '../siyam/siyam_store.dart' show realHijriOf;
 /// Sections qui peuvent avoir leur onglet en bas de l'écran. L'Accueil et
 /// « Plus » sont toujours là ; une section non choisie s'ouvre depuis
 /// « Plus », sans rappel.
-enum AppSection { wird, hifz, adhkar, siyam }
+enum AppSection { quran, wird, hifz, adhkar, siyam }
 
 /// Réglages de l'utilisateur, gardés sur l'appareil.
 class AppSettings extends ChangeNotifier {
@@ -261,15 +261,20 @@ class AppSettings extends ChangeNotifier {
   // ---- Sections affichées ----
 
   static const _sectionsKey = 'settings.sections';
+  static const _sectionsQuranKey = 'settings.sections.quran';
 
   /// Sections qui ont leur onglet, dans l'ordre de la barre du bas. Toutes
   /// tant que rien n'a été choisi (installations d'avant ce réglage).
   List<AppSection> get sections {
     final saved = _prefs.getStringList(_sectionsKey);
     if (saved == null) return AppSection.values;
+    // Section Coran arrivée après « Mes sections » : ajoutée une fois pour
+    // qui avait déjà fait son choix, tant qu'il n'a pas rechoisi.
+    final quranChosen = _prefs.getBool(_sectionsQuranKey) ?? false;
     return [
       for (final s in AppSection.values)
-        if (saved.contains(s.name)) s,
+        if (saved.contains(s.name) || (s == AppSection.quran && !quranChosen))
+          s,
     ];
   }
 
@@ -277,6 +282,7 @@ class AppSettings extends ChangeNotifier {
 
   Future<void> setSections(Iterable<AppSection> shown) async {
     await _prefs.setStringList(_sectionsKey, [for (final s in shown) s.name]);
+    await _prefs.setBool(_sectionsQuranKey, true);
     notifyListeners();
   }
 

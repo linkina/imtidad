@@ -75,6 +75,8 @@ void main() {
       find.text('Que veux-tu afficher ?'),
       const Offset(0, -200),
     );
+    await tester.ensureVisible(find.text('Siyam'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Siyam'));
     await tester.pumpAndSettle();
     expect(appSettings.shows(AppSection.siyam), isFalse);
@@ -118,10 +120,34 @@ void main() {
       ),
       findsOneWidget,
     );
+    // Le Coran a son onglet, juste après l'Accueil.
+    expect(appSettings.sections.first, AppSection.quran);
+    expect(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Coran'),
+      ),
+      findsOneWidget,
+    );
   });
 
   test('installation existante : toutes les sections', () {
     expect(appSettings.sections, AppSection.values);
+  });
+
+  test('sections choisies avant le Coran : il est ajouté une fois', () async {
+    SharedPreferences.setMockInitialValues({
+      'settings.sections': ['wird', 'adhkar'],
+    });
+    appSettings = await AppSettings.open();
+    expect(appSettings.sections, [
+      AppSection.quran,
+      AppSection.wird,
+      AppSection.adhkar,
+    ]);
+    // Retiré ensuite dans « Mes sections » : il ne revient pas.
+    await appSettings.setSections([AppSection.wird, AppSection.adhkar]);
+    expect(appSettings.sections, [AppSection.wird, AppSection.adhkar]);
   });
 
   testWidgets('arabe : présentation de droite à gauche', (tester) async {
