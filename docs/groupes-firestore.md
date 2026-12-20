@@ -66,7 +66,7 @@ Aucun index composite n'est nécessaire au départ. Si Firebase en demande un
   raison et les précisions. Seule l'admin (`admins/{uid}`) peut les lire, dans
   Plus → Admin → Signalements.
 - `messages/{id}` : messages du formulaire « Nous contacter » (sujet, message,
-  e-mail facultatif). Seule l'admin les lit, dans Plus → Admin → Messages.
+  e-mail facultatif). Seule l'admin les lit, dans Plus → Messages reçus (son téléphone vérifie toutes les 15 min environ et la prévient par une notification).
 
 Les comptes sont anonymes : aucune adresse e-mail ni numéro n'est stocké.
 

@@ -24,7 +24,7 @@
   "testerNameHint": "ليعرف الفريق من راجع",
   "ok": "تأكيد",
   "cancel": "إلغاء",
-  "adminTitle": "متابعة المراجعات",
+  "adminTitle": "الإدارة",
   "adminTesters": "{count} مراجعين",
   "adminSuraValidatedBy": "راجعها {count}",
   "adminNoData": "لا توجد مراجعات بعد.",
@@ -1105,5 +1105,12 @@
   "updateAvailable": "تحديث جديد متوفر",
   "updateAction": "تحديث",
   "updateDownloaded": "تم تنزيل التحديث",
-  "updateRestart": "إعادة التشغيل"
+  "updateRestart": "إعادة التشغيل",
+  "inboxTitle": "الرسائل الواردة",
+  "inboxHelp": "رسائل مرسلة من «تواصل معنا». يتحقق هاتفك كل 15 دقيقة تقريبًا وينبهك عند وصول رسائل جديدة.",
+  "inboxNotifTitle": "{count, plural, =1{رسالة جديدة} =2{رسالتان جديدتان} few{{count} رسائل جديدة} other{{count} رسالة جديدة}}",
+  "inboxNotifChannel": "الرسائل الواردة (الإدارة)",
+  "inboxReply": "الرد بالبريد الإلكتروني",
+  "inboxReplySubject": "رد: رسالتك إلى امتداد",
+  "inboxNew": "جديدة"
 }

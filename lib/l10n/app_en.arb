@@ -24,7 +24,7 @@
   "testerNameHint": "So the team knows who checked",
   "ok": "OK",
   "cancel": "Cancel",
-  "adminTitle": "Review tracking",
+  "adminTitle": "Administration",
   "adminTesters": "{count} testers",
   "adminSuraValidatedBy": "Validated by {count}",
   "adminNoData": "No reviews yet.",
@@ -1105,5 +1105,12 @@
   "updateAvailable": "Update available",
   "updateAction": "Update",
   "updateDownloaded": "Update downloaded",
-  "updateRestart": "Restart"
+  "updateRestart": "Restart",
+  "inboxTitle": "Received messages",
+  "inboxHelp": "Messages sent from “Contact us”. Your phone checks about every 15 minutes and notifies you when new ones arrive.",
+  "inboxNotifTitle": "{count, plural, =1{1 new message} other{{count} new messages}}",
+  "inboxNotifChannel": "Received messages (admin)",
+  "inboxReply": "Reply by email",
+  "inboxReplySubject": "Re: your message to Imtidad",
+  "inboxNew": "New"
 }
