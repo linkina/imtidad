@@ -18,6 +18,7 @@ import '../adhkar/adhkar_store.dart';
 import '../app/app_update.dart';
 import '../app/hijri_date.dart';
 import '../app/settings.dart';
+import '../audio/recitation_player.dart';
 import '../wird/wird_store.dart';
 import '../hifz/hifz_store.dart';
 import '../more/more_screen.dart';
@@ -38,7 +39,7 @@ import '../siyam/siyam_tab.dart' show fastKindLabel;
 import 'sections.dart';
 import 'top_bar.dart';
 
-/// Navigation principale : Accueil · Wird · Hifz · Adhkar · Siyam,
+/// Navigation principale : Accueil · Coran · Wird · Hifz · Adhkar · Siyam,
 /// et « Plus » depuis une icône en haut de l'accueil.
 class MainShell extends StatefulWidget {
   const MainShell({super.key});
@@ -50,6 +51,21 @@ class MainShell extends StatefulWidget {
 class _MainShellState extends State<MainShell> {
   /// Onglet affiché : null pour l'Accueil, sinon sa section.
   AppSection? _current;
+
+  /// Le Coran n'est chargé qu'à la première ouverture de son onglet.
+  bool _quranOpened = false;
+
+  /// Change d'onglet. En quittant le Coran, l'écoute de la page s'arrête
+  /// (sa barre de lecture n'est visible que dans le Coran).
+  void _select(AppSection? section) {
+    if (_current == AppSection.quran && section != AppSection.quran) {
+      unawaited(RecitationPlayer.instance.stop());
+    }
+    setState(() {
+      _current = section;
+      if (section == AppSection.quran) _quranOpened = true;
+    });
+  }
 
   @override
   void initState() {
@@ -430,7 +446,7 @@ class _MainShellState extends State<MainShell> {
       openSectionPage(context, section);
       return;
     }
-    setState(() => _current = section);
+    _select(section);
   }
 
   @override
@@ -447,13 +463,20 @@ class _MainShellState extends State<MainShell> {
             ? Theme.of(context).colorScheme.primary
             : sectionColor(current);
         return Scaffold(
-          appBar: buildTopBar(context),
+          // Le Coran a sa propre barre (sourate, page, recherche) : le
+          // bandeau du haut lui laisse la place.
+          appBar: current == AppSection.quran ? null : buildTopBar(context),
           body: IndexedStack(
             index: index,
             children: [
               const HomeTab(),
               for (final s in sections)
-                KeyedSubtree(key: ValueKey(s), child: sectionBody(s)),
+                KeyedSubtree(
+                  key: ValueKey(s),
+                  child: s == AppSection.quran && !_quranOpened
+                      ? const SizedBox.shrink()
+                      : sectionBody(s),
+                ),
             ],
           ),
           // Le libellé de l'onglet actif prend la couleur de sa section.
@@ -479,7 +502,7 @@ class _MainShellState extends State<MainShell> {
                 if (i == sections.length + 1) {
                   _openMore(context);
                 } else {
-                  setState(() => _current = i == 0 ? null : sections[i - 1]);
+                  _select(i == 0 ? null : sections[i - 1]);
                 }
               },
               destinations: [

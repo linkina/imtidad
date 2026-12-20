@@ -74,6 +74,7 @@ class MushafReaderScreen extends StatefulWidget {
     this.initialVerseIndex,
     this.challenge,
     this.onRead,
+    this.inTab = false,
   });
 
   final Riwaya riwaya;
@@ -89,6 +90,9 @@ class MushafReaderScreen extends StatefulWidget {
   /// Lecture d'un autre wird (Ramadan, en mode challenge sans défi) : les
   /// versets lus sont comptés dans la journée, puis passés ici.
   final ValueChanged<List<int>>? onRead;
+
+  /// Affiché dans l'onglet Coran de la barre du bas : pas de bouton retour.
+  final bool inTab;
 
   @override
   State<MushafReaderScreen> createState() => _MushafReaderScreenState();
@@ -481,6 +485,7 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
     ].join(' · ');
     return Scaffold(
       appBar: AppBar(
+        automaticallyImplyLeading: !widget.inTab,
         centerTitle: false,
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
