@@ -9,9 +9,9 @@ import pathlib
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 CONTACT = "admin@preprodlab.com"
 UPDATED = {
-    "fr": "Dernière mise à jour : 16 décembre 2026",
-    "en": "Last updated: December 16, 2026",
-    "ar": "آخر تحديث: 16 ديسمبر 2026",
+    "fr": "Dernière mise à jour : 20 décembre 2026",
+    "en": "Last updated: December 20, 2026",
+    "ar": "آخر تحديث: 20 ديسمبر 2026",
 }
 LANG_NAMES = {"fr": "Français", "en": "English", "ar": "العربية"}
 FILES = {"fr": "index.html", "en": "en.html", "ar": "ar.html"}
@@ -66,7 +66,9 @@ PRIVACY = {
                 "Signalements : le contenu signalé (par exemple un verset), la raison, ton "
                 "commentaire et l'identifiant de ton compte. Seule l'administratrice les lit.",
                 "Messages « Nous contacter » : sujet, message, adresse e-mail si tu la donnes, "
-                "langue et version de l'application. Seule l'administratrice les lit.",
+                "nom de ton compte Google si tu coches « Joindre mon nom et mon e-mail », "
+                "langue et version de l'application, et la réponse de l'administratrice. "
+                "Seuls toi et l'administratrice les lisez.",
                 "Sauvegarde en ligne (compte Google uniquement) : progression de lecture et de "
                 "wird, plan de khatma, hifz et révisions, compteurs d'adhkar et de tasbih (y "
                 "compris les dhikr que tu ajoutes), jours de jeûne, marque-pages et versets "
@@ -168,8 +170,10 @@ PRIVACY = {
                 "circles, without its author's name.",
                 "Reports: the reported content (for example a verse), the reason, your comment "
                 "and your account identifier. Only the administrator reads them.",
-                "\"Contact us\" messages: topic, message, your e-mail if you give it, app "
-                "language and version. Only the administrator reads them.",
+                "\"Contact us\" messages: topic, message, your e-mail if you give it, your "
+                "Google account name if you tick \"Include my name and email\", app language "
+                "and version, and the administrator's reply. Only you and the administrator "
+                "read them.",
                 "Online backup (Google account only): reading and wird progress, khatma plan, "
                 "hifz and reviews, adhkar and tasbih counters (including the dhikr you add), "
                 "fasting days, bookmarks and liked verses. It is sent automatically once a day "
@@ -265,8 +269,9 @@ PRIVACY = {
                 "والموضوع، واسم كاتب السؤال. يُستعمل السؤال المعتمد في الحلقات دون اسم كاتبه.",
                 "البلاغات: المحتوى المُبلّغ عنه (آية مثلًا)، والسبب، وتعليقك، ومعرّف حسابك. "
                 "لا تطّلع عليها إلا المشرفة.",
-                "رسائل «تواصل معنا»: الموضوع، والرسالة، وبريدك إن ذكرته، ولغة التطبيق وإصداره. "
-                "لا تطّلع عليها إلا المشرفة.",
+                "رسائل «تواصل معنا»: الموضوع، والرسالة، وبريدك إن ذكرته، واسم حسابك في Google "
+                "إن اخترت «إرفاق اسمي وبريدي الإلكتروني»، ولغة التطبيق وإصداره، وردّ المشرفة. "
+                "لا يطّلع عليها إلا أنت والمشرفة.",
                 "النسخ الاحتياطي (مع حساب Google فقط): تقدّم القراءة والورد، وخطة الختمة، "
                 "والحفظ والمراجعة، وعدّادات الأذكار والتسبيح (ومنها الأذكار التي تضيفها)، "
                 "وأيام الصيام، والعلامات والآيات المفضلة. تُرسل تلقائيًا مرة في اليوم عند فتح "

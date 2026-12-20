@@ -70,6 +70,25 @@ class _InboxScreenState extends State<InboxScreen> {
     );
   }
 
+  /// Réponse écrite ici, lue par l'auteur dans « Nous contacter ».
+  Future<void> _replyInApp(String id) async {
+    final l10n = AppLocalizations.of(context);
+    final text = await showDialog<String>(
+      context: context,
+      builder: (context) => const _ReplyDialog(),
+    );
+    if (text == null || text.trim().isEmpty || !mounted) return;
+    try {
+      await ContactMessages.reply(id, text.trim());
+      contactInbox.markedDone();
+      if (mounted) setState(() => _list = _load());
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.inboxReplyFailed)));
+    }
+  }
+
   Widget _tile(
     BuildContext context,
     AppLocalizations l10n,
@@ -78,6 +97,8 @@ class _InboxScreenState extends State<InboxScreen> {
     final theme = Theme.of(context);
     final isNew = m['status'] == 'new';
     final email = (m['email'] as String?) ?? '';
+    final name = (m['name'] as String?) ?? '';
+    final reply = (m['reply'] as String?) ?? '';
     final date = (m['createdAt'] as Timestamp?)?.toDate();
     final topic =
         ContactTopic.values
@@ -124,15 +145,50 @@ class _InboxScreenState extends State<InboxScreen> {
             const SizedBox(height: 4),
             Text(
               [
+                if (name.isNotEmpty) name,
                 if (email.isNotEmpty) email,
                 '${m['lang']}',
                 '${m['version']}',
               ].join(' · '),
               style: theme.textTheme.bodySmall,
             ),
+            if (reply.isNotEmpty)
+              Container(
+                margin: const EdgeInsets.only(top: 8, right: 8),
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.primaryContainer,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      l10n.inboxReplied,
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: theme.colorScheme.onPrimaryContainer,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    SelectableText(
+                      reply,
+                      style: TextStyle(
+                        color: theme.colorScheme.onPrimaryContainer,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             OverflowBar(
               alignment: MainAxisAlignment.end,
               children: [
+                if (reply.isEmpty)
+                  TextButton.icon(
+                    icon: const Icon(Icons.chat_bubble_outline),
+                    label: Text(l10n.inboxReplyInApp),
+                    onPressed: () => _replyInApp(m['id'] as String),
+                  ),
                 if (email.isNotEmpty)
                   TextButton.icon(
                     icon: const Icon(Icons.reply),
@@ -169,6 +225,56 @@ class _InboxScreenState extends State<InboxScreen> {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Fenêtre pour écrire la réponse.
+class _ReplyDialog extends StatefulWidget {
+  const _ReplyDialog();
+
+  @override
+  State<_ReplyDialog> createState() => _ReplyDialogState();
+}
+
+class _ReplyDialogState extends State<_ReplyDialog> {
+  final _text = TextEditingController();
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(l10n.inboxReplyInApp),
+      content: TextField(
+        controller: _text,
+        autofocus: true,
+        minLines: 4,
+        maxLines: 10,
+        maxLength: ContactMessages.maxMessage,
+        decoration: InputDecoration(
+          hintText: l10n.inboxReplyHint,
+          border: const OutlineInputBorder(),
+        ),
+        onChanged: (_) => setState(() {}),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
+        ),
+        FilledButton(
+          onPressed: _text.text.trim().isEmpty
+              ? null
+              : () => Navigator.of(context).pop(_text.text),
+          child: Text(l10n.contactSend),
+        ),
+      ],
     );
   }
 }

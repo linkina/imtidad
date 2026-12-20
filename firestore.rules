@@ -63,24 +63,35 @@ service cloud.firestore {
         && request.resource.data.reason is string && request.resource.data.reason.size() <= 40
         && request.resource.data.details is string && request.resource.data.details.size() <= 500
         && request.resource.data.status == 'new';
-      allow read, delete: if isAdmin();
+      // L'auteur relit ses messages et la réponse de l'admin (« Mes messages »).
+      allow read: if isAdmin()
+        || (request.auth != null && resource.data.senderUid == request.auth.uid);
+      allow delete: if isAdmin();
+      // L'admin marque traité et répond dans l'app.
       allow update: if isAdmin()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']);
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'reply', 'repliedAt'])
+        && (!('reply' in request.resource.data) || (request.resource.data.reply is string && request.resource.data.reply.size() <= 2000));
     }
 
     // ---- Messages du formulaire « Nous contacter » ----
     match /messages/{id} {
       allow create: if request.auth != null
         && request.resource.data.senderUid == request.auth.uid
-        && request.resource.data.keys().hasOnly(['topic', 'message', 'email', 'lang', 'version', 'senderUid', 'status', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['topic', 'message', 'email', 'name', 'lang', 'version', 'senderUid', 'status', 'createdAt'])
+        && (!('name' in request.resource.data) || (request.resource.data.name is string && request.resource.data.name.size() <= 100))
         && request.resource.data.topic is string && request.resource.data.topic.size() <= 20
         && request.resource.data.message is string
         && request.resource.data.message.size() > 0 && request.resource.data.message.size() <= 2000
         && request.resource.data.email is string && request.resource.data.email.size() <= 200
         && request.resource.data.status == 'new';
-      allow read, delete: if isAdmin();
+      // L'auteur relit ses messages et la réponse de l'admin (« Mes messages »).
+      allow read: if isAdmin()
+        || (request.auth != null && resource.data.senderUid == request.auth.uid);
+      allow delete: if isAdmin();
+      // L'admin marque traité et répond dans l'app.
       allow update: if isAdmin()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']);
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'reply', 'repliedAt'])
+        && (!('reply' in request.resource.data) || (request.resource.data.reply is string && request.resource.data.reply.size() <= 2000));
     }
 
     // ---- Cercles (groupes) ----

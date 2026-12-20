@@ -2767,5 +2767,16 @@
   "inboxNotifChannel": "Messages reçus (admin)",
   "inboxReply": "Répondre par e-mail",
   "inboxReplySubject": "Re : votre message à Imtidad",
-  "inboxNew": "Nouveau"
+  "inboxNew": "Nouveau",
+  "inboxReplyInApp": "Répondre dans l'app",
+  "inboxReplyHint": "Ta réponse. La personne la verra dans « Nous contacter » et recevra une notification.",
+  "inboxReplied": "Ta réponse",
+  "inboxReplyFailed": "Réponse non envoyée. Vérifie ta connexion et réessaie.",
+  "contactAttachIdentity": "Joindre mon nom et mon e-mail",
+  "contactRepliesHere": "La réponse s'affichera ici, dans « Mes messages ». Tu recevras une notification.",
+  "contactMine": "Mes messages",
+  "contactWaiting": "En attente de réponse",
+  "contactAnswer": "Réponse d'Imtidad",
+  "contactReplyNotifTitle": "Imtidad a répondu à ton message",
+  "contactReplyChannel": "Réponses à mes messages"
 }

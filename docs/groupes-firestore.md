@@ -73,7 +73,7 @@ Aucun index composite n'est nécessaire au départ. Si Firebase en demande un
   raison et les précisions. Seule l'admin (`admins/{uid}`) peut les lire, dans
   Plus → Admin → Signalements.
 - `messages/{id}` : messages du formulaire « Nous contacter » (sujet, message,
-  e-mail facultatif). Seule l'admin les lit, dans Plus → Messages reçus (son téléphone vérifie toutes les 15 min environ et la prévient par une notification).
+  e-mail facultatif). Seule l'admin les lit, dans Plus → Messages reçus (son téléphone vérifie toutes les 15 min environ et la prévient par une notification). Elle peut répondre dans l'app (`reply`, `repliedAt`) : l'auteur relit ses messages et la réponse dans « Nous contacter → Mes messages », avec une notification. Champ `name` facultatif (nom du compte Google, seulement si l'auteur coche « Joindre mon nom et mon e-mail »).
 
 Les comptes sont anonymes : aucune adresse e-mail ni numéro n'est stocké.
 

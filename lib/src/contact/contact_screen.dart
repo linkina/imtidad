@@ -1,12 +1,16 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:intl/intl.dart' hide TextDirection;
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../l10n/gen/app_localizations.dart';
 import '../app/theme.dart';
+import '../account/account_service.dart';
+import '../app/hijri_date.dart';
 import '../firebase/firebase_boot.dart';
+import 'inbox.dart';
 
 /// Adresse de contact de l'app (à changer ici seulement).
 const contactEmail = 'admin@preprodlab.com';
@@ -40,6 +44,32 @@ abstract final class ContactMessages {
     }
   }
 
+  /// Messages envoyés depuis ce compte, avec la réponse de l'admin, les
+  /// plus récents d'abord (tri ici : pas d'index composé à créer).
+  static Future<List<Map<String, dynamic>>> mine() async {
+    if (!await FirebaseBoot.ensure()) return const [];
+    final snap = await FirebaseFirestore.instance
+        .collection('messages')
+        .where('senderUid', isEqualTo: FirebaseAuth.instance.currentUser!.uid)
+        .get()
+        .timeout(const Duration(seconds: 15));
+    final list = [
+      for (final d in snap.docs) {...d.data(), 'id': d.id},
+    ];
+    list.sort(
+      (a, b) => millisOf(b['createdAt']).compareTo(millisOf(a['createdAt'])),
+    );
+    return list;
+  }
+
+  /// Réponse de l'admin, lue par l'auteur dans « Mes messages ».
+  static Future<void> reply(String id, String text) =>
+      FirebaseFirestore.instance.collection('messages').doc(id).update({
+        'reply': text,
+        'repliedAt': FieldValue.serverTimestamp(),
+        'status': 'done',
+      });
+
   static Future<List<Map<String, dynamic>>> latest({int limit = 200}) async {
     final snap = await FirebaseFirestore.instance
         .collection('messages')
@@ -57,6 +87,14 @@ abstract final class ContactMessages {
       .doc(id)
       .update({'status': status});
 }
+
+/// Date Firestore en millisecondes (0 si absente).
+int millisOf(Object? t) => switch (t) {
+  Timestamp t => t.millisecondsSinceEpoch,
+  DateTime d => d.millisecondsSinceEpoch,
+  int ms => ms,
+  _ => 0,
+};
 
 String topicLabel(AppLocalizations l10n, ContactTopic t) => switch (t) {
   ContactTopic.question => l10n.contactTopicQuestion,
@@ -88,6 +126,23 @@ class _ContactScreenState extends State<ContactScreen> {
   final _message = TextEditingController();
   final _email = TextEditingController();
   var _sending = false;
+
+  /// Joindre le nom et l'e-mail du compte Google (case à cocher, décochée
+  /// au départ).
+  var _attach = false;
+
+  /// Messages déjà envoyés et réponses de l'admin.
+  late Future<List<Map<String, dynamic>>> _mine = _loadMine();
+
+  Future<List<Map<String, dynamic>>> _loadMine() async {
+    try {
+      final list = await ContactMessages.mine();
+      await contactInbox.repliesSeen(list);
+      return list;
+    } catch (_) {
+      return const [];
+    }
+  }
 
   @override
   void dispose() {
@@ -135,7 +190,11 @@ class _ContactScreenState extends State<ContactScreen> {
     final ok = await ContactMessages.send({
       'topic': _topic.name,
       'message': _message.text.trim(),
-      'email': _email.text.trim(),
+      'email': _email.text.trim().isEmpty && _attach
+          ? account.email ?? ''
+          : _email.text.trim(),
+      if (_attach && (account.displayName?.isNotEmpty ?? false))
+        'name': account.displayName,
       'lang': lang,
       'version': await _version(),
     });
@@ -147,7 +206,9 @@ class _ContactScreenState extends State<ContactScreen> {
     if (ok) {
       _message.clear();
       _email.clear();
-      setState(() {});
+      // La réponse arrivera dans « Mes messages », avec une notification.
+      await InboxWatch.sent(lang);
+      setState(() => _mine = _loadMine());
     }
   }
 
@@ -221,6 +282,20 @@ class _ContactScreenState extends State<ContactScreen> {
             ),
             onChanged: (_) => setState(() {}),
           ),
+          if (account.isGoogle && account.email != null)
+            CheckboxListTile(
+              contentPadding: EdgeInsets.zero,
+              value: _attach,
+              onChanged: (v) => setState(() => _attach = v ?? false),
+              title: Text(l10n.contactAttachIdentity),
+              subtitle: Text(
+                [
+                  if (account.displayName?.isNotEmpty ?? false)
+                    account.displayName!,
+                  account.email!,
+                ].join(' · '),
+              ),
+            ),
           const SizedBox(height: 16),
           FilledButton.icon(
             onPressed: !_valid || _sending ? null : _send,
@@ -233,7 +308,97 @@ class _ContactScreenState extends State<ContactScreen> {
                 : const Icon(Icons.send),
             label: Text(l10n.contactSend),
           ),
+          const SizedBox(height: 8),
+          Text(l10n.contactRepliesHere, style: theme.textTheme.bodySmall),
+          FutureBuilder(
+            future: _mine,
+            builder: (context, snap) {
+              final list = snap.data ?? const [];
+              if (list.isEmpty) return const SizedBox.shrink();
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const SizedBox(height: 24),
+                  Text(
+                    l10n.contactMine,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  for (final m in list) _MyMessage(m),
+                ],
+              );
+            },
+          ),
         ],
+      ),
+    );
+  }
+}
+
+/// Un message envoyé et, s'il y en a une, la réponse d'Imtidad.
+class _MyMessage extends StatelessWidget {
+  const _MyMessage(this.m);
+
+  final Map<String, dynamic> m;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final reply = (m['reply'] as String?) ?? '';
+    final date = (m['createdAt'] as Timestamp?)?.toDate();
+    return Card(
+      margin: const EdgeInsets.only(top: 12),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (date != null)
+              Text(
+                latinDigits(DateFormat.yMd().add_Hm().format(date)),
+                style: theme.textTheme.bodySmall,
+              ),
+            const SizedBox(height: 4),
+            SelectableText('${m['message']}'),
+            const SizedBox(height: 8),
+            if (reply.isEmpty)
+              Text(
+                l10n.contactWaiting,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  fontStyle: FontStyle.italic,
+                ),
+              )
+            else
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.primaryContainer,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      l10n.contactAnswer,
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: theme.colorScheme.onPrimaryContainer,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    SelectableText(
+                      reply,
+                      style: TextStyle(
+                        color: theme.colorScheme.onPrimaryContainer,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }

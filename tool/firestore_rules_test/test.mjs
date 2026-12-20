@@ -137,8 +137,16 @@ await t('admin marque traité', assertSucceeds(updateDoc(doc(Z, 'reports/r1'), {
 const msg = { topic: 'question', message: 'Salam', email: '', lang: 'fr', version: '0.1.0+1', senderUid: 'b', status: 'new', createdAt: new Date() };
 await t('envoyer un message', assertSucceeds(setDoc(doc(B, 'messages/m1'), msg)));
 await t('message vide refusé', assertFails(setDoc(doc(B, 'messages/m2'), { ...msg, message: '' })));
-await t('lire les messages refusé (non admin)', assertFails(getDoc(doc(B, 'messages/m1'))));
+await t('lire le message d\'un autre refusé', assertFails(getDoc(doc(A, 'messages/m1'))));
+await t('l\'auteur relit son message', assertSucceeds(getDoc(doc(B, 'messages/m1'))));
+await t('l\'auteur liste ses messages', assertSucceeds(getDocs(query(collection(B, 'messages'), where('senderUid', '==', 'b')))));
+await t('lister tous les messages refusé (non admin)', assertFails(getDocs(collection(B, 'messages'))));
+await t('message avec nom', assertSucceeds(setDoc(doc(B, 'messages/m3'), { ...msg, name: 'Sarah', email: 's@exemple.org' })));
+await t('nom trop long refusé', assertFails(setDoc(doc(B, 'messages/m4'), { ...msg, name: 'x'.repeat(101) })));
+await t('l\'auteur ne se répond pas', assertFails(updateDoc(doc(B, 'messages/m1'), { reply: 'ok' })));
 await t('admin lit les messages', assertSucceeds(getDoc(doc(Z, 'messages/m1'))));
+await t('admin répond', assertSucceeds(updateDoc(doc(Z, 'messages/m1'), { reply: 'Wa alaykum salam', repliedAt: new Date(), status: 'done' })));
+await t('admin ne change pas le message', assertFails(updateDoc(doc(Z, 'messages/m1'), { message: 'autre' })));
 // testeurs (désignés par l'admin, voir reviewers)
 await t('non testeur refusé', assertFails(setDoc(doc(A, 'testers/a'), { name: 'A', updatedAt: new Date(), hafs: {}, warsh: {} })));
 await env.withSecurityRulesDisabled(async (c) => { await setDoc(doc(c.firestore(), 'reviewers/a'), { name: 'A' }); });

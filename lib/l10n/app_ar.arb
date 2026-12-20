@@ -1159,5 +1159,16 @@
   "inboxNotifChannel": "الرسائل الواردة (الإدارة)",
   "inboxReply": "الرد بالبريد الإلكتروني",
   "inboxReplySubject": "رد: رسالتك إلى امتداد",
-  "inboxNew": "جديدة"
+  "inboxNew": "جديدة",
+  "inboxReplyInApp": "الرد داخل التطبيق",
+  "inboxReplyHint": "ردّك. سيظهر للمرسل في «تواصل معنا» وسيصله إشعار.",
+  "inboxReplied": "ردّك",
+  "inboxReplyFailed": "لم يُرسَل الرد. تحقّق من الاتصال وأعد المحاولة.",
+  "contactAttachIdentity": "إرفاق اسمي وبريدي الإلكتروني",
+  "contactRepliesHere": "سيظهر الرد هنا في «رسائلي»، وسيصلك إشعار.",
+  "contactMine": "رسائلي",
+  "contactWaiting": "في انتظار الرد",
+  "contactAnswer": "ردّ امتداد",
+  "contactReplyNotifTitle": "ردّ امتداد على رسالتك",
+  "contactReplyChannel": "الردود على رسائلي"
 }
