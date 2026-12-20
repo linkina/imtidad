@@ -2627,5 +2627,20 @@
   "readerShortcutTasmi3": "Tasmi3",
   "@readerShortcutLearn": {
     "description": "Raccourci sous une page du mushaf : ouvre Apprendre (hifz) sur la page."
-  }
+  },
+  "sectionWirdSub": "Ta lecture quotidienne, objectif et série",
+  "sectionHifzSub": "Mémorisation, révision et tasmi3",
+  "sectionAdhkarSub": "Adhkar du matin et du soir, tasbih",
+  "sectionSiyamSub": "Suivi du jeûne : lundi et jeudi, jours blancs",
+  "otherSections": "Autres sections",
+  "mySections": "Mes sections",
+  "mySectionsHelp": "Les sections affichées en bas de l'écran",
+  "mySectionsBody": "Les sections activées ont leur onglet en bas de l'écran. Les autres restent dans « Plus », sans aucun rappel. Si tu remets une section, active ses rappels dans Notifications.",
+  "setupSectionsTitle": "Que veux-tu afficher ?",
+  "setupSectionsBody": "Les sections choisies apparaissent en bas de l'écran. Les autres restent dans « Plus », et tu pourras changer plus tard.",
+  "setupNotifTitle": "Quelles notifications ?",
+  "setupNotifBody": "Tout est éteint. Choisis ce que tu veux recevoir.",
+  "setupNotifNeedCity": "Choisis une ville pour recevoir l'adhan aux heures de prière.",
+  "setupNotifAdhan": "L'adhan à l'heure de chaque prière",
+  "setupNotifLater": "Tu pourras tout changer plus tard dans Plus → Notifications."
 }

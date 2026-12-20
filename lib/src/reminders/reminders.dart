@@ -342,34 +342,37 @@ List<PlannedReminder> planReminders({
       : groups.pending;
   final city = prayers.city;
   final location = city == null ? tz.local : tz.getLocation(city.timezone);
+  // Une section sans onglet n'envoie aucun rappel.
   final out = <PlannedReminder>[
-    for (final r in planFastReminders(
-      siyam,
-      prayers,
-      app.hijriAdjust,
-      now,
-      days: reminderDays,
-    ))
-      PlannedReminder(
-        ReminderKind.fasting,
-        r.time,
-        texts.fastTitle(r),
-        texts.fastBody(r),
-      ),
-    for (final (t, m) in adhkarReminderTimes(adhkar, prayers, location, now))
-      PlannedReminder(
-        ReminderKind.adhkar,
-        t,
-        m == AdhkarMoment.morning
-            ? texts.adhkarMorningTitle
-            : texts.adhkarEveningTitle,
-        texts.adhkarBody,
-        moment: m,
-      ),
-    if (hifz.reminder)
+    if (app.shows(AppSection.siyam))
+      for (final r in planFastReminders(
+        siyam,
+        prayers,
+        app.hijriAdjust,
+        now,
+        days: reminderDays,
+      ))
+        PlannedReminder(
+          ReminderKind.fasting,
+          r.time,
+          texts.fastTitle(r),
+          texts.fastBody(r),
+        ),
+    if (app.shows(AppSection.adhkar))
+      for (final (t, m) in adhkarReminderTimes(adhkar, prayers, location, now))
+        PlannedReminder(
+          ReminderKind.adhkar,
+          t,
+          m == AdhkarMoment.morning
+              ? texts.adhkarMorningTitle
+              : texts.adhkarEveningTitle,
+          texts.adhkarBody,
+          moment: m,
+        ),
+    if (hifz.reminder && app.shows(AppSection.hifz))
       for (final t in dailyTimes(location, hifz.reminderMinutes, now))
         PlannedReminder(ReminderKind.hifz, t, texts.hifzTitle, texts.hifzBody),
-    if (wird.remind)
+    if (wird.remind && app.shows(AppSection.wird))
       for (final t in dailyTimes(location, wird.remindMinutes, now))
         PlannedReminder(ReminderKind.wird, t, texts.wirdTitle, texts.wirdBody),
     // Parts sans échéance : chaque jour à l'heure choisie.
@@ -410,18 +413,19 @@ List<PlannedReminder> planReminders({
           texts.recapTitle,
           texts.recapBody,
         ),
-    for (final t in streakReminderTimes(
-      wird,
-      location,
-      now,
-      days: reminderDays,
-    ))
-      PlannedReminder(
-        ReminderKind.streak,
-        t,
-        texts.streakTitle,
-        texts.streakBody,
-      ),
+    if (app.shows(AppSection.wird))
+      for (final t in streakReminderTimes(
+        wird,
+        location,
+        now,
+        days: reminderDays,
+      ))
+        PlannedReminder(
+          ReminderKind.streak,
+          t,
+          texts.streakTitle,
+          texts.streakBody,
+        ),
     if (app.remindKahf)
       for (final t in dailyTimes(
         location,

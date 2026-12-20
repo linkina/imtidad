@@ -1114,5 +1114,20 @@
   "readerLearnFromHere": "الحفظ إلى آخر الصفحة",
   "readerTasmi3FromHere": "التسميع إلى آخر الصفحة",
   "readerShortcutLearn": "حفظ",
-  "readerShortcutTasmi3": "تسميع"
+  "readerShortcutTasmi3": "تسميع",
+  "sectionWirdSub": "قراءتك اليومية، الهدف والسلسلة",
+  "sectionHifzSub": "الحفظ والمراجعة والتسميع",
+  "sectionAdhkarSub": "أذكار الصباح والمساء والسبحة",
+  "sectionSiyamSub": "متابعة الصيام: الاثنين والخميس والأيام البيض",
+  "otherSections": "أقسام أخرى",
+  "mySections": "أقسامي",
+  "mySectionsHelp": "الأقسام الظاهرة في الشريط السفلي",
+  "mySectionsBody": "الأقسام المفعّلة تظهر في الشريط السفلي. الأخرى تبقى في «المزيد» بدون أي تذكير. عند إعادة قسم، فعّل تذكيراته من «الإشعارات».",
+  "setupSectionsTitle": "ماذا تريد أن تعرض؟",
+  "setupSectionsBody": "الأقسام المختارة تظهر في الشريط السفلي. الأخرى تبقى في «المزيد»، ويمكنك تغيير ذلك لاحقًا.",
+  "setupNotifTitle": "أي إشعارات تريد؟",
+  "setupNotifBody": "كل الإشعارات متوقفة. اختر ما تريد استقباله.",
+  "setupNotifNeedCity": "اختر مدينة لتلقي الأذان في أوقات الصلاة.",
+  "setupNotifAdhan": "الأذان في وقت كل صلاة",
+  "setupNotifLater": "يمكنك تغيير كل شيء لاحقًا من المزيد ← الإشعارات."
 }

@@ -12,14 +12,11 @@ import '../../l10n/gen/app_localizations.dart';
 import '../adhkar/adhkar_data.dart';
 import '../adhkar/adhkar_session_screen.dart';
 import '../adhkar/adhkar_store.dart';
-import '../adhkar/adhkar_tab.dart';
 import '../app/app_update.dart';
 import '../app/hijri_date.dart';
 import '../app/settings.dart';
-import '../app/theme.dart';
 import '../wird/wird_store.dart';
 import '../hifz/hifz_store.dart';
-import '../hifz/hifz_tab.dart';
 import '../more/more_screen.dart';
 import '../prayer/prayer_labels.dart';
 import '../prayer/prayer_notifications.dart';
@@ -29,12 +26,13 @@ import '../reader/verse_reader_screen.dart' show openWird;
 import '../reader/mushaf_reader_screen.dart' show formatRead, unitLabel;
 import '../reminders/reminders.dart';
 import '../siyam/siyam_store.dart';
-import '../siyam/siyam_tab.dart';
 import '../siyam/white_days.dart';
 import '../tabs/home_tab.dart';
-import '../wird/wird_tab.dart';
 import '../widget/home_widget_sync.dart';
 import '../events/event_dialog.dart';
+import '../adhkar/adhkar_tab.dart' show TasbihScreen, currentMoment;
+import '../siyam/siyam_tab.dart' show fastKindLabel;
+import 'sections.dart';
 import 'top_bar.dart';
 
 /// Navigation principale : Accueil · Wird · Hifz · Adhkar · Siyam,
@@ -47,7 +45,8 @@ class MainShell extends StatefulWidget {
 }
 
 class _MainShellState extends State<MainShell> {
-  int _index = 0;
+  /// Onglet affiché : null pour l'Accueil, sinon sa section.
+  AppSection? _current;
 
   @override
   void initState() {
@@ -91,7 +90,12 @@ class _MainShellState extends State<MainShell> {
     if (!mounted) return;
     if (await maybeShowEvent(context)) return;
     if (mounted) {
-      await maybeShowWhiteDays(context, openSiyam: () => _showTab(4));
+      // Pas de fenêtre des jours blancs pour qui n'a pas choisi Siyam.
+      if (!appSettings.shows(AppSection.siyam)) return;
+      await maybeShowWhiteDays(
+        context,
+        openSiyam: () => _showTab(AppSection.siyam),
+      );
     }
   }
 
@@ -363,11 +367,11 @@ class _MainShellState extends State<MainShell> {
     if (!mounted || uri.scheme != 'imtidad') return;
     switch (uri.host) {
       case 'home':
-        _showTab(0);
+        _showTab(null);
       case 'hifz':
-        _showTab(2);
+        _showTab(AppSection.hifz);
       case 'siyam':
-        _showTab(4);
+        _showTab(AppSection.siyam);
       case 'groups':
         await openGroups(context);
       case 'sura':
@@ -399,10 +403,15 @@ class _MainShellState extends State<MainShell> {
     }
   }
 
-  /// Revient à l'écran principal sur l'onglet [i].
-  void _showTab(int i) {
+  /// Revient à l'écran principal sur l'onglet de [section] (l'Accueil si
+  /// null). Une section sans onglet s'ouvre en page.
+  void _showTab(AppSection? section) {
     Navigator.of(context).popUntil((r) => r.isFirst);
-    setState(() => _index = i);
+    if (section != null && !appSettings.shows(section)) {
+      openSectionPage(context, section);
+      return;
+    }
+    setState(() => _current = section);
   }
 
   @override
@@ -410,89 +419,74 @@ class _MainShellState extends State<MainShell> {
     final l10n = AppLocalizations.of(context);
     return ListenableBuilder(
       listenable: appSettings,
-      builder: (context, _) => Scaffold(
-        appBar: buildTopBar(context),
-        body: IndexedStack(
-          index: _index,
-          children: [
-            const HomeTab(),
-            const WirdTab(),
-            const HifzTab(),
-            const AdhkarTab(),
-            const SiyamTab(),
-          ],
-        ),
-        // Le libellé de l'onglet actif prend la couleur de sa section.
-        bottomNavigationBar: NavigationBarTheme(
-          data: NavigationBarTheme.of(context).copyWith(
-            labelTextStyle: WidgetStateProperty.resolveWith(
-              (s) => TextStyle(
-                fontSize: 11,
-                color: s.contains(WidgetState.selected)
-                    ? _tabColor(context, _index)
-                    : Theme.of(context).colorScheme.onSurfaceVariant,
-                fontWeight: s.contains(WidgetState.selected)
-                    ? FontWeight.w600
-                    : FontWeight.normal,
-              ),
-            ),
-          ),
-          child: NavigationBar(
-            selectedIndex: _index,
-            onDestinationSelected: (i) {
-              // Le 6e onglet ouvre le menu « Plus » sans changer d'onglet.
-              if (i == 5) {
-                _openMore(context);
-              } else {
-                setState(() => _index = i);
-              }
-            },
-            destinations: [
-              NavigationDestination(
-                icon: const Icon(Icons.home_outlined),
-                selectedIcon: const Icon(Icons.home),
-                label: l10n.tabHome,
-              ),
-              NavigationDestination(
-                icon: const Icon(Icons.menu_book_outlined),
-                selectedIcon: const Icon(
-                  Icons.menu_book,
-                  color: SectionColors.wird,
-                ),
-                label: l10n.tabWird,
-              ),
-              NavigationDestination(
-                icon: const Icon(Icons.psychology_outlined),
-                selectedIcon: const Icon(
-                  Icons.psychology,
-                  color: SectionColors.hifz,
-                ),
-                label: l10n.tabHifz,
-              ),
-              NavigationDestination(
-                icon: const Icon(Icons.radio_button_unchecked),
-                selectedIcon: const Icon(
-                  Icons.radio_button_checked,
-                  color: SectionColors.adhkar,
-                ),
-                label: l10n.tabAdhkar,
-              ),
-              NavigationDestination(
-                icon: const Icon(Icons.nightlight_outlined),
-                selectedIcon: const Icon(
-                  Icons.nightlight,
-                  color: SectionColors.siyam,
-                ),
-                label: l10n.tabSiyam,
-              ),
-              NavigationDestination(
-                icon: const Icon(Icons.menu),
-                label: l10n.more,
-              ),
+      builder: (context, _) {
+        final sections = appSettings.sections;
+        // Onglet masqué entre-temps (« Mes sections ») : retour à l'Accueil.
+        final current = sections.contains(_current) ? _current : null;
+        final index = current == null ? 0 : sections.indexOf(current) + 1;
+        final color = current == null
+            ? Theme.of(context).colorScheme.primary
+            : sectionColor(current);
+        return Scaffold(
+          appBar: buildTopBar(context),
+          body: IndexedStack(
+            index: index,
+            children: [
+              const HomeTab(),
+              for (final s in sections)
+                KeyedSubtree(key: ValueKey(s), child: sectionBody(s)),
             ],
           ),
-        ),
-      ),
+          // Le libellé de l'onglet actif prend la couleur de sa section.
+          bottomNavigationBar: NavigationBarTheme(
+            data: NavigationBarTheme.of(context).copyWith(
+              labelTextStyle: WidgetStateProperty.resolveWith(
+                (s) => TextStyle(
+                  fontSize: 11,
+                  color: s.contains(WidgetState.selected)
+                      ? color
+                      : Theme.of(context).colorScheme.onSurfaceVariant,
+                  fontWeight: s.contains(WidgetState.selected)
+                      ? FontWeight.w600
+                      : FontWeight.normal,
+                ),
+              ),
+            ),
+            child: NavigationBar(
+              selectedIndex: index,
+              onDestinationSelected: (i) {
+                // Le dernier onglet ouvre le menu « Plus » sans changer
+                // d'onglet.
+                if (i == sections.length + 1) {
+                  _openMore(context);
+                } else {
+                  setState(() => _current = i == 0 ? null : sections[i - 1]);
+                }
+              },
+              destinations: [
+                NavigationDestination(
+                  icon: const Icon(Icons.home_outlined),
+                  selectedIcon: const Icon(Icons.home),
+                  label: l10n.tabHome,
+                ),
+                for (final s in sections)
+                  NavigationDestination(
+                    icon: Icon(sectionIcon(s)),
+                    selectedIcon: Icon(
+                      sectionIcon(s, selected: true),
+                      color: sectionColor(s),
+                    ),
+                    label: sectionLabel(l10n, s),
+                  ),
+                NavigationDestination(
+                  icon: const Icon(Icons.menu),
+                  label: l10n.more,
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -510,14 +504,4 @@ class _MainShellState extends State<MainShell> {
       ),
     );
   }
-
-  /// Couleur de l'onglet : celle de sa section, l'accent du thème pour
-  /// l'Accueil.
-  static Color _tabColor(BuildContext context, int index) => switch (index) {
-    1 => SectionColors.wird,
-    2 => SectionColors.hifz,
-    3 => SectionColors.adhkar,
-    4 => SectionColors.siyam,
-    _ => Theme.of(context).colorScheme.primary,
-  };
 }
