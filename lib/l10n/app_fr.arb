@@ -2616,7 +2616,7 @@
   "@updateRestart": {
     "description": "Bouton du bandeau : redémarre l'app pour installer la nouvelle version."
   },
-  "sectionWirdSub": "Votre lecture quotidienne, objectif et série",
+  "sectionWirdSub": "Ta lecture quotidienne, objectif et série",
   "sectionHifzSub": "Mémorisation, révision et tasmi3",
   "sectionAdhkarSub": "Adhkar du matin et du soir, tasbih",
   "sectionSiyamSub": "Suivi du jeûne : lundi et jeudi, jours blancs",

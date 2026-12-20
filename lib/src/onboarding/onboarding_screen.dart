@@ -849,6 +849,10 @@ class _NotificationsStep extends StatelessWidget {
           title: Text(title, style: const TextStyle(color: _C.text)),
           value: value,
           activeThumbColor: ImtidadColors.gold,
+          // Interrupteur éteint bien visible sur le fond foncé.
+          inactiveThumbColor: _C.muted,
+          inactiveTrackColor: _C.card,
+          trackOutlineColor: const WidgetStatePropertyAll(_C.cardBorder),
           onChanged: (v) => turn(v, () => set(v)),
         );
     final prayers = [
