@@ -7,6 +7,11 @@ import 'device.dart';
 import '../ramadan/ramadan_test_mode.dart';
 import '../siyam/siyam_store.dart' show realHijriOf;
 
+/// Sections qui peuvent avoir leur onglet en bas de l'écran. L'Accueil et
+/// « Plus » sont toujours là ; une section non choisie s'ouvre depuis
+/// « Plus », sans rappel.
+enum AppSection { wird, hifz, adhkar, siyam }
+
 /// Réglages de l'utilisateur, gardés sur l'appareil.
 class AppSettings extends ChangeNotifier {
   AppSettings(this._prefs);
@@ -252,6 +257,36 @@ class AppSettings extends ChangeNotifier {
 
   Future<void> removeWidgetGoal(String id) =>
       _saveWidgetGoals([...widgetGoals.where((g) => g.$1 != id)]);
+
+  // ---- Sections affichées ----
+
+  static const _sectionsKey = 'settings.sections';
+
+  /// Sections qui ont leur onglet, dans l'ordre de la barre du bas. Toutes
+  /// tant que rien n'a été choisi (installations d'avant ce réglage).
+  List<AppSection> get sections {
+    final saved = _prefs.getStringList(_sectionsKey);
+    if (saved == null) return AppSection.values;
+    return [
+      for (final s in AppSection.values)
+        if (saved.contains(s.name)) s,
+    ];
+  }
+
+  bool shows(AppSection s) => sections.contains(s);
+
+  Future<void> setSections(Iterable<AppSection> shown) async {
+    await _prefs.setStringList(_sectionsKey, [for (final s in shown) s.name]);
+    notifyListeners();
+  }
+
+  /// Vrai une fois les rappels éteints pour une nouvelle installation
+  /// (aucune notification tant que la personne n'en choisit pas).
+  bool get quietDefaultsApplied =>
+      _prefs.getBool('settings.quietDefaults') ?? false;
+
+  Future<void> markQuietDefaultsApplied() =>
+      _prefs.setBool('settings.quietDefaults', true);
 
   bool get onboarded => _prefs.getBool('settings.onboarded') ?? false;
 

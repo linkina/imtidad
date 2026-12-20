@@ -149,15 +149,20 @@ class _HomeTabState extends State<HomeTab> {
                 ),
               ),
             ),
-            const SizedBox(height: 10),
-            const _WirdHero(),
+            // Ce qui concerne une section masquée n'est pas affiché.
+            if (appSettings.shows(AppSection.wird)) ...[
+              const SizedBox(height: 10),
+              const _WirdHero(),
+            ],
             const SizedBox(height: 10),
             _QuickStats(now: now),
             const SizedBox(height: 10),
             if (city == null) const _NoCityCard() else _PrayerCard(now: now),
             const SizedBox(height: 10),
-            const _HifzHomeCard(),
-            const SizedBox(height: 8),
+            if (appSettings.shows(AppSection.hifz)) ...[
+              const _HifzHomeCard(),
+              const SizedBox(height: 8),
+            ],
             const _GroupsHomeCard(),
             const SizedBox(height: 18),
             HomeChallenges(now: now),
@@ -584,30 +589,32 @@ class _QuickStats extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(
-            child: MiniStat(
-              icon: streak > 0
-                  ? Icons.local_fire_department
-                  : Icons.local_fire_department_outlined,
-              color: SectionColors.streak,
-              value: '$streak',
-              label: l10n.streakLabel,
-              onTap: () => openWird(context),
-              footer: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  for (var i = 0; i < 7; i++)
-                    _DayDot(
-                      done: inStreak.contains(
-                        DateTime(start.year, start.month, start.day + i),
+          if (appSettings.shows(AppSection.wird)) ...[
+            Expanded(
+              child: MiniStat(
+                icon: streak > 0
+                    ? Icons.local_fire_department
+                    : Icons.local_fire_department_outlined,
+                color: SectionColors.streak,
+                value: '$streak',
+                label: l10n.streakLabel,
+                onTap: () => openWird(context),
+                footer: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    for (var i = 0; i < 7; i++)
+                      _DayDot(
+                        done: inStreak.contains(
+                          DateTime(start.year, start.month, start.day + i),
+                        ),
+                        today: i == 6,
                       ),
-                      today: i == 6,
-                    ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
-          const SizedBox(width: 8),
+            const SizedBox(width: 8),
+          ],
           Expanded(
             child: MiniStat(
               icon: Icons.format_list_numbered,
@@ -617,27 +624,31 @@ class _QuickStats extends StatelessWidget {
               onTap: () => openWird(context),
             ),
           ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: FutureBuilder(
-              future: AdhkarData.load(),
-              builder: (context, snapshot) {
-                final items = snapshot.data?.forMoment(m) ?? const <Dhikr>[];
-                final done = adhkarStore.done(adhkarStore.today, m);
-                final n = done ? items.length : adhkarStore.doneCount(m, items);
-                return MiniStat(
-                  icon: m == AdhkarMoment.morning
-                      ? Icons.wb_sunny_outlined
-                      : Icons.nights_stay_outlined,
-                  color: SectionColors.adhkar,
-                  value: items.isEmpty ? '–' : '$n/${items.length}',
-                  label: momentTitle(l10n, m),
-                  done: done,
-                  onTap: () => openAdhkarSession(context, m),
-                );
-              },
+          if (appSettings.shows(AppSection.adhkar)) ...[
+            const SizedBox(width: 8),
+            Expanded(
+              child: FutureBuilder(
+                future: AdhkarData.load(),
+                builder: (context, snapshot) {
+                  final items = snapshot.data?.forMoment(m) ?? const <Dhikr>[];
+                  final done = adhkarStore.done(adhkarStore.today, m);
+                  final n = done
+                      ? items.length
+                      : adhkarStore.doneCount(m, items);
+                  return MiniStat(
+                    icon: m == AdhkarMoment.morning
+                        ? Icons.wb_sunny_outlined
+                        : Icons.nights_stay_outlined,
+                    color: SectionColors.adhkar,
+                    value: items.isEmpty ? '–' : '$n/${items.length}',
+                    label: momentTitle(l10n, m),
+                    done: done,
+                    onTap: () => openAdhkarSession(context, m),
+                  );
+                },
+              ),
             ),
-          ),
+          ],
         ],
       ),
     );
@@ -874,13 +885,14 @@ class _Shortcuts extends StatelessWidget {
         () => openQuranReader(context),
         SectionColors.coran,
       ),
-      (
-        Icons.track_changes,
-        l10n.quickWird,
-        wirdStore.versePerVerse ? l10n.displayVerse : l10n.displayPage,
-        () => openWird(context),
-        SectionColors.wird,
-      ),
+      if (appSettings.shows(AppSection.wird))
+        (
+          Icons.track_changes,
+          l10n.quickWird,
+          wirdStore.versePerVerse ? l10n.displayVerse : l10n.displayPage,
+          () => openWird(context),
+          SectionColors.wird,
+        ),
       (
         Icons.bookmark,
         l10n.bookmarks,
@@ -895,13 +907,16 @@ class _Shortcuts extends StatelessWidget {
         () => push(const QiblaScreen()),
         SectionColors.qibla,
       ),
-      (
-        Icons.nightlight_round,
-        l10n.tabSiyam,
-        l10n.siyamFastsThisMonth(siyamStore.fastsInMonth(now.year, now.month)),
-        () => push(Scaffold(appBar: AppBar(), body: const SiyamTab())),
-        SectionColors.siyam,
-      ),
+      if (appSettings.shows(AppSection.siyam))
+        (
+          Icons.nightlight_round,
+          l10n.tabSiyam,
+          l10n.siyamFastsThisMonth(
+            siyamStore.fastsInMonth(now.year, now.month),
+          ),
+          () => push(Scaffold(appBar: AppBar(), body: const SiyamTab())),
+          SectionColors.siyam,
+        ),
       (
         Icons.touch_app_outlined,
         l10n.tasbihTitle,
@@ -909,19 +924,20 @@ class _Shortcuts extends StatelessWidget {
         () => push(const TasbihScreen()),
         SectionColors.adhkar,
       ),
-      (
-        Icons.mic_none,
-        l10n.hifzTasmi3Card,
-        l10n.quickTasmi3Sub,
-        () async {
-          final riwaya = appSettings.riwaya;
-          final text = await quranRepository.load(riwaya);
-          if (context.mounted) {
-            await openHifzMode(context, riwaya, text, tasmi3: true);
-          }
-        },
-        SectionColors.hifz,
-      ),
+      if (appSettings.shows(AppSection.hifz))
+        (
+          Icons.mic_none,
+          l10n.hifzTasmi3Card,
+          l10n.quickTasmi3Sub,
+          () async {
+            final riwaya = appSettings.riwaya;
+            final text = await quranRepository.load(riwaya);
+            if (context.mounted) {
+              await openHifzMode(context, riwaya, text, tasmi3: true);
+            }
+          },
+          SectionColors.hifz,
+        ),
       (
         Icons.groups_outlined,
         l10n.groupsTitle,

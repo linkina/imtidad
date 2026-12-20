@@ -81,5 +81,11 @@ void main() {
     final calm = plan().where((r) => r.time.day == 11).map((r) => r.title);
     // Les plus importants d'abord : les adhkar, puis le hifz.
     expect(calm, ['adhkar-soir', 'hifz']);
+
+    // Sections sans onglet (Adhkar, Hifz) : plus aucun de leurs rappels.
+    await app.setReminderPrefs(calm: false);
+    await app.setSections([AppSection.wird, AppSection.siyam]);
+    final shown = plan().where((r) => r.time.day == 11).map((r) => r.title);
+    expect(shown, ['kahf', 'série', 'mulk']);
   });
 }

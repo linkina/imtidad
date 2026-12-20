@@ -19,7 +19,9 @@ import '../review/review_progress.dart';
 import '../onboarding/onboarding_screen.dart';
 import '../progress/progress_screen.dart';
 import '../reminders/notifications_screen.dart';
+import '../shell/sections.dart';
 import 'about_screen.dart';
+import 'sections_screen.dart';
 import 'settings_screen.dart';
 
 /// Menu « Plus » : mon avancement, Coran complet, réglages, signaler une
@@ -67,6 +69,44 @@ class MoreScreen extends StatelessWidget {
               ),
               onTap: () => open(const AccountScreen()),
             ),
+          ),
+          // Sections sans onglet en bas : elles s'ouvrent d'ici.
+          ListenableBuilder(
+            listenable: appSettings,
+            builder: (context, _) {
+              final hidden = [
+                for (final s in AppSection.values)
+                  if (!appSettings.shows(s)) s,
+              ];
+              if (hidden.isEmpty) return const SizedBox.shrink();
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                    child: Text(
+                      l10n.otherSections,
+                      style: Theme.of(context).textTheme.labelLarge,
+                    ),
+                  ),
+                  for (final s in hidden)
+                    ListTile(
+                      leading: Icon(
+                        sectionIcon(s, selected: true),
+                        color: sectionColor(s),
+                      ),
+                      title: Text(sectionLabel(l10n, s)),
+                      onTap: () => openSectionPage(context, s),
+                    ),
+                  ListTile(
+                    leading: const Icon(Icons.tune),
+                    title: Text(l10n.mySections),
+                    onTap: () => open(const SectionsScreen()),
+                  ),
+                  const Divider(),
+                ],
+              );
+            },
           ),
           ListTile(
             leading: const Icon(Icons.insights),
