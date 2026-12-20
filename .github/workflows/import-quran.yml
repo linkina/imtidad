@@ -47,7 +47,7 @@ jobs:
         run: python -I tool/audio_import/discover.py tool/audio_import/discovery
       - name: Récitateurs MP3Quran avec minutages
         if: steps.mode.outputs.mode == 'mp3quran-discover'
-        run: python -I tool/mp3quran/probe.py tool/mp3quran/discovery
+        run: python -I tool/mp3quran/discover.py tool/mp3quran/discovery
       - name: Repérer les adhans (AlAdhan)
         if: steps.mode.outputs.mode == 'adhan-discover'
         run: python -I tool/adhan_import/discover.py tool/adhan_import/discovery
