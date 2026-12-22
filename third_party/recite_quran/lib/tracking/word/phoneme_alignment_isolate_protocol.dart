@@ -32,6 +32,7 @@ sealed class IsolateCommand {
           isTajweed: map['isTajweed'] as bool? ?? false,
           forceClear: map['forceClear'] as bool? ?? false,
           startGlobalWord: map['startGlobalWord'] as int? ?? 0,
+          endGlobalWord: map['endGlobalWord'] as int?,
           wordRules: wordRules,
         );
 
@@ -63,6 +64,7 @@ sealed class IsolateCommand {
             shortWordPathCost: (map['shortWordPathCost'] as num?)?.toDouble() ?? 0.25,
             mediumWordPathCost: (map['mediumWordPathCost'] as num?)?.toDouble() ?? 0.28,
             maxSkipWords: map['maxSkipWords'] as int? ?? 2,
+            omissionDoubtCost: (map['omissionDoubtCost'] as num?)?.toDouble() ?? 0.40,
             acousticConfusionCost: (map['acousticConfusionCost'] as num?)?.toDouble() ?? 0.25,
             standardInsertionCost: (map['standardInsertionCost'] as num?)?.toDouble() ?? 0.75,
             standardDeletionCost: (map['standardDeletionCost'] as num?)?.toDouble() ?? 1.0,
@@ -89,6 +91,9 @@ class SetSurahReferenceCommand extends IsolateCommand {
   final bool isTajweed;
   final bool forceClear;
   final int startGlobalWord;
+
+  /// Imtidad : dernier mot du passage récité (null : fin de la sourate).
+  final int? endGlobalWord;
   final List<List<WordTajweedRule>>? wordRules;
 
   const SetSurahReferenceCommand({
@@ -98,6 +103,7 @@ class SetSurahReferenceCommand extends IsolateCommand {
     this.isTajweed = false,
     this.forceClear = false,
     this.startGlobalWord = 0,
+    this.endGlobalWord,
     this.wordRules,
   });
 
@@ -110,6 +116,7 @@ class SetSurahReferenceCommand extends IsolateCommand {
     'isTajweed': isTajweed,
     'forceClear': forceClear,
     'startGlobalWord': startGlobalWord,
+    'endGlobalWord': endGlobalWord,
     'wordRules': wordRules
         ?.map((list) => list.map((r) => r.toMap()).toList())
         .toList(),
@@ -172,6 +179,7 @@ class UpdateTrackerConfigCommand extends IsolateCommand {
     'shortWordPathCost': config.shortWordPathCost,
     'mediumWordPathCost': config.mediumWordPathCost,
     'maxSkipWords': config.maxSkipWords,
+    'omissionDoubtCost': config.omissionDoubtCost,
     'acousticConfusionCost': config.acousticConfusionCost,
     'standardInsertionCost': config.standardInsertionCost,
     'standardDeletionCost': config.standardDeletionCost,

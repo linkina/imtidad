@@ -115,6 +115,7 @@ class ReciteQuran {
   void setTargetSurah(
     int surahNumber, {
     int startGlobalWord = 0,
+    int? endGlobalWord,
     bool forceClear = true,
   }) {
     if (_isDisposed) return;
@@ -134,6 +135,7 @@ class ReciteQuran {
       isTajweed: _isTajweed,
       forceClear: forceClear,
       startGlobalWord: startGlobalWord,
+      endGlobalWord: endGlobalWord,
       surahNumber: surahNumber,
       wordRules: wordRules,
     );
@@ -178,6 +180,9 @@ class ReciteQuran {
 
   void _onTranscriptionResult(TranscriptionResult result) {
     if (_isDisposed) return;
+    // Imtidad : résultat calculé avant une remise à zéro ; ses mots sont déjà
+    // jugés, les relire marquerait de faux oublis.
+    if (result.streamEpoch != _engine.currentStreamEpoch) return;
     if (result.text.isNotEmpty) {
       _transcriptController.add(result.text);
     }

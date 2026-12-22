@@ -16,5 +16,10 @@ Modifications faites pour Imtidad :
 - Le modèle `zipformer_p_arabic_v3.int8.onnx` n'est pas dans le paquet : l'app
   le télécharge dans le dossier de support de l'application, là où
   `SherpaEngine` le cherche (`v2_zipformer_<nom>`).
+- Suivi mot par mot (`dictation_sequencer.dart`) : un mot n'est dit oublié que
+  si la récitation continue juste après ; un mot mal entendu a le bénéfice du
+  doute (`omissionDoubtCost`) ; un mot signalé faux puis redit redevient juste ;
+  le suivi se recale plus loin s'il a perdu le fil. Les résultats calculés avant
+  une remise à zéro du moteur sont ignorés.
 
 Modèle : Zipformer Quran Streaming Model (Quran-Lab, « Brother Mustafa »).

@@ -193,6 +193,9 @@ class AiWordMap {
   /// Premier mot du passage, dans la numérotation du moteur.
   int get startWord => _engine.firstWhere((e) => e != null)!;
 
+  /// Dernier mot du passage, dans la numérotation du moteur.
+  int get endWord => _engine.lastWhere((e) => e != null)!;
+
   /// Mots du passage qui ont un équivalent chez le moteur.
   int get mapped => _back.length;
 
@@ -458,6 +461,13 @@ class AiTasmi3Session {
             );
     });
     _plan = plan;
+    // Le modèle entend parfois un mot Warsh assez loin de sa forme Hafs : on
+    // laisse un peu plus de marge avant de le dire faux.
+    if (warshSura != null) {
+      _recite.updateConfig(
+        TrackerConfig.normal().copyWith(omissionDoubtCost: 0.45),
+      );
+    }
     if (plan != null) restart();
     return plan != null;
   }
@@ -468,7 +478,11 @@ class AiTasmi3Session {
     _justSwitched = part != _part;
     _part = part;
     _recite.resetBuffer();
-    _recite.setTargetSurah(plan.parts[part].sura, startGlobalWord: engineWord);
+    _recite.setTargetSurah(
+      plan.parts[part].sura,
+      startGlobalWord: engineWord,
+      endGlobalWord: plan.parts[part].endWord,
+    );
   }
 
   /// Repart du début du passage.
@@ -480,8 +494,8 @@ class AiTasmi3Session {
     _follow(0, plan.parts.first.startWord);
   }
 
-  /// Reprend le suivi au mot [passageWord] du passage (après une faute,
-  /// ou un indice qui fait passer à la sourate suivante).
+  /// Reprend le suivi au mot [passageWord] du passage (un indice qui fait
+  /// passer à la sourate suivante).
   void resumeAt(int passageWord) {
     final plan = _plan;
     if (plan == null) return;

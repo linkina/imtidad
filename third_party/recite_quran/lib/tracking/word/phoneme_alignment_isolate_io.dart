@@ -124,6 +124,7 @@ class PhonemeAlignmentIsolate {
     bool isTajweed = false,
     bool forceClear = false,
     int startGlobalWord = 0,
+    int? endGlobalWord,
     int surahNumber = 0,
     List<List<WordTajweedRule>>? wordRules,
   }) {
@@ -135,6 +136,7 @@ class PhonemeAlignmentIsolate {
         isTajweed: isTajweed,
         forceClear: forceClear,
         startGlobalWord: startGlobalWord,
+        endGlobalWord: endGlobalWord,
         wordRules: wordRules,
       ),
     );
