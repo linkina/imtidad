@@ -12,6 +12,11 @@ import '../prayer/prayer_notifications.dart';
 import '../prayer/prayer_settings.dart';
 import '../quran/quran_repository.dart';
 import '../reader/mushaf_reader_screen.dart' show formatAmount, unitLabel;
+import '../adhkar/adhkar_store.dart';
+import '../groups/groups_store.dart';
+import '../hifz/hifz_store.dart';
+import '../shell/sections.dart';
+import '../siyam/siyam_store.dart';
 import '../wird/wird_store.dart';
 import '../wird/wird_tab.dart'
     show chooseWirdStart, goalOptions, wirdPlaceLabel;
@@ -41,12 +46,41 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   int _index = 0;
 
   static const _slideCount = 7;
-  static const _setupCount = 8;
+
+  /// Écrans de configuration : 10, ou 9 sans l'écran du wird quand la
+  /// section Wird n'est pas choisie.
+  int get _setupCount => appSettings.shows(AppSection.wird) ? 10 : 9;
 
   int get _count => widget.replay ? _slideCount : _slideCount + _setupCount;
 
   @override
+  void initState() {
+    super.initState();
+    appSettings.addListener(_refresh);
+    // Nouvelle installation : aucune notification tant que la personne
+    // n'en choisit pas (les prières et les cercles étaient actifs par
+    // défaut). Une seule fois, pour ne pas effacer son choix si elle
+    // revient à la configuration.
+    if (!widget.replay && !appSettings.quietDefaultsApplied) {
+      _quietDefaults();
+    }
+  }
+
+  Future<void> _quietDefaults() async {
+    for (final p in PrayerName.values) {
+      if (p != PrayerName.sunrise) await prayerSettings.setNotifies(p, false);
+    }
+    await groupsStore.setRemind(false);
+    await appSettings.markQuietDefaultsApplied();
+  }
+
+  void _refresh() {
+    if (mounted) setState(() {});
+  }
+
+  @override
   void dispose() {
+    appSettings.removeListener(_refresh);
     _controller.dispose();
     super.dispose();
   }
@@ -88,7 +122,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         _CityStep(onDone: _next),
         _AccountStep(onGuest: _next),
         const _HijriStep(),
-        const _WirdStep(),
+        const _SectionsStep(),
+        const _NotificationsStep(),
+        if (appSettings.shows(AppSection.wird)) const _WirdStep(),
         const _DisplayStep(),
         const _ReadyStep(),
       ],
@@ -406,9 +442,12 @@ class _ChoiceCard extends StatelessWidget {
     required this.title,
     this.subtitle,
     this.leading,
+    this.multi = false,
     required this.onTap,
   });
 
+  /// Choix multiple : case à cocher au lieu du bouton rond.
+  final bool multi;
   final bool selected;
   final String title;
   final String? subtitle;
@@ -458,7 +497,13 @@ class _ChoiceCard extends StatelessWidget {
                 ),
               ),
               Icon(
-                selected ? Icons.radio_button_checked : Icons.radio_button_off,
+                multi
+                    ? (selected
+                          ? Icons.check_box
+                          : Icons.check_box_outline_blank)
+                    : (selected
+                          ? Icons.radio_button_checked
+                          : Icons.radio_button_off),
                 color: selected ? ImtidadColors.gold : _C.muted,
               ),
             ],
@@ -610,20 +655,13 @@ class _CityStep extends StatelessWidget {
                 const SizedBox(height: 16),
                 SizedBox(
                   width: double.infinity,
-                  child: LocateButton(
-                    onDone: () async {
-                      await PrayerNotifications.requestPermissions();
-                      onDone();
-                    },
-                  ),
+                  child: LocateButton(onDone: onDone),
                 ),
                 const SizedBox(height: 12),
                 Expanded(
-                  child: CitySearch(
-                    onChosen: () async {
-                      await PrayerNotifications.requestPermissions();
-                    },
-                  ),
+                  // L'autorisation des notifications n'est demandée que si
+                  // la personne choisit un rappel (écran des notifications).
+                  child: CitySearch(onChosen: () async {}),
                 ),
               ],
             ),
@@ -739,6 +777,195 @@ class _HijriStep extends StatelessWidget {
             ],
             selected: {appSettings.hijriAdjust},
             onSelectionChanged: (s) => appSettings.setHijriAdjust(s.first),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Sections qui auront leur onglet en bas de l'écran (toutes cochées au
+/// départ). Les autres restent dans « Plus ».
+class _SectionsStep extends StatelessWidget {
+  const _SectionsStep();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return ListenableBuilder(
+      listenable: appSettings,
+      builder: (context, _) => _Step(
+        icon: Icons.dashboard_customize_outlined,
+        title: l10n.setupSectionsTitle,
+        body: l10n.setupSectionsBody,
+        children: [
+          for (final s in AppSection.values)
+            _ChoiceCard(
+              multi: true,
+              selected: appSettings.shows(s),
+              leading: Icon(
+                sectionIcon(s, selected: true),
+                color: sectionColor(s),
+                size: 30,
+              ),
+              title: sectionLabel(l10n, s),
+              subtitle: sectionDescription(l10n, s),
+              onTap: () => setSectionShown(s, !appSettings.shows(s)),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Notifications à recevoir : toutes éteintes au départ, seulement celles
+/// des sections choisies.
+class _NotificationsStep extends StatelessWidget {
+  const _NotificationsStep();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    // Allumer un rappel demande l'autorisation des notifications.
+    Future<void> turn(bool on, Future<void> Function() apply) async {
+      await apply();
+      if (on) await PrayerNotifications.requestPermissions();
+    }
+
+    Widget header(String title, Color color) => Padding(
+      padding: const EdgeInsets.fromLTRB(4, 16, 4, 4),
+      child: Text(
+        title,
+        style: TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.bold,
+          color: color,
+        ),
+      ),
+    );
+    Widget toggle(String title, bool value, Future<void> Function(bool) set) =>
+        SwitchListTile(
+          contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+          title: Text(title, style: const TextStyle(color: _C.text)),
+          value: value,
+          activeThumbColor: ImtidadColors.gold,
+          // Interrupteur éteint bien visible sur le fond foncé.
+          inactiveThumbColor: _C.muted,
+          inactiveTrackColor: _C.card,
+          trackOutlineColor: const WidgetStatePropertyAll(_C.cardBorder),
+          onChanged: (v) => turn(v, () => set(v)),
+        );
+    final prayers = [
+      for (final p in PrayerName.values)
+        if (p != PrayerName.sunrise) p,
+    ];
+    return ListenableBuilder(
+      listenable: Listenable.merge([
+        appSettings,
+        prayerSettings,
+        wirdStore,
+        hifzStore,
+        adhkarStore,
+        siyamStore,
+        groupsStore,
+      ]),
+      builder: (context, _) => _Step(
+        icon: Icons.notifications_none,
+        title: l10n.setupNotifTitle,
+        body: l10n.setupNotifBody,
+        children: [
+          if (!PrayerNotifications.supported)
+            Text(
+              l10n.notificationsAndroidOnly,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: ImtidadColors.lightGold),
+            ),
+          header(l10n.prayerSettings, SectionColors.prayers),
+          if (prayerSettings.city == null)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+              child: Text(
+                l10n.setupNotifNeedCity,
+                style: const TextStyle(color: _C.muted),
+              ),
+            )
+          else
+            toggle(l10n.setupNotifAdhan, prayers.any(prayerSettings.notifies), (
+              v,
+            ) async {
+              for (final p in prayers) {
+                await prayerSettings.setNotifies(p, v);
+              }
+            }),
+          if (appSettings.shows(AppSection.wird)) ...[
+            header(l10n.tabWird, SectionColors.wird),
+            toggle(
+              l10n.wirdReminder,
+              wirdStore.remind,
+              (v) => wirdStore.setReminders(remind: v),
+            ),
+            toggle(
+              l10n.streakReminder,
+              wirdStore.remindStreak,
+              (v) => wirdStore.setReminders(remindStreak: v),
+            ),
+          ] else
+            header(l10n.challengesTitle, SectionColors.wird),
+          toggle(
+            l10n.kahfReminder,
+            appSettings.remindKahf,
+            (v) => appSettings.setReminderPrefs(kahf: v),
+          ),
+          toggle(
+            l10n.mulkReminder,
+            appSettings.remindMulk,
+            (v) => appSettings.setReminderPrefs(mulk: v),
+          ),
+          if (appSettings.shows(AppSection.hifz)) ...[
+            header(l10n.tabHifz, SectionColors.hifz),
+            toggle(
+              l10n.hifzReminder,
+              hifzStore.reminder,
+              (v) => hifzStore.setReminder(on: v),
+            ),
+          ],
+          if (appSettings.shows(AppSection.adhkar)) ...[
+            header(l10n.tabAdhkar, SectionColors.adhkar),
+            toggle(
+              l10n.adhkarMorning,
+              adhkarStore.remindMorning,
+              (v) => adhkarStore.setReminders(morning: v),
+            ),
+            toggle(
+              l10n.adhkarEvening,
+              adhkarStore.remindEvening,
+              (v) => adhkarStore.setReminders(evening: v),
+            ),
+          ],
+          if (appSettings.shows(AppSection.siyam)) ...[
+            header(l10n.tabSiyam, SectionColors.siyam),
+            toggle(
+              l10n.siyamRemindMT,
+              siyamStore.remindMondayThursday,
+              (v) => siyamStore.setReminders(mondayThursday: v),
+            ),
+            toggle(
+              l10n.siyamRemindBid,
+              siyamStore.remindWhiteDays,
+              (v) => siyamStore.setReminders(whiteDays: v),
+            ),
+          ],
+          header(l10n.groupsTitle, SectionColors.groups),
+          toggle(
+            l10n.groupsRemindTitle,
+            groupsStore.remind,
+            groupsStore.setRemind,
+          ),
+          const SizedBox(height: 8),
+          Text(
+            l10n.setupNotifLater,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 13, color: _C.muted),
           ),
         ],
       ),

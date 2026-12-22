@@ -3,20 +3,24 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../challenges/challenges.dart' show ChallengeId;
-import '../challenges/challenges_screen.dart' show openChallenge;
+import '../challenges/challenge_control.dart';
+import '../contact/contact_screen.dart';
+import '../contact/inbox.dart';
+import '../contact/inbox_screen.dart';
+import '../challenges/challenges_screen.dart'
+    show openChallenge, openCustomChallenge;
 import '../groups/groups_screen.dart' show itemLabel, openGroups;
 import '../groups/groups_store.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../adhkar/adhkar_data.dart';
 import '../adhkar/adhkar_session_screen.dart';
 import '../adhkar/adhkar_store.dart';
-import '../adhkar/adhkar_tab.dart';
+import '../app/app_update.dart';
 import '../app/hijri_date.dart';
 import '../app/settings.dart';
-import '../app/theme.dart';
+import '../audio/recitation_player.dart';
 import '../wird/wird_store.dart';
 import '../hifz/hifz_store.dart';
-import '../hifz/hifz_tab.dart';
 import '../more/more_screen.dart';
 import '../prayer/prayer_labels.dart';
 import '../prayer/prayer_notifications.dart';
@@ -26,14 +30,16 @@ import '../reader/verse_reader_screen.dart' show openWird;
 import '../reader/mushaf_reader_screen.dart' show formatRead, unitLabel;
 import '../reminders/reminders.dart';
 import '../siyam/siyam_store.dart';
-import '../siyam/siyam_tab.dart';
+import '../siyam/white_days.dart';
 import '../tabs/home_tab.dart';
-import '../wird/wird_tab.dart';
 import '../widget/home_widget_sync.dart';
 import '../events/event_dialog.dart';
+import '../adhkar/adhkar_tab.dart' show TasbihScreen, currentMoment;
+import '../siyam/siyam_tab.dart' show fastKindLabel;
+import 'sections.dart';
 import 'top_bar.dart';
 
-/// Navigation principale : Accueil · Wird · Hifz · Adhkar · Siyam,
+/// Navigation principale : Accueil · Coran · Wird · Hifz · Adhkar · Siyam,
 /// et « Plus » depuis une icône en haut de l'accueil.
 class MainShell extends StatefulWidget {
   const MainShell({super.key});
@@ -43,7 +49,23 @@ class MainShell extends StatefulWidget {
 }
 
 class _MainShellState extends State<MainShell> {
-  int _index = 0;
+  /// Onglet affiché : null pour l'Accueil, sinon sa section.
+  AppSection? _current;
+
+  /// Le Coran n'est chargé qu'à la première ouverture de son onglet.
+  bool _quranOpened = false;
+
+  /// Change d'onglet. En quittant le Coran, l'écoute de la page s'arrête
+  /// (sa barre de lecture n'est visible que dans le Coran).
+  void _select(AppSection? section) {
+    if (_current == AppSection.quran && section != AppSection.quran) {
+      unawaited(RecitationPlayer.instance.stop());
+    }
+    setState(() {
+      _current = section;
+      if (section == AppSection.quran) _quranOpened = true;
+    });
+  }
 
   @override
   void initState() {
@@ -53,12 +75,22 @@ class _MainShellState extends State<MainShell> {
       l.addListener(_scheduleReminders);
     }
     appSettings.addListener(_announceLater);
+    appUpdate.addListener(_showUpdate);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _reschedule();
       _announce();
       _applyTasbihTaps();
+      appUpdate.check();
+      _refreshInbox();
     });
-    _lifecycle = AppLifecycleListener(onResume: _applyTasbihTaps);
+    _lifecycle = AppLifecycleListener(
+      onResume: () {
+        _applyTasbihTaps();
+        // Téléchargement fini pendant que l'app était en arrière-plan.
+        appUpdate.check();
+        _refreshInbox();
+      },
+    );
     _launches = HomeWidgetSync.launches().listen(_openFromWidget);
     // Une notification touchée ouvre son propre contenu.
     _taps = PrayerNotifications.taps.listen(_openFromWidget);
@@ -67,14 +99,64 @@ class _MainShellState extends State<MainShell> {
     });
   }
 
+  /// Admin : nombre de messages reçus et vérification en arrière-plan,
+  /// avec la langue de l'app pour le texte des notifications.
+  void _refreshInbox() {
+    if (!mounted) return;
+    contactInbox.refresh(lang: Localizations.localeOf(context).languageCode);
+  }
+
   AppLifecycleListener? _lifecycle;
   StreamSubscription<Uri>? _launches;
   StreamSubscription<Uri>? _taps;
 
   /// Fenêtre d'annonce d'un grand événement (une fois par an), à
   /// l'ouverture ou quand le jour simulé du mode test change.
-  void _announce() {
-    if (mounted) maybeShowEvent(context);
+  /// Sinon, du 12 au 15 du mois hégirien, la fenêtre des jours blancs (une
+  /// fois par jour) : jamais deux fenêtres à la suite.
+  Future<void> _announce() async {
+    if (!mounted) return;
+    if (await maybeShowEvent(context)) return;
+    if (mounted) {
+      // Pas de fenêtre des jours blancs pour qui n'a pas choisi Siyam.
+      if (!appSettings.shows(AppSection.siyam)) return;
+      await maybeShowWhiteDays(
+        context,
+        openSiyam: () => _showTab(AppSection.siyam),
+      );
+    }
+  }
+
+  AppUpdateState? _updateShown;
+
+  /// Bandeau de mise à jour : une fois quand une nouvelle version est sur
+  /// le Play Store, puis quand elle est téléchargée (il reste jusqu'au
+  /// redémarrage).
+  void _showUpdate() {
+    final state = appUpdate.state;
+    if (!mounted || state == _updateShown) return;
+    if (state != AppUpdateState.available &&
+        state != AppUpdateState.downloaded) {
+      return;
+    }
+    _updateShown = state;
+    final l10n = AppLocalizations.of(context);
+    final downloaded = state == AppUpdateState.downloaded;
+    final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          downloaded ? l10n.updateDownloaded : l10n.updateAvailable,
+        ),
+        duration: downloaded
+            ? const Duration(days: 1)
+            : const Duration(seconds: 12),
+        action: SnackBarAction(
+          label: downloaded ? l10n.updateRestart : l10n.updateAction,
+          onPressed: downloaded ? appUpdate.complete : appUpdate.start,
+        ),
+      ),
+    );
   }
 
   void _announceLater() =>
@@ -84,6 +166,7 @@ class _MainShellState extends State<MainShell> {
   void dispose() {
     prayerSettings.removeListener(_reschedule);
     appSettings.removeListener(_announceLater);
+    appUpdate.removeListener(_showUpdate);
     for (final l in _reminderSources) {
       l.removeListener(_scheduleReminders);
     }
@@ -104,6 +187,7 @@ class _MainShellState extends State<MainShell> {
         prayerSettings,
         (p, t) => '${prayerLabel(l10n, p)} · ${hhmm(t)}',
         l10n.prayerNotificationBody,
+        stopLabel: l10n.soundStop,
       );
       PrayerNotifications.lastError = null;
     } catch (e) {
@@ -123,6 +207,7 @@ class _MainShellState extends State<MainShell> {
     wirdStore,
     adhkarStore,
     groupsStore,
+    challengeControl,
   ];
 
   Timer? _reminderTimer;
@@ -171,6 +256,11 @@ class _MainShellState extends State<MainShell> {
             adhkarBody: l10n.adhkarReminderBody,
             groupTitle: l10n.groupsReminderTitle,
             groupBody: l10n.groupsReminderBody,
+            eventTitle: (e) => eventTitle(l10n, e),
+            eventBody: (e) => eventBody(l10n, e),
+            lang: Localizations.localeOf(context).languageCode,
+            recapTitle: l10n.circleRecapRemindTitle,
+            recapBody: l10n.circleRecapRemindBody,
           ),
         ),
         force: force,
@@ -305,11 +395,11 @@ class _MainShellState extends State<MainShell> {
     if (!mounted || uri.scheme != 'imtidad') return;
     switch (uri.host) {
       case 'home':
-        _showTab(0);
+        _showTab(null);
       case 'hifz':
-        _showTab(2);
+        _showTab(AppSection.hifz);
       case 'siyam':
-        _showTab(4);
+        _showTab(AppSection.siyam);
       case 'groups':
         await openGroups(context);
       case 'sura':
@@ -326,6 +416,21 @@ class _MainShellState extends State<MainShell> {
             .where((m) => m.name == uri.queryParameters['m'])
             .firstOrNull;
         await openAdhkarSession(context, m ?? currentMoment(DateTime.now()));
+      case 'challenge' when uri.queryParameters['custom'] != null:
+        final c = challengeControl.customById(uri.queryParameters['custom']!);
+        if (c != null) await openCustomChallenge(context, c);
+      case 'challenge':
+        final id = ChallengeId.values
+            .where((c) => c.name == uri.queryParameters['id'])
+            .firstOrNull;
+        if (id != null) await openChallenge(context, id);
+      case 'contact':
+        await Navigator.of(
+          context,
+        ).push(MaterialPageRoute<void>(builder: (_) => const ContactScreen()));
+      case 'messages':
+        await Navigator.of(context)
+            .push(MaterialPageRoute<void>(builder: (_) => const InboxScreen()));
       case 'tasbih':
         await Navigator.of(
           context,
@@ -333,10 +438,15 @@ class _MainShellState extends State<MainShell> {
     }
   }
 
-  /// Revient à l'écran principal sur l'onglet [i].
-  void _showTab(int i) {
+  /// Revient à l'écran principal sur l'onglet de [section] (l'Accueil si
+  /// null). Une section sans onglet s'ouvre en page.
+  void _showTab(AppSection? section) {
     Navigator.of(context).popUntil((r) => r.isFirst);
-    setState(() => _index = i);
+    if (section != null && !appSettings.shows(section)) {
+      openSectionPage(context, section);
+      return;
+    }
+    _select(section);
   }
 
   @override
@@ -344,94 +454,96 @@ class _MainShellState extends State<MainShell> {
     final l10n = AppLocalizations.of(context);
     return ListenableBuilder(
       listenable: appSettings,
-      builder: (context, _) => Scaffold(
-        appBar: buildTopBar(context),
-        body: IndexedStack(
-          index: _index,
-          children: [
-            const HomeTab(),
-            const WirdTab(),
-            const HifzTab(),
-            const AdhkarTab(),
-            const SiyamTab(),
-          ],
-        ),
-        // Le libellé de l'onglet actif prend la couleur de sa section.
-        bottomNavigationBar: NavigationBarTheme(
-          data: NavigationBarTheme.of(context).copyWith(
-            labelTextStyle: WidgetStateProperty.resolveWith(
-              (s) => TextStyle(
-                fontSize: 11,
-                color: s.contains(WidgetState.selected)
-                    ? _tabColor(context, _index)
-                    : Theme.of(context).colorScheme.onSurfaceVariant,
-                fontWeight: s.contains(WidgetState.selected)
-                    ? FontWeight.w600
-                    : FontWeight.normal,
-              ),
-            ),
-          ),
-          child: NavigationBar(
-            selectedIndex: _index,
-            onDestinationSelected: (i) {
-              // Le 6e onglet ouvre le menu « Plus » sans changer d'onglet.
-              if (i == 5) {
-                _openMore(context);
-              } else {
-                setState(() => _index = i);
-              }
-            },
-            destinations: [
-              NavigationDestination(
-                icon: const Icon(Icons.home_outlined),
-                selectedIcon: const Icon(Icons.home),
-                label: l10n.tabHome,
-              ),
-              NavigationDestination(
-                icon: const Icon(Icons.menu_book_outlined),
-                selectedIcon: const Icon(
-                  Icons.menu_book,
-                  color: SectionColors.wird,
+      builder: (context, _) {
+        final sections = appSettings.sections;
+        // Onglet masqué entre-temps (« Mes sections ») : retour à l'Accueil.
+        final current = sections.contains(_current) ? _current : null;
+        final index = current == null ? 0 : sections.indexOf(current) + 1;
+        final color = current == null
+            ? Theme.of(context).colorScheme.primary
+            : sectionColor(current);
+        return Scaffold(
+          // Le Coran a sa propre barre (sourate, page, recherche) : le
+          // bandeau du haut lui laisse la place.
+          appBar: current == AppSection.quran ? null : buildTopBar(context),
+          body: IndexedStack(
+            index: index,
+            children: [
+              const HomeTab(),
+              for (final s in sections)
+                KeyedSubtree(
+                  key: ValueKey(s),
+                  child: s == AppSection.quran && !_quranOpened
+                      ? const SizedBox.shrink()
+                      : sectionBody(s),
                 ),
-                label: l10n.tabWird,
-              ),
-              NavigationDestination(
-                icon: const Icon(Icons.psychology_outlined),
-                selectedIcon: const Icon(
-                  Icons.psychology,
-                  color: SectionColors.hifz,
-                ),
-                label: l10n.tabHifz,
-              ),
-              NavigationDestination(
-                icon: const Icon(Icons.radio_button_unchecked),
-                selectedIcon: const Icon(
-                  Icons.radio_button_checked,
-                  color: SectionColors.adhkar,
-                ),
-                label: l10n.tabAdhkar,
-              ),
-              NavigationDestination(
-                icon: const Icon(Icons.nightlight_outlined),
-                selectedIcon: const Icon(
-                  Icons.nightlight,
-                  color: SectionColors.siyam,
-                ),
-                label: l10n.tabSiyam,
-              ),
-              NavigationDestination(
-                icon: const Icon(Icons.menu),
-                label: l10n.more,
-              ),
             ],
           ),
-        ),
-      ),
+          // Le libellé de l'onglet actif prend la couleur de sa section.
+          bottomNavigationBar: NavigationBarTheme(
+            data: NavigationBarTheme.of(context).copyWith(
+              labelTextStyle: WidgetStateProperty.resolveWith(
+                (s) => TextStyle(
+                  fontSize: 11,
+                  color: s.contains(WidgetState.selected)
+                      ? color
+                      : Theme.of(context).colorScheme.onSurfaceVariant,
+                  fontWeight: s.contains(WidgetState.selected)
+                      ? FontWeight.w600
+                      : FontWeight.normal,
+                ),
+              ),
+            ),
+            child: NavigationBar(
+              selectedIndex: index,
+              onDestinationSelected: (i) {
+                // Le dernier onglet ouvre le menu « Plus » sans changer
+                // d'onglet.
+                if (i == sections.length + 1) {
+                  _openMore(context);
+                } else {
+                  _select(i == 0 ? null : sections[i - 1]);
+                }
+              },
+              destinations: [
+                NavigationDestination(
+                  icon: const Icon(Icons.home_outlined),
+                  selectedIcon: const Icon(Icons.home),
+                  label: l10n.tabHome,
+                ),
+                for (final s in sections)
+                  NavigationDestination(
+                    icon: Icon(sectionIcon(s)),
+                    selectedIcon: Icon(
+                      sectionIcon(s, selected: true),
+                      color: sectionColor(s),
+                    ),
+                    label: sectionLabel(l10n, s),
+                  ),
+                NavigationDestination(
+                  // Messages « Nous contacter » à traiter (admin) et réponses
+                  // pas encore lues.
+                  icon: ListenableBuilder(
+                    listenable: contactInbox,
+                    builder: (context, _) => Badge(
+                      isLabelVisible: contactInbox.badge > 0,
+                      label: Text('${contactInbox.badge}'),
+                      child: const Icon(Icons.menu),
+                    ),
+                  ),
+                  label: l10n.more,
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 
   /// Menu « Plus » en panneau qui monte depuis le bas.
   static void _openMore(BuildContext context) {
+    contactInbox.refresh();
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -444,14 +556,4 @@ class _MainShellState extends State<MainShell> {
       ),
     );
   }
-
-  /// Couleur de l'onglet : celle de sa section, l'accent du thème pour
-  /// l'Accueil.
-  static Color _tabColor(BuildContext context, int index) => switch (index) {
-    1 => SectionColors.wird,
-    2 => SectionColors.hifz,
-    3 => SectionColors.adhkar,
-    4 => SectionColors.siyam,
-    _ => Theme.of(context).colorScheme.primary,
-  };
 }

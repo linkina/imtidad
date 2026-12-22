@@ -6,7 +6,17 @@ import 'package:just_audio/just_audio.dart';
 import '../audio/recitation_player.dart';
 
 /// Son d'une notification de prière.
-enum PrayerSound { adhan, bip, system, silent }
+/// [adhanShort] : l'adhan s'arrête après le premier « Allāhu akbar, Allāhu
+/// akbar » (fichiers `<voix>_court` dans res/raw).
+enum PrayerSound { adhan, adhanShort, bip, system, silent }
+
+/// Suffixe des adhans courts.
+const shortSuffix = '_court';
+
+/// Vrai pour un fichier d'adhan (complet ou court) : il est joué par l'app,
+/// ce qui permet de le couper avec les boutons du téléphone.
+bool isAdhanFile(String? raw) =>
+    raw != null && (raw.startsWith('adhan_') || raw.startsWith('fajr_'));
 
 /// Adhans proposés (fichiers d'AlAdhan, dans android/app/src/main/res/raw).
 /// Pour la source, voir tool/adhan_import/.
@@ -32,10 +42,15 @@ enum ReminderSound {
   final String? raw;
 }
 
-String voiceName(String raw) => [
-  ...adhanVoices,
-  ...fajrVoices,
-].firstWhere((v) => v.$1 == raw, orElse: () => (raw, raw)).$2;
+String voiceName(String raw) {
+  final short = raw.endsWith(shortSuffix);
+  final base = short ? raw.substring(0, raw.length - shortSuffix.length) : raw;
+  final name = [
+    ...adhanVoices,
+    ...fajrVoices,
+  ].firstWhere((v) => v.$1 == base, orElse: () => (base, base)).$2;
+  return short ? '$name (court)' : name;
+}
 
 /// Détails Android d'une notification avec ce son. Le son d'un canal ne
 /// peut plus changer une fois créé : un canal par son.
@@ -44,6 +59,7 @@ AndroidNotificationDetails soundDetails({
   required String channelName,
   required String? raw,
   required bool silent,
+  String? stopLabel,
 }) {
   final key = silent ? 'silent' : (raw ?? 'system');
   return AndroidNotificationDetails(
@@ -53,8 +69,24 @@ AndroidNotificationDetails soundDetails({
     priority: silent ? Priority.low : Priority.high,
     playSound: !silent,
     sound: raw == null ? null : RawResourceAndroidNotificationSound(raw),
+    // Visible en entier sur l'écran verrouillé, avec un bouton qui coupe
+    // le son sans déverrouiller : effacer la notification arrête son son.
+    visibility: stopLabel == null ? null : NotificationVisibility.public,
+    actions: stopLabel == null || silent
+        ? null
+        : [
+            AndroidNotificationAction(
+              stopAction,
+              stopLabel,
+              cancelNotification: true,
+              showsUserInterface: false,
+            ),
+          ],
   );
 }
+
+/// Bouton « Arrêter » des notifications de prière.
+const stopAction = 'stop';
 
 String voiceNameOr(String raw) => switch (raw) {
   'rappel_cloche' => 'Cloche',

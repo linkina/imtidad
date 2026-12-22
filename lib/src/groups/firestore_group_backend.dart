@@ -3,13 +3,19 @@ import 'package:firebase_auth/firebase_auth.dart';
 
 import 'group_backend.dart';
 import 'group_models.dart';
+import 'quiz/quiz_models.dart';
+import 'quiz/written_question.dart';
 
 /// Cercles dans Firestore :
-/// - `groups/{gid}` : nom, code, créatrice, découpage, khatma en cours,
-///   liste des membres ;
-/// - `groups/{gid}/members/{uid}` : nom affiché et parts terminées ;
-/// - `groups/{gid}/parts/{round}_{n}` : qui a pris la part, terminée ou non ;
-/// - `codes/{code}` : gid du cercle, pour rejoindre avec le code.
+/// - `groups/{gid}` : nom, code, créatrice, rythme, début et numéro de la
+///   khatma en cours, liste des membres ;
+/// - `groups/{gid}/members/{uid}` : nom affiché et jours lus ;
+/// - `codes/{code}` : gid du cercle, pour rejoindre avec le code ;
+/// - `groups/{gid}/quizScores`, `quizSets` (questions figées par période)
+///   et `circleQuestions` (questions écrites par la créatrice) ;
+/// - `quizQuestions/{id}` : banque de questions (admin et testeurs).
+/// Les anciens cercles ont aussi une sous-collection `parts` (parts
+/// réparties), qui n'est plus lue et qu'on efface avec le cercle.
 /// Les droits sont vérifiés par les règles (firestore.rules).
 class FirestoreGroupBackend implements GroupBackend {
   FirestoreGroupBackend([FirebaseFirestore? db, FirebaseAuth? auth])
@@ -27,8 +33,14 @@ class FirestoreGroupBackend implements GroupBackend {
   DocumentReference<Map<String, dynamic>> _g(String id) => _groups.doc(id);
   CollectionReference<Map<String, dynamic>> _members(String id) =>
       _g(id).collection('members');
-  CollectionReference<Map<String, dynamic>> _parts(String id) =>
-      _g(id).collection('parts');
+  CollectionReference<Map<String, dynamic>> _quiz(String id) =>
+      _g(id).collection('quizScores');
+  CollectionReference<Map<String, dynamic>> _sets(String id) =>
+      _g(id).collection('quizSets');
+  CollectionReference<Map<String, dynamic>> _circleQ(String id) =>
+      _g(id).collection('circleQuestions');
+  CollectionReference<Map<String, dynamic>> get _bank =>
+      _db.collection('quizQuestions');
 
   @override
   Stream<List<Group>> myGroups() => _groups
@@ -54,22 +66,13 @@ class FirestoreGroupBackend implements GroupBackend {
           .map((s) => [for (final d in s.docs) Member.fromMap(d.id, d.data())]);
 
   @override
-  Stream<List<Part>> parts(String id, int round) =>
-      _parts(id)
-          .where('round', isEqualTo: round)
-          .snapshots()
-          .map((s) => [for (final d in s.docs) Part.fromMap(d.data())]);
-
-  @override
   Future<Group> create({
     required String name,
-    required KhatmaSplit split,
     required String riwaya,
     required String memberName,
-    GroupKind kind = GroupKind.free,
-    int target = 0,
-    int delayDays = 0,
-    int total = 60,
+    required Pace pace,
+    required int total,
+    required DateTime startDay,
   }) async {
     final ref = _groups.doc();
     for (var attempt = 0; ; attempt++) {
@@ -79,14 +82,12 @@ class FirestoreGroupBackend implements GroupBackend {
         name: name,
         code: code,
         ownerUid: uid,
-        split: split,
         riwaya: riwaya,
-        round: kind.assigned ? 0 : 1,
+        round: 1,
         memberUids: [uid],
-        kind: kind,
-        target: target,
-        delayDays: delayDays,
+        pace: pace,
         total: total,
+        startDay: startDay,
       );
       try {
         await _db.runTransaction((t) async {
@@ -94,10 +95,10 @@ class FirestoreGroupBackend implements GroupBackend {
           if ((await t.get(codeRef)).exists) throw StateError('code pris');
           t.set(ref, {...g.toMap(), 'createdAt': FieldValue.serverTimestamp()});
           t.set(codeRef, {'gid': ref.id});
-          t.set(
-            _members(ref.id).doc(uid),
-            Member(uid: uid, name: memberName).toMap(),
-          );
+          t.set(_members(ref.id).doc(uid), {
+            'name': memberName,
+            'doneCount': 0,
+          });
         });
         return g;
       } on StateError {
@@ -130,113 +131,45 @@ class FirestoreGroupBackend implements GroupBackend {
   }
 
   @override
-  Future<void> startRound(Group g, DateTime start, DateTime? deadline) =>
+  Future<void> convert(Group g, Pace pace, int total, DateTime startDay) =>
+      _db.runTransaction((t) async {
+        final snap = await t.get(_g(g.id));
+        final data = snap.data();
+        if (data == null || !Group.fromMap(g.id, data).legacy) return;
+        t.update(_g(g.id), {
+          'kind': Group.togetherKind,
+          'paceUnit': pace.unit.name,
+          'perDay': pace.perDay,
+          'total': total,
+          'startDay': dayString(startDay),
+          // Les khatmas déjà terminées restent comptées.
+          'round': Group.fromMap(g.id, data).round,
+        });
+      });
+
+  @override
+  Future<void> nextKhatma(Group g, DateTime startDay) =>
       _db.runTransaction((t) async {
         final snap = await t.get(_g(g.id));
         final data = snap.data();
         if (data == null) return;
         final cur = Group.fromMap(g.id, data);
-        if (cur.round != g.round) return; // déjà lancée par quelqu'un
+        if (cur.round != g.round) return; // déjà lancée
         t.update(_g(g.id), {
           'round': cur.round + 1,
-          'roundMembers': cur.memberUids,
-          'roundStart': start.millisecondsSinceEpoch,
-          'deadline': deadline?.millisecondsSinceEpoch,
+          'startDay': dayString(startDay),
         });
       });
 
-  Future<void> _createSlotPart(Group g, Part part, {bool count = false}) async {
-    final ref = _parts(g.id).doc(Part.docId(g.round, part.number));
-    try {
-      await _db.runTransaction((t) async {
-        if ((await t.get(ref)).exists) {
-          throw const GroupException(GroupError.partTaken);
-        }
-        t.set(ref, part.toMap());
-        if (count) {
-          t.update(_members(g.id).doc(uid), {
-            'doneCount': FieldValue.increment(1),
-          });
-        }
+  @override
+  Future<void> setRead(Group g, Member me, int day, bool read) =>
+      _db.runTransaction((t) async {
+        final ref = _members(g.id).doc(uid);
+        final snap = await t.get(ref);
+        final data = snap.data();
+        final cur = data == null ? me : Member.fromMap(uid, data);
+        t.update(ref, withRead(g, cur, day, read).toMap()..remove('name'));
       });
-    } on FirebaseException catch (e) {
-      if (e.code == 'permission-denied') {
-        throw const GroupException(GroupError.partTaken);
-      }
-      rethrow;
-    }
-  }
-
-  @override
-  Future<void> completeSlot(Group g, Slot slot, String memberName) =>
-      _createSlotPart(
-        g,
-        Part(
-          number: slot.number,
-          round: g.round,
-          uid: uid,
-          name: memberName,
-          done: true,
-        ),
-        count: true,
-      );
-
-  @override
-  Future<void> takeOver(Group g, Slot slot, String memberName) =>
-      _createSlotPart(
-        g,
-        Part(
-          number: slot.number,
-          round: g.round,
-          uid: uid,
-          name: memberName,
-          takenFrom: slot.assignee,
-        ),
-      );
-
-  @override
-  Future<void> claim(Group g, int number, String memberName) async {
-    final ref = _parts(g.id).doc(Part.docId(g.round, number));
-    try {
-      await _db.runTransaction((t) async {
-        if ((await t.get(ref)).exists) {
-          throw const GroupException(GroupError.partTaken);
-        }
-        t.set(
-          ref,
-          Part(
-            number: number,
-            round: g.round,
-            uid: uid,
-            name: memberName,
-          ).toMap(),
-        );
-      });
-    } on FirebaseException catch (e) {
-      if (e.code == 'permission-denied') {
-        throw const GroupException(GroupError.partTaken);
-      }
-      rethrow;
-    }
-  }
-
-  @override
-  Future<void> release(Group g, Part p) =>
-      _parts(g.id).doc(Part.docId(p.round, p.number)).delete();
-
-  @override
-  Future<void> setDone(Group g, Part p, bool done) async {
-    if (p.done == done) return;
-    final batch = _db.batch()
-      ..update(_parts(g.id).doc(Part.docId(p.round, p.number)), {'done': done})
-      ..update(_members(g.id).doc(p.uid), {
-        'doneCount': FieldValue.increment(done ? 1 : -1),
-      });
-    await batch.commit();
-  }
-
-  @override
-  Future<void> nextRound(Group g) => _g(g.id).update({'round': g.round + 1});
 
   @override
   Future<void> leave(Group g) async {
@@ -251,15 +184,7 @@ class FirestoreGroupBackend implements GroupBackend {
   Future<void> removeMember(Group g, String who) => _remove(g, who);
 
   Future<void> _remove(Group g, String who) async {
-    final pending = await _parts(g.id)
-        .where('round', isEqualTo: g.round)
-        .where('uid', isEqualTo: who)
-        .get();
-    final batch = _db.batch();
-    for (final d in pending.docs) {
-      if (d.data()['done'] != true) batch.delete(d.reference);
-    }
-    batch
+    final batch = _db.batch()
       ..delete(_members(g.id).doc(who))
       ..update(_g(g.id), {
         'memberUids': FieldValue.arrayRemove([who]),
@@ -271,14 +196,16 @@ class FirestoreGroupBackend implements GroupBackend {
   Future<void> rename(Group g, String name) => _g(g.id).update({'name': name});
 
   @override
-  Future<void> setLeaderboard(Group g, bool on) =>
-      _g(g.id).update({'leaderboard': on});
-
-  @override
   Future<void> delete(Group g) async {
     // Les sous-collections d'abord : les règles ne les autorisent plus une
     // fois le cercle supprimé.
-    for (final sub in [_parts(g.id), _members(g.id)]) {
+    for (final sub in [
+      _g(g.id).collection('parts'),
+      _quiz(g.id),
+      _sets(g.id),
+      _circleQ(g.id),
+      _members(g.id),
+    ]) {
       final docs = await sub.get();
       for (var i = 0; i < docs.docs.length; i += 400) {
         final batch = _db.batch();
@@ -295,12 +222,185 @@ class FirestoreGroupBackend implements GroupBackend {
   }
 
   @override
-  Future<void> setMyName(Group g, String name) async {
-    final mine = await _parts(g.id).where('uid', isEqualTo: uid).get();
-    final batch = _db.batch()..update(_members(g.id).doc(uid), {'name': name});
-    for (final d in mine.docs) {
-      batch.update(d.reference, {'name': name});
+  Future<void> setMyName(Group g, String name) =>
+      _members(g.id).doc(uid).update({'name': name});
+
+  @override
+  Future<void> setQuizSettings(Group g, QuizSettings s) => _g(g.id).update({
+    'quizRhythm': s.rhythm.name,
+    'quizLevel': s.level.name,
+    'quizSource': s.source.name,
+    'quizTheme': s.theme,
+    'quizLang': s.lang,
+  });
+
+  @override
+  Future<List<String>> quizSet(
+    Group g,
+    String setId,
+    List<String> Function() pick,
+  ) async {
+    final ref = _sets(g.id).doc(setId);
+    List<String> read(Map<String, dynamic> m) => [
+      for (final id in (m['ids'] as List?) ?? const []) '$id',
+    ];
+    try {
+      return await _db.runTransaction((t) async {
+        final cur = await t.get(ref);
+        if (cur.data() case final m?) return read(m);
+        final ids = pick();
+        t.set(ref, {'ids': ids, 'at': FieldValue.serverTimestamp()});
+        return ids;
+      });
+    } on FirebaseException {
+      // Créée entre-temps par un autre membre (les règles refusent la
+      // modification) : on relit.
+      final doc = await ref.get();
+      return read(doc.data() ?? const {});
     }
-    await batch.commit();
   }
+
+  List<WrittenQuestion> _questions(QuerySnapshot<Map<String, dynamic>> s) =>
+      [for (final d in s.docs) WrittenQuestion.fromMap(d.id, d.data())]
+        ..sort((a, b) => a.id.compareTo(b.id));
+
+  @override
+  Stream<List<WrittenQuestion>> circleQuestions(String gid) =>
+      _circleQ(gid).snapshots().map(_questions);
+
+  @override
+  Future<List<WrittenQuestion>> loadCircleQuestions(String gid) async =>
+      _questions(await _circleQ(gid).get());
+
+  @override
+  Future<void> saveCircleQuestion(Group g, WrittenQuestion q) {
+    final data = {...q.toCircleMap(), 'authorUid': uid};
+    if (q.id.isEmpty) {
+      return _circleQ(g.id)
+          .add({...data, 'createdAt': FieldValue.serverTimestamp()});
+    }
+    return _circleQ(g.id).doc(q.id).update(data);
+  }
+
+  @override
+  Future<void> deleteCircleQuestion(Group g, String id) =>
+      _circleQ(g.id).doc(id).delete();
+
+  @override
+  Stream<List<WrittenQuestion>> bankQuestions({required bool all}) =>
+      (all ? _bank : _bank.where('status', isEqualTo: 'validated'))
+          .snapshots()
+          .map(_questions);
+
+  @override
+  Future<List<WrittenQuestion>> validatedBank(String lang) async => _questions(
+    await _bank
+        .where('status', isEqualTo: 'validated')
+        .where('lang', isEqualTo: lang)
+        .get(),
+  );
+
+  @override
+  Future<String> saveBankQuestion(WrittenQuestion q) async {
+    if (q.id.isEmpty) {
+      final ref = await _bank.add({
+        ...q.toBankMap(),
+        'authorUid': uid,
+        'createdAt': FieldValue.serverTimestamp(),
+      });
+      return ref.id;
+    }
+    // L'autrice d'origine reste la même.
+    final data = q.toBankMap()..remove('authorUid');
+    await _bank.doc(q.id).update(data);
+    return q.id;
+  }
+
+  @override
+  Future<void> deleteBankQuestion(String id) => _bank.doc(id).delete();
+
+  @override
+  Future<void> flagBankQuestion(String id) =>
+      _bank.doc(id).update({'reported': true});
+
+  @override
+  Future<bool> startQuiz(Group g, QuizScore s) async {
+    final ref = _quiz(g.id).doc(QuizScore.docId(s.period, uid));
+    try {
+      return await _db.runTransaction((t) async {
+        if ((await t.get(ref)).exists) return false;
+        t.set(ref, {...s.toMap(), 'at': FieldValue.serverTimestamp()});
+        return true;
+      });
+    } on FirebaseException catch (e) {
+      // Les règles refusent un second essai.
+      if (e.code == 'permission-denied') return false;
+      rethrow;
+    }
+  }
+
+  @override
+  Future<void> finishQuiz(Group g, String period, int score, int correct) =>
+      _quiz(g.id)
+          .doc(QuizScore.docId(period, uid))
+          .update({'score': score, 'correct': correct, 'done': true});
+
+  @override
+  Stream<QuizScore?> myQuizScore(String gid, String period) =>
+      _quiz(gid)
+          .doc(QuizScore.docId(period, uid))
+          .snapshots()
+          .map((d) => d.data() == null ? null : QuizScore.fromMap(d.data()!));
+
+  @override
+  Stream<List<QuizScore>> quizScores(
+    String gid, {
+    String? week,
+    String? month,
+  }) {
+    Query<Map<String, dynamic>> q = _quiz(gid);
+    if (week != null) q = q.where('week', isEqualTo: week);
+    if (month != null) q = q.where('month', isEqualTo: month);
+    return q.snapshots().map(
+      (s) => [for (final d in s.docs) QuizScore.fromMap(d.data())],
+    );
+  }
+
+  @override
+  Future<void> setCircleHifz(
+    Group g,
+    int sura, {
+    int from = 1,
+    int to = 0,
+    int perDay = 0,
+    DateTime? start,
+  }) => _g(g.id).update({
+    ...circleHifzFields(g, sura, from, to, perDay, start),
+    'hifzRound': FieldValue.increment(1),
+  });
+
+  @override
+  Future<void> setHifzDay(Group g, Member me, int day, bool learned) =>
+      _db.runTransaction((t) async {
+        final ref = _members(g.id).doc(uid);
+        final snap = await t.get(ref);
+        final data = snap.data();
+        final cur = data == null ? me : Member.fromMap(uid, data);
+        final next = withLearned(g, cur, day, learned);
+        t.update(ref, {
+          'hifzRound': next.hifzRound,
+          'hifzDays': (next.hifzDays.toList()..sort()),
+        });
+      });
+
+  @override
+  Future<void> setHifzDone(Group g, int sura) =>
+      _members(g.id).doc(uid).update({
+        'hifzDone': FieldValue.arrayUnion([sura]),
+      });
+
+  @override
+  Future<void> setWeekVerse(Group g, int sura, int ayah, DateTime day) => _g(
+    g.id,
+  ).update({'weekSura': sura, 'weekAyah': ayah, 'weekDay': dayString(day)});
 }

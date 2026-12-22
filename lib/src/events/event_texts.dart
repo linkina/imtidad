@@ -24,6 +24,8 @@ EventVerse? eventVerse(AppEvent e, Riwaya riwaya) => switch (e) {
   AppEvent.lastTen => const EventVerse(97, 3, 3),
   // Al-Fajr, versets 1 et 2.
   AppEvent.dhulHijja => const EventVerse(89, 1, 2),
+  // At-Tawba, verset 36 dans les deux riwayat : les quatre mois sacrés.
+  AppEvent.sacredMonths => const EventVerse(9, 36, 36),
   _ => null,
 };
 

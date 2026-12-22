@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
@@ -7,6 +8,7 @@ import 'package:just_audio_background/just_audio_background.dart';
 import '../quran/kfgqpc_document.dart';
 import 'audio_downloads.dart';
 import 'recitation.dart';
+import 'sura_timings.dart';
 
 /// Lecteur des récitations : suit le verset en cours pour le surligner.
 class RecitationPlayer extends ChangeNotifier {
@@ -19,6 +21,10 @@ class RecitationPlayer extends ChangeNotifier {
 
   PlaybackPlan? _plan;
   List<int?> _items = const [];
+
+  /// Pour chaque élément : premier fichier d'un verset (un verset Warsh
+  /// peut avoir deux fichiers, comptés comme une seule répétition).
+  List<bool> _starts = const [];
 
   /// Verset (index global) en cours de lecture, ou null.
   int? get currentVerse => _current;
@@ -62,8 +68,9 @@ class RecitationPlayer extends ChangeNotifier {
     _ => e.runtimeType.toString(),
   };
 
-  /// Lance l'écoute. Seuls les fichiers téléchargés sont lus (jamais en
-  /// ligne) : renvoie false sans rien jouer s'il en manque un.
+  /// Lance l'écoute. Sur le téléphone, seuls les fichiers téléchargés sont
+  /// lus : renvoie false sans rien jouer s'il en manque un. Sur le web
+  /// (pas de stockage), les versets sont lus en ligne.
   Future<bool> play(
     PlaybackPlan plan,
     Reciter reciter,
@@ -73,35 +80,124 @@ class RecitationPlayer extends ChangeNotifier {
     await stop();
     final sources = <AudioSource>[];
     final items = <int?>[];
-    final silence = plan.pause > Duration.zero
-        ? await AudioDownloads.instance.silenceFile(plan.pause)
-        : null;
+    final starts = <bool>[];
+    // Le web n'a pas de fichiers : silence en données intégrées.
+    final silence = plan.pause <= Duration.zero
+        ? null
+        : kIsWeb
+        ? Uri.dataFromBytes(
+            AudioDownloads.silenceWav(plan.pause.inMilliseconds),
+            mimeType: 'audio/wav',
+          )
+        : (await AudioDownloads.instance.silenceFile(
+            plan.pause,
+            like: await _firstLocalFile(plan, reciter, text),
+          )).uri;
     // Chaque élément a son identifiant (un verset répété revient
     // plusieurs fois dans la liste).
     var n = 0;
+    int? previous;
+    // Récitations en sourates entières : minutages et fichier par sourate.
+    final timings = <int, List<VerseTiming>>{};
+    final suraUris = <int, Uri>{};
     for (final i in plan.sequence) {
       final v = text.allVerses[i];
-      final local = await AudioDownloads.instance.localFile(
-        reciter,
-        v.sura,
-        v.number,
-      );
-      if (local == null) return false;
-      sources.add(
-        AudioSource.uri(
-          local.uri,
-          tag: MediaItem(
-            id: '${reciter.id}:$i:${n++}',
-            title: title?.call(i) ?? '${v.sura}:${v.number}',
-            artist: reciter.nameLatin,
+      final sura = text.suras[v.sura - 1];
+      if (reciter.wholeSura) {
+        if (!timings.containsKey(v.sura)) {
+          try {
+            if (kIsWeb) {
+              timings[v.sura] = await SuraTimings.fetch(reciter, v.sura);
+              suraUris[v.sura] = reciter.suraUrl(v.sura);
+            } else {
+              final t = await AudioDownloads.instance.localTimings(
+                reciter,
+                v.sura,
+              );
+              final f = await AudioDownloads.instance.suraFile(reciter, v.sura);
+              if (t == null || !await f.exists()) return false;
+              timings[v.sura] = t;
+              suraUris[v.sura] = f.uri;
+            }
+          } catch (e) {
+            await _fail(e);
+            return true;
+          }
+        }
+        final (start, end) = SuraTimings.clip(
+          timings[v.sura]!,
+          v.number,
+          withIntro: previous != i,
+        );
+        sources.add(
+          ClippingAudioSource(
+            child: AudioSource.uri(suraUris[v.sura]!),
+            start: start,
+            end: end,
+            tag: MediaItem(
+              id: '${reciter.id}:$i:${n++}',
+              title: title?.call(i) ?? '${v.sura}:${v.number}',
+              artist: reciter.nameLatin,
+            ),
           ),
-        ),
-      );
-      items.add(i);
-      if (silence != null) {
+        );
+        items.add(i);
+        starts.add(true);
+        previous = i;
+        if (silence != null) {
+          sources.add(
+            AudioSource.uri(
+              silence,
+              tag: MediaItem(
+                id: '${reciter.id}:$i:${n++}:pause',
+                title: title?.call(i) ?? '${v.sura}:${v.number}',
+                artist: reciter.nameLatin,
+              ),
+            ),
+          );
+          items.add(null);
+          starts.add(false);
+        }
+        continue;
+      }
+      // Récitations Warsh numérotées en Hafs : un verset peut avoir deux
+      // fichiers, ou aucun s'il est la suite du fichier du verset d'avant.
+      var files = audioFilesFor(reciter, sura, v.number);
+      if (files.isEmpty && previous != i - 1) {
+        files = [audioFileContaining(reciter, sura, v.number)];
+      }
+      previous = i;
+      for (final f in files) {
+        // Sur le web, rien n'est téléchargé : lecture en ligne.
+        final Uri uri;
+        if (kIsWeb) {
+          uri = reciter.verseUrl(v.sura, f);
+        } else {
+          final local = await AudioDownloads.instance.localFile(
+            reciter,
+            v.sura,
+            f,
+          );
+          if (local == null) return false;
+          uri = local.uri;
+        }
         sources.add(
           AudioSource.uri(
-            silence.uri,
+            uri,
+            tag: MediaItem(
+              id: '${reciter.id}:$i:${n++}',
+              title: title?.call(i) ?? '${v.sura}:${v.number}',
+              artist: reciter.nameLatin,
+            ),
+          ),
+        );
+        items.add(i);
+        starts.add(f == files.first);
+      }
+      if (silence != null && files.isNotEmpty) {
+        sources.add(
+          AudioSource.uri(
+            silence,
             tag: MediaItem(
               id: '${reciter.id}:$i:${n++}:pause',
               title: title?.call(i) ?? '${v.sura}:${v.number}',
@@ -110,11 +206,13 @@ class RecitationPlayer extends ChangeNotifier {
           ),
         );
         items.add(null);
+        starts.add(false);
       }
     }
     final player = _player ??= AudioPlayer();
     _plan = plan;
     _items = items;
+    _starts = starts;
     _subs.add(player.currentIndexStream.listen(_onIndex));
     _subs.add(player.playbackEventStream.listen((_) {}, onError: _fail));
     _subs.add(player.playerStateStream.listen(_onState));
@@ -130,6 +228,25 @@ class RecitationPlayer extends ChangeNotifier {
     return true;
   }
 
+  /// Premier fichier téléchargé du passage : le silence entre les versets
+  /// est fabriqué dans son format.
+  Future<File?> _firstLocalFile(
+    PlaybackPlan plan,
+    Reciter reciter,
+    QuranText text,
+  ) async {
+    final v = text.allVerses[plan.from];
+    final dl = AudioDownloads.instance;
+    if (reciter.wholeSura) {
+      final f = await dl.suraFile(reciter, v.sura);
+      return await f.exists() ? f : null;
+    }
+    final sura = text.suras[v.sura - 1];
+    var files = audioFilesFor(reciter, sura, v.number);
+    if (files.isEmpty) files = [audioFileContaining(reciter, sura, v.number)];
+    return dl.localFile(reciter, v.sura, files.first);
+  }
+
   /// Un fichier ne se lit pas : arrêter (sinon le bouton reste sur pause,
   /// sans son) et prévenir l'écran.
   Future<void> _fail(Object e) async {
@@ -142,12 +259,12 @@ class RecitationPlayer extends ChangeNotifier {
   void _onIndex(int? index) {
     if (index == null || index >= _items.length) return;
     final verse = _items[index];
-    if (verse == null) return;
+    if (verse == null || !_starts[index]) return;
     // Numéro de la répétition : versets identiques juste avant.
     var rep = 1;
     for (var j = index - 1; j >= 0; j--) {
       final x = _items[j];
-      if (x == null) continue;
+      if (x == null || !_starts[j]) continue;
       if (x != verse) break;
       rep++;
     }
@@ -188,6 +305,7 @@ class RecitationPlayer extends ChangeNotifier {
     await _player?.stop();
     _plan = null;
     _items = const [];
+    _starts = const [];
     _current = null;
     _repetition = 1;
     notifyListeners();

@@ -1,6 +1,7 @@
 import '../app/device.dart';
 
 import 'dart:async';
+import 'dart:math' show max;
 
 import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
@@ -36,11 +37,16 @@ class Tasmi3Screen extends StatefulWidget {
     required this.riwaya,
     required this.text,
     required this.indexes,
+    this.onLiveScore,
   });
 
   final Riwaya riwaya;
   final QuranText text;
   final List<int> indexes;
+
+  /// Appelé en fin de séance suivie en direct, avec la part de mots récités
+  /// sans erreur ni indice (0 à 1). Sert au hifz du cercle.
+  final ValueChanged<double>? onLiveScore;
 
   @override
   State<Tasmi3Screen> createState() => _Tasmi3ScreenState();
@@ -114,8 +120,7 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
   late Tasmi3Tracker _base = _newTracker();
   late Tasmi3Tracker _view = _base.copy();
 
-  /// Erreurs déjà signalées (vibration), gardées même si la reconnaissance
-  /// corrige ensuite sa phrase.
+  /// Erreurs déjà signalées (vibration).
   final _signaled = <int>{};
 
   /// Phrase en cours (résultat partiel) pas encore validée par un résultat
@@ -123,9 +128,17 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
   /// est alors gardée, sinon on reviendrait en arrière.
   List<String> _pending = const [];
 
-  /// Faute en cours : l'écoute est arrêtée sur ces mots, puis le bon mot
-  /// s'affiche et on reprend au mot suivant.
+  /// Mots signalés faux puis bien redits : ils ne comptent plus comme faux.
+  final _corrected = <int>{};
+
+  /// Faute en cours : le micro continue d'écouter. Si l'élève redit bien le
+  /// mot, on reprend aussitôt ; sinon le bon mot s'affiche après
+  /// [faultPause] et on reprend au mot suivant.
   Set<int>? _fault;
+
+  /// Téléphone : la phrase coupée par une faute est déjà jugée, on ignore
+  /// ses derniers résultats jusqu'à la nouvelle écoute.
+  bool _dropResults = false;
   Timer? _faultTimer;
   Timer? _watchdog;
   bool _relaunching = false;
@@ -267,7 +280,7 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
             mounted &&
             !_listening) {
           Future.delayed(const Duration(milliseconds: 300), () {
-            if (mounted && !_listening && _fault == null) _commitPending();
+            if (mounted && !_listening) _commitPending();
           });
         }
       },
@@ -298,7 +311,6 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
         !_listening ||
         _finished ||
         _aiActive ||
-        _fault != null ||
         _speech.isListening) {
       return;
     }
@@ -325,6 +337,7 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
   }
 
   Future<void> _listen() async {
+    _dropResults = false;
     await _speech.listen(
       listenOptions: SpeechListenOptions(
         localeId: _localeId,
@@ -361,12 +374,11 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
     _base.feed(_pending);
     _pending = const [];
     _view = _base.copy();
-    setState(() {});
-    if (_view.done) _finish();
+    _checkFault();
   }
 
   void _onResult(SpeechRecognitionResult r) {
-    if (!mounted || _finished || _fault != null) return;
+    if (!mounted || _finished || _dropResults) return;
     final heard = r.recognizedWords
         .split(RegExp(r'\s+'))
         .where((w) => w.isNotEmpty)
@@ -379,35 +391,62 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
       // Les deux derniers mots d'une phrase en cours peuvent encore
       // changer : on ne les juge pas encore.
       _pending = heard;
+      // Pendant une faute, on attend souvent un seul mot : on lit tout.
+      final wait = _fault == null ? 2 : 0;
       _view = _base.copy()
         ..feed(
-          heard.length <= 2 ? const [] : heard.sublist(0, heard.length - 2),
+          heard.length <= wait
+              ? const []
+              : heard.sublist(0, heard.length - wait),
         );
     }
     _checkFault();
   }
 
-  /// Après chaque mot : à une nouvelle faute, l'écoute s'arrête sur le mot,
-  /// on attend [faultPause], le bon mot s'affiche en rouge et on reprend.
+  /// Après chaque mot : une faute bien redite s'efface ; à une nouvelle
+  /// faute, le téléphone vibre et on attend la correction.
   void _checkFault() {
-    final fresh = _view.errors.difference(_signaled);
-    if (fresh.isEmpty) {
-      setState(() {});
-      if (_view.done) _finish();
+    _acceptCorrections();
+    final fresh = _view.errors.difference(_signaled).difference(_corrected);
+    if (fresh.isNotEmpty) {
+      _signaled.addAll(fresh);
+      Device.alert();
+      final open = {...?_fault, ...fresh};
+      setState(() => _fault = open);
+      _faultTimer?.cancel();
+      _faultTimer = Timer(faultPause, _resumeAfterFault);
+      if (_ai == null || !_aiActive) {
+        // La phrase entendue jusqu'ici est jugée : nouvelle écoute.
+        _base = _view.copy()..retry.addAll(open);
+        _view = _base.copy();
+        _pending = const [];
+        _dropResults = true;
+        _speech.stop();
+      }
       return;
     }
-    _signaled.addAll(fresh);
-    Device.alert();
-    _base = _view.copy();
-    _pending = const [];
-    setState(() => _fault = fresh);
-    if (_ai != null && _aiActive) {
-      _ai!.pause();
-    } else {
-      _speech.stop();
+    // L'élève a continué sans s'arrêter : on le suit, le mot reste faux.
+    final fault = _fault;
+    if (fault != null && _view.cursor > fault.reduce(max) + _movedOn) {
+      _revealFault();
     }
-    _faultTimer?.cancel();
-    _faultTimer = Timer(faultPause, _resumeAfterFault);
+    setState(() {});
+    if (_view.done && _fault == null) _finish();
+  }
+
+  /// Nombre de mots récités après une faute qui montrent que l'élève
+  /// continue au lieu de se corriger.
+  static const _movedOn = 6;
+
+  void _acceptCorrections() {
+    final ok = _signaled.difference(_view.errors);
+    if (ok.isEmpty) return;
+    _signaled.removeAll(ok);
+    _corrected.addAll(ok);
+    final left = _fault?.difference(ok);
+    if (left == null) return;
+    if (left.isEmpty) _faultTimer?.cancel();
+    _fault = left.isEmpty ? null : left;
   }
 
   /// Montre le bon mot de la faute en cours.
@@ -416,24 +455,14 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
     if (ks == null) return;
     _faultTimer?.cancel();
     _base.reveal(ks);
-    _view = _base.copy();
+    _view.reveal(ks);
     _fault = null;
   }
 
-  Future<void> _resumeAfterFault() async {
+  void _resumeAfterFault() {
     if (!mounted) return;
     setState(_revealFault);
-    if (_view.done) return _finish();
-    if (!_listening || _finished) return;
-    if (_ai != null && _aiActive) {
-      _ai!.resumeAt(_base.cursor);
-      await _ai!.start(_onAiWord);
-      return;
-    }
-    for (var i = 0; i < 10 && _speech.isListening; i++) {
-      await Future<void>.delayed(const Duration(milliseconds: 100));
-    }
-    await _relaunch();
+    if (_view.done) _finish();
   }
 
   Future<void> _toggleAi() async {
@@ -485,22 +514,28 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
       _ai = session;
       setState(() => _aiPreparing = false);
     }
-    setState(() {
-      _listening = true;
-      _speechError = null;
-    });
+    // « J'écoute » ne s'affiche qu'une fois le micro ouvert : sinon le
+    // premier mot est perdu.
+    setState(() => _aiPreparing = true);
+    var ready = false;
     try {
       await _ai!.start(_onAiWord);
+      ready = true;
     } catch (e) {
       debugPrint('Tasmi3 IA : $e');
-      if (mounted) setState(() => _listening = false);
       _snack(l10n.tasmi3AiError);
     }
+    if (!mounted) return;
+    setState(() {
+      _aiPreparing = false;
+      _listening = ready;
+      _speechError = null;
+    });
   }
 
   /// Mot du passage reconnu ou sauté par le moteur.
   void _onAiWord(int word, bool missed) {
-    if (!mounted || _finished || _fault != null) return;
+    if (!mounted || _finished) return;
     if (missed) {
       _base.missed(word);
     } else {
@@ -570,6 +605,7 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
       _base = _newTracker();
       _view = _base.copy();
       _signaled.clear();
+      _corrected.clear();
       _pending = const [];
       _fault = null;
       _followed = null;
@@ -578,9 +614,9 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
     _ai?.restart();
   }
 
-  /// Mots en erreur, y compris ceux signalés puis corrigés par la
-  /// reconnaissance.
-  Set<int> get _errors => {..._view.errors, ..._signaled};
+  /// Mots en erreur, sauf ceux que l'élève a bien redits.
+  Set<int> get _errors =>
+      {..._view.errors, ..._signaled}.difference(_corrected);
 
   int get _correct => [
     for (var i = 0; i < _view.cursor; i++)
@@ -626,7 +662,14 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
 
   /// Enregistre le tasmi3 ; en détection directe, avec le nombre de mots
   /// vérifiés et d'erreurs (pour le taux d'erreurs de « Mon avancement »).
-  Future<void> _recordTasmi3() => _mode == _Mode.live && _finished
+  Future<void> _recordTasmi3() {
+    if (_mode == _Mode.live && _finished && _words.isNotEmpty) {
+      widget.onLiveScore?.call(_correct / _words.length);
+    }
+    return _recordTasmi3Stats();
+  }
+
+  Future<void> _recordTasmi3Stats() => _mode == _Mode.live && _finished
       ? hifzStore.recordTasmi3(
           words: _words.length,
           errors: _words.length - _correct,

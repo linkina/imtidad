@@ -4,21 +4,20 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
 import '../app/theme.dart';
-import '../reports/reports.dart';
 import '../quran/divisions.dart';
+import '../quran/kfgqpc_document.dart';
 import '../quran/quran_repository.dart';
 import '../reader/mushaf_reader_screen.dart';
-
-import 'package:intl/intl.dart' show DateFormat;
-
-import '../app/hijri_date.dart' show latinDigits;
+import '../reports/reports.dart';
+import '../wird/wird_store.dart';
+import 'circle_extras.dart';
 import 'group_backend.dart';
-import 'group_rounds.dart';
 import 'group_models.dart';
 import 'groups_screen.dart';
 import 'groups_store.dart';
+import 'quiz/quiz_screen.dart';
 
-/// Un cercle : khatma en cours, mes parts, membres, réglages.
+/// Un cercle : portion du jour, retards, membres, réglages.
 class GroupScreen extends StatelessWidget {
   const GroupScreen({super.key, required this.backend, required this.groupId});
 
@@ -61,56 +60,56 @@ class GroupScreen extends StatelessWidget {
             ],
           ),
           body: StreamBuilder(
-            stream: backend.parts(g.id, g.round),
-            builder: (context, partsSnap) => StreamBuilder(
-              stream: backend.members(g.id),
-              builder: (context, membersSnap) {
-                final parts = partsSnap.data;
-                if (parts == null) {
-                  return const Center(child: CircularProgressIndicator());
-                }
-                final members = membersSnap.data ?? const <Member>[];
-                if (!g.kind.assigned) {
-                  final progress = KhatmaProgress(g.split, parts);
-                  WidgetsBinding.instance.addPostFrameCallback(
-                    (_) => groupsStore.updatePending(
+            stream: backend.members(g.id),
+            builder: (context, membersSnap) {
+              final members = membersSnap.data;
+              if (members == null) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              // Le jour change à minuit : on rafraîchit chaque minute.
+              return _Tick(
+                builder: (context, now) {
+                  final today = DateTime(now.year, now.month, now.day);
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    groupsStore.updatePending(
                       g,
-                      pendingFor(g, parts, backend.uid, DateTime.now()),
-                    ),
-                  );
+                      pendingFor(g, members, backend.uid, today),
+                    );
+                    if (g.legacy && g.isOwner(backend.uid)) {
+                      _convert(backend, g, today);
+                    }
+                  });
                   return _Body(
                     backend: backend,
                     group: g,
-                    progress: progress,
                     members: members,
+                    today: today,
                   );
-                }
-                // Réparti : l'état dépend de l'heure (échéance), on
-                // rafraîchit chaque minute.
-                return _Tick(
-                  builder: (context, now) {
-                    WidgetsBinding.instance.addPostFrameCallback((_) {
-                      groupsStore.updatePending(
-                        g,
-                        pendingFor(g, parts, backend.uid, now),
-                      );
-                      maybeStartRound(backend, g, parts, now);
-                    });
-                    return _AssignedBody(
-                      backend: backend,
-                      group: g,
-                      parts: parts,
-                      members: members,
-                      now: now,
-                    );
-                  },
-                );
-              },
-            ),
+                },
+              );
+            },
           ),
         );
       },
     );
+  }
+}
+
+final _converting = <String>{};
+
+/// Ancien cercle (parts réparties) : la créatrice le passe à la khatma
+/// ensemble dès qu'elle l'ouvre, avec un rythme proche de l'ancien
+/// découpage et un début aujourd'hui (choix de Sarah : conversion
+/// automatique).
+Future<void> _convert(GroupBackend backend, Group g, DateTime today) async {
+  if (!_converting.add(g.id)) return;
+  try {
+    final pace = legacyPace(g);
+    final text = await quranRepository.load(groupRiwaya(g));
+    await backend.convert(g, pace, unitsIn(pace.unit, text.pageCount), today);
+  } catch (e) {
+    debugPrint('Groupes : conversion impossible ($e)');
+    _converting.remove(g.id);
   }
 }
 
@@ -207,11 +206,8 @@ class _Menu extends StatelessWidget {
                 await _run(context, () => backend.setMyName(group, n));
               }
             }
-          case 'leaderboard':
-            await _run(
-              context,
-              () => backend.setLeaderboard(group, !group.leaderboard),
-            );
+          case 'quiz':
+            await showQuizSettings(context, backend, group);
           case 'leave':
             if (await _confirm(
                   context,
@@ -239,12 +235,7 @@ class _Menu extends StatelessWidget {
         if (owner)
           PopupMenuItem(value: 'rename', child: Text(l10n.groupsRename)),
         PopupMenuItem(value: 'me', child: Text(l10n.groupsChangeMyName)),
-        if (owner)
-          CheckedPopupMenuItem(
-            value: 'leaderboard',
-            checked: group.leaderboard,
-            child: Text(l10n.groupsLeaderboardOn),
-          ),
+        if (owner) PopupMenuItem(value: 'quiz', child: Text(l10n.quizSettings)),
         PopupMenuItem(value: 'leave', child: Text(l10n.groupsLeave)),
         if (owner)
           PopupMenuItem(value: 'delete', child: Text(l10n.groupsDelete)),
@@ -257,33 +248,38 @@ class _Body extends StatelessWidget {
   const _Body({
     required this.backend,
     required this.group,
-    required this.progress,
     required this.members,
+    required this.today,
   });
 
   final GroupBackend backend;
   final Group group;
-  final KhatmaProgress progress;
   final List<Member> members;
+  final DateTime today;
 
-  String _label(AppLocalizations l10n, int n) =>
-      partLabel(l10n, group.split, n);
-
-  String get _myName =>
-      members.where((m) => m.uid == backend.uid).firstOrNull?.name ??
-      groupsStore.myName ??
-      '?';
+  Member get _me =>
+      members.where((m) => m.uid == backend.uid).firstOrNull ??
+      Member(uid: backend.uid, name: groupsStore.myName ?? '?');
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final mine = progress.partsOf(backend.uid);
-    final free = progress.firstFree;
+    final g = group;
+    final bold = theme.textTheme.titleMedium?.copyWith(
+      fontWeight: FontWeight.bold,
+    );
+    final current = members.where((m) => g.memberUids.contains(m.uid));
+    final day = g.dayOn(today);
+    final started = !g.legacy && day >= 1;
+    final finished = !g.legacy && g.finishedOn(today);
+    final streak = g.legacy ? 0 : circleStreak(g, current, today);
+    final late = g.legacy ? const <int>[] : lateDays(g, _me, today);
+
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        // Progression de la khatma.
+        // En-tête : khatma, rythme, avancement du cercle.
         Card(
           margin: EdgeInsets.zero,
           child: Padding(
@@ -294,163 +290,229 @@ class _Body extends StatelessWidget {
                 Row(
                   children: [
                     Expanded(
-                      child: Text(
-                        l10n.groupsKhatmaN(group.round),
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
+                      child: Text(l10n.groupsKhatmaN(g.round), style: bold),
                     ),
                     Text(
-                      riwayaLabel(group.riwaya),
+                      riwayaLabel(g.riwaya),
                       style: theme.textTheme.titleSmall,
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
-                LinearProgressIndicator(
-                  value: progress.ratio,
-                  minHeight: 10,
-                  borderRadius: BorderRadius.circular(5),
-                  color: SectionColors.wird,
-                ),
-                const SizedBox(height: 8),
-                Text(l10n.groupsDoneOf(progress.done, progress.total)),
-                Text(
-                  [
-                    l10n.groupsFreeParts(progress.free),
-                    if (group.completedKhatmas > 0)
-                      l10n.groupsCompletedKhatmas(group.completedKhatmas),
-                  ].join(' · '),
-                  style: theme.textTheme.bodySmall,
-                ),
-                if (progress.complete) ...[
-                  const SizedBox(height: 12),
+                if (g.legacy) ...[
+                  const SizedBox(height: 8),
+                  Text(l10n.groupsConverting),
+                ] else ...[
                   Text(
-                    l10n.groupsKhatmaDone,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      color: SectionColors.wird,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    paceLabel(l10n, g.pace, g.total),
+                    style: theme.textTheme.bodySmall,
+                  ),
+                  const SizedBox(height: 12),
+                  LinearProgressIndicator(
+                    value: (g.lastDueDay(today) / g.totalDays).clamp(0.0, 1.0),
+                    minHeight: 10,
+                    borderRadius: BorderRadius.circular(5),
+                    color: SectionColors.wird,
                   ),
                   const SizedBox(height: 8),
-                  FilledButton.icon(
-                    onPressed: () =>
-                        _run(context, () => backend.nextRound(group)),
-                    icon: const Icon(Icons.replay),
-                    label: Text(l10n.groupsNextKhatma),
+                  if (!started)
+                    Text(
+                      l10n.groupsNotStarted(groupDayText(context, g.startDay!)),
+                    )
+                  else if (!finished)
+                    Text(l10n.groupsDayOf(day, g.totalDays)),
+                  Text(
+                    [
+                      if (streak > 0) l10n.groupsStreak(streak),
+                      if (g.completedKhatmas > 0)
+                        l10n.groupsCompletedKhatmas(g.completedKhatmas),
+                    ].join(' · '),
+                    style: theme.textTheme.bodySmall,
                   ),
                 ],
               ],
             ),
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 16),
+        if (!g.legacy) WeekVerseCard(backend: backend, group: g, today: today),
 
-        // Mes parts.
-        Text(
-          l10n.groupsMyParts,
-          style: theme.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.bold,
+        if (finished)
+          _FinishedCard(backend: backend, group: g, members: current.toList())
+        else if (started)
+          _TodayCard(
+            backend: backend,
+            group: g,
+            me: _me,
+            members: current.toList(),
+            day: day,
           ),
-        ),
-        const SizedBox(height: 8),
-        if (mine.isEmpty)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Text(l10n.groupsNoPart),
-          ),
-        for (final p in mine)
-          _MyPartTile(backend: backend, group: group, part: p),
-        if (free != null)
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: TextButton.icon(
-              onPressed: () =>
-                  _run(context, () => backend.claim(group, free, _myName)),
-              icon: const Icon(Icons.add_task),
-              label: Text('${l10n.groupsTakeNext} (${_label(l10n, free)})'),
+
+        if (!g.legacy) ...[
+          const SizedBox(height: 16),
+          QuizCard(backend: backend, group: g),
+          if (g.hifzSura > 0 || g.isOwner(backend.uid)) ...[
+            const SizedBox(height: 16),
+            CircleHifzCard(
+              backend: backend,
+              group: g,
+              members: current.toList(),
             ),
-          ),
-        const SizedBox(height: 20),
-
-        // Toutes les parts.
-        Text(
-          l10n.groupsAllParts,
-          style: theme.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        const SizedBox(height: 8),
-        GridView.count(
-          crossAxisCount: group.split == KhatmaSplit.juz ? 6 : 8,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 6,
-          crossAxisSpacing: 6,
-          children: [
-            for (var n = 1; n <= progress.total; n++)
-              _PartCell(
-                number: n,
-                part: progress.byNumber[n],
-                mine: progress.byNumber[n]?.uid == backend.uid,
-                onTap: () => _tapPart(context, n),
-              ),
           ],
-        ),
-        const SizedBox(height: 20),
+          const SizedBox(height: 16),
+          RecapCard(
+            backend: backend,
+            group: g,
+            members: current.toList(),
+            today: today,
+          ),
+        ],
 
-        ..._membersSection(
-          context,
-          backend,
-          group,
-          members,
-          (uid) => progress.partsOf(uid).length,
-        ),
+        if (late.isNotEmpty) ...[
+          const SizedBox(height: 20),
+          Text(l10n.groupsLateDays, style: bold),
+          Text(l10n.groupsLateHelp, style: theme.textTheme.bodySmall),
+          const SizedBox(height: 4),
+          for (final d in late)
+            Card(
+              margin: const EdgeInsets.only(bottom: 8),
+              child: ListTile(
+                leading: Checkbox(
+                  value: false,
+                  activeColor: SectionColors.wird,
+                  onChanged: (_) => _markRead(context, backend, g, _me, d),
+                ),
+                title: Text(
+                  l10n.groupsDayLabel(d, dayPortionLabel(l10n, g, d)),
+                ),
+                trailing: _ReadButton(group: g, day: d, compact: true),
+              ),
+            ),
+        ],
+        const SizedBox(height: 20),
+        ..._membersSection(context, backend, g, members, day),
       ],
     );
   }
+}
 
-  Future<void> _tapPart(BuildContext context, int n) async {
+/// Coche la portion du jour [day] et la compte dans le wird d'aujourd'hui,
+/// sans changer la position du wird personnel (choix de Sarah).
+Future<void> _markRead(
+  BuildContext context,
+  GroupBackend backend,
+  Group g,
+  Member me,
+  int day,
+) async {
+  await _run(context, () => backend.setRead(g, me, day, true));
+  try {
+    final r = await portionRange(g, day);
+    if (r != null) {
+      final (text, start, end) = r;
+      await wirdStore.recordRead(groupRiwaya(g), text, [
+        for (var i = start; i < end; i++) i,
+      ], advance: false);
+    }
+  } catch (e) {
+    debugPrint('Groupes : lecture non comptée dans le wird ($e)');
+  }
+}
+
+/// Versets de la portion du jour [day] : texte, premier index et index de
+/// fin (exclu). Null si les limites ne sont pas connues dans la riwaya.
+Future<(QuranText, int, int)?> portionRange(Group g, int day) async {
+  final text = await quranRepository.load(groupRiwaya(g));
+  final (from, to) = g.portion(day);
+  final n = text.allVerses.length;
+  if (g.pace.unit == PaceUnit.page) {
+    final end = to >= text.pageCount ? n : text.firstIndexOnPage(to + 1);
+    return (text, text.firstIndexOnPage(from), end);
+  }
+  final d = await QuranDivisions.load(groupRiwaya(g), text);
+  if (d == null) return null;
+  final starts = g.pace.unit == PaceUnit.juz ? d.juzStarts : d.hizbStarts;
+  return (text, starts[from - 1], to >= starts.length ? n : starts[to]);
+}
+
+class _TodayCard extends StatelessWidget {
+  const _TodayCard({
+    required this.backend,
+    required this.group,
+    required this.me,
+    required this.members,
+    required this.day,
+  });
+
+  final GroupBackend backend;
+  final Group group;
+  final Member me;
+  final List<Member> members;
+  final int day;
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final p = progress.byNumber[n];
-    if (p == null) {
-      if (await _confirm(
-            context,
-            l10n.groupsTakePart(_label(l10n, n)),
-            l10n.groupsTake,
-          ) &&
-          context.mounted) {
-        await _run(context, () => backend.claim(group, n, _myName));
-      }
-      return;
-    }
-    if (p.uid == backend.uid) {
-      return _partActions(context, backend, group, p);
-    }
-    final owner = group.isOwner(backend.uid);
-    await showModalBottomSheet<void>(
-      context: context,
-      builder: (context) => SafeArea(
+    final theme = Theme.of(context);
+    final g = group;
+    final read = me.hasRead(g.round, day);
+    final count = members.where((m) => m.hasRead(g.round, day)).length;
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
         child: Column(
-          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ListTile(
-              title: Text(_label(l10n, n)),
-              subtitle: Text(
-                p.done ? l10n.groupsDoneBy(p.name) : l10n.groupsTakenBy(p.name),
+            Text(l10n.groupsTodayPortion, style: theme.textTheme.titleSmall),
+            const SizedBox(height: 4),
+            Text(
+              dayPortionLabel(l10n, g, day),
+              style: theme.textTheme.headlineSmall?.copyWith(
+                fontWeight: FontWeight.bold,
               ),
             ),
-            _ReadTile.part(group: group, number: n),
-            if (owner && !p.done)
-              ListTile(
-                leading: const Icon(Icons.undo),
-                title: Text(l10n.groupsRelease),
-                onTap: () {
-                  Navigator.pop(context);
-                  _run(context, () => backend.release(group, p));
-                },
+            const SizedBox(height: 8),
+            _ReadButton(group: g, day: day),
+            const SizedBox(height: 8),
+            if (read)
+              Row(
+                children: [
+                  const Icon(Icons.check_circle, color: SectionColors.wird),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      l10n.groupsReadDone,
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () =>
+                        _run(context, () => backend.setRead(g, me, day, false)),
+                    child: Text(l10n.groupsUndoRead),
+                  ),
+                ],
+              )
+            else
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: () => _markRead(context, backend, g, me, day),
+                  icon: const Icon(Icons.done),
+                  label: Text(l10n.groupsIReadToday),
+                ),
               ),
+            const SizedBox(height: 12),
+            LinearProgressIndicator(
+              value: members.isEmpty ? 0 : count / members.length,
+              minHeight: 6,
+              borderRadius: BorderRadius.circular(3),
+              color: SectionColors.groups,
+            ),
+            const SizedBox(height: 4),
+            Text(
+              l10n.groupsReadCount(count, members.length),
+              style: theme.textTheme.bodySmall,
+            ),
           ],
         ),
       ),
@@ -458,19 +520,78 @@ class _Body extends StatelessWidget {
   }
 }
 
-/// Membres (avec signalement et retrait) puis classement facultatif.
+class _FinishedCard extends StatelessWidget {
+  const _FinishedCard({
+    required this.backend,
+    required this.group,
+    required this.members,
+  });
+
+  final GroupBackend backend;
+  final Group group;
+  final List<Member> members;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final g = group;
+    final done = members.where((m) => m.finished(g)).length;
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l10n.groupsKhatmaDone,
+              style: theme.textTheme.titleMedium?.copyWith(
+                color: SectionColors.wird,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(l10n.groupsFinishedCount(done, members.length)),
+            const SizedBox(height: 12),
+            if (g.isOwner(backend.uid))
+              FilledButton.icon(
+                onPressed: () {
+                  final now = DateTime.now();
+                  _run(
+                    context,
+                    () => backend.nextKhatma(
+                      g,
+                      DateTime(now.year, now.month, now.day),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.replay),
+                label: Text(l10n.groupsNextKhatma),
+              )
+            else
+              Text(l10n.groupsNextKhatmaWait, style: theme.textTheme.bodySmall),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Membres : qui a lu aujourd'hui, signalement et retrait. Pas de
+/// classement pour la lecture (choix de Sarah).
 List<Widget> _membersSection(
   BuildContext context,
   GroupBackend backend,
   Group group,
   List<Member> members,
-  int Function(String uid) partsCount,
+  int day,
 ) {
   final l10n = AppLocalizations.of(context);
   final theme = Theme.of(context);
   final byUid = {for (final m in members) m.uid: m};
+  final active = !group.legacy && day >= 1 && day <= group.totalDays;
   return [
-    // Membres.
     Text(
       l10n.groupsMembers(group.memberUids.length),
       style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
@@ -480,9 +601,24 @@ List<Widget> _membersSection(
       if (byUid[uid] case final m?)
         ListTile(
           contentPadding: EdgeInsets.zero,
-          leading: CircleAvatar(
-            backgroundColor: SectionColors.groups.withValues(alpha: 0.18),
-            child: Text(m.name.characters.first.toUpperCase()),
+          leading: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              CircleAvatar(
+                backgroundColor: SectionColors.groups.withValues(alpha: 0.18),
+                child: Text(m.name.characters.first.toUpperCase()),
+              ),
+              if (active && m.hasRead(group.round, day))
+                const PositionedDirectional(
+                  end: -4,
+                  bottom: -4,
+                  child: Icon(
+                    Icons.check_circle,
+                    size: 18,
+                    color: SectionColors.wird,
+                  ),
+                ),
+            ],
           ),
           title: Text(
             uid == backend.uid ? '${m.name} (${l10n.groupsYou})' : m.name,
@@ -490,7 +626,10 @@ List<Widget> _membersSection(
           subtitle: Text(
             [
               if (group.isOwner(uid)) l10n.groupsOwner,
-              l10n.groupsMemberParts(partsCount(uid)),
+              if (active)
+                m.hasRead(group.round, day)
+                    ? l10n.groupsMemberReadToday
+                    : l10n.groupsMemberNotYet,
             ].join(' · '),
           ),
           trailing: uid == backend.uid
@@ -525,246 +664,70 @@ List<Widget> _membersSection(
                   ],
                 ),
         ),
-
-    // Classement facultatif.
-    if (group.leaderboard) ...[
-      const SizedBox(height: 20),
-      Text(
-        l10n.groupsLeaderboard,
-        style: theme.textTheme.titleMedium?.copyWith(
-          fontWeight: FontWeight.bold,
-        ),
-      ),
-      Text(l10n.groupsLeaderboardHelp, style: theme.textTheme.bodySmall),
-      const SizedBox(height: 4),
-      for (final (i, m) in ranking(members).indexed)
-        ListTile(
-          dense: true,
-          contentPadding: EdgeInsets.zero,
-          leading: Text(
-            '${i + 1}',
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: i == 0 ? ImtidadColors.deepGold : null,
-            ),
-          ),
-          title: Text(m.name),
-          trailing: Text(l10n.groupsPartsRead(m.doneCount)),
-        ),
-    ],
   ];
 }
 
-Future<void> _partActions(
-  BuildContext context,
-  GroupBackend backend,
-  Group group,
-  Part p,
-) {
-  final l10n = AppLocalizations.of(context);
-  return showModalBottomSheet<void>(
-    context: context,
-    builder: (sheet) => SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ListTile(title: Text(partLabel(l10n, group.split, p.number))),
-          _ReadTile.part(group: group, number: p.number),
-          ListTile(
-            leading: Icon(p.done ? Icons.remove_done : Icons.done),
-            title: Text(p.done ? l10n.groupsMarkUndone : l10n.groupsMarkDone),
-            onTap: () {
-              Navigator.pop(sheet);
-              _run(context, () => backend.setDone(group, p, !p.done));
-            },
-          ),
-          if (!p.done)
-            ListTile(
-              leading: const Icon(Icons.undo),
-              title: Text(l10n.groupsRelease),
-              onTap: () {
-                Navigator.pop(sheet);
-                _run(context, () => backend.release(group, p));
-              },
-            ),
-        ],
-      ),
-    ),
-  );
-}
-
-class _MyPartTile extends StatelessWidget {
-  const _MyPartTile({
-    required this.backend,
+/// « Lire » : ouvre le mushaf au début de la portion, en lecture libre (la
+/// lecture compte dans le wird sans déplacer sa position).
+class _ReadButton extends StatelessWidget {
+  const _ReadButton({
     required this.group,
-    required this.part,
+    required this.day,
+    this.compact = false,
   });
 
-  final GroupBackend backend;
   final Group group;
-  final Part part;
+  final int day;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Card(
-      margin: const EdgeInsets.only(bottom: 8),
-      child: ListTile(
-        leading: Checkbox(
-          value: part.done,
-          activeColor: SectionColors.wird,
-          onChanged: (v) =>
-              _run(context, () => backend.setDone(group, part, v ?? false)),
-        ),
-        title: Text(
-          partLabel(l10n, group.split, part.number),
-          style: TextStyle(
-            decoration: part.done ? TextDecoration.lineThrough : null,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        subtitle: Text(part.done ? l10n.groupsMarkDone : l10n.groupsMarkUndone),
-        trailing: const Icon(Icons.more_vert),
-        onTap: () => _partActions(context, backend, group, part),
-      ),
-    );
-  }
-}
-
-/// « Lire » : ouvre le mushaf au début de la part, quand les limites sont
-/// connues pour la riwaya du cercle (juz'/hizb : Hafs pour l'instant ;
-/// pages : les deux riwayas).
-class _ReadTile extends StatelessWidget {
-  const _ReadTile({
-    required this.group,
-    required this.unit,
-    required this.from,
-    this.inSheet = true,
-  });
-
-  _ReadTile.part({required this.group, required int number})
-    : unit = slotUnit(group),
-      from = number,
-      inSheet = true;
-
-  final Group group;
-  final PartUnit unit;
-  final int from;
-
-  /// Dans une feuille du bas : la fermer avant d'ouvrir le mushaf.
-  final bool inSheet;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final riwaya = groupRiwaya(group);
     return FutureBuilder(
-      future: () async {
-        final text = await quranRepository.load(riwaya);
-        if (unit == PartUnit.page) return text.firstIndexOnPage(from);
-        final d = await QuranDivisions.load(riwaya, text);
-        if (d == null) return null;
-        return (unit == PartUnit.juz ? d.juzStarts : d.hizbStarts)[from - 1];
-      }(),
+      future: portionRange(group, day),
       builder: (context, snap) {
         if (snap.connectionState != ConnectionState.done) {
-          return const SizedBox(height: 56);
+          return SizedBox(height: compact ? 24 : 40);
         }
-        final start = snap.data;
-        if (start == null) {
-          return ListTile(
-            leading: const Icon(Icons.menu_book_outlined),
-            subtitle: Text(l10n.groupsReadInMushaf),
+        final r = snap.data;
+        if (r == null) {
+          return compact
+              ? const SizedBox.shrink()
+              : Text(
+                  l10n.groupsReadInMushaf,
+                  style: Theme.of(context).textTheme.bodySmall,
+                );
+        }
+        void open() => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => MushafReaderScreen(
+              riwaya: groupRiwaya(group),
+              mode: ReaderMode.free,
+              initialVerseIndex: r.$2,
+            ),
+          ),
+        );
+        if (compact) {
+          return IconButton(
+            tooltip: l10n.groupsRead,
+            icon: const Icon(Icons.menu_book),
+            onPressed: open,
           );
         }
-        return ListTile(
-          leading: const Icon(Icons.menu_book),
-          title: Text(l10n.groupsRead),
-          onTap: () {
-            if (inSheet) Navigator.pop(context);
-            Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => MushafReaderScreen(
-                  riwaya: riwaya,
-                  mode: ReaderMode.free,
-                  initialVerseIndex: start,
-                ),
-              ),
-            );
-          },
+        return SizedBox(
+          width: double.infinity,
+          child: OutlinedButton.icon(
+            onPressed: open,
+            icon: const Icon(Icons.menu_book),
+            label: Text(l10n.groupsRead),
+          ),
         );
       },
     );
   }
 }
 
-class _PartCell extends StatelessWidget {
-  const _PartCell({
-    required this.number,
-    required this.part,
-    required this.mine,
-    required this.onTap,
-  });
-
-  final int number;
-  final Part? part;
-  final bool mine;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final p = part;
-    final Color bg;
-    final Color fg;
-    if (p == null) {
-      bg = Colors.transparent;
-      fg = theme.colorScheme.onSurface;
-    } else if (p.done) {
-      bg = SectionColors.wird;
-      fg = Colors.white;
-    } else {
-      bg = (mine ? SectionColors.groups : theme.colorScheme.outline).withValues(
-        alpha: 0.25,
-      );
-      fg = theme.colorScheme.onSurface;
-    }
-    return Tooltip(
-      message: p?.name ?? '',
-      child: InkWell(
-        borderRadius: BorderRadius.circular(10),
-        onTap: onTap,
-        child: Container(
-          decoration: BoxDecoration(
-            color: bg,
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(
-              color: mine ? SectionColors.groups : theme.colorScheme.outline,
-              width: mine ? 2 : 1,
-            ),
-          ),
-          alignment: Alignment.center,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                '$number',
-                style: TextStyle(fontWeight: FontWeight.bold, color: fg),
-              ),
-              if (p != null)
-                Text(
-                  p.done ? '✓' : p.name.characters.first.toUpperCase(),
-                  style: TextStyle(fontSize: 10, color: fg),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Reconstruit son contenu chaque minute (échéances, parts en retard).
+/// Reconstruit son contenu chaque minute (passage à minuit).
 class _Tick extends StatefulWidget {
   const _Tick({required this.builder});
 
@@ -791,363 +754,4 @@ class _TickState extends State<_Tick> {
 
   @override
   Widget build(BuildContext context) => widget.builder(context, DateTime.now());
-}
-
-String _dateTime(BuildContext context, int ms) {
-  final lang = Localizations.localeOf(context).languageCode;
-  final d = DateTime.fromMillisecondsSinceEpoch(ms);
-  return latinDigits(DateFormat.MMMEd(lang).add_Hm().format(d));
-}
-
-/// Cercle à répartition automatique : khatma du jour, de la semaine ou
-/// entrée libre.
-class _AssignedBody extends StatelessWidget {
-  const _AssignedBody({
-    required this.backend,
-    required this.group,
-    required this.parts,
-    required this.members,
-    required this.now,
-  });
-
-  final GroupBackend backend;
-  final Group group;
-  final List<Part> parts;
-  final List<Member> members;
-  final DateTime now;
-
-  String get _myName =>
-      members.where((m) => m.uid == backend.uid).firstOrNull?.name ??
-      groupsStore.myName ??
-      '?';
-
-  String _nameOf(String uid) =>
-      members.where((m) => m.uid == uid).firstOrNull?.name ?? '?';
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final g = group;
-    final me = backend.uid;
-    final states = slotStates(g, parts, now);
-    final done = states.where((s) => s.done).length;
-    final mine = states.where((s) => s.reader == me).toList();
-    final takenFromMe = states
-        .where((s) => s.slot.assignee == me && s.part != null && s.reader != me)
-        .toList();
-    final toTake = states
-        .where((s) => s.available && s.slot.assignee != me)
-        .toList();
-    final allDone = states.isNotEmpty && done == states.length;
-    final bold = theme.textTheme.titleMedium?.copyWith(
-      fontWeight: FontWeight.bold,
-    );
-
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        // En-tête : type, progression, échéance.
-        Card(
-          margin: EdgeInsets.zero,
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        g.waiting
-                            ? kindLabel(l10n, g.kind)
-                            : l10n.groupsKhatmaN(g.round),
-                        style: bold,
-                      ),
-                    ),
-                    Text(
-                      riwayaLabel(g.riwaya),
-                      style: theme.textTheme.titleSmall,
-                    ),
-                  ],
-                ),
-                if (!g.waiting)
-                  Text(
-                    kindLabel(l10n, g.kind),
-                    style: theme.textTheme.bodySmall,
-                  ),
-                const SizedBox(height: 12),
-                if (g.waiting) ...[
-                  Text(
-                    g.kind != GroupKind.open
-                        ? l10n.groupsWaiting(g.memberUids.length, g.target)
-                        : g.isOwner(me)
-                        ? l10n.groupsWaitingOpen(g.memberUids.length)
-                        : l10n.groupsWaitingStart,
-                  ),
-                  if (g.kind != GroupKind.open) ...[
-                    const SizedBox(height: 8),
-                    LinearProgressIndicator(
-                      value: (g.memberUids.length / g.target).clamp(0.0, 1.0),
-                      minHeight: 10,
-                      borderRadius: BorderRadius.circular(5),
-                      color: SectionColors.groups,
-                    ),
-                  ],
-                  if (g.isOwner(me)) ...[
-                    const SizedBox(height: 12),
-                    FilledButton.icon(
-                      onPressed: () async {
-                        if (await _confirm(
-                              context,
-                              l10n.groupsStartConfirm(g.memberUids.length),
-                              l10n.groupsStartNow,
-                            ) &&
-                            context.mounted) {
-                          await _run(
-                            context,
-                            () => startRoundNow(backend, g, DateTime.now()),
-                          );
-                        }
-                      },
-                      icon: const Icon(Icons.play_arrow),
-                      label: Text(l10n.groupsStartNow),
-                    ),
-                  ],
-                ] else ...[
-                  LinearProgressIndicator(
-                    value: states.isEmpty ? 0 : done / states.length,
-                    minHeight: 10,
-                    borderRadius: BorderRadius.circular(5),
-                    color: SectionColors.wird,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(l10n.groupsProgressSlots(done, states.length)),
-                  Text(
-                    [
-                      if (g.deadline case final d?)
-                        l10n.groupsDeadline(_dateTime(context, d))
-                      else
-                        l10n.groupsNoDeadline,
-                      if (g.completedKhatmas > 0)
-                        l10n.groupsCompletedKhatmas(g.completedKhatmas),
-                    ].join(' · '),
-                    style: theme.textTheme.bodySmall,
-                  ),
-                  if (allDone) ...[
-                    const SizedBox(height: 12),
-                    Text(
-                      l10n.groupsKhatmaDone,
-                      style: bold?.copyWith(color: SectionColors.wird),
-                    ),
-                    if (g.deadline case final d?
-                        when d > now.millisecondsSinceEpoch)
-                      Text(l10n.groupsNextKhatmaAt(_dateTime(context, d))),
-                  ],
-                ],
-              ],
-            ),
-          ),
-        ),
-
-        if (!g.waiting) ...[
-          const SizedBox(height: 20),
-          Text(l10n.groupsMyParts, style: bold),
-          const SizedBox(height: 8),
-          if (mine.isEmpty && takenFromMe.isEmpty)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Text(l10n.groupsNoSlot),
-            ),
-          for (final s in takenFromMe)
-            Card(
-              margin: const EdgeInsets.only(bottom: 8),
-              color: theme.colorScheme.surfaceContainerHighest,
-              child: ListTile(
-                leading: const Icon(Icons.handshake_outlined),
-                title: Text(
-                  l10n.groupsYourPartTaken(
-                    slotLabel(l10n, g, s.slot),
-                    s.part!.name,
-                  ),
-                ),
-              ),
-            ),
-          for (final s in mine) _mySlot(context, s),
-
-          if (toTake.isNotEmpty) ...[
-            const SizedBox(height: 20),
-            Text(l10n.groupsLateParts, style: bold),
-            Text(l10n.groupsLateHelp, style: theme.textTheme.bodySmall),
-            const SizedBox(height: 8),
-            for (final s in toTake)
-              Card(
-                margin: const EdgeInsets.only(bottom: 8),
-                child: ListTile(
-                  title: Text(slotLabel(l10n, g, s.slot)),
-                  subtitle: Text(_nameOf(s.slot.assignee)),
-                  trailing: FilledButton.tonal(
-                    onPressed: () => _takeOver(context, s),
-                    child: Text(l10n.groupsReadInstead),
-                  ),
-                ),
-              ),
-          ],
-
-          const SizedBox(height: 20),
-          Text(l10n.groupsAllParts, style: bold),
-          const SizedBox(height: 4),
-          for (final s in states) _slotTile(context, s),
-        ],
-        const SizedBox(height: 20),
-        ..._membersSection(
-          context,
-          backend,
-          g,
-          members,
-          (uid) => states.where((s) => s.reader == uid).length,
-        ),
-      ],
-    );
-  }
-
-  Widget _mySlot(BuildContext context, SlotState s) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final p = s.part;
-    return Card(
-      margin: const EdgeInsets.only(bottom: 8),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            ListTile(
-              leading: Icon(
-                s.done ? Icons.check_circle : Icons.radio_button_unchecked,
-                color: s.done ? SectionColors.wird : null,
-              ),
-              title: Text(
-                slotLabel(l10n, group, s.slot),
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  decoration: s.done ? TextDecoration.lineThrough : null,
-                ),
-              ),
-              subtitle: Text(
-                [
-                  if (s.takenOver)
-                    l10n.groupsInsteadOf(_nameOf(s.slot.assignee)),
-                  if (s.late) l10n.groupsLate,
-                ].join(' · '),
-                style: s.late
-                    ? TextStyle(color: theme.colorScheme.error)
-                    : null,
-              ),
-            ),
-            if (!s.done)
-              _ReadTile(
-                group: group,
-                unit: slotUnit(group),
-                from: s.slot.from,
-                inSheet: false,
-              ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: s.done
-                  ? TextButton.icon(
-                      onPressed: () => _run(context, () async {
-                        await backend.setDone(group, p!, false);
-                        if (p.takenFrom == null) {
-                          await backend.release(group, p);
-                        }
-                      }),
-                      icon: const Icon(Icons.undo),
-                      label: Text(l10n.groupsMarkUndone),
-                    )
-                  : FilledButton.icon(
-                      onPressed: () => _run(
-                        context,
-                        () => p == null
-                            ? backend.completeSlot(group, s.slot, _myName)
-                            : backend.setDone(group, p, true),
-                      ),
-                      icon: const Icon(Icons.done),
-                      label: Text(l10n.groupsMarkRead),
-                    ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _slotTile(BuildContext context, SlotState s) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final name = s.part?.name ?? _nameOf(s.slot.assignee);
-    final mine = s.reader == backend.uid;
-    return ListTile(
-      dense: true,
-      contentPadding: EdgeInsets.zero,
-      leading: Icon(
-        s.done
-            ? Icons.check_circle
-            : s.late
-            ? Icons.schedule
-            : Icons.radio_button_unchecked,
-        color: s.done
-            ? SectionColors.wird
-            : s.late
-            ? theme.colorScheme.error
-            : null,
-      ),
-      title: Text(
-        slotLabel(l10n, group, s.slot),
-        style: mine ? const TextStyle(fontWeight: FontWeight.bold) : null,
-      ),
-      subtitle: Text(
-        [
-          mine ? '$name (${l10n.groupsYou})' : name,
-          if (s.takenOver) l10n.groupsInsteadOf(_nameOf(s.slot.assignee)),
-        ].join(' · '),
-      ),
-      onTap: () => showModalBottomSheet<void>(
-        context: context,
-        builder: (sheet) => SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ListTile(
-                title: Text(slotLabel(l10n, group, s.slot)),
-                subtitle: Text(
-                  s.done
-                      ? l10n.groupsDoneBy(name)
-                      : s.takenOver
-                      ? l10n.groupsTakenOverBy(name)
-                      : l10n.groupsTakenBy(name),
-                ),
-              ),
-              _ReadTile(group: group, unit: slotUnit(group), from: s.slot.from),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Future<void> _takeOver(BuildContext context, SlotState s) async {
-    final l10n = AppLocalizations.of(context);
-    if (await _confirm(
-          context,
-          l10n.groupsReadInsteadConfirm(
-            slotLabel(l10n, group, s.slot),
-            _nameOf(s.slot.assignee),
-          ),
-          l10n.groupsReadInstead,
-        ) &&
-        context.mounted) {
-      await _run(context, () => backend.takeOver(group, s.slot, _myName));
-    }
-  }
 }

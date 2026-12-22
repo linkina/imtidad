@@ -89,4 +89,8 @@ flutter {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    // Notification et service de l'adhan (AdhanService).
+    implementation("androidx.core:core-ktx:1.17.0")
+    // Alerte de mise à jour dans l'app (Play In-App Updates, Google).
+    implementation("com.google.android.play:app-update:2.1.0")
 }

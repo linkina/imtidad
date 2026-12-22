@@ -13,6 +13,9 @@ class TrackerConfig {
   final double shortWordPathCost;     // 0.25: Strict threshold for words <= 3 chars
   final double mediumWordPathCost;    // 0.28: Strict threshold for words <= 7 chars
   final int maxSkipWords;             // 2: Lookahead word skips for omissions
+  /// Imtidad : un mot « sauté » dont on retrouve quelque chose d'assez proche
+  /// dans l'audio (coût sous ce seuil) compte comme récité.
+  final double omissionDoubtCost;
 
   // ── Phonetic & Edit Costs ──
   final double acousticConfusionCost; // 0.25: Cost for acoustic confusion pairs (e.g. ص vs س)
@@ -37,6 +40,7 @@ class TrackerConfig {
     this.shortWordPathCost = 0.25,
     this.mediumWordPathCost = 0.28,
     this.maxSkipWords = 2,
+    this.omissionDoubtCost = 0.35,
     this.acousticConfusionCost = 0.25,
     this.standardInsertionCost = 0.75,
     this.standardDeletionCost = 1.0,
@@ -85,6 +89,7 @@ class TrackerConfig {
     double? shortWordPathCost,
     double? mediumWordPathCost,
     int? maxSkipWords,
+    double? omissionDoubtCost,
     double? acousticConfusionCost,
     double? standardInsertionCost,
     double? standardDeletionCost,
@@ -98,6 +103,7 @@ class TrackerConfig {
       shortWordPathCost: shortWordPathCost ?? this.shortWordPathCost,
       mediumWordPathCost: mediumWordPathCost ?? this.mediumWordPathCost,
       maxSkipWords: maxSkipWords ?? this.maxSkipWords,
+      omissionDoubtCost: omissionDoubtCost ?? this.omissionDoubtCost,
       acousticConfusionCost: acousticConfusionCost ?? this.acousticConfusionCost,
       standardInsertionCost: standardInsertionCost ?? this.standardInsertionCost,
       standardDeletionCost: standardDeletionCost ?? this.standardDeletionCost,

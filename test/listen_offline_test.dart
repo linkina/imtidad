@@ -35,6 +35,12 @@ void main() {
     expect(AudioDownloads.looksLikeMp3([0xFF, 0xFB, 0x90, 0]), isTrue);
     expect(AudioDownloads.looksLikeMp3('<!DO'.codeUnits), isFalse);
     expect(AudioDownloads.looksLikeMp3([]), isFalse);
+    // Fichiers Warsh d'Al-Dosary (Al-Baqara) : 417 zéros avant la 1re trame.
+    expect(
+      AudioDownloads.looksLikeMp3([...List.filled(417, 0), 0xFF, 0xFB, 0x90]),
+      isTrue,
+    );
+    expect(AudioDownloads.looksLikeMp3(List.filled(4096, 0)), isFalse);
   });
 
   test(

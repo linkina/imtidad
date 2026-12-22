@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
 import '../legal/legal_links.dart';
+import '../review/review_progress.dart';
+import '../review/tester_code_dialog.dart';
 
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
@@ -10,7 +12,16 @@ class AboutScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.aboutSources)),
+      appBar: AppBar(
+        // Accès discret des testeurs : appui long sur le titre pour saisir
+        // le code donné par l'admin (rien n'est affiché aux autres).
+        title: GestureDetector(
+          onLongPress: reviewProgress.isTester
+              ? null
+              : () => enterTesterCode(context),
+          child: Text(l10n.aboutSources),
+        ),
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [

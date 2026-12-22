@@ -10,7 +10,9 @@ import '../hifz/hifz_store.dart';
 import '../prayer/prayer_labels.dart';
 import '../prayer/prayer_notifications.dart';
 import '../prayer/prayer_settings.dart';
+import '../review/review_progress.dart';
 import '../siyam/siyam_store.dart';
+import '../siyam/white_days.dart';
 import '../wird/wird_store.dart';
 import 'sounds.dart';
 
@@ -109,23 +111,27 @@ class NotificationsScreen extends StatelessWidget {
                 ),
               ),
             ),
-            section(l10n.tabWird, SectionColors.wird),
-            const ReminderSoundTile(section: 'wird'),
-            _TimedSwitch(
-              title: l10n.wirdReminder,
-              value: wirdStore.remind,
-              minutes: wirdStore.remindMinutes,
-              onChanged: (v) => wirdStore.setReminders(remind: v),
-              onTime: (m) => wirdStore.setReminders(remindMinutes: m),
-            ),
-            _TimedSwitch(
-              title: l10n.streakReminder,
-              subtitle: l10n.notificationsStreakSub,
-              value: wirdStore.remindStreak,
-              minutes: wirdStore.streakMinutes,
-              onChanged: (v) => wirdStore.setReminders(remindStreak: v),
-              onTime: (m) => wirdStore.setReminders(streakMinutes: m),
-            ),
+            // Seules les sections qui ont leur onglet ont des rappels.
+            if (appSettings.shows(AppSection.wird)) ...[
+              section(l10n.tabWird, SectionColors.wird),
+              const ReminderSoundTile(section: 'wird'),
+              _TimedSwitch(
+                title: l10n.wirdReminder,
+                value: wirdStore.remind,
+                minutes: wirdStore.remindMinutes,
+                onChanged: (v) => wirdStore.setReminders(remind: v),
+                onTime: (m) => wirdStore.setReminders(remindMinutes: m),
+              ),
+              _TimedSwitch(
+                title: l10n.streakReminder,
+                subtitle: l10n.notificationsStreakSub,
+                value: wirdStore.remindStreak,
+                minutes: wirdStore.streakMinutes,
+                onChanged: (v) => wirdStore.setReminders(remindStreak: v),
+                onTime: (m) => wirdStore.setReminders(streakMinutes: m),
+              ),
+            ] else
+              section(l10n.challengesTitle, SectionColors.wird),
             _TimedSwitch(
               title: l10n.kahfReminder,
               value: appSettings.remindKahf,
@@ -140,29 +146,33 @@ class NotificationsScreen extends StatelessWidget {
               onChanged: (v) => appSettings.setReminderPrefs(mulk: v),
               onTime: (m) => appSettings.setReminderPrefs(mulkMinutes: m),
             ),
-            section(l10n.tabAdhkar, SectionColors.adhkar),
-            const ReminderSoundTile(section: 'adhkar'),
-            SwitchListTile(
-              value: adhkarStore.remindMorning,
-              title: Text(l10n.adhkarMorning),
-              subtitle: Text(l10n.adhkarRemindMorningSub),
-              onChanged: (v) => adhkarStore.setReminders(morning: v),
-            ),
-            SwitchListTile(
-              value: adhkarStore.remindEvening,
-              title: Text(l10n.adhkarEvening),
-              subtitle: Text(l10n.adhkarRemindEveningSub),
-              onChanged: (v) => adhkarStore.setReminders(evening: v),
-            ),
-            section(l10n.tabHifz, SectionColors.hifz),
-            const ReminderSoundTile(section: 'hifz'),
-            _TimedSwitch(
-              title: l10n.hifzReminder,
-              value: hifzStore.reminder,
-              minutes: hifzStore.reminderMinutes,
-              onChanged: (v) => hifzStore.setReminder(on: v),
-              onTime: (m) => hifzStore.setReminder(minutes: m),
-            ),
+            if (appSettings.shows(AppSection.adhkar)) ...[
+              section(l10n.tabAdhkar, SectionColors.adhkar),
+              const ReminderSoundTile(section: 'adhkar'),
+              SwitchListTile(
+                value: adhkarStore.remindMorning,
+                title: Text(l10n.adhkarMorning),
+                subtitle: Text(l10n.adhkarRemindMorningSub),
+                onChanged: (v) => adhkarStore.setReminders(morning: v),
+              ),
+              SwitchListTile(
+                value: adhkarStore.remindEvening,
+                title: Text(l10n.adhkarEvening),
+                subtitle: Text(l10n.adhkarRemindEveningSub),
+                onChanged: (v) => adhkarStore.setReminders(evening: v),
+              ),
+            ],
+            if (appSettings.shows(AppSection.hifz)) ...[
+              section(l10n.tabHifz, SectionColors.hifz),
+              const ReminderSoundTile(section: 'hifz'),
+              _TimedSwitch(
+                title: l10n.hifzReminder,
+                value: hifzStore.reminder,
+                minutes: hifzStore.reminderMinutes,
+                onChanged: (v) => hifzStore.setReminder(on: v),
+                onTime: (m) => hifzStore.setReminder(minutes: m),
+              ),
+            ],
             section(l10n.groupsTitle, SectionColors.groups),
             const ReminderSoundTile(section: 'groups'),
             _TimedSwitch(
@@ -173,49 +183,78 @@ class NotificationsScreen extends StatelessWidget {
               onChanged: groupsStore.setRemind,
               onTime: groupsStore.setRemindMinutes,
             ),
-            section(l10n.tabSiyam, SectionColors.siyam),
-            const ReminderSoundTile(section: 'fasting'),
-            SwitchListTile(
-              value: siyamStore.remindMondayThursday,
-              title: Text(l10n.siyamRemindMT),
-              onChanged: (v) => siyamStore.setReminders(mondayThursday: v),
-            ),
-            SwitchListTile(
-              value: siyamStore.remindWhiteDays,
-              title: Text(l10n.siyamRemindBid),
-              onChanged: (v) => siyamStore.setReminders(whiteDays: v),
-            ),
-            if (siyamStore.remindMondayThursday || siyamStore.remindWhiteDays)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: SegmentedButton<ReminderTime>(
-                  segments: [
-                    ButtonSegment(
-                      value: ReminderTime.eve,
-                      label: Text(l10n.siyamRemindEve),
-                    ),
-                    ButtonSegment(
-                      value: ReminderTime.suhoor,
-                      label: Text(l10n.siyamRemindSuhoor),
-                    ),
-                    ButtonSegment(
-                      value: ReminderTime.both,
-                      label: Text(l10n.siyamRemindBoth),
-                    ),
-                  ],
-                  selected: {siyamStore.reminderTime},
-                  onSelectionChanged: (s) =>
-                      siyamStore.setReminders(time: s.first),
-                ),
+            if (appSettings.shows(AppSection.siyam)) ...[
+              section(l10n.tabSiyam, SectionColors.siyam),
+              const ReminderSoundTile(section: 'fasting'),
+              SwitchListTile(
+                value: siyamStore.remindMondayThursday,
+                title: Text(l10n.siyamRemindMT),
+                onChanged: (v) => siyamStore.setReminders(mondayThursday: v),
               ),
-            if (prayerSettings.city == null)
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Text(
-                  l10n.siyamRemindNeedCity,
-                  style: theme.textTheme.bodySmall,
-                ),
+              SwitchListTile(
+                value: siyamStore.remindWhiteDays,
+                title: Text(l10n.siyamRemindBid),
+                onChanged: (v) => siyamStore.setReminders(whiteDays: v),
               ),
+              SwitchListTile(
+                value: appSettings.whiteDaysPopup,
+                title: Text(l10n.whiteDaysPopupSetting),
+                subtitle: Text(l10n.whiteDaysPopupSettingSub),
+                onChanged: appSettings.setWhiteDaysPopup,
+              ),
+              // Aperçu réservé aux testeurs, pour voir la fenêtre hors des
+              // jours 12 à 15.
+              if (reviewProgress.isTester)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Wrap(
+                    spacing: 8,
+                    children: [
+                      for (final d in const [12, 13])
+                        OutlinedButton.icon(
+                          icon: const Icon(Icons.nightlight_round),
+                          label: Text('${l10n.whiteDaysPreview} ($d)'),
+                          onPressed: () => showWhiteDaysDialog(
+                            context,
+                            openSiyam: () {},
+                            previewDay: d,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              if (siyamStore.remindMondayThursday || siyamStore.remindWhiteDays)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: SegmentedButton<ReminderTime>(
+                    segments: [
+                      ButtonSegment(
+                        value: ReminderTime.eve,
+                        label: Text(l10n.siyamRemindEve),
+                      ),
+                      ButtonSegment(
+                        value: ReminderTime.suhoor,
+                        label: Text(l10n.siyamRemindSuhoor),
+                      ),
+                      ButtonSegment(
+                        value: ReminderTime.both,
+                        label: Text(l10n.siyamRemindBoth),
+                      ),
+                    ],
+                    selected: {siyamStore.reminderTime},
+                    onSelectionChanged: (s) =>
+                        siyamStore.setReminders(time: s.first),
+                  ),
+                ),
+              if (prayerSettings.city == null)
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Text(
+                    l10n.siyamRemindNeedCity,
+                    style: theme.textTheme.bodySmall,
+                  ),
+                ),
+            ],
           ],
         ),
       ),
@@ -410,20 +449,24 @@ class _NotificationCheckState extends State<_NotificationCheck>
                       await _refresh();
                     },
                   ),
-                  OutlinedButton.icon(
-                    icon: const Icon(Icons.schedule),
-                    label: Text(l10n.notifTestLater),
-                    onPressed: () async {
-                      final messenger = ScaffoldMessenger.of(context);
-                      final text = l10n.notifTestLaterDone;
-                      await PrayerNotifications.scheduleTest(
-                        l10n.notifTestTitle,
-                        l10n.notifTestBody,
-                      );
-                      messenger.showSnackBar(SnackBar(content: Text(text)));
-                      await _refresh();
-                    },
-                  ),
+                  // Test différé : réservé aux testeurs.
+                  if (reviewProgress.isTester)
+                    OutlinedButton.icon(
+                      icon: const Icon(Icons.schedule),
+                      label: Text(l10n.notifTestLater),
+                      onPressed: () async {
+                        final messenger = ScaffoldMessenger.of(context);
+                        final text = l10n.notifTestLaterDone;
+                        await PrayerNotifications.scheduleTest(
+                          l10n.notifTestTitle,
+                          l10n.notifTestBody,
+                          settings: prayerSettings,
+                          stopLabel: l10n.soundStop,
+                        );
+                        messenger.showSnackBar(SnackBar(content: Text(text)));
+                        await _refresh();
+                      },
+                    ),
                 ],
               ),
             ),
@@ -545,6 +588,7 @@ class _PrayerTile extends StatelessWidget {
                     value: s,
                     child: Text(switch (s) {
                       PrayerSound.adhan => l10n.soundAdhan,
+                      PrayerSound.adhanShort => l10n.soundAdhanShort,
                       PrayerSound.bip => l10n.soundBip,
                       PrayerSound.system => l10n.soundSystem,
                       PrayerSound.silent => l10n.soundSilent,

@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
@@ -9,6 +11,7 @@ import 'audio_downloads.dart';
 import 'listen_flow.dart';
 import 'recitation.dart';
 import 'recitation_player.dart';
+import 'reciter_picker.dart';
 
 /// Ouvre les réglages d'écoute à partir du verset [start] (index global),
 /// jusqu'à la fin de sa sourate par défaut.
@@ -18,6 +21,8 @@ Future<void> showListenSheet(
   required QuranText text,
   required int start,
   int? end,
+  List<ListenRange> ranges = const [],
+  String? title,
 }) async {
   final l10n = AppLocalizations.of(context);
   final available = recitersFor(riwaya);
@@ -44,30 +49,53 @@ Future<void> showListenSheet(
       text.indexOf(sura.number, sura.verses.first.number) +
       sura.verses.length -
       1;
+  final preferred = await ReciterPrefs.load(riwaya, available);
+  if (!context.mounted) return;
   await showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     builder: (context) => _ListenSheet(
       text: text,
       reciters: available,
-      first: text.indexOf(sura.number, sura.verses.first.number),
-      last: suraEnd,
+      reciter: preferred,
+      first: [
+        text.indexOf(sura.number, sura.verses.first.number),
+        for (final r in ranges) r.from,
+      ].reduce(min),
+      last: [suraEnd, for (final r in ranges) r.to].reduce(max),
       plan: PlaybackPlan(from: start, to: end ?? suraEnd),
+      ranges: ranges,
+      title: title,
     ),
   );
+}
+
+/// Passage proposé en un geste dans les réglages d'écoute (« Cette page »,
+/// « Jusqu'à la fin de la sourate »…).
+class ListenRange {
+  const ListenRange(this.label, this.from, this.to);
+
+  final String label;
+  final int from, to;
 }
 
 class _ListenSheet extends StatefulWidget {
   const _ListenSheet({
     required this.text,
     required this.reciters,
+    required this.reciter,
     required this.first,
     required this.last,
     required this.plan,
+    this.ranges = const [],
+    this.title,
   });
 
   final QuranText text;
+  final List<ListenRange> ranges;
+  final String? title;
   final List<Reciter> reciters;
+  final Reciter reciter;
 
   /// Bornes de la sourate (index globaux).
   final int first, last;
@@ -79,9 +107,18 @@ class _ListenSheet extends StatefulWidget {
 
 class _ListenSheetState extends State<_ListenSheet> {
   late PlaybackPlan _plan = widget.plan;
-  late Reciter _reciter = widget.reciters.first;
+  late Reciter _reciter = widget.reciter;
 
-  int _number(int index) => widget.text.allVerses[index].number;
+  /// Les bornes couvrent plusieurs sourates (page à cheval) : le numéro
+  /// du verset est précédé de celui de la sourate.
+  late final bool _multiSura =
+      widget.text.allVerses[widget.first].sura !=
+      widget.text.allVerses[widget.last].sura;
+
+  String _number(int index) {
+    final v = widget.text.allVerses[index];
+    return _multiSura ? '${v.sura}:${v.number}' : '${v.number}';
+  }
 
   Widget _stepper(String label, int value, ValueChanged<int> onChanged) {
     return ListTile(
@@ -115,7 +152,10 @@ class _ListenSheetState extends State<_ListenSheet> {
       value: value,
       items: [
         for (var i = min; i <= max; i++)
-          DropdownMenuItem(value: i, child: Text('${_number(i)}')),
+          DropdownMenuItem(
+            value: i,
+            child: Text(_number(i), textDirection: TextDirection.ltr),
+          ),
       ],
       onChanged: (i) => i == null ? null : f(i),
     );
@@ -125,7 +165,7 @@ class _ListenSheetState extends State<_ListenSheet> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final sura = widget.text.allVerses[widget.first].sura;
+    final sura = widget.text.allVerses[_plan.from].sura;
     return SafeArea(
       child: SingleChildScrollView(
         padding: const EdgeInsets.only(bottom: 16),
@@ -135,27 +175,33 @@ class _ListenSheetState extends State<_ListenSheet> {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
               child: Text(
-                '${l10n.audioTitle} · ${suraName(sura)}',
+                '${l10n.audioTitle} · ${widget.title ?? suraName(sura)}',
                 style: theme.textTheme.titleLarge,
               ),
             ),
-            if (widget.reciters.length > 1)
-              ListTile(
-                title: Text(l10n.audioReciter),
-                trailing: DropdownButton<Reciter>(
-                  value: _reciter,
-                  items: [
-                    for (final r in widget.reciters)
-                      DropdownMenuItem(value: r, child: Text(r.nameLatin)),
+            if (widget.ranges.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  children: [
+                    for (final r in widget.ranges)
+                      ChoiceChip(
+                        label: Text(r.label),
+                        selected: _plan.from == r.from && _plan.to == r.to,
+                        onSelected: (_) => setState(
+                          () => _plan = _plan.copyWith(from: r.from, to: r.to),
+                        ),
+                      ),
                   ],
-                  onChanged: (r) => setState(() => _reciter = r ?? _reciter),
                 ),
-              )
-            else
-              ListTile(
-                title: Text(l10n.audioReciter),
-                trailing: Text(_reciter.nameLatin),
               ),
+            ReciterTile(
+              reciters: widget.reciters,
+              selected: _reciter,
+              onChanged: (r) => setState(() => _reciter = r),
+            ),
             ListTile(
               title: Text(l10n.audioRange),
               trailing: Row(

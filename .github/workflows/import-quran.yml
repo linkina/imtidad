@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "discover, fetch, cities, audio-discover (récitations) ou adhan-discover"
+        description: "discover, fetch, cities, audio-discover (récitations), mp3quran-discover ou adhan-discover"
         required: true
         default: fetch
   push:
@@ -45,6 +45,9 @@ jobs:
       - name: Repérer les récitations (Complexe Roi Fahd)
         if: steps.mode.outputs.mode == 'audio-discover'
         run: python -I tool/audio_import/discover.py tool/audio_import/discovery
+      - name: Récitateurs MP3Quran avec minutages
+        if: steps.mode.outputs.mode == 'mp3quran-discover'
+        run: python -I tool/mp3quran/discover.py tool/mp3quran/discovery
       - name: Repérer les adhans (AlAdhan)
         if: steps.mode.outputs.mode == 'adhan-discover'
         run: python -I tool/adhan_import/discover.py tool/adhan_import/discovery
@@ -55,7 +58,7 @@ jobs:
         run: |
           git config user.name "imtidad-import[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A assets third_party test/fixtures tool/quran_import tool/audio_import tool/adhan_import
+          git add -A assets third_party test/fixtures tool/quran_import tool/audio_import tool/mp3quran tool/adhan_import
           if git diff --cached --quiet; then echo "Rien de nouveau."; exit 0; fi
           git commit -m "Import automatique (${{ steps.mode.outputs.mode }}) depuis les sources officielles"
           target="${GITHUB_REF_NAME}"

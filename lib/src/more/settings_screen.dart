@@ -9,8 +9,8 @@ import '../challenges/laylat_qadr.dart';
 import '../ramadan/ramadan_test_mode.dart';
 import '../ramadan/ramadan_wird.dart';
 import '../review/review_progress.dart';
-import '../review/tester_code_dialog.dart';
 import '../widget/widgets_screen.dart';
+import 'sections_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -24,6 +24,15 @@ class SettingsScreen extends StatelessWidget {
         appBar: AppBar(title: Text(l10n.settings)),
         body: ListView(
           children: [
+            ListTile(
+              leading: const Icon(Icons.tune),
+              title: Text(l10n.mySections),
+              subtitle: Text(l10n.mySectionsHelp),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const SectionsScreen()),
+              ),
+            ),
             ListTile(
               leading: const Icon(Icons.access_time),
               title: Text(l10n.prayerSettings),
@@ -158,14 +167,6 @@ class SettingsScreen extends StatelessWidget {
               value: appSettings.quranScale,
               onChanged: appSettings.setQuranScale,
             ),
-            if (!reviewProgress.isTester) ...[
-              const Divider(),
-              ListTile(
-                leading: const Icon(Icons.key_outlined),
-                title: Text(l10n.testerCodeEnter),
-                onTap: () => enterTesterCode(context),
-              ),
-            ],
           ],
         ),
       ),

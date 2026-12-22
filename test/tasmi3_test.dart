@@ -100,4 +100,46 @@ void main() {
     )..feed(two);
     expect(v.errors, isEmpty);
   });
+
+  test('mot faux puis bien redit : il redevient juste', () {
+    final t = Tasmi3Tracker(more)..feed(['كتاب', 'قلم', 'جبل']);
+    expect(t.errors, {2});
+    t.retry.add(2);
+    // Un nouvel essai raté ne fait pas une faute de plus.
+    t.feed(['جبل', 'باب', 'شمس']);
+    expect(t.errors, isEmpty);
+    expect(t.cursor, 4);
+    expect(t.correct, 4);
+  });
+
+  test('mot sauté puis redit, avec les mots qui suivent', () {
+    final t = Tasmi3Tracker(more)..feed(['كتاب', 'باب']);
+    t.retry.add(1);
+    t.feed(['قلم', 'باب', 'شمس']);
+    expect(t.errors, isEmpty);
+    expect(t.skipped, isEmpty);
+    expect(t.cursor, 4);
+  });
+
+  test('mot redit après avoir été montré : compté comme aidé', () {
+    final t = Tasmi3Tracker(more)..feed(['كتاب', 'قلم', 'جبل']);
+    t.retry.add(2);
+    t.reveal({2});
+    t.feed(['باب', 'شمس']);
+    expect(t.errors, isEmpty);
+    expect(t.hints, {2});
+    expect(t.correct, 3);
+  });
+
+  test('tasmi3 IA : mot signalé oublié puis reconnu', () {
+    final t = Tasmi3Tracker(more)
+      ..heard(0)
+      ..missed(1)
+      ..heard(2);
+    expect(t.errors, {1});
+    t.heard(1);
+    expect(t.errors, isEmpty);
+    expect(t.skipped, isEmpty);
+    expect(t.cursor, 3);
+  });
 }

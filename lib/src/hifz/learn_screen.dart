@@ -6,6 +6,7 @@ import '../audio/listen_sheet.dart' show SpeedSelector;
 import '../audio/recitation.dart';
 import '../audio/listen_flow.dart';
 import '../audio/recitation_player.dart';
+import '../audio/reciter_picker.dart';
 import '../quran/kfgqpc_document.dart';
 import '../quran/quran_repository.dart';
 import 'hifz_session_screen.dart';
@@ -21,7 +22,12 @@ class LearnScreen extends StatefulWidget {
     required this.riwaya,
     required this.text,
     required this.indexes,
+    this.onLearned,
   });
+
+  /// Appelé quand l'utilisatrice confirme en partant avoir appris les
+  /// versets (hifz du cercle).
+  final VoidCallback? onLearned;
 
   final Riwaya riwaya;
   final QuranText text;
@@ -61,6 +67,11 @@ class _LearnScreenState extends State<LearnScreen> {
     super.initState();
     _worked.add(widget.indexes.first);
     _player.addListener(_onPlayer);
+    if (_reciters.isNotEmpty) {
+      ReciterPrefs.load(widget.riwaya, _reciters).then((r) {
+        if (mounted) setState(() => _reciter = r);
+      });
+    }
   }
 
   @override
@@ -214,6 +225,7 @@ class _LearnScreenState extends State<LearnScreen> {
     // Fenêtre fermée sans réponse : on reste sur l'écran.
     if (ok == null || !mounted) return;
     if (ok) {
+      widget.onLearned?.call();
       await hifzStore.markLearned(widget.riwaya, fresh);
       if (mounted) {
         ScaffoldMessenger.of(
@@ -284,13 +296,11 @@ class _LearnScreenState extends State<LearnScreen> {
                       style: theme.textTheme.titleLarge,
                     ),
                   ),
-                  if (_reciters.length > 1)
-                    choices<Reciter>(
-                      l10n.audioReciter,
-                      _reciters,
-                      _reciter!,
-                      (r) => r.nameLatin,
-                      (r) => _reciter = r,
+                  if (_reciter != null)
+                    ReciterTile(
+                      reciters: _reciters,
+                      selected: _reciter!,
+                      onChanged: (r) => set(() => _reciter = r),
                     ),
                   choices<int>(
                     l10n.learnRepeat,

@@ -79,6 +79,8 @@ class Tasmi3Tracker {
                if (searchKey(w).isNotEmpty) searchKey(w),
            ],
        },
+       retry = {},
+       revealed = {},
        errors = {},
        skipped = {},
        hints = {};
@@ -88,12 +90,22 @@ class Tasmi3Tracker {
       _allowed = o._allowed,
       cursor = o.cursor,
       started = o.started,
+      retry = {...o.retry},
+      revealed = {...o.revealed},
       errors = {...o.errors},
       skipped = {...o.skipped},
       hints = {...o.hints};
 
   final List<String> _keys;
   final Map<int, List<String>> _allowed;
+
+  /// Mots en faute qu'on attend de nouveau : bien redits, ils ne comptent
+  /// plus comme faux.
+  final Set<int> retry;
+
+  /// Mots en faute déjà montrés à l'élève : redits ensuite, ils comptent
+  /// comme aidés.
+  final Set<int> revealed;
 
   /// Prochain mot attendu (les mots avant lui sont récités).
   int cursor = 0;
@@ -134,6 +146,16 @@ class Tasmi3Tracker {
       _skipEmpty();
       if (done) return;
       final h = heard[j];
+      retry.removeWhere((k) => cursor - k > retryWindow);
+      // Un mot en faute, redit correctement.
+      final again = (retry.toList()..sort())
+          .where((k) => sameWord(_keys[k], h))
+          .firstOrNull;
+      if (again != null) {
+        corrected(again);
+        j++;
+        continue;
+      }
       // Le mot attendu.
       if (sameWord(_keys[cursor], h)) {
         started = true;
@@ -190,16 +212,19 @@ class Tasmi3Tracker {
       }
       // Mot faux : l'erreur reste sur le mot attendu, qui n'est pas
       // dévoilé. Avant le premier mot reconnu, on ignore.
-      if (started) errors.add(cursor);
+      // Pendant une correction, un essai raté ne fait pas une faute de plus.
+      if (started && retry.difference(revealed).isEmpty) errors.add(cursor);
       j++;
     }
     _skipEmpty();
   }
 
-  /// Tasmi3 IA : le mot [k] a été reconnu par le moteur.
+  /// Tasmi3 IA : le mot [k] a été reconnu par le moteur, parfois après
+  /// avoir été signalé faux.
   void heard(int k) {
     if (k < 0 || k >= length) return;
     started = true;
+    if (errors.contains(k)) return corrected(k);
     skipped.remove(k);
     if (k + 1 > cursor) cursor = k + 1;
     _skipEmpty();
@@ -214,6 +239,22 @@ class Tasmi3Tracker {
       errors.add(k);
       skipped.add(k);
     }
+    if (k + 1 > cursor) cursor = k + 1;
+    _skipEmpty();
+  }
+
+  /// Nombre de mots récités après une faute pendant lesquels on accepte
+  /// encore sa correction.
+  static const retryWindow = 5;
+
+  /// Le mot en faute [k] vient d'être redit correctement : il n'est plus
+  /// faux (seulement aidé s'il avait déjà été montré).
+  void corrected(int k) {
+    if (k < 0 || k >= length) return;
+    errors.remove(k);
+    skipped.remove(k);
+    retry.remove(k);
+    if (revealed.contains(k)) hints.add(k);
     if (k + 1 > cursor) cursor = k + 1;
     _skipEmpty();
   }
@@ -236,6 +277,7 @@ class Tasmi3Tracker {
     for (final k in ks) {
       if (k < 0 || k >= length) continue;
       skipped.remove(k);
+      revealed.add(k);
       if (_keys[k].isNotEmpty) errors.add(k);
       if (k + 1 > cursor) cursor = k + 1;
     }

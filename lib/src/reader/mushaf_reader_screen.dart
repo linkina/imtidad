@@ -4,6 +4,10 @@ import 'package:material_ui/material_ui.dart';
 
 import 'load_error_view.dart';
 
+import '../audio/listen_sheet.dart';
+import '../audio/recitation_player.dart';
+import '../audio/tasmi3_screen.dart';
+import '../hifz/learn_screen.dart';
 import '../reports/reports.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../app/settings.dart';
@@ -70,6 +74,7 @@ class MushafReaderScreen extends StatefulWidget {
     this.initialVerseIndex,
     this.challenge,
     this.onRead,
+    this.inTab = false,
   });
 
   final Riwaya riwaya;
@@ -86,12 +91,43 @@ class MushafReaderScreen extends StatefulWidget {
   /// versets lus sont comptés dans la journée, puis passés ici.
   final ValueChanged<List<int>>? onRead;
 
+  /// Affiché dans l'onglet Coran de la barre du bas : pas de bouton retour.
+  final bool inTab;
+
   @override
   State<MushafReaderScreen> createState() => _MushafReaderScreenState();
 }
 
 class _MushafReaderScreenState extends State<MushafReaderScreen> {
   late Future<(QuranText, QuranDivisions?)> _data = _loadData();
+
+  final _player = RecitationPlayer.instance;
+  QuranText? _text;
+
+  /// Dernier verset suivi pendant l'écoute : la page ne tourne qu'au
+  /// changement de verset, pour laisser feuilleter pendant l'écoute.
+  int? _followed;
+
+  @override
+  void initState() {
+    super.initState();
+    _player.addListener(_followAudio);
+  }
+
+  /// Pendant l'écoute, la page suit le verset récité.
+  void _followAudio() {
+    final i = _player.currentVerse;
+    final text = _text;
+    if (i == null || i == _followed || text == null || !mounted) return;
+    _followed = i;
+    final page = text.allVerses[i].page;
+    if (page == _page || page < _firstPage || page > _lastPage) return;
+    _controller?.animateToPage(
+      page - _firstPage,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeOut,
+    );
+  }
 
   Future<(QuranText, QuranDivisions?)> _loadData() async {
     final text = await quranRepository.load(widget.riwaya);
@@ -115,6 +151,7 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
   bool get _counted => widget.mode != ReaderMode.free;
 
   void _init(QuranText text) {
+    _text = text;
     if (_controller != null) return;
     _firstPage = 1;
     _lastPage = text.pageCount;
@@ -135,6 +172,8 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
 
   @override
   void dispose() {
+    _player.removeListener(_followAudio);
+    _player.stop();
     _controller?.dispose();
     super.dispose();
   }
@@ -183,7 +222,85 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
     _controller?.jumpToPage(page.clamp(_firstPage, _lastPage) - _firstPage);
   }
 
-  Future<void> _verseActions(QuranText text, int index) async {
+  /// Versets de la page de [index], à partir de [index].
+  List<int> _restOfPage(QuranText text, int index) => [
+    for (final i in _pageIndexes(text, text.allVerses[index].page))
+      if (i >= index) i,
+  ];
+
+  /// Réglages d'écoute à partir de [start] (début de la page par défaut),
+  /// avec les passages proposés : fin de la page, de la sourate, du juz'.
+  Future<void> _listen(
+    QuranText text,
+    QuranDivisions? divisions, [
+    int? start,
+  ]) async {
+    final l10n = AppLocalizations.of(context);
+    final page = _pageIndexes(text, _page).toList();
+    if (page.isEmpty) return;
+    final from = start ?? page.first;
+    final v = text.allVerses[from];
+    final sura = text.suras[v.sura - 1];
+    final suraEnd = text.indexOf(sura.number, sura.verses.last.number);
+    final pageEnd = _restOfPage(text, from).last;
+    final ranges = <ListenRange>[
+      ListenRange(
+        from == page.first ? l10n.audioThisPage : l10n.audioToPageEnd,
+        from,
+        pageEnd,
+      ),
+      if (suraEnd != pageEnd) ListenRange(l10n.audioToSuraEnd, from, suraEnd),
+    ];
+    if (divisions != null && _onlySura == null) {
+      final j = divisions.juzOf(from);
+      final juzEnd = j < 30
+          ? divisions.juzStarts[j] - 1
+          : text.allVerses.length - 1;
+      if (juzEnd != pageEnd && juzEnd != suraEnd) {
+        ranges.add(ListenRange(l10n.audioToJuzEnd, from, juzEnd));
+      }
+    }
+    _followed = null;
+    await showListenSheet(
+      context,
+      riwaya: widget.riwaya,
+      text: text,
+      start: from,
+      end: pageEnd,
+      ranges: ranges,
+      title: l10n.pageLabel(text.allVerses[from].page),
+    );
+  }
+
+  Future<void> _learn(QuranText text, List<int> indexes) async {
+    if (indexes.isEmpty) return;
+    await _player.stop();
+    if (!mounted) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            LearnScreen(riwaya: widget.riwaya, text: text, indexes: indexes),
+      ),
+    );
+  }
+
+  Future<void> _tasmi3(QuranText text, List<int> indexes) async {
+    if (indexes.isEmpty) return;
+    await _player.stop();
+    if (!mounted) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            Tasmi3Screen(riwaya: widget.riwaya, text: text, indexes: indexes),
+      ),
+    );
+  }
+
+  Future<void> _verseActions(
+    QuranText text,
+    QuranDivisions? divisions,
+    int index,
+  ) async {
     final l10n = AppLocalizations.of(context);
     final v = text.allVerses[index];
     final marked = bookmarkStore.contains(widget.riwaya, v.sura, v.number);
@@ -197,6 +314,23 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
             ListTile(
               title: Text(l10n.verseRef(suraName(v.sura), v.sura, v.number)),
             ),
+            ListTile(
+              leading: const Icon(Icons.headphones),
+              title: Text(l10n.readerListenFromHere),
+              onTap: () => Navigator.pop(context, 'listen'),
+            ),
+            if (!_counted) ...[
+              ListTile(
+                leading: const Icon(Icons.psychology_outlined),
+                title: Text(l10n.readerLearnFromHere),
+                onTap: () => Navigator.pop(context, 'learn'),
+              ),
+              ListTile(
+                leading: const Icon(Icons.mic_none),
+                title: Text(l10n.readerTasmi3FromHere),
+                onTap: () => Navigator.pop(context, 'tasmi3'),
+              ),
+            ],
             ListTile(
               leading: Icon(
                 marked ? Icons.bookmark_remove : Icons.bookmark_add,
@@ -225,7 +359,13 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
       ),
     );
     if (!mounted) return;
-    if (action == 'bookmark') {
+    if (action == 'listen') {
+      await _listen(text, divisions, index);
+    } else if (action == 'learn') {
+      await _learn(text, _restOfPage(text, index));
+    } else if (action == 'tasmi3') {
+      await _tasmi3(text, _restOfPage(text, index));
+    } else if (action == 'bookmark') {
       await bookmarkStore.toggle(widget.riwaya, v.sura, v.number);
     } else if (action == 'report') {
       await showReportDialog(
@@ -345,6 +485,7 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
     ].join(' · ');
     return Scaffold(
       appBar: AppBar(
+        automaticallyImplyLeading: !widget.inTab,
         centerTitle: false,
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -392,6 +533,13 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
               },
             ),
           ],
+          // En lecture libre, « Écouter » est dans les raccourcis du bas.
+          if (_counted)
+            IconButton(
+              tooltip: l10n.audioTitle,
+              icon: const Icon(Icons.headphones),
+              onPressed: () => _listen(text, divisions),
+            ),
           IconButton(
             tooltip: l10n.bookmarks,
             icon: const Icon(Icons.bookmarks_outlined),
@@ -434,12 +582,21 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
                       text: text,
                       page: _firstPage + i,
                       onlySura: _onlySura,
-                      onVerseTap: (index) => _verseActions(text, index),
+                      onVerseTap: (index) =>
+                          _verseActions(text, divisions, index),
                     ),
                   ),
                 ),
               ),
             ),
+            RecitationBar(text: text),
+            if (!_counted)
+              _PageShortcuts(
+                onListen: () => _listen(text, divisions),
+                onLearn: () => _learn(text, _pageIndexes(text, _page).toList()),
+                onTasmi3: () =>
+                    _tasmi3(text, _pageIndexes(text, _page).toList()),
+              ),
             if (widget.challenge case final challenge?)
               _ChallengeBanner(
                 riwaya: widget.riwaya,
@@ -447,6 +604,63 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
                 challenge: challenge,
               ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Raccourcis sous la page (lecture libre) : écouter, mémoriser ou réciter
+/// la page affichée.
+class _PageShortcuts extends StatelessWidget {
+  const _PageShortcuts({
+    required this.onListen,
+    required this.onLearn,
+    required this.onTasmi3,
+  });
+
+  final VoidCallback onListen, onLearn, onTasmi3;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    Widget item(IconData icon, String label, Color color, VoidCallback f) =>
+        Expanded(
+          child: TextButton.icon(
+            style: TextButton.styleFrom(foregroundColor: color),
+            onPressed: f,
+            icon: Icon(icon, size: 20),
+            label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+          ),
+        );
+    return SafeArea(
+      top: false,
+      child: Material(
+        color: Theme.of(context).colorScheme.surfaceContainer,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+          child: Row(
+            children: [
+              item(
+                Icons.headphones,
+                l10n.audioTitle,
+                SectionColors.wird,
+                onListen,
+              ),
+              item(
+                Icons.psychology_outlined,
+                l10n.readerShortcutLearn,
+                SectionColors.hifz,
+                onLearn,
+              ),
+              item(
+                Icons.mic_none,
+                l10n.readerShortcutTasmi3,
+                SectionColors.adhkar,
+                onTasmi3,
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -513,9 +727,11 @@ class _MushafPage extends StatelessWidget {
     final theme = Theme.of(context);
     final first = text.firstIndexOnPage(page);
     final verses = text.versesOnPage(page);
+    final player = RecitationPlayer.instance;
     return ListenableBuilder(
-      listenable: Listenable.merge([appSettings, bookmarkStore]),
+      listenable: Listenable.merge([appSettings, bookmarkStore, player]),
       builder: (context, _) {
+        final reciting = player.currentVerse;
         final size = 24 * appSettings.quranScale;
         final style = TextStyle(
           fontFamily: riwaya.fontFamily,
@@ -556,7 +772,13 @@ class _MushafPage extends StatelessWidget {
           spans.add(
             TextSpan(
               text: '${v.text}${v.endMarker} ',
-              style: marked
+              style: index == reciting
+                  ? TextStyle(
+                      backgroundColor: SectionColors.wird.withValues(
+                        alpha: 0.22,
+                      ),
+                    )
+                  : marked
                   ? const TextStyle(backgroundColor: Color(0x55C9A227))
                   : null,
               recognizer: TapGestureRecognizer()

@@ -19,6 +19,7 @@ import '../siyam/siyam_tab.dart';
 import '../wird/wird_store.dart';
 import '../wird/wird_tab.dart';
 import 'challenge_art.dart';
+import 'challenge_control.dart';
 import 'challenges.dart';
 import 'dhul_hijja.dart';
 import 'dhul_hijja_screen.dart';
@@ -26,6 +27,7 @@ import 'laylat_qadr.dart';
 import 'laylat_qadr_screen.dart';
 import 'dhikr_challenge_screens.dart';
 import 'dhikr_challenges.dart';
+import 'month_tasbih_screens.dart';
 
 export '../ramadan/ramadan_ui.dart' show RamadanWirdCard;
 
@@ -40,6 +42,7 @@ String challengeName(AppLocalizations l10n, ChallengeId id) => switch (id) {
   ChallengeId.salawat => l10n.challengeSalawat,
   ChallengeId.kursi => l10n.challengeKursi,
   ChallengeId.dhulHijja => l10n.challengeDhulHijja,
+  ChallengeId.sacredTasbih => l10n.challengeSacredTasbih,
   ChallengeId.shawwal => l10n.challengeShawwal,
   ChallengeId.arafa => l10n.challengeArafa,
   ChallengeId.ashura => l10n.challengeAshura,
@@ -56,6 +59,7 @@ String challengeWhen(AppLocalizations l10n, ChallengeId id) => switch (id) {
   ChallengeId.salawat => l10n.challengeSalawatWhen,
   ChallengeId.kursi => l10n.challengeKursiWhen,
   ChallengeId.dhulHijja => l10n.challengeDhulHijjaWhen,
+  ChallengeId.sacredTasbih => l10n.challengeSacredTasbihWhen,
   ChallengeId.shawwal => l10n.challengeShawwalWhen,
   ChallengeId.arafa => l10n.challengeArafaWhen,
   ChallengeId.ashura => l10n.challengeAshuraWhen,
@@ -80,6 +84,12 @@ Future<void> openChallenge(BuildContext context, ChallengeId id) async {
   if (id.firstTen) {
     await Navigator.of(context)
         .push(MaterialPageRoute<void>(builder: (_) => const DhulHijjaScreen()));
+    return;
+  }
+  if (id.monthTasbih) {
+    await Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => const SacredTasbihScreen()));
     return;
   }
   if (id.dhikr) {
@@ -146,6 +156,99 @@ Future<void> openChallenge(BuildContext context, ChallengeId id) async {
   );
 }
 
+/// Ouvre un défi tasbih créé dans la console.
+Future<void> openCustomChallenge(BuildContext context, CustomChallenge c) =>
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => CustomTasbihScreen(challenge: c)),
+    );
+
+/// Carte d'un défi de la console sur l'Accueil, comme celles des défis de
+/// l'app : titre, total compté, bouton.
+class CustomChallengeCard extends StatelessWidget {
+  const CustomChallengeCard({
+    super.key,
+    required this.challenge,
+    required this.width,
+  });
+
+  final CustomChallenge challenge;
+  final double width;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final lang = Localizations.localeOf(context).languageCode;
+    final colors = challengeColors(ChallengeId.sacredTasbih);
+    return SizedBox(
+      width: width,
+      child: Material(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        clipBehavior: Clip.antiAlias,
+        child: Ink(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: colors,
+            ),
+          ),
+          child: InkWell(
+            onTap: () => openCustomChallenge(context, challenge),
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: CustomPaint(
+                    painter: ChallengeArtPainter(
+                      ChallengeArt.moon,
+                      rtl: Directionality.of(context) == TextDirection.rtl,
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        CustomChallenge.pick(challenge.title, lang),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          color: _ink,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const Spacer(),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              '${dhikrChallengeStore.monthTasbihTotal(challenge.period)}',
+                              style: const TextStyle(color: _ink),
+                            ),
+                          ),
+                          Text(
+                            l10n.challengeGo,
+                            style: const TextStyle(
+                              color: _ink,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 void openAllChallenges(BuildContext context, {ChallengeTab? tab}) {
   Navigator.of(
     context,
@@ -178,6 +281,15 @@ ChallengeProgress? challengeProgressNow(
     final night = qadrNight(now, appSettings.hijriAdjust);
     return night == null ? null : qadrStore.progress(night);
   }
+  if (id.monthTasbih) {
+    final adj = appSettings.hijriAdjust;
+    if (!monthTasbihOpen(now, adj)) return null;
+    // Tasbih ouvert : pas de nombre cible, seulement le total du mois.
+    return ChallengeProgress(
+      dhikrChallengeStore.monthTasbihTotal(monthTasbihPeriod(now, adj)),
+      0,
+    );
+  }
   if (id.firstTen) {
     final dates = dhulHijjaDates(adhkarDay(now), appSettings.hijriAdjust);
     return dates == null ? null : dhulHijjaProgress(adhkarStore, dates);
@@ -202,7 +314,9 @@ String progressLabel(
   AppLocalizations l10n,
   ChallengeId id,
   ChallengeProgress p,
-) => id.fasting
+) => id.monthTasbih
+    ? '${p.read}'
+    : id.fasting
     ? l10n.challengeFastDays(p.read, p.total)
     : id == ChallengeId.hifzDay
     ? l10n.challengePages(p.read, p.total)
@@ -239,6 +353,7 @@ class _WithText extends StatelessWidget {
         ramadanWird,
         qadrStore,
         dhikrChallengeStore,
+        challengeControl,
       ]),
       builder: (context, _) => FutureBuilder<QuranText>(
         future: quranRepository.load(appSettings.riwaya),
@@ -268,10 +383,16 @@ class HomeChallenges extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: challengeControl,
+    builder: (context, _) => _build(context),
+  );
+
+  Widget _build(BuildContext context) {
     _askRamadan(context);
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final custom = challengeControl.openCustom(now);
     final current = currentChallenges(
       now,
       hijriAdjust: appSettings.hijriAdjust,
@@ -294,7 +415,9 @@ class HomeChallenges extends StatelessWidget {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                current.isEmpty ? l10n.challengesTitle : l10n.challengesNow,
+                current.isEmpty && custom.isEmpty
+                    ? l10n.challengesTitle
+                    : l10n.challengesNow,
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.bold,
                 ),
@@ -306,7 +429,7 @@ class HomeChallenges extends StatelessWidget {
             ),
           ],
         ),
-        if (current.isNotEmpty)
+        if (current.isNotEmpty || custom.isNotEmpty)
           _WithText(
             builder: (context, text) {
               // Défis terminés à la fin du slider.
@@ -314,19 +437,24 @@ class HomeChallenges extends StatelessWidget {
                 current,
                 (id) => challengeProgressNow(id, now, text)?.done ?? false,
               );
+              final count = sorted.length + custom.length;
+              final width = count == 1
+                  ? MediaQuery.sizeOf(context).width - 32
+                  : 260.0;
               return SizedBox(
                 height: 150,
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
-                  itemCount: sorted.length,
+                  itemCount: count,
                   separatorBuilder: (_, _) => const SizedBox(width: 12),
-                  itemBuilder: (context, i) => _ChallengeCard(
-                    id: sorted[i],
-                    now: now,
-                    width: sorted.length == 1
-                        ? MediaQuery.sizeOf(context).width - 32
-                        : 260,
-                  ),
+                  // Défis de la console d'abord : ce sont des annonces.
+                  itemBuilder: (context, i) => i < custom.length
+                      ? CustomChallengeCard(challenge: custom[i], width: width)
+                      : _ChallengeCard(
+                          id: sorted[i - custom.length],
+                          now: now,
+                          width: width,
+                        ),
                 ),
               );
             },
@@ -526,11 +654,33 @@ class ChallengesScreen extends StatelessWidget {
                     ),
                   ),
                 ),
+              if (t == ChallengeTab.adhkar)
+                for (final c in challengeControl.data.custom)
+                  if (c.enabled && !DateUtils.dateOnly(now).isAfter(c.to))
+                    _customTile(context, c),
               for (final id in ChallengeId.values)
                 if (id.tab == t) _tile(context, l10n, id, now, text),
             ],
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _customTile(BuildContext context, CustomChallenge c) {
+    final l10n = AppLocalizations.of(context);
+    final lang = Localizations.localeOf(context).languageCode;
+    final open = c.isOpen(DateTime.now());
+    return Card(
+      child: ListTile(
+        leading: const Icon(Icons.emoji_events, color: ImtidadColors.gold),
+        title: Text(CustomChallenge.pick(c.title, lang)),
+        subtitle: Text(
+          open
+              ? '${dhikrChallengeStore.monthTasbihTotal(c.period)}'
+              : l10n.challengeNotNow,
+        ),
+        onTap: () => openCustomChallenge(context, c),
       ),
     );
   }
@@ -556,6 +706,8 @@ class ChallengesScreen extends StatelessWidget {
       status = p.done ? l10n.challengeComplete : progressLabel(l10n, id, p);
       trailing = p.done
           ? const Icon(Icons.check_circle, color: ImtidadColors.gold)
+          : id.monthTasbih
+          ? null
           : SizedBox(width: 48, child: LinearProgressIndicator(value: p.ratio));
     }
     return Card(

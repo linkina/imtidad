@@ -25,22 +25,22 @@ const lang = process.argv[2] || 'fr';
   await p.waitForTimeout(8000);
   const out = process.argv[3] || '/tmp';
   const rtl = lang === 'ar';
-  const tabX = (i) => rtl ? 324 - 72 * i : 36 + 72 * i;
+  const tabX = (i) => rtl ? 330 - 60 * i : 30 + 60 * i;
   const only = process.argv[4];
   let shots = [
     ['1-accueil', null],
-
-
-    ['2c-libre', [tabX(1), 600], [rtl ? 256 : 96, lang === 'fr' ? 409 : 385], ['drag']],
     ['3-wird', [tabX(1), 600]],
     ['4-hifz', [tabX(2), 600]],
     ['5-adhkar', [tabX(3), 600]],
     ['6-siyam', [tabX(4), 600]],
+    // Lecteur, en dernier (il passe le wird en mode page) : onglet Wird →
+    // « Page » → « Continuer mon wird » → page suivante (al-Baqara).
+    ['2-lecture', [tabX(1), 600], [rtl ? 233 : 127, 327], [rtl ? 133 : 227, 232], ['drag']],
   ];
   if (only) shots = shots.filter(s => s[0].startsWith(only));
   for (const [name, tap, ...more] of shots) {
     await p.reload();
-    await p.waitForTimeout(5000);
+    await p.waitForTimeout(9000);
     if (tap) { await p.mouse.click(tap[0], tap[1]); await p.waitForTimeout(5000); }
     for (const m of more) { if (m[0] === 'drag') { await p.mouse.move(60, 300); await p.mouse.down(); await p.mouse.move(200, 300, { steps: 10 }); await p.mouse.move(320, 300, { steps: 10 }); await p.mouse.up(); } else await p.mouse.click(m[0], m[1]); await p.waitForTimeout(4000); }
     await p.screenshot({ path: `${out}/${name}.png` });

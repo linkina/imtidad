@@ -42,6 +42,9 @@ dependencies:
   # « لوجه الله » (apps gratuites seulement). Voir third_party/recite_quran.
   recite_quran:
     path: third_party/recite_quran
+  http: ^1.7.0
+  # Admin : vérifie les messages « Nous contacter » en arrière-plan.
+  workmanager: ^0.10.10
 
 dev_dependencies:
   flutter_test:

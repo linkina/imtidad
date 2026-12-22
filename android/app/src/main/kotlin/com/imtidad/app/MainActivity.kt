@@ -17,8 +17,31 @@ import io.flutter.plugin.common.MethodChannel
 
 // AudioServiceActivity : nécessaire pour l'écoute écran éteint.
 class MainActivity : AudioServiceActivity() {
+    private var updates: InAppUpdates? = null
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        updates?.dispose()
+        updates = InAppUpdates(this, flutterEngine.dartExecutor.binaryMessenger)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "imtidad/adhan")
+            .setMethodCallHandler { call, result ->
+                try {
+                    when (call.method) {
+                        "replace" -> {
+                            val from = call.argument<Int>("from") ?: 0
+                            val to = call.argument<Int>("to") ?: 0
+                            val list = (call.argument<List<Map<*, *>>>("entries") ?: emptyList())
+                                .map { AdhanEntry.fromMap(it) }
+                            AdhanAlarms.replace(applicationContext, from..to, list)
+                            result.success(null)
+                        }
+                        "count" -> result.success(AdhanAlarms.count(applicationContext))
+                        else -> result.notImplemented()
+                    }
+                } catch (e: Exception) {
+                    result.error("adhan", e.message, null)
+                }
+            }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "imtidad/device")
             .setMethodCallHandler { call, result ->
                 try {
@@ -87,6 +110,12 @@ class MainActivity : AudioServiceActivity() {
                     result.error("device", e.message, null)
                 }
             }
+    }
+
+    override fun onDestroy() {
+        updates?.dispose()
+        updates = null
+        super.onDestroy()
     }
 
     /// Vibreur du téléphone : marche même quand le « retour tactile » du

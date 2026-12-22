@@ -12,7 +12,8 @@ enum AppEvent {
   ramadan(ChallengeId.ramadanKhatma),
   dhulHijja(ChallengeId.dhulHijja),
   shawwal(ChallengeId.shawwal),
-  ashura(ChallengeId.ashura);
+  ashura(ChallengeId.ashura),
+  sacredMonths(ChallengeId.sacredTasbih);
 
   const AppEvent(this.challenge, {this.covers});
 
@@ -23,9 +24,13 @@ enum AppEvent {
   final AppEvent? covers;
 }
 
-/// Clé « déjà vu » d'un événement pour l'année hégirienne en cours.
+/// Clé « déjà vu » d'un événement pour l'année hégirienne en cours (pour
+/// les mois sacrés : pour la période en cours, Rajab ou Dhul-Qa'da à
+/// Muharram).
 String eventSeenKey(AppEvent e, DateTime now, int hijriAdjust) =>
-    '${e.name}-${hijriOf(adhkarDay(now), hijriAdjust).hYear}';
+    e == AppEvent.sacredMonths
+    ? '${e.name}-${monthTasbihPeriod(adhkarDay(now), hijriAdjust)}'
+    : '${e.name}-${hijriOf(adhkarDay(now), hijriAdjust).hYear}';
 
 /// Événement à annoncer à [now], ou null s'il n'y en a pas ou s'il a déjà
 /// été montré cette année ([seen]).

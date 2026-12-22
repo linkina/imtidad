@@ -2,9 +2,11 @@ import 'dart:async';
 import 'dart:math';
 
 import 'group_models.dart';
+import 'quiz/quiz_models.dart';
+import 'quiz/written_question.dart';
 
 /// Erreurs prévues, affichées avec un message clair.
-enum GroupError { unknownCode, full, partTaken, offline }
+enum GroupError { unknownCode, full, offline }
 
 class GroupException implements Exception {
   const GroupException(this.error);
@@ -24,58 +26,150 @@ abstract class GroupBackend {
   Stream<Group?> group(String id);
   Stream<List<Member>> members(String id);
 
-  /// Parts prises dans la khatma numéro [round].
-  Stream<List<Part>> parts(String id, int round);
-
-  /// [kind] : type de cercle. Pour une répartition automatique, la khatma
-  /// démarre plus tard ([startRound]).
+  /// Crée un cercle dont la khatma ensemble commence le [startDay].
   Future<Group> create({
     required String name,
-    required KhatmaSplit split,
     required String riwaya,
     required String memberName,
-    GroupKind kind = GroupKind.free,
-    int target = 0,
-    int delayDays = 0,
-    int total = 60,
+    required Pace pace,
+    required int total,
+    required DateTime startDay,
   });
-
-  /// Lance la khatma suivante avec les membres actuels, si personne ne l'a
-  /// fait entre-temps (la khatma en cours est toujours [g.round]).
-  Future<void> startRound(Group g, DateTime start, DateTime? deadline);
-
-  /// Tranche lue par la personne à qui elle était confiée.
-  Future<void> completeSlot(Group g, Slot slot, String memberName);
-
-  /// Lire à la place : reprend une tranche en retard ou sans lecteur.
-  Future<void> takeOver(Group g, Slot slot, String memberName);
 
   /// Rejoint le cercle du [code] ; [GroupException] si le code n'existe pas
   /// ou si le cercle est plein.
   Future<Group> join(String code, String memberName);
 
-  /// Prend la part [number] ; [GroupError.partTaken] si quelqu'un l'a prise
-  /// juste avant.
-  Future<void> claim(Group g, int number, String memberName);
+  /// Ancien cercle (parts réparties) → khatma ensemble. Réservé à la
+  /// créatrice.
+  Future<void> convert(Group g, Pace pace, int total, DateTime startDay);
 
-  /// Rend une part (la sienne, ou n'importe laquelle pour la créatrice).
-  Future<void> release(Group g, Part p);
-  Future<void> setDone(Group g, Part p, bool done);
+  /// Khatma suivante, à partir du [startDay]. Réservé à la créatrice ; rien
+  /// si quelqu'un l'a déjà lancée.
+  Future<void> nextKhatma(Group g, DateTime startDay);
 
-  /// Passe à la khatma suivante (quand tout est terminé).
-  Future<void> nextRound(Group g);
+  /// Note la portion du jour [day] comme lue (ou non) dans la khatma en
+  /// cours.
+  Future<void> setRead(Group g, Member me, int day, bool read);
 
-  /// Quitte le cercle ; les parts non terminées redeviennent libres. La
-  /// créatrice confie le cercle au membre suivant ; seule, elle le supprime.
+  /// Quitte le cercle. La créatrice confie le cercle au membre suivant ;
+  /// seule, elle le supprime.
   Future<void> leave(Group g);
 
   // Réservé à la créatrice.
   Future<void> removeMember(Group g, String uid);
   Future<void> rename(Group g, String name);
-  Future<void> setLeaderboard(Group g, bool on);
   Future<void> delete(Group g);
 
   Future<void> setMyName(Group g, String name);
+
+  // ---- Quiz ----
+
+  /// Rythme, niveau et source des questions du quiz. Réservé à la
+  /// créatrice.
+  Future<void> setQuizSettings(Group g, QuizSettings s);
+
+  /// Commence le quiz [s.period] : un seul essai. Faux s'il était déjà
+  /// commencé.
+  Future<bool> startQuiz(Group g, QuizScore s);
+
+  /// Note finale du quiz commencé.
+  Future<void> finishQuiz(Group g, String period, int score, int correct);
+
+  /// Mon résultat pour la période, ou null si je n'ai pas joué.
+  Stream<QuizScore?> myQuizScore(String gid, String period);
+
+  /// Résultats de la semaine ([week]) ou du mois ([month]).
+  Stream<List<QuizScore>> quizScores(String gid, {String? week, String? month});
+
+  /// Série de questions figée pour [setId] : celle déjà fixée par un autre
+  /// membre, sinon [pick] (qu'on enregistre).
+  Future<List<String>> quizSet(
+    Group g,
+    String setId,
+    List<String> Function() pick,
+  );
+
+  // ---- Questions écrites dans le cercle (créatrice) ----
+
+  Stream<List<WrittenQuestion>> circleQuestions(String gid);
+  Future<List<WrittenQuestion>> loadCircleQuestions(String gid);
+
+  /// Crée (id vide) ou modifie une question du cercle.
+  Future<void> saveCircleQuestion(Group g, WrittenQuestion q);
+  Future<void> deleteCircleQuestion(Group g, String id);
+
+  // ---- Banque de questions (admin et testeurs) ----
+
+  /// Toutes les questions (testeurs et admin) ou seulement les validées.
+  Stream<List<WrittenQuestion>> bankQuestions({required bool all});
+
+  /// Questions validées dans la langue [lang].
+  Future<List<WrittenQuestion>> validatedBank(String lang);
+
+  /// Crée (id vide) ou modifie une question ; renvoie son id.
+  Future<String> saveBankQuestion(WrittenQuestion q);
+  Future<void> deleteBankQuestion(String id);
+
+  /// Question signalée par un joueur : retirée du jeu jusqu'à relecture.
+  Future<void> flagBankQuestion(String id);
+
+  // ---- Hifz du cercle et verset de la semaine ----
+
+  /// Sourate à mémoriser ensemble (0 : aucune). Réservé à la créatrice.
+  ///
+  /// Avec un rythme ([perDay] > 0), programme quotidien des versets [from]
+  /// à [to] à partir de [start] ; les jours cochés repartent de zéro.
+  Future<void> setCircleHifz(
+    Group g,
+    int sura, {
+    int from = 1,
+    int to = 0,
+    int perDay = 0,
+    DateTime? start,
+  });
+
+  /// Je coche ([learned]) ou décoche le jour [day] du programme de hifz.
+  Future<void> setHifzDay(Group g, Member me, int day, bool learned);
+
+  /// Je valide la sourate [sura] par le tasmi3.
+  Future<void> setHifzDone(Group g, int sura);
+
+  /// Verset de la semaine (sourate 0 : aucun). Réservé à la créatrice.
+  Future<void> setWeekVerse(Group g, int sura, int ayah, DateTime day);
+}
+
+/// Champs du cercle pour un nouveau hifz (voir
+/// [GroupBackend.setCircleHifz]).
+Map<String, Object?> circleHifzFields(
+  Group g,
+  int sura,
+  int from,
+  int to,
+  int perDay,
+  DateTime? start,
+) {
+  final plan = sura > 0 && perDay > 0 && start != null && to >= from;
+  return {
+    'hifzSura': sura,
+    'hifzFrom': plan ? from : 1,
+    'hifzTo': plan ? to : 0,
+    'hifzPerDay': plan ? perDay : 0,
+    'hifzStart': plan ? dayString(start) : null,
+    'hifzRound': g.hifzRound + 1,
+  };
+}
+
+/// Fiche de [me] après avoir coché ([read]) ou décoché le jour [day] de la
+/// khatma en cours de [g].
+Member withRead(Group g, Member me, int day, bool read) {
+  final days = {...me.daysIn(g.round)};
+  final changed = read ? days.add(day) : days.remove(day);
+  return me.copyWith(
+    doneCount: max(0, me.doneCount + (changed ? (read ? 1 : -1) : 0)),
+    readRound: g.round,
+    readDays: days,
+  );
 }
 
 /// Cercles en mémoire, pour les tests et l'aperçu web.
@@ -89,9 +183,6 @@ class MemoryGroupBackend implements GroupBackend {
 
   final groups = <String, Group>{};
   final membersOf = <String, Map<String, Member>>{};
-
-  /// gid → docId → part.
-  final partsOf = <String, Map<String, Part>>{};
   final _changes = StreamController<void>.broadcast(sync: true);
   var _next = 0;
 
@@ -119,22 +210,13 @@ class MemoryGroupBackend implements GroupBackend {
       _watch(() => (membersOf[id] ?? const {}).values.toList());
 
   @override
-  Stream<List<Part>> parts(String id, int round) => _watch(
-    () => (partsOf[id] ?? const {}).values
-        .where((p) => p.round == round)
-        .toList(),
-  );
-
-  @override
   Future<Group> create({
     required String name,
-    required KhatmaSplit split,
     required String riwaya,
     required String memberName,
-    GroupKind kind = GroupKind.free,
-    int target = 0,
-    int delayDays = 0,
-    int total = 60,
+    required Pace pace,
+    required int total,
+    required DateTime startDay,
   }) async {
     String code;
     do {
@@ -145,18 +227,15 @@ class MemoryGroupBackend implements GroupBackend {
       name: name,
       code: code,
       ownerUid: uid,
-      split: split,
       riwaya: riwaya,
-      round: kind.assigned ? 0 : 1,
+      round: 1,
       memberUids: [uid],
-      kind: kind,
-      target: target,
-      delayDays: delayDays,
+      pace: pace,
       total: total,
+      startDay: startDay,
     );
     groups[g.id] = g;
     membersOf[g.id] = {uid: Member(uid: uid, name: memberName)};
-    partsOf[g.id] = {};
     _changed();
     return g;
   }
@@ -177,97 +256,30 @@ class MemoryGroupBackend implements GroupBackend {
   }
 
   @override
-  Future<void> startRound(Group g, DateTime start, DateTime? deadline) async {
+  Future<void> convert(Group g, Pace pace, int total, DateTime startDay) async {
+    final cur = groups[g.id]!;
+    if (!cur.legacy) return;
+    groups[g.id] = cur.copyWith(
+      kind: Group.togetherKind,
+      pace: pace,
+      total: total,
+      startDay: startDay,
+    );
+    _changed();
+  }
+
+  @override
+  Future<void> nextKhatma(Group g, DateTime startDay) async {
     final cur = groups[g.id]!;
     if (cur.round != g.round) return;
-    groups[g.id] = cur.copyWith(
-      round: cur.round + 1,
-      roundMembers: cur.memberUids,
-      roundStart: start.millisecondsSinceEpoch,
-      deadline: deadline?.millisecondsSinceEpoch,
-      clearDeadline: deadline == null,
-    );
+    groups[g.id] = cur.copyWith(round: cur.round + 1, startDay: startDay);
     _changed();
   }
 
   @override
-  Future<void> completeSlot(Group g, Slot slot, String memberName) async {
-    final parts = partsOf[g.id]!;
-    final id = Part.docId(g.round, slot.number);
-    if (parts.containsKey(id)) {
-      throw const GroupException(GroupError.partTaken);
-    }
-    parts[id] = Part(
-      number: slot.number,
-      round: g.round,
-      uid: uid,
-      name: memberName,
-      done: true,
-    );
-    _bump(g.id, uid, 1);
-    _changed();
-  }
-
-  @override
-  Future<void> takeOver(Group g, Slot slot, String memberName) async {
-    final parts = partsOf[g.id]!;
-    final id = Part.docId(g.round, slot.number);
-    if (parts.containsKey(id)) {
-      throw const GroupException(GroupError.partTaken);
-    }
-    parts[id] = Part(
-      number: slot.number,
-      round: g.round,
-      uid: uid,
-      name: memberName,
-      takenFrom: slot.assignee,
-    );
-    _changed();
-  }
-
-  void _bump(String gid, String who, int by) {
-    final m = membersOf[gid]![who];
-    if (m == null) return;
-    membersOf[gid]![who] = Member(
-      uid: m.uid,
-      name: m.name,
-      doneCount: max(0, m.doneCount + by),
-    );
-  }
-
-  @override
-  Future<void> claim(Group g, int number, String memberName) async {
-    final parts = partsOf[g.id]!;
-    final id = Part.docId(g.round, number);
-    if (parts.containsKey(id)) {
-      throw const GroupException(GroupError.partTaken);
-    }
-    parts[id] = Part(
-      number: number,
-      round: g.round,
-      uid: uid,
-      name: memberName,
-    );
-    _changed();
-  }
-
-  @override
-  Future<void> release(Group g, Part p) async {
-    partsOf[g.id]!.remove(Part.docId(p.round, p.number));
-    _changed();
-  }
-
-  @override
-  Future<void> setDone(Group g, Part p, bool done) async {
-    if (p.done == done) return;
-    partsOf[g.id]![Part.docId(p.round, p.number)] = p.copyWith(done: done);
-    _bump(g.id, p.uid, done ? 1 : -1);
-    _changed();
-  }
-
-  @override
-  Future<void> nextRound(Group g) async {
-    groups[g.id] = g.copyWith(round: g.round + 1);
+  Future<void> setRead(Group g, Member me, int day, bool read) async {
+    final cur = membersOf[g.id]![uid] ?? me;
+    membersOf[g.id]![uid] = withRead(g, cur, day, read);
     _changed();
   }
 
@@ -291,9 +303,6 @@ class MemoryGroupBackend implements GroupBackend {
       memberUids: cur.memberUids.where((u) => u != who).toList(),
     );
     membersOf[g.id]!.remove(who);
-    partsOf[g.id]!.removeWhere(
-      (_, p) => p.uid == who && p.round == cur.round && !p.done,
-    );
     _changed();
   }
 
@@ -304,29 +313,204 @@ class MemoryGroupBackend implements GroupBackend {
   }
 
   @override
-  Future<void> setLeaderboard(Group g, bool on) async {
-    groups[g.id] = groups[g.id]!.copyWith(leaderboard: on);
+  Future<void> delete(Group g) async {
+    groups.remove(g.id);
+    membersOf.remove(g.id);
+    _changed();
+  }
+
+  /// gid → docId → résultat.
+  final quizOf = <String, Map<String, QuizScore>>{};
+
+  @override
+  Future<void> setQuizSettings(Group g, QuizSettings s) async {
+    groups[g.id] = groups[g.id]!.copyWith(
+      quizRhythm: s.rhythm.name,
+      quizLevel: s.level.name,
+      quizSource: s.source.name,
+      quizTheme: s.theme,
+      quizLang: s.lang,
+    );
+    _changed();
+  }
+
+  /// gid → setId → questions figées.
+  final quizSets = <String, Map<String, List<String>>>{};
+
+  @override
+  Future<List<String>> quizSet(
+    Group g,
+    String setId,
+    List<String> Function() pick,
+  ) async => quizSets.putIfAbsent(g.id, () => {}).putIfAbsent(setId, pick);
+
+  /// gid → id → question.
+  final circleQuestionsOf = <String, Map<String, WrittenQuestion>>{};
+
+  List<WrittenQuestion> _circle(String gid) =>
+      (circleQuestionsOf[gid] ?? const {}).values.toList()
+        ..sort((a, b) => a.id.compareTo(b.id));
+
+  @override
+  Stream<List<WrittenQuestion>> circleQuestions(String gid) =>
+      _watch(() => _circle(gid));
+
+  @override
+  Future<List<WrittenQuestion>> loadCircleQuestions(String gid) async =>
+      _circle(gid);
+
+  @override
+  Future<void> saveCircleQuestion(Group g, WrittenQuestion q) async {
+    final id = q.id.isEmpty ? 'q${_next++}' : q.id;
+    circleQuestionsOf.putIfAbsent(g.id, () => {})[id] = q.copyWith(id: id);
     _changed();
   }
 
   @override
-  Future<void> delete(Group g) async {
-    groups.remove(g.id);
-    membersOf.remove(g.id);
-    partsOf.remove(g.id);
+  Future<void> deleteCircleQuestion(Group g, String id) async {
+    circleQuestionsOf[g.id]?.remove(id);
     _changed();
   }
+
+  /// id → question de la banque.
+  final bank = <String, WrittenQuestion>{};
+
+  List<WrittenQuestion> _bank(bool all) => [
+    for (final q in bank.values)
+      if (all || q.validated) q,
+  ]..sort((a, b) => a.id.compareTo(b.id));
+
+  @override
+  Stream<List<WrittenQuestion>> bankQuestions({required bool all}) =>
+      _watch(() => _bank(all));
+
+  @override
+  Future<List<WrittenQuestion>> validatedBank(String lang) async => [
+    for (final q in _bank(false))
+      if (q.lang == lang) q,
+  ];
+
+  @override
+  Future<String> saveBankQuestion(WrittenQuestion q) async {
+    final id = q.id.isEmpty ? 'b${_next++}' : q.id;
+    bank[id] = q.copyWith(id: id, reported: false);
+    _changed();
+    return id;
+  }
+
+  @override
+  Future<void> deleteBankQuestion(String id) async {
+    bank.remove(id);
+    _changed();
+  }
+
+  @override
+  Future<void> flagBankQuestion(String id) async {
+    if (bank[id] case final q?) bank[id] = q.copyWith(reported: true);
+    _changed();
+  }
+
+  @override
+  Future<bool> startQuiz(Group g, QuizScore s) async {
+    final q = quizOf.putIfAbsent(g.id, () => {});
+    final id = QuizScore.docId(s.period, uid);
+    if (q.containsKey(id)) return false;
+    q[id] = s;
+    _changed();
+    return true;
+  }
+
+  @override
+  Future<void> finishQuiz(
+    Group g,
+    String period,
+    int score,
+    int correct,
+  ) async {
+    final q = quizOf[g.id]!;
+    final id = QuizScore.docId(period, uid);
+    final cur = q[id]!;
+    if (cur.done) return;
+    q[id] = QuizScore(
+      uid: cur.uid,
+      name: cur.name,
+      period: cur.period,
+      week: cur.week,
+      month: cur.month,
+      score: score,
+      correct: correct,
+      done: true,
+    );
+    _changed();
+  }
+
+  @override
+  Stream<QuizScore?> myQuizScore(String gid, String period) =>
+      _watch(() => quizOf[gid]?[QuizScore.docId(period, uid)]);
+
+  @override
+  Stream<List<QuizScore>> quizScores(
+    String gid, {
+    String? week,
+    String? month,
+  }) => _watch(
+    () => [
+      for (final s in (quizOf[gid] ?? const {}).values)
+        if ((week == null || s.week == week) &&
+            (month == null || s.month == month))
+          s,
+    ],
+  );
 
   @override
   Future<void> setMyName(Group g, String name) async {
     final m = membersOf[g.id]![uid]!;
-    membersOf[g.id]![uid] = Member(
-      uid: uid,
-      name: name,
-      doneCount: m.doneCount,
+    membersOf[g.id]![uid] = m.copyWith(name: name);
+    _changed();
+  }
+
+  @override
+  Future<void> setCircleHifz(
+    Group g,
+    int sura, {
+    int from = 1,
+    int to = 0,
+    int perDay = 0,
+    DateTime? start,
+  }) async {
+    final cur = groups[g.id]!;
+    final f = circleHifzFields(cur, sura, from, to, perDay, start);
+    groups[g.id] = cur.copyWith(
+      hifzSura: sura,
+      hifzFrom: f['hifzFrom']! as int,
+      hifzTo: f['hifzTo']! as int,
+      hifzPerDay: f['hifzPerDay']! as int,
+      hifzStart: parseDay(f['hifzStart']),
+      hifzRound: cur.hifzRound + 1,
     );
-    partsOf[g.id]!.updateAll(
-      (_, p) => p.uid == uid ? p.copyWith(name: name) : p,
+    _changed();
+  }
+
+  @override
+  Future<void> setHifzDay(Group g, Member me, int day, bool learned) async {
+    final cur = membersOf[g.id]![uid] ?? me;
+    membersOf[g.id]![uid] = withLearned(g, cur, day, learned);
+    _changed();
+  }
+
+  @override
+  Future<void> setHifzDone(Group g, int sura) async {
+    final m = membersOf[g.id]![uid]!;
+    membersOf[g.id]![uid] = m.withHifz({...m.hifzDone, sura});
+    _changed();
+  }
+
+  @override
+  Future<void> setWeekVerse(Group g, int sura, int ayah, DateTime day) async {
+    groups[g.id] = groups[g.id]!.copyWith(
+      weekSura: sura,
+      weekAyah: ayah,
+      weekDay: day,
     );
     _changed();
   }

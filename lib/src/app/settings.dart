@@ -7,6 +7,11 @@ import 'device.dart';
 import '../ramadan/ramadan_test_mode.dart';
 import '../siyam/siyam_store.dart' show realHijriOf;
 
+/// Sections qui peuvent avoir leur onglet en bas de l'écran. L'Accueil et
+/// « Plus » sont toujours là ; une section non choisie s'ouvre depuis
+/// « Plus », sans rappel.
+enum AppSection { quran, wird, hifz, adhkar, siyam }
+
 /// Réglages de l'utilisateur, gardés sur l'appareil.
 class AppSettings extends ChangeNotifier {
   AppSettings(this._prefs);
@@ -159,6 +164,7 @@ class AppSettings extends ChangeNotifier {
           }, month: month);
     // Chaque jour simulé peut montrer sa fenêtre d'annonce.
     await _prefs.remove(_seenEventsKey);
+    await _prefs.remove(_whiteDaysShownKey);
     if (shift == null) {
       await _prefs.remove(_testDayKey);
       await _prefs.remove(_testShiftKey);
@@ -187,6 +193,26 @@ class AppSettings extends ChangeNotifier {
       all.length > 40 ? all.sublist(all.length - 40) : all,
     );
   }
+
+  // ---- Fenêtre des jours blancs ----
+
+  static const _whiteDaysPopupKey = 'settings.whiteDaysPopup';
+  static const _whiteDaysShownKey = 'settings.whiteDaysShown';
+
+  /// Fenêtre des jours blancs (12 au 15 du mois hégirien), activée par
+  /// défaut.
+  bool get whiteDaysPopup => _prefs.getBool(_whiteDaysPopupKey) ?? true;
+
+  Future<void> setWhiteDaysPopup(bool value) async {
+    await _prefs.setBool(_whiteDaysPopupKey, value);
+    notifyListeners();
+  }
+
+  /// Dernier jour (aaaa-mm-jj) où la fenêtre des jours blancs a été montrée.
+  String? get whiteDaysShownDay => _prefs.getString(_whiteDaysShownKey);
+
+  Future<void> markWhiteDaysShown(String day) =>
+      _prefs.setString(_whiteDaysShownKey, day);
 
   // ---- Widgets d'écran d'accueil ----
 
@@ -231,6 +257,42 @@ class AppSettings extends ChangeNotifier {
 
   Future<void> removeWidgetGoal(String id) =>
       _saveWidgetGoals([...widgetGoals.where((g) => g.$1 != id)]);
+
+  // ---- Sections affichées ----
+
+  static const _sectionsKey = 'settings.sections';
+  static const _sectionsQuranKey = 'settings.sections.quran';
+
+  /// Sections qui ont leur onglet, dans l'ordre de la barre du bas. Toutes
+  /// tant que rien n'a été choisi (installations d'avant ce réglage).
+  List<AppSection> get sections {
+    final saved = _prefs.getStringList(_sectionsKey);
+    if (saved == null) return AppSection.values;
+    // Section Coran arrivée après « Mes sections » : ajoutée une fois pour
+    // qui avait déjà fait son choix, tant qu'il n'a pas rechoisi.
+    final quranChosen = _prefs.getBool(_sectionsQuranKey) ?? false;
+    return [
+      for (final s in AppSection.values)
+        if (saved.contains(s.name) || (s == AppSection.quran && !quranChosen))
+          s,
+    ];
+  }
+
+  bool shows(AppSection s) => sections.contains(s);
+
+  Future<void> setSections(Iterable<AppSection> shown) async {
+    await _prefs.setStringList(_sectionsKey, [for (final s in shown) s.name]);
+    await _prefs.setBool(_sectionsQuranKey, true);
+    notifyListeners();
+  }
+
+  /// Vrai une fois les rappels éteints pour une nouvelle installation
+  /// (aucune notification tant que la personne n'en choisit pas).
+  bool get quietDefaultsApplied =>
+      _prefs.getBool('settings.quietDefaults') ?? false;
+
+  Future<void> markQuietDefaultsApplied() =>
+      _prefs.setBool('settings.quietDefaults', true);
 
   bool get onboarded => _prefs.getBool('settings.onboarded') ?? false;
 

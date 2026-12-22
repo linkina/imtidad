@@ -52,39 +52,91 @@ service cloud.firestore {
           == get(/databases/$(database)/documents/config/testerCode).data.code;
     }
 
-    // ---- Signalements (versets, adhkar, membres) ----
+    // ---- Signalements (versets, adhkar, membres, questions de quiz) ----
     // Chacun peut envoyer un signalement ; seule l'admin les lit.
     match /reports/{id} {
       allow create: if request.auth != null
         && request.resource.data.reporterUid == request.auth.uid
         && request.resource.data.keys().hasOnly(['kind', 'target', 'reason', 'details', 'riwaya', 'extra', 'reporterUid', 'status', 'createdAt'])
-        && request.resource.data.kind in ['verse', 'dhikr', 'member']
+        && request.resource.data.kind in ['verse', 'dhikr', 'member', 'quiz']
         && request.resource.data.target is string && request.resource.data.target.size() <= 200
         && request.resource.data.reason is string && request.resource.data.reason.size() <= 40
         && request.resource.data.details is string && request.resource.data.details.size() <= 500
         && request.resource.data.status == 'new';
-      allow read, delete: if isAdmin();
+      // L'auteur relit ses messages et la réponse de l'admin (« Mes messages »).
+      allow read: if isAdmin()
+        || (request.auth != null && resource.data.senderUid == request.auth.uid);
+      allow delete: if isAdmin();
+      // L'admin marque traité et répond dans l'app.
       allow update: if isAdmin()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']);
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'reply', 'repliedAt'])
+        && (!('reply' in request.resource.data) || (request.resource.data.reply is string && request.resource.data.reply.size() <= 2000));
     }
 
     // ---- Messages du formulaire « Nous contacter » ----
     match /messages/{id} {
       allow create: if request.auth != null
         && request.resource.data.senderUid == request.auth.uid
-        && request.resource.data.keys().hasOnly(['topic', 'message', 'email', 'lang', 'version', 'senderUid', 'status', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['topic', 'message', 'email', 'name', 'lang', 'version', 'senderUid', 'status', 'createdAt'])
+        && (!('name' in request.resource.data) || (request.resource.data.name is string && request.resource.data.name.size() <= 100))
         && request.resource.data.topic is string && request.resource.data.topic.size() <= 20
         && request.resource.data.message is string
         && request.resource.data.message.size() > 0 && request.resource.data.message.size() <= 2000
         && request.resource.data.email is string && request.resource.data.email.size() <= 200
         && request.resource.data.status == 'new';
-      allow read, delete: if isAdmin();
+      // L'auteur relit ses messages et la réponse de l'admin (« Mes messages »).
+      allow read: if isAdmin()
+        || (request.auth != null && resource.data.senderUid == request.auth.uid);
+      allow delete: if isAdmin();
+      // L'admin marque traité et répond dans l'app.
       allow update: if isAdmin()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']);
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'reply', 'repliedAt'])
+        && (!('reply' in request.resource.data) || (request.resource.data.reply is string && request.resource.data.reply.size() <= 2000));
     }
 
     // ---- Cercles (groupes) ----
     function signedIn() { return request.auth != null; }
+
+    // ---- Banque de questions des quiz ----
+    // Écrite par l'admin et les testeurs, référence obligatoire. Une question
+    // de testeur reste en brouillon tant que l'admin ne l'a pas validée ;
+    // seules les questions validées sont lisibles par tous.
+    function validBankQuestion(q) {
+      return q.keys().hasOnly(['text', 'options', 'answer', 'reference', 'theme', 'level', 'lang', 'status', 'authorUid', 'authorName', 'reported', 'createdAt'])
+        && validQuestion(q)
+        && q.reference.size() >= 3
+        && q.theme in ['quran', 'sira', 'prophets', 'aqida', 'fiqh', 'hadith', 'other']
+        && q.level in ['beginner', 'medium', 'advanced']
+        && q.lang in ['ar', 'fr', 'en']
+        && q.status in ['draft', 'validated']
+        && q.authorName is string && q.authorName.size() <= 40
+        && q.get('reported', false) is bool;
+    }
+    match /quizQuestions/{id} {
+      allow read: if signedIn()
+        && (resource.data.status == 'validated' || isReviewer());
+      allow create: if isReviewer()
+        && validBankQuestion(request.resource.data)
+        && request.resource.data.authorUid == request.auth.uid
+        && (request.resource.data.status == 'draft' || isAdmin());
+      // Un joueur qui signale une question validée la retire du jeu ;
+      // l'admin la remet en l'enregistrant de nouveau.
+      allow update: if (signedIn()
+          && resource.data.status == 'validated'
+          && changedOnly(['reported'])
+          && request.resource.data.reported == true)
+        || (validBankQuestion(request.resource.data)
+        && request.resource.data.authorUid == resource.data.authorUid
+        && (isAdmin()
+          || (isReviewer()
+            && resource.data.authorUid == request.auth.uid
+            && resource.data.status == 'draft'
+            && request.resource.data.status == 'draft')));
+      allow delete: if isAdmin()
+        || (isReviewer()
+          && resource.data.authorUid == request.auth.uid
+          && resource.data.status == 'draft');
+    }
     function groupData(gid) {
       return get(/databases/$(database)/documents/groups/$(gid)).data;
     }
@@ -102,11 +154,46 @@ service cloud.firestore {
     }
     // Type de cercle (les anciens cercles n'ont pas de champ « kind »).
     function kindOf(g) { return g.get('kind', 'free'); }
-    // Personne à qui la tranche n de la khatma en cours est confiée.
-    function slotAssignee(g, n) {
-      return g.roundMembers[(n - 1 + g.round - 1) % g.roundMembers.size()];
+    // Khatma ensemble : rythme (unité, quantité par jour), nombre d'unités
+    // et premier jour (AAAA-MM-JJ).
+    function validTogether(g) {
+      return g.kind == 'together'
+        && g.paceUnit in ['juz', 'hizb', 'page']
+        && g.perDay is int && g.perDay >= 1 && g.perDay <= 60
+        && g.total is int && g.total >= 1 && g.total <= 700
+        && g.startDay is string && g.startDay.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
     }
-    function intOrNull(v) { return v == null || v is int; }
+
+    // Programme de hifz du cercle (anciens cercles : aucun champ).
+    function validHifzPlan(g) {
+      return g.get('hifzFrom', 1) is int
+        && g.get('hifzFrom', 1) >= 1 && g.get('hifzFrom', 1) <= 286
+        && g.get('hifzTo', 0) is int
+        && g.get('hifzTo', 0) >= 0 && g.get('hifzTo', 0) <= 286
+        && g.get('hifzPerDay', 0) is int
+        && g.get('hifzPerDay', 0) >= 0 && g.get('hifzPerDay', 0) <= 20
+        && (g.get('hifzStart', null) == null
+          || (g.hifzStart is string
+            && g.hifzStart.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')));
+    }
+
+    // Quiz du cercle : nouveau quiz chaque jour ou chaque semaine ; questions
+    // automatiques (quran), de la banque (bank, par thème ou général) ou
+    // écrites dans le cercle (circle).
+    function validQuiz(g) {
+      return g.get('quizRhythm', 'weekly') in ['daily', 'weekly']
+        && g.get('quizLevel', 'beginner') in ['beginner', 'medium', 'advanced']
+        && g.get('quizSource', 'quran') in ['quran', 'bank', 'circle']
+        && g.get('quizTheme', 'all') in ['all', 'quran', 'sira', 'prophets', 'aqida', 'fiqh', 'hadith', 'other']
+        && g.get('quizLang', 'fr') in ['ar', 'fr', 'en'];
+    }
+    // Question écrite (banque ou cercle) : 2 à 4 réponses, une bonne.
+    function validQuestion(q) {
+      return q.text is string && q.text.size() > 0 && q.text.size() <= 300
+        && q.options is list && q.options.size() >= 2 && q.options.size() <= 4
+        && q.answer is int && q.answer >= 0 && q.answer < q.options.size()
+        && q.reference is string && q.reference.size() <= 300;
+    }
 
     // Code d'invitation → cercle. On peut lire un code qu'on connaît, pas
     // lister les codes.
@@ -125,33 +212,63 @@ service cloud.firestore {
       allow get: if signedIn() && request.auth.uid in resource.data.memberUids;
       allow list: if signedIn() && request.auth.uid in resource.data.memberUids;
 
+      // Khatma ensemble : tout le cercle lit la même portion chaque jour.
       allow create: if signedIn()
         && request.resource.data.ownerUid == request.auth.uid
         && request.resource.data.memberUids == [request.auth.uid]
-        && request.resource.data.leaderboard == false
         && validName(request.resource.data.name, 40)
-        && request.resource.data.split in ['juz', 'hizb']
         && request.resource.data.riwaya in ['hafs', 'warsh']
-        && kindOf(request.resource.data) in ['free', 'daily', 'weekly', 'open']
-        // Libre : khatma 1 tout de suite ; réparti : 0 = en attente.
-        && request.resource.data.round == (kindOf(request.resource.data) == 'free' ? 1 : 0)
-        && request.resource.data.get('target', 0) is int
-        && request.resource.data.get('target', 0) >= 0
-        && request.resource.data.get('target', 0) <= 60
-        && request.resource.data.get('delayDays', 0) in [0, 3, 7, 14]
-        && request.resource.data.get('total', 60) is int
-        && request.resource.data.get('total', 60) >= 1
-        && request.resource.data.get('total', 60) <= 700
-        && request.resource.data.get('roundMembers', []) == []
-        && request.resource.data.get('deadline', null) == null;
+        && request.resource.data.round == 1
+        && validTogether(request.resource.data)
+        && validQuiz(request.resource.data);
 
       allow update: if signedIn() && (
-        // La créatrice : nom, classement, membres, transmission du cercle.
+        // La créatrice : nom, membres, transmission du cercle.
         (resource.data.ownerUid == request.auth.uid
-          && changedOnly(['name', 'leaderboard', 'memberUids', 'ownerUid', 'round'])
+          && changedOnly(['name', 'memberUids', 'ownerUid'])
           && validName(request.resource.data.name, 40)
           && request.resource.data.ownerUid in request.resource.data.memberUids
           && request.resource.data.memberUids.size() <= 60)
+        // La créatrice : hifz du cercle (une sourate, 0 = aucune), avec
+        // ou sans programme quotidien (versets hifzFrom à hifzTo,
+        // hifzPerDay par jour dès hifzStart). Chaque nouveau programme
+        // augmente hifzRound de 1.
+        || (resource.data.ownerUid == request.auth.uid
+          && changedOnly(['hifzSura', 'hifzFrom', 'hifzTo', 'hifzPerDay', 'hifzStart', 'hifzRound'])
+          && request.resource.data.hifzSura is int
+          && request.resource.data.hifzSura >= 0
+          && request.resource.data.hifzSura <= 114
+          && validHifzPlan(request.resource.data)
+          && request.resource.data.get('hifzRound', 0) == resource.data.get('hifzRound', 0) + 1)
+        // La créatrice : verset de la semaine.
+        || (resource.data.ownerUid == request.auth.uid
+          && changedOnly(['weekSura', 'weekAyah', 'weekDay'])
+          && request.resource.data.weekSura is int
+          && request.resource.data.weekSura >= 0
+          && request.resource.data.weekSura <= 114
+          && request.resource.data.weekAyah is int
+          && request.resource.data.weekAyah >= 0
+          && request.resource.data.weekAyah <= 286
+          && request.resource.data.weekDay is string
+          && request.resource.data.weekDay.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'))
+        // La créatrice : réglages du quiz.
+        || (resource.data.ownerUid == request.auth.uid
+          && changedOnly(['quizRhythm', 'quizLevel', 'quizSource', 'quizTheme', 'quizLang'])
+          && validQuiz(request.resource.data))
+        // La créatrice : khatma suivante, une à la fois.
+        || (resource.data.ownerUid == request.auth.uid
+          && kindOf(resource.data) == 'together'
+          && changedOnly(['round', 'startDay'])
+          && request.resource.data.round == resource.data.round + 1
+          && validTogether(request.resource.data))
+        // La créatrice : ancien cercle (parts réparties) → khatma ensemble.
+        || (resource.data.ownerUid == request.auth.uid
+          && kindOf(resource.data) != 'together'
+          && changedOnly(['kind', 'paceUnit', 'perDay', 'total', 'startDay', 'round'])
+          && request.resource.data.round is int
+          && request.resource.data.round >= 1
+          && request.resource.data.round <= resource.data.round + 1
+          && validTogether(request.resource.data))
         // Rejoindre : s'ajouter soi-même (le gid ne se trouve que par le code).
         || (changedOnly(['memberUids'])
           && !(request.auth.uid in resource.data.memberUids)
@@ -163,19 +280,6 @@ service cloud.firestore {
           && request.auth.uid in resource.data.memberUids
           && resource.data.memberUids.removeAll([request.auth.uid]) == request.resource.data.memberUids
           && resource.data.ownerUid != request.auth.uid)
-        // Khatma suivante : n'importe quel membre, une khatma à la fois.
-        || (changedOnly(['round'])
-          && kindOf(resource.data) == 'free'
-          && request.auth.uid in resource.data.memberUids
-          && request.resource.data.round == resource.data.round + 1)
-        // Cercle réparti : lancer la khatma suivante avec les membres actuels.
-        || (changedOnly(['round', 'roundMembers', 'roundStart', 'deadline'])
-          && kindOf(resource.data) != 'free'
-          && request.auth.uid in resource.data.memberUids
-          && request.resource.data.round == resource.data.round + 1
-          && request.resource.data.roundMembers == resource.data.memberUids
-          && intOrNull(request.resource.data.roundStart)
-          && intOrNull(request.resource.data.deadline))
       );
 
       allow delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
@@ -189,51 +293,80 @@ service cloud.firestore {
           && request.resource.data.keys().hasOnly(['name', 'doneCount'])
           && validName(request.resource.data.name, 30)
           && request.resource.data.doneCount == 0;
+        // Son nom, les jours lus de la khatma en cours, les sourates du
+        // hifz du cercle validées et les jours appris du programme de hifz.
         allow update: if isMember(gid) && request.auth.uid == uid
-          && changedOnly(['name', 'doneCount'])
-          && validName(request.resource.data.name, 30);
+          && changedOnly(['name', 'doneCount', 'readRound', 'readDays', 'hifzDone', 'hifzRound', 'hifzDays'])
+          && request.resource.data.get('hifzRound', 0) is int
+          && request.resource.data.get('hifzDays', []) is list
+          && request.resource.data.get('hifzDays', []).size() <= 300
+          && validName(request.resource.data.name, 30)
+          && request.resource.data.get('hifzDone', []) is list
+          && request.resource.data.get('hifzDone', []).size() <= 114
+          && request.resource.data.get('doneCount', 0) is int
+          && request.resource.data.get('readRound', 0) is int
+          && request.resource.data.get('readDays', []) is list
+          && request.resource.data.get('readDays', []).size() <= 700;
         allow delete: if signedIn() && (request.auth.uid == uid || isGroupOwner(gid));
       }
 
+      // Quiz : un seul essai par période. Le résultat est créé à 0 au début
+      // de la partie, puis complété une seule fois à la fin.
+      match /quizScores/{score} {
+        allow read: if isMember(gid);
+        allow create: if isMember(gid)
+          && request.resource.data.keys().hasOnly(['uid', 'name', 'period', 'week', 'month', 'score', 'correct', 'done', 'at'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.period is string
+          && request.resource.data.period.size() <= 20
+          && score == request.resource.data.period + '_' + request.auth.uid
+          && request.resource.data.week is string && request.resource.data.week.size() <= 20
+          && request.resource.data.month is string && request.resource.data.month.size() <= 10
+          && validName(request.resource.data.name, 30)
+          && request.resource.data.score == 0
+          && request.resource.data.correct == 0
+          && request.resource.data.done == false;
+        allow update: if isMember(gid)
+          && resource.data.uid == request.auth.uid
+          && resource.data.done == false
+          && changedOnly(['score', 'correct', 'done'])
+          && request.resource.data.done == true
+          && request.resource.data.score is int
+          && request.resource.data.score >= 0
+          && request.resource.data.score <= 150
+          && request.resource.data.correct is int
+          && request.resource.data.correct >= 0
+          && request.resource.data.correct <= 10;
+        allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isGroupOwner(gid));
+      }
+
+      // Questions figées d'un quiz : fixées par le premier membre qui joue,
+      // puis plus modifiables.
+      match /quizSets/{set} {
+        allow read: if isMember(gid);
+        allow create: if isMember(gid)
+          && request.resource.data.keys().hasOnly(['ids', 'at'])
+          && request.resource.data.ids is list
+          && request.resource.data.ids.size() <= 10;
+        allow update: if false;
+        allow delete: if isGroupOwner(gid);
+      }
+
+      // Questions écrites par la créatrice, visibles seulement dans le
+      // cercle (non relues par Imtidad).
+      match /circleQuestions/{q} {
+        allow read: if isMember(gid);
+        allow create, update: if isGroupOwner(gid)
+          && request.resource.data.keys().hasOnly(['text', 'options', 'answer', 'reference', 'authorUid', 'createdAt'])
+          && request.resource.data.authorUid == request.auth.uid
+          && validQuestion(request.resource.data);
+        allow delete: if isGroupOwner(gid);
+      }
+
+      // Parts des anciens cercles : plus écrites, effacées avec le cercle.
       match /parts/{part} {
         allow read: if isMember(gid);
-        // Cercle libre : prendre une part libre (non lue).
-        allow create: if isMember(gid)
-          && kindOf(groupData(gid)) == 'free'
-          && request.resource.data.keys().hasOnly(['number', 'round', 'uid', 'name', 'done'])
-          && request.resource.data.uid == request.auth.uid
-          && request.resource.data.round == groupData(gid).round
-          && request.resource.data.done == false
-          && request.resource.data.number is int
-          && request.resource.data.number >= 1
-          && request.resource.data.number <= (groupData(gid).split == 'hizb' ? 60 : 30)
-          && part == string(request.resource.data.round) + '_' + string(request.resource.data.number)
-          && validName(request.resource.data.name, 30);
-        // Cercle réparti : marquer lue sa propre tranche, ou reprendre celle
-        // d'une autre personne après l'échéance (ou si elle est partie).
-        allow create: if isMember(gid)
-          && kindOf(groupData(gid)) != 'free'
-          && groupData(gid).round >= 1
-          && request.resource.data.keys().hasOnly(['number', 'round', 'uid', 'name', 'done', 'takenFrom'])
-          && request.resource.data.uid == request.auth.uid
-          && request.resource.data.round == groupData(gid).round
-          && request.resource.data.done is bool
-          && request.resource.data.number is int
-          && request.resource.data.number >= 1
-          && request.resource.data.number <= groupData(gid).roundMembers.size()
-          && part == string(request.resource.data.round) + '_' + string(request.resource.data.number)
-          && validName(request.resource.data.name, 30)
-          && (
-            (!('takenFrom' in request.resource.data)
-              && slotAssignee(groupData(gid), request.resource.data.number) == request.auth.uid)
-            || ('takenFrom' in request.resource.data
-              && request.resource.data.takenFrom == slotAssignee(groupData(gid), request.resource.data.number)
-              && request.resource.data.takenFrom != request.auth.uid
-              && ((groupData(gid).deadline != null && groupData(gid).deadline < request.time.toMillis())
-                || !(request.resource.data.takenFrom in groupData(gid).memberUids)))
-          );
-        allow update: if isMember(gid) && resource.data.uid == request.auth.uid
-          && changedOnly(['done', 'name']);
+        allow create, update: if false;
         allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isGroupOwner(gid));
       }
     }
@@ -266,6 +399,15 @@ service cloud.firestore {
     match /config/hijri {
       allow read: if request.auth != null;
       allow write: if false;
+    }
+
+    // ---- Défis pilotés depuis la console ----
+    // Activer, dater ou créer des défis (voir docs/defis-firebase.md).
+    // L'app les lit ; seule l'admin les change, depuis l'onglet Défis de
+    // l'écran Admin (ou dans la console).
+    match /config/challenges {
+      allow read: if request.auth != null;
+      allow write: if isAdmin();
     }
   }
 }

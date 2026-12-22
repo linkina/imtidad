@@ -7,11 +7,11 @@ import html
 import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-CONTACT = "contact@imtidad.com"
+CONTACT = "admin@preprodlab.com"
 UPDATED = {
-    "fr": "Dernière mise à jour : 12 décembre 2026",
-    "en": "Last updated: December 12, 2026",
-    "ar": "آخر تحديث: 12 ديسمبر 2026",
+    "fr": "Dernière mise à jour : 20 décembre 2026",
+    "en": "Last updated: December 20, 2026",
+    "ar": "آخر تحديث: 20 ديسمبر 2026",
 }
 LANG_NAMES = {"fr": "Français", "en": "English", "ar": "العربية"}
 FILES = {"fr": "index.html", "en": "en.html", "ar": "ar.html"}
@@ -55,13 +55,20 @@ PRIVACY = {
                 "l'application) lors de la connexion.",
             ]),
             ("Données enregistrées en ligne (Cloud Firestore)", [[
-                "Cercles (khatma en groupe) : nom du cercle, code d'invitation, nom que tu "
-                "affiches, parts prises et lues, dates de la khatma. Ces informations sont "
-                "visibles par les membres du cercle.",
+                "Cercles (khatma ensemble) : nom du cercle, code d'invitation, nom que tu "
+                "affiches, réglages du cercle, jours lus, sourates de hifz validées, "
+                "résultats du quiz (note et classement), et les questions que la créatrice "
+                "écrit pour son cercle. Ces informations sont visibles seulement par les "
+                "membres du cercle.",
+                "Banque de questions (administratrice et testeurs désignés seulement) : "
+                "question, réponses, source, thème, prénom de l'auteur ou de l'autrice. Une "
+                "question validée est jouée dans les cercles, sans le nom de son auteur.",
                 "Signalements : le contenu signalé (par exemple un verset), la raison, ton "
                 "commentaire et l'identifiant de ton compte. Seule l'administratrice les lit.",
                 "Messages « Nous contacter » : sujet, message, adresse e-mail si tu la donnes, "
-                "langue et version de l'application. Seule l'administratrice les lit.",
+                "nom de ton compte Google si tu coches « Joindre mon nom et mon e-mail », "
+                "langue et version de l'application, et la réponse de l'administratrice. "
+                "Seuls toi et l'administratrice les lisez.",
                 "Sauvegarde en ligne (compte Google uniquement) : progression de lecture et de "
                 "wird, plan de khatma, hifz et révisions, compteurs d'adhkar et de tasbih (y "
                 "compris les dhikr que tu ajoutes), jours de jeûne, marque-pages et versets "
@@ -86,8 +93,10 @@ PRIVACY = {
                 "https://policies.google.com/privacy",
                 "Connexion Google (Google Sign-In), si tu la choisis.",
                 "Récitations audio : les fichiers sont téléchargés depuis les serveurs de Quran "
-                "Foundation (quran.foundation) ; comme pour toute page web, ces serveurs voient "
-                "ton adresse IP. Aucune autre donnée ne leur est envoyée.",
+                "Foundation (quran.foundation) et de MP3Quran.net (mp3quran.net, sourates et "
+                "minutages des versets) pour Hafs et Warsh, et d'EveryAyah (everyayah.com) pour "
+                "Warsh ; comme pour toute page web, ces serveurs voient ton adresse IP. Aucune "
+                "autre donnée ne leur est envoyée.",
             ]]),
             ("Sécurité", [
                 "Les échanges avec les serveurs sont chiffrés (HTTPS). L'accès aux données en "
@@ -97,8 +106,8 @@ PRIVACY = {
             ("Conservation et suppression", [
                 "Les données du compte et des cercles sont gardées tant que le compte existe. "
                 "Dans l'application, Menu → Compte → « Supprimer mon compte » supprime le "
-                "compte, te retire de tes cercles, efface ton nom de tes parts et supprime ta "
-                "sauvegarde en ligne. Tu peux aussi "
+                "compte, te retire de tes cercles, efface tes résultats de quiz, tes questions "
+                "en brouillon et ta sauvegarde en ligne. Tu peux aussi "
                 f"demander la suppression par e-mail à {CONTACT} ; elle est faite sous 30 jours.",
                 "Les signalements et messages sont gardés le temps de les traiter, au plus "
                 "12 mois, puis supprimés, ou plus tôt sur demande.",
@@ -152,12 +161,19 @@ PRIVACY = {
                 "and technical information (system, app version) when you sign in.",
             ]),
             ("Data stored online (Cloud Firestore)", [[
-                "Circles (group khatma): circle name, invitation code, the name you display, "
-                "portions taken and read, khatma dates. This is visible to circle members.",
+                "Circles (khatma together): circle name, invitation code, the name you display, "
+                "circle settings, days read, hifz surahs validated, quiz results (score and "
+                "ranking), and the questions the creator writes for the circle. This is "
+                "visible only to circle members.",
+                "Question bank (administrator and designated testers only): question, answers, "
+                "source, theme, the author's first name. A validated question is played in "
+                "circles, without its author's name.",
                 "Reports: the reported content (for example a verse), the reason, your comment "
                 "and your account identifier. Only the administrator reads them.",
-                "\"Contact us\" messages: topic, message, your e-mail if you give it, app "
-                "language and version. Only the administrator reads them.",
+                "\"Contact us\" messages: topic, message, your e-mail if you give it, your "
+                "Google account name if you tick \"Include my name and email\", app language "
+                "and version, and the administrator's reply. Only you and the administrator "
+                "read them.",
                 "Online backup (Google account only): reading and wird progress, khatma plan, "
                 "hifz and reviews, adhkar and tasbih counters (including the dhikr you add), "
                 "fasting days, bookmarks and liked verses. It is sent automatically once a day "
@@ -180,8 +196,10 @@ PRIVACY = {
                 "https://policies.google.com/privacy",
                 "Google Sign-In, if you choose it.",
                 "Audio recitations: files are downloaded from Quran Foundation servers "
-                "(quran.foundation); as with any web page, these servers see your IP address. "
-                "No other data is sent to them.",
+                "(quran.foundation) and MP3Quran.net (mp3quran.net, surahs and verse timings) "
+                "for Hafs and Warsh, and from EveryAyah (everyayah.com) for Warsh; as "
+                "with any web page, these servers see your IP address. No other data is sent "
+                "to them.",
             ]]),
             ("Security", [
                 "Exchanges with the servers are encrypted (HTTPS). Access to online data is "
@@ -191,7 +209,7 @@ PRIVACY = {
             ("Retention and deletion", [
                 "Account and circle data are kept as long as the account exists. In the app, "
                 "Menu → Account → \"Delete my account\" deletes the account, removes you from "
-                "your circles, erases your name from your portions and deletes your online "
+                "your circles, erases your quiz results, your draft questions and your online "
                 "backup. You can also request "
                 f"deletion by e-mail at {CONTACT}; it is done within 30 days.",
                 "Reports and messages are kept while they are handled, at most 12 months, "
@@ -244,12 +262,16 @@ PRIVACY = {
                 "تقنية (النظام، إصدار التطبيق) عند تسجيل الدخول.",
             ]),
             ("بيانات محفوظة على الإنترنت (Cloud Firestore)", [[
-                "الحلقات (الختمة الجماعية): اسم الحلقة، ورمز الدعوة، والاسم الذي تعرضه، "
-                "والأجزاء المأخوذة والمقروءة، وتواريخ الختمة. يراها أعضاء الحلقة.",
+                "الحلقات (الختمة معًا): اسم الحلقة، ورمز الدعوة، والاسم الذي تعرضه، وإعدادات "
+                "الحلقة، والأيام المقروءة، والسور المحفوظة المعتمدة، ونتائج المسابقة (الدرجة "
+                "والترتيب)، والأسئلة التي تكتبها منشئة الحلقة. لا يراها إلا أعضاء الحلقة.",
+                "بنك الأسئلة (للمشرفة والمختبِرين المعيّنين فقط): السؤال، والأجوبة، والمصدر، "
+                "والموضوع، واسم كاتب السؤال. يُستعمل السؤال المعتمد في الحلقات دون اسم كاتبه.",
                 "البلاغات: المحتوى المُبلّغ عنه (آية مثلًا)، والسبب، وتعليقك، ومعرّف حسابك. "
                 "لا تطّلع عليها إلا المشرفة.",
-                "رسائل «تواصل معنا»: الموضوع، والرسالة، وبريدك إن ذكرته، ولغة التطبيق وإصداره. "
-                "لا تطّلع عليها إلا المشرفة.",
+                "رسائل «تواصل معنا»: الموضوع، والرسالة، وبريدك إن ذكرته، واسم حسابك في Google "
+                "إن اخترت «إرفاق اسمي وبريدي الإلكتروني»، ولغة التطبيق وإصداره، وردّ المشرفة. "
+                "لا يطّلع عليها إلا أنت والمشرفة.",
                 "النسخ الاحتياطي (مع حساب Google فقط): تقدّم القراءة والورد، وخطة الختمة، "
                 "والحفظ والمراجعة، وعدّادات الأذكار والتسبيح (ومنها الأذكار التي تضيفها)، "
                 "وأيام الصيام، والعلامات والآيات المفضلة. تُرسل تلقائيًا مرة في اليوم عند فتح "
@@ -269,8 +291,10 @@ PRIVACY = {
                 "Google Firebase (Authentication وCloud Firestore وHosting) من Google: "
                 "https://policies.google.com/privacy",
                 "تسجيل الدخول بحساب Google، إن اخترته.",
-                "التلاوات الصوتية: تُحمّل الملفات من خوادم Quran Foundation (quran.foundation)، "
-                "وترى هذه الخوادم عنوان IP كأي صفحة ويب. ولا تُرسل إليها أي بيانات أخرى.",
+                "التلاوات الصوتية: تُحمّل الملفات من خوادم Quran Foundation (quran.foundation) "
+                "ومن MP3Quran.net (mp3quran.net، السور وتوقيت الآيات) لروايتي حفص وورش، "
+                "ومن EveryAyah (everyayah.com) لرواية ورش، وترى هذه الخوادم عنوان "
+                "IP كأي صفحة ويب. ولا تُرسل إليها أي بيانات أخرى.",
             ]]),
             ("الأمان", [
                 "الاتصال بالخوادم مشفّر (HTTPS). والوصول إلى البيانات على الإنترنت محدود بقواعد: "
@@ -278,8 +302,8 @@ PRIVACY = {
             ]),
             ("مدة الحفظ والحذف", [
                 "تُحفظ بيانات الحساب والحلقات ما دام الحساب قائمًا. في التطبيق: القائمة ← الحساب "
-                "← «حذف حسابي» يحذف الحساب ويخرجك من حلقاتك ويمحو اسمك من أجزائك ويحذف نسختك "
-                "الاحتياطية. ويمكنك أيضًا "
+                "← «حذف حسابي» يحذف الحساب ويخرجك من حلقاتك ويمحو نتائجك في المسابقة وأسئلتك "
+                "غير المعتمدة ونسختك الاحتياطية. ويمكنك أيضًا "
                 f"طلب الحذف بالبريد الإلكتروني على {CONTACT}، ويتم خلال 30 يومًا.",
                 "تُحفظ البلاغات والرسائل مدة معالجتها، 12 شهرًا على الأكثر، ثم تُحذف، أو قبل ذلك "
                 "عند الطلب.",
@@ -319,13 +343,16 @@ DELETE = {
             ]),
             ("Ce qui est supprimé", [[
                 "Ton compte (identifiant, et nom, e-mail et photo du compte Google s'il est relié).",
-                "Ta présence dans les cercles : tu en sors, ton nom est retiré de tes parts, et un cercle que tu as créé passe au membre suivant (ou est supprimé si tu es seul ou seule).",
+                "Ta présence dans les cercles : tu en sors, tes jours lus et tes résultats de quiz sont effacés, et un cercle que tu as créé passe au membre suivant (ou est supprimé si tu es seul ou seule).",
+                "Tes questions en brouillon dans la banque de questions (testeurs).",
                 "Ta sauvegarde en ligne, si tu en as une.",
                 "Ta fiche de testeur, si tu en as une.",
                 "Sur demande par e-mail : tes signalements et tes messages.",
             ]]),
             ("Ce qui est gardé", [
-                "Les parts déjà lues restent comptées dans la khatma du cercle, sans ton nom. "
+                "Les questions que tu as écrites pour un cercle restent dans ce cercle, sans "
+                "ton nom ; les questions validées de la banque restent dans la banque d'Imtidad "
+                "(ton prénom en est retiré sur demande). "
                 "Les signalements et messages sont gardés au plus 12 mois s'ils ne sont pas "
                 "supprimés sur demande. Les données enregistrées sur ton téléphone (wird, hifz, "
                 "jeûne…) restent sur le téléphone : désinstalle l'application ou efface ses "
@@ -353,13 +380,16 @@ DELETE = {
             ]),
             ("What is deleted", [[
                 "Your account (identifier, and the name, e-mail and photo of your Google account if linked).",
-                "Your presence in circles: you leave them, your name is removed from your portions, and a circle you created is handed to the next member (or deleted if you are alone).",
+                "Your presence in circles: you leave them, your days read and quiz results are erased, and a circle you created is handed to the next member (or deleted if you are alone).",
+                "Your draft questions in the question bank (testers).",
                 "Your online backup, if you have one.",
                 "Your tester record, if you have one.",
                 "On request by e-mail: your reports and messages.",
             ]]),
             ("What is kept", [
-                "Portions already read still count in the circle's khatma, without your name. "
+                "Questions you wrote for a circle stay in that circle, without your name; "
+                "validated questions in the bank stay in Imtidad's bank (your first name is "
+                "removed on request). "
                 "Reports and messages are kept at most 12 months unless deleted on request. "
                 "Data saved on your phone (wird, hifz, fasts…) stays there: uninstall the app "
                 "or clear its data in Android settings to erase it.",
@@ -385,13 +415,15 @@ DELETE = {
             ]),
             ("ما الذي يُحذف", [[
                 "حسابك (المعرّف، واسم حساب Google وبريده وصورته إن كان مرتبطًا).",
-                "وجودك في الحلقات: تخرج منها، ويُزال اسمك من أجزائك، وتنتقل الحلقة التي أنشأتها إلى العضو التالي (أو تُحذف إن كنت وحدك).",
+                "وجودك في الحلقات: تخرج منها، وتُمحى أيامك المقروءة ونتائجك في المسابقة، وتنتقل الحلقة التي أنشأتها إلى العضو التالي (أو تُحذف إن كنت وحدك).",
+                "أسئلتك غير المعتمدة في بنك الأسئلة (للمختبِرين).",
                 "نسختك الاحتياطية على الإنترنت إن وُجدت.",
                 "بطاقة المختبِر إن وُجدت.",
                 "عند الطلب بالبريد: بلاغاتك ورسائلك.",
             ]]),
             ("ما الذي يبقى", [
-                "الأجزاء المقروءة تبقى محسوبة في ختمة الحلقة دون اسمك. وتُحفظ البلاغات والرسائل "
+                "الأسئلة التي كتبتها لحلقة تبقى فيها دون اسمك، والأسئلة المعتمدة في البنك تبقى "
+                "في بنك امتداد (ويُزال اسمك منها عند الطلب). وتُحفظ البلاغات والرسائل "
                 "12 شهرًا على الأكثر ما لم تُحذف بطلب. أما البيانات المحفوظة على هاتفك (الورد، "
                 "الحفظ، الصيام…) فتبقى عليه: أزل التطبيق أو امسح بياناته من إعدادات أندرويد "
                 "لحذفها.",

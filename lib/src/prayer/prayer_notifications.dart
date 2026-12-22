@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 
@@ -37,6 +38,8 @@ class PrayerNotifications {
         android: AndroidInitializationSettings('@mipmap/ic_launcher'),
       ),
       onDidReceiveNotificationResponse: (r) {
+        // « Arrêter » coupe seulement l'adhan, sans ouvrir l'app.
+        if (r.actionId == stopAction) return;
         final uri = notificationUri(r.payload);
         if (uri != null) _taps.add(uri);
       },
@@ -70,6 +73,60 @@ class PrayerNotifications {
   /// Adresse d'ouverture d'une notification de prière.
   static const prayerPayload = 'imtidad://home';
 
+  /// Adhans joués par l'app (Kotlin : AdhanAlarms / AdhanService), qu'on
+  /// peut couper avec les boutons volume ou marche/arrêt.
+  static const _adhan = MethodChannel('imtidad/adhan');
+
+  /// Numéros des adhans de prière (0 à 69) et de l'essai (98).
+  static const _testId = 98;
+
+  /// Programme [entries] à la place des adhans numérotés de [from] à [to].
+  /// Faux si l'app ne sait pas le faire (ancienne version native) : on
+  /// passe alors par une notification sonore classique.
+  static Future<bool> _replaceAdhans(
+    int from,
+    int to,
+    List<Map<String, Object>> entries,
+  ) async {
+    try {
+      await _adhan.invokeMethod<void>('replace', {
+        'from': from,
+        'to': to,
+        'entries': entries,
+      });
+      return true;
+    } on MissingPluginException {
+      return false;
+    } on PlatformException {
+      return false;
+    }
+  }
+
+  static Map<String, Object> _adhanEntry({
+    required int id,
+    required DateTime at,
+    required String raw,
+    required String title,
+    required String body,
+    required String stopLabel,
+  }) => {
+    'id': id,
+    'at': at.millisecondsSinceEpoch,
+    'raw': raw,
+    'title': title,
+    'body': body,
+    'stopLabel': stopLabel,
+    'channelName': 'Prières · ${voiceNameOr(raw)}',
+  };
+
+  static Future<int> _adhanCount() async {
+    try {
+      return await _adhan.invokeMethod<int>('count') ?? 0;
+    } catch (_) {
+      return 0;
+    }
+  }
+
   static AndroidFlutterLocalNotificationsPlugin? get android => _android;
 
   static AndroidFlutterLocalNotificationsPlugin? get _android => _plugin
@@ -92,7 +149,9 @@ class PrayerNotifications {
     return NotificationStatus(
       enabled: await _android?.areNotificationsEnabled(),
       exact: await _android?.canScheduleExactNotifications(),
-      pending: (await _plugin.pendingNotificationRequests()).length,
+      pending:
+          (await _plugin.pendingNotificationRequests()).length +
+          await _adhanCount(),
     );
   }
 
@@ -116,14 +175,49 @@ class PrayerNotifications {
     );
   }
 
-  /// Notification de test programmée dans une minute (comme une prière).
-  static Future<void> scheduleTest(String title, String body) async {
+  /// Notification de test programmée dans une minute, comme une vraie
+  /// prière : avec le son du Dhuhr et le bouton « Arrêter », pour essayer
+  /// téléphone verrouillé.
+  static Future<void> scheduleTest(
+    String title,
+    String body, {
+    PrayerSettings? settings,
+    String? stopLabel,
+  }) async {
     await init();
+    final at = tz.TZDateTime.now(tz.UTC).add(const Duration(minutes: 1));
+    final raw = settings?.soundFile(PrayerName.dhuhr);
+    final silent = settings?.sound(PrayerName.dhuhr) == PrayerSound.silent;
+    if (!silent &&
+        isAdhanFile(raw) &&
+        stopLabel != null &&
+        await _replaceAdhans(_testId, _testId, [
+          _adhanEntry(
+            id: _testId,
+            at: at,
+            raw: raw!,
+            title: title,
+            body: body,
+            stopLabel: stopLabel,
+          ),
+        ])) {
+      return;
+    }
     final exact = await _android?.canScheduleExactNotifications() ?? false;
     await _plugin.zonedSchedule(
       id: 1998,
-      scheduledDate: tz.TZDateTime.now(tz.UTC).add(const Duration(minutes: 1)),
-      notificationDetails: _testDetails,
+      scheduledDate: at,
+      notificationDetails: settings == null
+          ? _testDetails
+          : NotificationDetails(
+              android: soundDetails(
+                channel: 'prayer',
+                channelName: 'Prières',
+                raw: settings.soundFile(PrayerName.dhuhr),
+                silent: settings.sound(PrayerName.dhuhr) == PrayerSound.silent,
+                stopLabel: stopLabel,
+              ),
+            ),
       androidScheduleMode: exact
           ? AndroidScheduleMode.exactAllowWhileIdle
           : AndroidScheduleMode.inexactAllowWhileIdle,
@@ -137,8 +231,9 @@ class PrayerNotifications {
   static Future<void> reschedule(
     PrayerSettings settings,
     String Function(PrayerName prayer, tz.TZDateTime time) titleFor,
-    String body,
-  ) async {
+    String body, {
+    String? stopLabel,
+  }) async {
     if (!supported) return;
     await init();
     // Seulement les notifications de prière (numéros 0 à 69).
@@ -146,7 +241,10 @@ class PrayerNotifications {
       await _plugin.cancel(id: id);
     }
     final city = settings.city;
-    if (city == null) return;
+    if (city == null) {
+      await _replaceAdhans(0, 69, const []);
+      return;
+    }
     // Android 13+ : sans autorisation, rien ne s'affiche. On la redemande
     // une fois par lancement si des prières sont cochées.
     if (!_asked &&
@@ -165,8 +263,12 @@ class PrayerNotifications {
         channelName: 'Prières',
         raw: settings.soundFile(p),
         silent: settings.sound(p) == PrayerSound.silent,
+        stopLabel: stopLabel,
       ),
     );
+    // Adhans joués par l'app, envoyés en une fois à la fin.
+    final adhans = <Map<String, Object>>[];
+    final nativeOk = await _replaceAdhans(0, 69, const []);
     for (var d = 0; d < 7; d++) {
       final day = computeWithSettings(
         city,
@@ -177,6 +279,24 @@ class PrayerNotifications {
         if (!settings.notifies(p)) continue;
         final t = day[p];
         if (!t.isAfter(now)) continue;
+        final raw = settings.soundFile(p);
+        if (nativeOk &&
+            stopLabel != null &&
+            settings.sound(p) != PrayerSound.silent &&
+            isAdhanFile(raw)) {
+          adhans.add(
+            _adhanEntry(
+              id: d * 10 + p.index,
+              at: t,
+              raw: raw!,
+              title: titleFor(p, t),
+              body: body,
+              stopLabel: stopLabel,
+            ),
+          );
+          lastScheduled++;
+          continue;
+        }
         await _plugin.zonedSchedule(
           id: d * 10 + p.index,
           scheduledDate: t,
@@ -191,6 +311,7 @@ class PrayerNotifications {
         lastScheduled++;
       }
     }
+    if (adhans.isNotEmpty) await _replaceAdhans(0, 69, adhans);
   }
 }
 
