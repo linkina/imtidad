@@ -64,7 +64,7 @@ sealed class IsolateCommand {
             shortWordPathCost: (map['shortWordPathCost'] as num?)?.toDouble() ?? 0.25,
             mediumWordPathCost: (map['mediumWordPathCost'] as num?)?.toDouble() ?? 0.28,
             maxSkipWords: map['maxSkipWords'] as int? ?? 2,
-            omissionDoubtCost: (map['omissionDoubtCost'] as num?)?.toDouble() ?? 0.40,
+            omissionDoubtCost: (map['omissionDoubtCost'] as num?)?.toDouble() ?? 0.35,
             acousticConfusionCost: (map['acousticConfusionCost'] as num?)?.toDouble() ?? 0.25,
             standardInsertionCost: (map['standardInsertionCost'] as num?)?.toDouble() ?? 0.75,
             standardDeletionCost: (map['standardDeletionCost'] as num?)?.toDouble() ?? 1.0,

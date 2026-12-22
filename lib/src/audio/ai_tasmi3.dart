@@ -461,13 +461,6 @@ class AiTasmi3Session {
             );
     });
     _plan = plan;
-    // Le modèle entend parfois un mot Warsh assez loin de sa forme Hafs : on
-    // laisse un peu plus de marge avant de le dire faux.
-    if (warshSura != null) {
-      _recite.updateConfig(
-        TrackerConfig.normal().copyWith(omissionDoubtCost: 0.45),
-      );
-    }
     if (plan != null) restart();
     return plan != null;
   }

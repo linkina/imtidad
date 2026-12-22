@@ -40,7 +40,7 @@ class TrackerConfig {
     this.shortWordPathCost = 0.25,
     this.mediumWordPathCost = 0.28,
     this.maxSkipWords = 2,
-    this.omissionDoubtCost = 0.40,
+    this.omissionDoubtCost = 0.35,
     this.acousticConfusionCost = 0.25,
     this.standardInsertionCost = 0.75,
     this.standardDeletionCost = 1.0,

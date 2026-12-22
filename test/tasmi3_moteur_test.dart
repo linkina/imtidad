@@ -64,7 +64,7 @@ class _Voice {
 Set<int> _range(int a, int b) => {for (var i = a; i < b; i++) i};
 
 void main() {
-  late List<String> tawba;
+  late List<String> tawba, mulk;
   late String istiadha;
 
   setUpAll(() async {
@@ -80,7 +80,9 @@ void main() {
     );
     await repo.loadSurahAsync(9);
     await repo.loadSurahAsync(16);
+    await repo.loadSurahAsync(67);
     tawba = [for (final w in repo.getSurahWords(9)) w.phoneme];
+    mulk = [for (final w in repo.getSurahWords(67)) w.phoneme];
     // « … billahi mina ach-chaytani ar-rajim » : la fin de 16:98.
     final nahl = repo.getVerse(16, 98)!.phonemeWords;
     istiadha = nahl.sublist(nahl.length - 4).join();
@@ -111,6 +113,19 @@ void main() {
       expect(v.flagged, isEmpty, reason: 'reprise de $back mots');
       expect(v.green, containsAll(_range(0, wa + 7)));
     }
+  });
+
+  test('reprises partout dans Al-Mulk : aucun mot faux', () {
+    final failed = <String>[];
+    for (var at = 1; at < 90; at++) {
+      for (var back = 1; back <= 5 && back <= at; back++) {
+        final v = _Voice(mulk)
+          ..say(0, at)
+          ..say(at - back, at + 8);
+        if (v.flagged.isNotEmpty) failed.add('$at-$back : ${v.flagged}');
+      }
+    }
+    expect(failed, isEmpty);
   });
 
   test('mot oublié : faux, puis juste une fois redit', () {

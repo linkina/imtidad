@@ -216,9 +216,25 @@ class DictationSequencer {
   /// Imtidad : un saut n'est cru que si la récitation continue après le mot
   /// retrouvé. Un mot isolé peut venir de l'isti'adha, d'une reprise de
   /// quelques mots en arrière ou d'un mot fréquent.
-  bool _confirmSkip(String rest, int endW) {
-    if (endW >= (_endWord ?? _wordCount - 1)) return true;
-    if (_follows(rest, endW + 1, _joinLead)) return true;
+  bool _confirmSkip(String rest, int endW, double cost) {
+    final int last = _endWord ?? _wordCount - 1;
+    if (endW >= last) return true;
+    final next = rest.isEmpty ? null : _match(rest, endW + 1, endW + 1);
+    if (next != null && !next.isPartial && _startOf(next) <= _joinLead) {
+      if (_justSaid(endW, 2, 8)) return false;
+      // Deux petits mots à peu près entendus peuvent être un hasard : il en
+      // faut un troisième.
+      final int len = wordBoundaries[endW + 2] - wordBoundaries[endW];
+      return cost + next.pathCost <= 0.15 ||
+          len >= 14 ||
+          endW + 1 >= last ||
+          _follows(
+            rest.substring(next.tokensConsumed),
+            endW + 2,
+            _joinLead,
+          );
+    }
+    if (_justSaid(endW, 1, 8)) return false;
     // Le mot suivant est mal dit ou mal entendu, mais pas l'un des deux
     // d'après.
     for (int w = endW + 2; w <= endW + 3 && w < _wordCount; w++) {
@@ -236,14 +252,30 @@ class DictationSequencer {
   static const int _lostAfter = 45;
   static const int _lostSkip = 8;
 
-  bool _lostMatch(String rest, int endW) {
+  bool _lostMatch(String rest, int endW, double cost) {
     if (!_follows(rest, endW + 1, _joinLead)) return false;
     if (endW + 1 >= _wordCount) return false;
-    final String pair = _getWordReference(endW) + _getWordReference(endW + 1);
-    for (int p = max(0, targetWordCursor - 40); p < targetWordCursor; p++) {
-      if (_getWordReference(p) + _getWordReference(p + 1) == pair) return false;
+    return !_justSaid(endW, 2, 40);
+  }
+
+  static final RegExp _vowels = RegExp('[\u064E\u064F\u0650\u06E5\u06E6]');
+
+  /// Imtidad : les [count] mots à partir de [w] sont aussi (aux voyelles
+  /// près) dans les [back] derniers mots récités : les entendre peut être une
+  /// simple reprise en arrière, pas un saut en avant.
+  bool _justSaid(int w, int count, int back) {
+    String key(int k) => _getWordReference(k).replaceAll(_vowels, '');
+    for (int p = max(0, targetWordCursor - back); p < targetWordCursor; p++) {
+      bool same = true;
+      for (int i = 0; i < count && same; i++) {
+        final String x = key(p + i), y = key(w + i);
+        // Même mot, avec ou sans « wa » / « fa » devant.
+        same = x == y ||
+            (min(x.length, y.length) >= 3 && (x.endsWith(y) || y.endsWith(x)));
+      }
+      if (same) return true;
     }
-    return true;
+    return false;
   }
 
   /// Imtidad : dans [asr] (ce qui a été dit à la place des mots sautés), le
@@ -388,11 +420,12 @@ class DictationSequencer {
                 // Imtidad : le premier endroit où le mot se retrouve n'est pas
                 // forcément le bon, on essaie aussi plus loin.
                 int from = 0;
-                final bool Function(String, int) confirm =
+                final bool Function(String, int, double) confirm =
                     skip > config.maxSkipWords ? _lostMatch : _confirmSkip;
                 while (!confirm(
                   unconsumed.substring(from + result!.tokensConsumed),
                   endW,
+                  result.pathCost,
                 )) {
                   from += result.tokensConsumed;
                   result = _match(unconsumed.substring(from), startW, endW);
