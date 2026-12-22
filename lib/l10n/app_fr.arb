@@ -2093,7 +2093,7 @@
       }
     }
   },
-  "tasmi3FaultPause": "Faute ici. Le bon mot s'affiche dans {seconds} secondes, puis on continue.",
+  "tasmi3FaultPause": "Mot à reprendre : redis-le, le micro écoute. Sinon il s'affiche dans {seconds} secondes, puis on continue.",
   "@tasmi3FaultPause": {
     "placeholders": {
       "seconds": {
