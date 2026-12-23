@@ -32,7 +32,7 @@ enum _Mode { live, record }
 /// mot ; on peut aussi s'enregistrer pour se réécouter.
 class Tasmi3Screen extends StatefulWidget {
   /// Attente sur un mot raté avant de l'afficher (citée dans le guide).
-  static const faultPause = Duration(seconds: 15);
+  static const faultPause = Duration(seconds: 5);
 
   const Tasmi3Screen({
     super.key,
