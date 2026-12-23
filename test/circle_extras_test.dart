@@ -1,4 +1,6 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:imtidad/l10n/gen/app_localizations.dart';
 import 'package:imtidad/src/groups/circle_extras.dart';
 import 'package:imtidad/src/groups/group_backend.dart';
 import 'package:imtidad/src/groups/group_models.dart';
@@ -186,5 +188,18 @@ void main() {
     expect(c.hasHifzPlan, isFalse);
     expect(c.hifzSura, 67);
     expect(Group.fromMap(c.id, c.toMap()).hasHifzPlan, isFalse);
+  });
+
+  test('programme de hifz : libellé du début et accord des nombres', () {
+    final ar = lookupAppLocalizations(const Locale('ar'));
+    expect(ar.circleHifzStartDay, isNot(ar.groupsStartDay));
+    expect(ar.circleHifzSummary(6, 2, 'X'), '6 آيات في يومين: النهاية يوم X');
+    expect(ar.circleHifzSummary(20, 4, 'X'), '20 آية في 4 أيام: النهاية يوم X');
+    expect(
+      ar.circleHifzSummary(286, 58, 'X'),
+      '286 آية في 58 يومًا: النهاية يوم X',
+    );
+    final fr = lookupAppLocalizations(const Locale('fr'));
+    expect(fr.circleHifzSummary(3, 1, 'X'), '3 versets en 1 jour : fin le X');
   });
 }
