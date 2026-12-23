@@ -224,6 +224,8 @@
   "guideHifz5Body": "“{a}” asks you 15 questions on what you memorized. “{b}” keeps the verses to correct.",
   "guideHifz6Title": "Log a session with your teacher",
   "guideHifz6Body": "At the bottom of the page, “{a}” and “{b}” add what you did outside the app.",
+  "guideHifz7Title": "Go over your mistakes",
+  "guideHifz7Body": "The day after a mistake, “{a}” appears at the top of Home. Review the verse alone, with those around it or with its page: it disappears once recited without a mistake.",
   "guideTasmi1Title": "Choose the verses",
   "guideTasmi1Body": "Open tasmi3 from Hifz, from Home or below a Quran page.",
   "guideTasmi2Title": "Recite out loud",

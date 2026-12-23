@@ -60,7 +60,7 @@ void main() {
           );
           expect(tester.takeException(), isNull, reason: topic.name);
           final steps = topic.steps(l10n);
-          expect(steps.length, inInclusiveRange(3, 6), reason: topic.name);
+          expect(steps.length, inInclusiveRange(3, 7), reason: topic.name);
           expect(find.byType(ArtFrame), findsNWidgets(steps.length));
           for (final s in steps) {
             expect(find.text(s.body), findsOneWidget);

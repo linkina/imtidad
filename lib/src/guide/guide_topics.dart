@@ -274,6 +274,22 @@ enum GuideTopic {
         ], color: color),
       ),
       GuideStep(
+        l.guideHifz7Title,
+        l.guideHifz7Body(l.hifzMistakesTitle),
+        ArtColumn([
+          ArtRows(
+            [(Icons.error_outline, l.hifzMistakesTitle)],
+            color: SectionColors.siyam,
+            tapped: 0,
+          ),
+          ArtChips(
+            [l.hifzMistakesAlone, l.hifzMistakesAround, l.hifzMistakesPage],
+            color: color,
+            selected: 1,
+          ),
+        ]),
+      ),
+      GuideStep(
         l.guideHifz6Title,
         l.guideHifz6Body(l.hifzManualLearned, l.hifzManualReviewed),
         ArtRows([
