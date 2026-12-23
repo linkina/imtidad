@@ -297,7 +297,8 @@ Une politique de confidentialité est requise : le micro sert uniquement au tasm
 | Mode famille ou groupe | V2 |
 | Mode enfants (petites sourates, récompenses simples) | V2 |
 | Tajweed dans le tasmi3 | V2 |
-| Traductions et tafsir | À décider plus tard |
+| Tafsirs (المختصر, الميسر) et أسباب النزول | Fait (docs/sources.md) |
+| Traductions du Coran | À décider plus tard |
 
 ## Points ouverts
 

@@ -201,7 +201,7 @@
   "guideQuran3Title": "Listen to the page",
   "guideQuran3Body": "Tap “{a}” below the page, then choose the reciter, speed and repeats. On a phone, the sura downloads once, then plays without Internet.",
   "guideQuran4Title": "Tap a verse",
-  "guideQuran4Body": "A menu opens: listen from this verse, learn it, recite it, bookmark it or like it.",
+  "guideQuran4Body": "A menu opens: listen from this verse, read its tafsir, learn it, recite it, bookmark it or like it.",
   "guideQuran5Title": "Read your way",
   "guideQuran5Body": "“{a}” changes the text size and night mode. “{b}” shows one verse at a time.",
   "guideWird1Title": "Set your goal",
@@ -736,9 +736,21 @@
   "groupsIntro": "Read the Quran together: each member completes their own khatma, and the whole circle reads the same portion on the same day to encourage one another.",
   "groupsPrivacy": "Only the name you choose and the days you have read are visible to the circle's members. Nothing else is shared.",
   "groupsLimit": "A circle can have up to {n} members.",
-  "@groupsLimit": {"placeholders": {"n": {"type": "int"}}},
+  "@groupsLimit": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "groupsErrFull": "This circle is full ({n} members maximum).",
-  "@groupsErrFull": {"placeholders": {"n": {"type": "int"}}},
+  "@groupsErrFull": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "groupsCreate": "Create a circle",
   "groupsJoin": "Join with a code",
   "groupsEmpty": "You don't have any circle yet.",
@@ -1309,5 +1321,20 @@
   "similarTitle": "{count, plural, =1{1 similar passage} other{{count} similar passages}}",
   "similarShowAll": "Show all ({count})",
   "similarColor": "Color similar verses",
-  "aboutSimilar": "Similar verses: list by Waqar144 (Quran_Mutashabihat_Data, CC0), based on the work of Qari Idrees Al-Asim. It only holds verse numbers; for Warsh, they are mapped onto the official text. It is not exhaustive."
+  "aboutSimilar": "Similar verses: list by Waqar144 (Quran_Mutashabihat_Data, CC0), based on the work of Qari Idrees Al-Asim. It only holds verse numbers; for Warsh, they are mapped onto the official text. It is not exhaustive.",
+  "tafsirTitle": "Tafsir",
+  "tafsirPrevious": "Previous verse",
+  "tafsirNext": "Next verse",
+  "tafsirHafsNotice": "This text explains the Hafs reading. It is linked to the same passage in Warsh, but a few words may be read differently.",
+  "tafsirSourceMukhtasarAr": "المختصر في تفسير القرآن الكريم, Tafsir Center for Quranic Studies, via QuranEnc.com, version 1.0.0 (2017).",
+  "tafsirSourceMuyassar": "التفسير الميسر, King Fahd Complex (Madinah), via QuranEnc.com, version 1.0.1 (2026).",
+  "tafsirSourceMukhtasarFr": "French translation of المختصر, Tafsir Center for Quranic Studies, via QuranEnc.com, version 1.0.0 (2019).",
+  "tafsirSourceMukhtasarEn": "English translation of المختصر, Markaz Tafsir for Quranic Studies (tafsir.net), CC BY 4.0 licence.",
+  "nuzulTitle": "أسباب النزول",
+  "nuzulVerseTitle": "سبب النزول",
+  "nuzulIntro": "Only narrations graded authentic (صحيح or حسن) in the source are shown. The source and grading follow each narration.",
+  "nuzulVerse": "Verse {n}",
+  "nuzulVerses": "Verses {a} to {b}",
+  "nuzulSource": "Texts: Markaz Tafsir for Quranic Studies (tafsir.net), CC BY 4.0 licence. Narrations selected by Imtidad, words unchanged, notes placed under each one.",
+  "aboutTafsir": "Tafsirs: المختصر (Arabic, French) and التفسير الميسر come from QuranEnc.com; المختصر in English and أسباب النزول come from Markaz Tafsir for Quranic Studies, CC BY 4.0 licence. The texts are reproduced unchanged. For أسباب النزول, only some narrations are kept: those the source grades as authentic."
 }

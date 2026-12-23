@@ -15,6 +15,8 @@ import '../quran/kfgqpc_document.dart';
 import '../quran/quran_repository.dart';
 import '../quran/similar_verses.dart';
 import '../quran/text_tools.dart';
+import '../tafsir/tafsir_repository.dart';
+import '../tafsir/tafsir_sheet.dart';
 import '../wird/wird_store.dart';
 import 'bookmarks.dart';
 import 'mushaf_reader_screen.dart';
@@ -65,6 +67,7 @@ class _VerseReaderScreenState extends State<VerseReaderScreen> {
 
   Future<(QuranText, QuranDivisions?)> _loadData() async {
     final text = await quranRepository.load(widget.riwaya);
+    await loadNuzulQuietly();
     return (text, await QuranDivisions.load(widget.riwaya, text));
   }
 
@@ -517,6 +520,11 @@ class _VerseCard extends StatelessWidget {
     final theme = Theme.of(context);
     final v = text.allVerses[index];
     final sura = text.suras[v.sura - 1];
+    final nuzul = tafsirRepository.nuzulOrNull?.ofVerse(
+      riwaya,
+      v.sura,
+      v.number,
+    );
     return ListenableBuilder(
       listenable: Listenable.merge([likedStore, bookmarkStore, appSettings]),
       builder: (context, _) {
@@ -587,7 +595,8 @@ class _VerseCard extends StatelessWidget {
                   const SizedBox(height: 8),
                   // Début de sourate : paragraphes officiels qui suivent le
                   // titre (la basmala), tels que le document les donne.
-                  if (v.number == 1)
+                  if (v.number == 1) ...[
+                    NuzulSuraButton(riwaya: riwaya, sura: v.sura),
                     for (final header in sura.headers.skip(1))
                       Padding(
                         padding: const EdgeInsets.only(bottom: 12),
@@ -602,6 +611,7 @@ class _VerseCard extends StatelessWidget {
                           ),
                         ),
                       ),
+                  ],
                   Text(
                     '${v.text}${v.endMarker}',
                     textAlign: TextAlign.center,
@@ -627,23 +637,56 @@ class _VerseCard extends StatelessWidget {
                         Localizations.localeOf(context).languageCode == 'ar'
                         ? TextDirection.rtl
                         : TextDirection.ltr,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                    child: Column(
                       children: [
-                        const Icon(
-                          Icons.star_outline,
-                          size: 16,
-                          color: ImtidadColors.gold,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          l10n.verseHasanatLabel(
-                            compactCount(
-                              verseHasanat(v.text),
-                              Localizations.localeOf(context).languageCode,
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Icon(
+                              Icons.star_outline,
+                              size: 16,
+                              color: ImtidadColors.gold,
                             ),
-                          ),
-                          style: theme.textTheme.bodySmall,
+                            const SizedBox(width: 4),
+                            Text(
+                              l10n.verseHasanatLabel(
+                                compactCount(
+                                  verseHasanat(v.text),
+                                  Localizations.localeOf(context).languageCode,
+                                ),
+                              ),
+                              style: theme.textTheme.bodySmall,
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          alignment: WrapAlignment.center,
+                          children: [
+                            OutlinedButton.icon(
+                              onPressed: () => showTafsirSheet(
+                                context,
+                                riwaya: riwaya,
+                                text: text,
+                                index: index,
+                              ),
+                              icon: const Icon(Icons.menu_book_outlined),
+                              label: Text(l10n.tafsirTitle),
+                            ),
+                            if (nuzul != null && nuzul.isNotEmpty)
+                              OutlinedButton.icon(
+                                onPressed: () => showNuzulSheet(
+                                  context,
+                                  riwaya: riwaya,
+                                  sura: v.sura,
+                                  verse: v.number,
+                                ),
+                                icon: const Icon(Icons.history_edu),
+                                label: Text(l10n.nuzulVerseTitle),
+                              ),
+                          ],
                         ),
                       ],
                     ),
