@@ -186,6 +186,26 @@ enum GuideTopic {
         ]),
       ),
       GuideStep(
+        l.guideQuran6Title,
+        l.guideQuran6Body(l.tafsirTitle, l.nuzulTitle),
+        ArtRows(
+          [
+            (Icons.menu_book_outlined, l.tafsirTitle),
+            (Icons.history_edu, l.nuzulTitle),
+          ],
+          color: color,
+          tapped: 0,
+        ),
+      ),
+      GuideStep(
+        l.guideQuran7Title,
+        l.guideQuran7Body(l.display),
+        ArtColumn([
+          ArtPage(color: color, verse: true),
+          ArtRows([(Icons.compare_arrows, l.similarTitle(2))], color: color),
+        ]),
+      ),
+      GuideStep(
         l.guideQuran5Title,
         l.guideQuran5Body(l.display, l.displayVerse),
         ArtTiles([
