@@ -65,62 +65,69 @@ Future<void> openHifzMode(
   ];
   final choice = await showModalBottomSheet<List<int>>(
     context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
     builder: (context) {
       final theme = Theme.of(context);
       return SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text(
-                tasmi3 ? l10n.hifzChooseTitleTasmi3 : l10n.hifzChooseTitleLearn,
-                style: theme.textTheme.titleLarge,
-              ),
-            ),
-            for (final (label, p) in suggestions)
-              ListTile(
-                leading: Icon(
-                  label == l10n.hifzContinue
-                      ? Icons.play_arrow
-                      : label == l10n.hifzRedoLast
-                      ? Icons.replay
-                      : Icons.today_outlined,
-                  color: SectionColors.hifz,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(
+                  tasmi3
+                      ? l10n.hifzChooseTitleTasmi3
+                      : l10n.hifzChooseTitleLearn,
+                  style: theme.textTheme.titleLarge,
                 ),
-                title: Text(label),
-                subtitle: Text(passageLabel(l10n, text, [p.first, p.last])),
-                onTap: () => Navigator.pop(context, p),
               ),
-            ListTile(
-              leading: const Icon(Icons.edit_note, color: SectionColors.hifz),
-              title: Text(
-                last == null ? l10n.hifzChooseOther : l10n.hifzNewTasmi3,
+              // Le choix libre passe en premier : il reste visible quel que
+              // soit le nombre de révisions du jour.
+              ListTile(
+                leading: const Icon(Icons.edit_note, color: SectionColors.hifz),
+                title: Text(l10n.hifzChooseOther),
+                subtitle: Text(
+                  riwaya == Riwaya.warsh
+                      ? l10n.hifzChooseHintThumn
+                      : l10n.hifzChooseHintQuarter,
+                ),
+                onTap: () async {
+                  final divisions = await QuranDivisions.load(riwaya, text);
+                  if (!context.mounted) return;
+                  final r = await showPassageSheet(
+                    context,
+                    riwaya: riwaya,
+                    text: text,
+                    divisions: divisions,
+                  );
+                  if (r != null && context.mounted) {
+                    Navigator.pop(context, [
+                      for (var i = r.$1; i <= r.$2; i++) i,
+                    ]);
+                  }
+                },
               ),
-              subtitle: Text(
-                riwaya == Riwaya.warsh
-                    ? l10n.hifzChooseHintThumn
-                    : l10n.hifzChooseHintQuarter,
-              ),
-              onTap: () async {
-                final divisions = await QuranDivisions.load(riwaya, text);
-                if (!context.mounted) return;
-                final r = await showPassageSheet(
-                  context,
-                  riwaya: riwaya,
-                  text: text,
-                  divisions: divisions,
-                );
-                if (r != null && context.mounted) {
-                  Navigator.pop(context, [
-                    for (var i = r.$1; i <= r.$2; i++) i,
-                  ]);
-                }
-              },
-            ),
-            const SizedBox(height: 8),
-          ],
+              if (suggestions.isNotEmpty) const Divider(height: 1),
+              for (final (label, p) in suggestions)
+                ListTile(
+                  leading: Icon(
+                    label == l10n.hifzContinue
+                        ? Icons.play_arrow
+                        : label == l10n.hifzRedoLast
+                        ? Icons.replay
+                        : Icons.today_outlined,
+                    color: SectionColors.hifz,
+                  ),
+                  title: Text(label),
+                  subtitle: Text(passageLabel(l10n, text, [p.first, p.last])),
+                  onTap: () => Navigator.pop(context, p),
+                ),
+              const SizedBox(height: 8),
+            ],
+          ),
         ),
       );
     },
