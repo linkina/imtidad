@@ -18,6 +18,7 @@ import '../hifz/hifz_setup_screen.dart' show passageLabel;
 import '../hifz/hifz_store.dart';
 import '../quran/kfgqpc_document.dart';
 import '../quran/quran_repository.dart';
+import '../quran/text_tools.dart' show searchKey;
 import 'ai_tasmi3.dart';
 import 'listen_sheet.dart';
 import 'recitation_player.dart';
@@ -158,7 +159,10 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
     super.initState();
     _lifecycle = AppLifecycleListener(
       onHide: () {
-        if (_mode == _Mode.live && !_finished) unawaited(_remember());
+        if (_mode == _Mode.live && !_finished) {
+          unawaited(_remember());
+          unawaited(_addRecited(_wordVerse[_lastWord]));
+        }
       },
     );
     _aiModel.addListener(_onAiModel);
@@ -191,6 +195,84 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
     );
   }
 
+  /// Versets entrés en révision grâce à ce tasmi3.
+  final _added = <int>{};
+
+  /// L'élève les a retirés : un nouvel essai ne les remet pas.
+  bool _addRefused = false;
+
+  /// Pour annoncer l'ajout après la fermeture d'un tasmi3 interrompu.
+  late ScaffoldMessengerState _messenger;
+  late AppLocalizations _l10n;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _messenger = ScaffoldMessenger.of(context);
+    _l10n = AppLocalizations.of(context);
+  }
+
+  /// Fait entrer en révision les versets récités parmi les [count] premiers.
+  Future<void> _addRecited(int count) async {
+    if (_addRefused) return;
+    final recited = _recitedVerses(count);
+    _added.addAll(
+      recited.where((i) => !hifzStore.isMemorized(widget.riwaya, i)),
+    );
+    await hifzStore.addRecited(widget.riwaya, widget.text, recited);
+  }
+
+  /// Versets vraiment récités parmi les [count] premiers : pas ceux dont
+  /// aucun mot n'a été dit juste (sautés, ou montrés mot à mot). Un verset
+  /// d'un ou deux mots suit le reste, car un seul mot mal entendu ne dit
+  /// rien.
+  List<int> _recitedVerses(int count) {
+    final total = List.filled(count, 0);
+    final right = List.filled(count, 0);
+    for (var w = 0; w < _words.length && _wordVerse[w] < count; w++) {
+      if (searchKey(_words[w]).isEmpty) continue;
+      total[_wordVerse[w]]++;
+      if (!_errors.contains(w) && !_view.hints.contains(w)) {
+        right[_wordVerse[w]]++;
+      }
+    }
+    return [
+      for (var k = 0; k < count; k++)
+        if (right[k] > 0 || total[k] <= 2) widget.indexes[k],
+    ];
+  }
+
+  Future<void> _removeAdded() async {
+    final done = hifzStore.removeRecited(widget.riwaya, {..._added});
+    _addRefused = true;
+    _added.clear();
+    await done;
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _addBack() async {
+    _addRefused = false;
+    await _addRecited(widget.indexes.length);
+    if (mounted) setState(() {});
+  }
+
+  /// Tasmi3 interrompu : l'ajout est annoncé sur la page d'où l'on vient.
+  Future<void> _addOnLeave(int count) async {
+    final messenger = _messenger, l10n = _l10n, riwaya = widget.riwaya;
+    await _addRecited(count);
+    if (_added.isEmpty || _finishedOnce || !messenger.mounted) return;
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(l10n.tasmi3Added(_added.length)),
+        persist: false,
+        action: SnackBarAction(
+          label: l10n.tasmi3AddedRemove,
+          onPressed: () => hifzStore.removeRecited(riwaya, _added),
+        ),
+      ),
+    );
+  }
+
   /// Mot où l'élève en est, tant que le passage n'est pas fini.
   int get _lastWord => min(_view.cursor, _words.length - 1);
 
@@ -213,6 +295,7 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
             _missedVerses,
           ),
         );
+        unawaited(_addOnLeave(n));
       }
     }
     _faultTimer?.cancel();
@@ -609,11 +692,13 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
     if (_ai != null) await _ai!.pause();
     await _speech.stop();
     if (!mounted) return;
+    final adding = _addRecited(widget.indexes.length);
     setState(() {
       _finished = true;
       _finishedOnce = true;
       _base = _view;
     });
+    await adding;
     await _remember();
     await hifzStore.recordMissed(widget.riwaya, widget.indexes, _missedVerses);
   }
@@ -683,6 +768,11 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
   };
 
   Future<void> _grade(HifzGrade g) async {
+    // Enregistré : rien n'est vérifié, c'est la note qui dit que le passage
+    // a été récité.
+    if (_mode == _Mode.record) {
+      await hifzStore.addRecited(widget.riwaya, widget.text, widget.indexes);
+    }
     final mem = _memorized;
     if (mem.isNotEmpty) {
       await hifzStore.grade(
@@ -809,8 +899,36 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
     );
   }
 
+  /// Fermer sans noter.
+  Future<void> _close() async {
+    await _recordTasmi3();
+    if (mounted) Navigator.pop(context, true);
+  }
+
+  /// Ce que devient le passage en révision, avec le choix inverse.
+  Widget _reviewLine(
+    String text,
+    String action,
+    VoidCallback onTap,
+    TextStyle? style,
+  ) => Padding(
+    padding: const EdgeInsets.only(bottom: 4),
+    child: Row(
+      children: [
+        const Icon(Icons.event_repeat, size: 18, color: SectionColors.hifz),
+        const SizedBox(width: 8),
+        Expanded(child: Text(text, style: style)),
+        TextButton(onPressed: onTap, child: Text(action)),
+      ],
+    ),
+  );
+
   Widget _gradeBar(AppLocalizations l10n, ThemeData theme) {
     final mem = _memorized;
+    final record = _mode == _Mode.record;
+    // Avant la note d'un enregistrement, ou après un retrait.
+    final fresh = record && mem.length < widget.indexes.length;
+    final small = theme.textTheme.bodySmall;
     final suggested = _mode == _Mode.live ? _suggested : null;
     // Refaire le même passage sans sortir (détection directe terminée).
     final restart = _mode == _Mode.live && _finished
@@ -831,27 +949,25 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
       top: false,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-        child: mem.isEmpty
+        child: mem.isEmpty && !record
             ? Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   ?restart,
-                  Text(
-                    l10n.tasmi3NotInReview,
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.bodySmall,
-                  ),
-                  const SizedBox(height: 8),
+                  if (_addRefused)
+                    _reviewLine(
+                      l10n.tasmi3Removed,
+                      l10n.tasmi3AddBack,
+                      _addBack,
+                      small,
+                    ),
                   FilledButton(
                     style: FilledButton.styleFrom(
                       minimumSize: const Size.fromHeight(48),
                       backgroundColor: SectionColors.hifz,
                       foregroundColor: Colors.white,
                     ),
-                    onPressed: () async {
-                      await _recordTasmi3();
-                      if (mounted) Navigator.pop(context, true);
-                    },
+                    onPressed: _close,
                     child: Text(l10n.tasmi3Close),
                   ),
                 ],
@@ -860,6 +976,27 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   ?restart,
+                  if (fresh)
+                    _reviewLine(
+                      l10n.tasmi3GradeAdds,
+                      l10n.tasmi3CloseNoAdd,
+                      _close,
+                      small,
+                    )
+                  else if (!record && _added.isNotEmpty)
+                    _reviewLine(
+                      l10n.tasmi3Added(_added.length),
+                      l10n.tasmi3AddedRemove,
+                      _removeAdded,
+                      small,
+                    )
+                  else if (!record && _addRefused)
+                    _reviewLine(
+                      l10n.tasmi3Removed,
+                      l10n.tasmi3AddBack,
+                      _addBack,
+                      small,
+                    ),
                   if (suggested != null)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 6),
