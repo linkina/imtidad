@@ -77,6 +77,30 @@ void main() {
     expect(t.cursor, 3);
   });
 
+  test('les mots permis avant une nouvelle sourate ne sont pas des fautes', () {
+    final two = ['كتاب', 'قلم', 'باب', 'شمس'];
+    final heard = ['كتاب', 'قلم', 'بحر', 'نجم', 'باب', 'شمس'];
+    final t = Tasmi3Tracker(
+      two,
+      allowedBefore: {
+        2: ['بحر', 'نجم'],
+      },
+    )..feed(heard);
+    expect(t.errors, isEmpty);
+    expect(t.done, isTrue);
+    // Ailleurs, ces mots restent des fautes.
+    final u = Tasmi3Tracker(two)..feed(heard);
+    expect(u.errors, isNotEmpty);
+    // Sans les dire, rien ne change.
+    final v = Tasmi3Tracker(
+      two,
+      allowedBefore: {
+        2: ['بحر', 'نجم'],
+      },
+    )..feed(two);
+    expect(v.errors, isEmpty);
+  });
+
   test('mot faux puis bien redit : il redevient juste', () {
     final t = Tasmi3Tracker(more)..feed(['كتاب', 'قلم', 'جبل']);
     expect(t.errors, {2});

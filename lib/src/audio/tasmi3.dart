@@ -66,16 +66,28 @@ bool sameWord(String expected, String heard) {
 /// affiché reste toujours celui du mushaf : ce que la reconnaissance écrit
 /// ne sert qu'à comparer.
 class Tasmi3Tracker {
-  Tasmi3Tracker(List<String> expectedWords)
-    : _keys = [for (final w in expectedWords) searchKey(w)],
-      retry = {},
-      revealed = {},
-      errors = {},
-      skipped = {},
-      hints = {};
+  /// [allowedBefore] : mots qu'on peut dire juste avant le mot d'index
+  /// donné sans faute (la basmala au début d'une nouvelle sourate).
+  Tasmi3Tracker(
+    List<String> expectedWords, {
+    Map<int, List<String>> allowedBefore = const {},
+  }) : _keys = [for (final w in expectedWords) searchKey(w)],
+       _allowed = {
+         for (final e in allowedBefore.entries)
+           e.key: [
+             for (final w in e.value)
+               if (searchKey(w).isNotEmpty) searchKey(w),
+           ],
+       },
+       retry = {},
+       revealed = {},
+       errors = {},
+       skipped = {},
+       hints = {};
 
   Tasmi3Tracker._copy(Tasmi3Tracker o)
     : _keys = o._keys,
+      _allowed = o._allowed,
       cursor = o.cursor,
       started = o.started,
       retry = {...o.retry},
@@ -85,6 +97,7 @@ class Tasmi3Tracker {
       hints = {...o.hints};
 
   final List<String> _keys;
+  final Map<int, List<String>> _allowed;
 
   /// Mots en faute qu'on attend de nouveau : bien redits, ils ne comptent
   /// plus comme faux.
@@ -156,6 +169,11 @@ class Tasmi3Tracker {
         started = true;
         cursor++;
         j += 2;
+        continue;
+      }
+      // Au début d'une nouvelle sourate : la basmala n'est pas une faute.
+      if (_allowed[cursor]?.any((a) => sameWord(a, h)) ?? false) {
+        j++;
         continue;
       }
       // Deux mots du mushaf collés par la reconnaissance.
