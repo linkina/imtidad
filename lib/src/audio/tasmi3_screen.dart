@@ -213,7 +213,7 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
       onHide: () {
         if (_mode == _Mode.live && !_finished) {
           unawaited(_remember());
-          unawaited(_addRecited(_wordVerse[_lastWord]));
+          unawaited(_addRecited(_reached));
         }
       },
     );
@@ -228,9 +228,9 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
   /// Un nouvel essai laissé en route ne remplace pas l'essai terminé.
   Future<void> _remember({bool recorded = false}) async {
     if (!widget.remember || (_finishedOnce && !_finished && !recorded)) return;
-    final all = recorded || _finished;
+    final all = recorded || _view.done;
     final words = all ? _words.length : _view.cursor;
-    final reached = all ? widget.indexes.length : _wordVerse[_lastWord];
+    final reached = all ? widget.indexes.length : _reached;
     final at = hifzStore.now;
     final wrong = recorded ? const <int>{} : _errors;
     final helped = recorded ? const <int>{} : {..._view.hints};
@@ -317,7 +317,7 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
 
   Future<void> _addBack() async {
     _addRefused = false;
-    await _addRecited(widget.indexes.length);
+    await _addRecited(_reached);
     if (mounted) setState(() {});
   }
 
@@ -338,6 +338,10 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
     );
   }
 
+  /// Nombre de versets récités en entier, depuis le début du passage.
+  int get _reached =>
+      _view.done ? widget.indexes.length : _wordVerse[_lastWord];
+
   /// Mot où l'élève en est, tant que le passage n'est pas fini.
   int get _lastWord => min(_view.cursor, _words.length - 1);
 
@@ -352,7 +356,7 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
     if (_mode == _Mode.live && !_finished) {
       unawaited(_remember());
       // Versets récités en entier avant l'arrêt.
-      final n = _wordVerse[_lastWord];
+      final n = _reached;
       if (n > 0) {
         unawaited(
           hifzStore.recordMissed(
@@ -762,7 +766,10 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
     if (_ai != null) await _ai!.pause();
     await _speech.stop();
     if (!mounted) return;
-    final adding = _addRecited(widget.indexes.length);
+    // « Terminer » peut arriver avant la fin du passage : seuls les versets
+    // récités comptent.
+    final reached = _reached;
+    final adding = _addRecited(reached);
     setState(() {
       _finished = true;
       _finishedOnce = true;
@@ -773,7 +780,11 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
     });
     await adding;
     await _remember();
-    await hifzStore.recordMissed(widget.riwaya, widget.indexes, _missedVerses);
+    await hifzStore.recordMissed(
+      widget.riwaya,
+      widget.indexes.take(reached),
+      _missedVerses,
+    );
   }
 
   /// Recommencer pendant la lecture : on coupe l'écoute, puis on repart
@@ -816,7 +827,7 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
   ].length;
 
   HifzGrade get _suggested {
-    final ratio = _words.isEmpty ? 1.0 : _correct / _words.length;
+    final ratio = _view.cursor == 0 ? 1.0 : _correct / _view.cursor;
     return ratio >= 0.95
         ? HifzGrade.good
         : ratio >= 0.8
@@ -829,8 +840,11 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
   }
 
+  /// Versets que la note concerne : en direct, seulement ceux récités.
   List<int> get _memorized => [
-    for (final i in widget.indexes)
+    for (final i in widget.indexes.take(
+      _mode == _Mode.live ? _reached : widget.indexes.length,
+    ))
       if (hifzStore.isMemorized(widget.riwaya, i)) i,
   ];
 
@@ -872,8 +886,8 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
 
   Future<void> _recordTasmi3Stats() => _mode == _Mode.live && _finished
       ? hifzStore.recordTasmi3(
-          words: _words.length,
-          errors: _words.length - _correct,
+          words: _view.cursor,
+          errors: _view.cursor - _correct,
         )
       : hifzStore.recordTasmi3();
 
@@ -1208,7 +1222,7 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
     if (_finished) {
       return [
         Text(
-          l10n.tasmi3Score(_correct, _words.length),
+          l10n.tasmi3Score(_correct, _view.cursor),
           textAlign: TextAlign.center,
           style: theme.textTheme.titleLarge?.copyWith(
             fontWeight: FontWeight.bold,

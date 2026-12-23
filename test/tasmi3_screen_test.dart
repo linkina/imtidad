@@ -340,4 +340,89 @@ void main() {
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 20));
   });
+
+  testWidgets('« Terminer » après 6 versets d\'Al-Baqara : 6 ajoutés', (
+    t,
+  ) async {
+    late QuranText text;
+    late int first;
+    const r = Riwaya.warsh;
+    await t.runAsync(() async {
+      SharedPreferences.setMockInitialValues({});
+      appSettings = await AppSettings.open();
+      await openLocalStores(
+        await newDatabaseFactoryMemory().openDatabase('tasmi3d.db'),
+      );
+      text = await QuranRepository().load(r);
+      first = text.indexOf(2, 1);
+      // Déjà su avant, plus loin dans la sourate, avec une erreur à revoir.
+      await hifzStore.addKnown(r, text, [first + 1, first + 100]);
+      await hifzStore.addError(r, first + 100);
+    });
+    final box = hifzStore.cards(r)[first + 100]!.box;
+    t.view.physicalSize = const Size(1080, 2400);
+    t.view.devicePixelRatio = 2.625;
+    addTearDown(t.view.reset);
+    final sura = text.suras[1].verses;
+    final words = [for (final v in sura.take(6)) ...v.text.split(' ')];
+    final speech = _FakeSpeech(t);
+    Future<void> settle() async {
+      for (var i = 0; i < 30; i++) {
+        await t.pump(const Duration(milliseconds: 20));
+      }
+    }
+
+    double? score;
+    await t.pumpWidget(
+      MaterialApp(
+        locale: const Locale('fr'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Tasmi3Screen(
+          riwaya: r,
+          text: text,
+          indexes: [for (var i = 0; i < sura.length; i++) first + i],
+          onLiveScore: (s) => score = s,
+        ),
+      ),
+    );
+    await t.pump();
+    await t.tap(find.byIcon(Icons.mic));
+    await t.pump(const Duration(milliseconds: 500));
+    await speech.hear(words, end: true);
+    await settle();
+    await t.ensureVisible(find.text('Terminer'));
+    await t.tap(find.text('Terminer'));
+    await settle();
+
+    final six = {for (var i = 0; i < 6; i++) first + i};
+    expect(hifzStore.cards(r).keys.toSet(), {...six, first + 100});
+    expect(find.text('5 versets ajoutés à ta révision'), findsOneWidget);
+    final n = words.length;
+    expect(find.text('$n mots justes sur $n'), findsOneWidget);
+    // La suite est proposée au verset 7, et l'ancienne erreur reste.
+    final x = hifzStore.lastRecitations(r).single;
+    expect((x.next, x.finished), (first + 6, false));
+    expect(hifzStore.hasError(r, first + 100), isTrue);
+
+    // « Retirer » garde ce qui était su avant.
+    await t.tap(find.text('Retirer'));
+    await settle();
+    expect(hifzStore.cards(r).keys.toSet(), {first + 1, first + 100});
+    await t.tap(find.text('Remettre'));
+    await settle();
+    expect(hifzStore.cards(r).keys.toSet(), {...six, first + 100});
+
+    // La note ne touche que les versets récités.
+    await t.tap(find.text('Bien su'));
+    await settle();
+    expect(hifzStore.cards(r)[first]!.box, 2);
+    expect(hifzStore.cards(r)[first + 100]!.box, box);
+    expect(hifzStore.day(hifzStore.today)!.reviewed, 6);
+    expect(hifzStore.tasmi3Words.values.single, (n, 0));
+    // Un cercle demande le passage entier.
+    expect(score, lessThan(0.05));
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 20));
+  });
 }
