@@ -1,4 +1,5 @@
 import 'package:hijri/hijri_calendar.dart';
+import 'package:intl/intl.dart' show DateFormat;
 
 import '../siyam/siyam_store.dart' show hijriOf;
 
@@ -9,8 +10,7 @@ String hijriDateLabel(DateTime now, String languageCode, int adjustDays) {
   final HijriCalendar h = hijriOf(now, adjustDays);
   switch (languageCode) {
     case 'ar':
-      return '${_arabicDigits(h.hDay)} ${_monthsAr[h.hMonth - 1]} '
-          '${_arabicDigits(h.hYear)} هـ';
+      return '${h.hDay} ${_monthsAr[h.hMonth - 1]} ${h.hYear} هـ';
     case 'fr':
       return '${h.hDay} ${_monthsFr[h.hMonth - 1]} ${h.hYear} H';
     default:
@@ -24,15 +24,6 @@ String hijriMonthName(int month, String languageCode) => switch (languageCode) {
   'fr' => _monthsFr[month - 1],
   _ => _monthsEn[month - 1],
 };
-
-/// Nombre en chiffres arabes-orientaux (dates hégiriennes en arabe).
-String arabicDigits(int n) => _arabicDigits(n);
-
-String _arabicDigits(int n) => n
-    .toString()
-    .split('')
-    .map((d) => String.fromCharCode(0x0660 + int.parse(d)))
-    .join();
 
 const _monthsAr = [
   'محرم',
@@ -79,8 +70,16 @@ const _monthsEn = [
   'Dhu al-Hijjah',
 ];
 
-/// Chiffres latins (0-9) pour les dates grégoriennes, même en arabe : seule
-/// la date hégirienne garde les chiffres arabes-orientaux.
+/// Toute l'app écrit les nombres en chiffres arabes (0-9), même en arabe,
+/// jamais en chiffres indiens (U+0660 à U+0669). Seuls les numéros de verset du
+/// mushaf, qui viennent des fichiers officiels, restent tels quels.
+///
+/// À appeler au démarrage : règle les dates de l'app et celles des fenêtres de
+/// Flutter (choix d'une date ou d'une heure).
+void useArabicDigitsInDates() =>
+    DateFormat.useNativeDigitsByDefaultFor('ar', false);
+
+/// [s] avec des chiffres 0-9 à la place des chiffres indiens.
 String latinDigits(String s) => s.replaceAllMapped(
   RegExp('[\u0660-\u0669\u06F0-\u06F9]'),
   (m) {
