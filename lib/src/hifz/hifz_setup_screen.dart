@@ -145,7 +145,15 @@ class _HifzSetupScreenState extends State<HifzSetupScreen> {
 /// « Nom (numéro) · versets a–b » pour un passage [first, last].
 String passageLabel(AppLocalizations l10n, QuranText text, List<int> p) {
   final a = text.allVerses[p.first], b = text.allVerses[p.last];
-  return a.number == b.number && a.sura == b.sura
+  if (a.sura != b.sura) {
+    return l10n.hifzPassageSpan(
+      suraName(a.sura),
+      a.number,
+      suraName(b.sura),
+      b.number,
+    );
+  }
+  return a.number == b.number
       ? l10n.hifzPassageOne(suraName(a.sura), a.sura, a.number)
       : l10n.hifzPassage(suraName(a.sura), a.sura, a.number, b.number);
 }
@@ -159,46 +167,17 @@ Future<(int, int)?> showPassageDialog(
   (int, int)? initial,
 }) {
   final l10n = AppLocalizations.of(context);
-  var from = (114, 1);
-  var to = (114, text.suras[113].verses.length);
-  if (initial != null) {
-    final a = text.allVerses[initial.$1], b = text.allVerses[initial.$2];
-    from = (a.sura, a.number);
-    to = (b.sura, b.number);
-  }
+  var passage = initial ?? (text.indexOf(114, 1), text.allVerses.length - 1);
   return showDialog<(int, int)>(
     context: context,
     builder: (context) => StatefulBuilder(
       builder: (context, setState) => AlertDialog(
         title: Text(title ?? l10n.hifzAddPassage),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(l10n.hifzFromVerse),
-            VersePicker(
-              riwaya: riwaya,
-              text: text,
-              sura: from.$1,
-              verse: from.$2,
-              onChanged: (s, v) => setState(() {
-                from = (s, v);
-                if (to.$1 < s || (to.$1 == s && to.$2 < v)) {
-                  to = (s, text.suras[s - 1].verses.length);
-                }
-              }),
-            ),
-            const SizedBox(height: 12),
-            Text(l10n.hifzToVerse),
-            VersePicker(
-              riwaya: riwaya,
-              text: text,
-              sura: to.$1,
-              verse: to.$2,
-              min: from,
-              onChanged: (s, v) => setState(() => to = (s, v)),
-            ),
-          ],
+        content: PassagePicker(
+          riwaya: riwaya,
+          text: text,
+          passage: passage,
+          onChanged: (p) => setState(() => passage = p),
         ),
         actions: [
           TextButton(
@@ -206,11 +185,7 @@ Future<(int, int)?> showPassageDialog(
             child: Text(l10n.cancel),
           ),
           FilledButton(
-            onPressed: () {
-              final a = text.indexOf(from.$1, from.$2);
-              final b = text.indexOf(to.$1, to.$2);
-              Navigator.pop(context, a <= b ? (a, b) : (b, a));
-            },
+            onPressed: () => Navigator.pop(context, passage),
             child: Text(l10n.ok),
           ),
         ],

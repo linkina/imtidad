@@ -642,7 +642,14 @@ class HifzStore extends ChangeNotifier {
     var from = next;
     if (next >= text.allVerses.length || text.allVerses[next].sura != sura) {
       final order = suraOrder();
-      final k = order.indexOf(sura) + 1;
+      var k = order.indexOf(sura) + 1;
+      // Un juz' ou un hizb récité couvre plusieurs sourates : on ne
+      // repropose pas celles qu'il contient.
+      while (k < order.length) {
+        final start = text.indexOf(order[k], 1);
+        if (start < x.first || start >= next) break;
+        k++;
+      }
       if (k >= order.length) return null;
       from = text.indexOf(order[k], 1);
     }

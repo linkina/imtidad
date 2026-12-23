@@ -211,6 +211,44 @@
   "goToSura": "Sourate",
   "goToJuz": "Juz'",
   "goToHizb": "Hizb",
+  "goToThumn": "Thumn",
+  "goToQuarter": "Rub'",
+  "thumnLabel": "Thumn {n}",
+  "@thumnLabel": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "quarterLabel": "Rub' {n}",
+  "@quarterLabel": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "passageVerses": "Versets",
+  "hifzPassageSpan": "{from}, v. {a} → {to}, v. {b}",
+  "@hifzPassageSpan": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "a": {
+        "type": "int"
+      },
+      "to": {
+        "type": "String"
+      },
+      "b": {
+        "type": "int"
+      }
+    }
+  },
+  "hifzChooseHintThumn": "Par sourate, juz', hizb, thumn, page ou versets",
+  "hifzChooseHintQuarter": "Par sourate, juz', hizb, rub', page ou versets",
   "goToPage": "Page",
   "goToVerse": "Verset",
   "pageRange": "Numéro de page (1 à {max})",
@@ -389,7 +427,7 @@
   "guideQuran1Body": "Fais glisser la page. L'app rouvre à ta dernière page. Cette lecture par pages ne compte pas dans le wird : pour cela, utilise « {a} ».",
   "@guideQuran1Body": {"placeholders": {"a": {"type": "String"}}},
   "guideQuran2Title": "Trouve un passage",
-  "guideQuran2Body": "En haut de l'écran : « {a} » une sourate, un juz' ou une page, « {b} » un mot, ou ouvre tes « {c} ».",
+  "guideQuran2Body": "En haut de l'écran : « {a} » une sourate, un juz', un hizb ou une page, « {b} » un mot, ou ouvre tes « {c} ».",
   "@guideQuran2Body": {"placeholders": {"a": {"type": "String"}, "b": {"type": "String"}, "c": {"type": "String"}}},
   "guideQuran3Title": "Écoute la page",
   "guideQuran3Body": "Touche « {a} » sous la page, puis choisis le récitateur, la vitesse et les répétitions. Sur téléphone, la sourate se télécharge une fois, puis s'écoute sans Internet.",
@@ -436,7 +474,7 @@
   "guideHifz7Body": "Sur l'Accueil, ouvre ta dernière récitation avec « {a} » et touche un verset en rouge. Révise-le seul, avec ceux autour ou avec sa page : il redevient vert une fois récité sans erreur.",
   "@guideHifz7Body": {"placeholders": {"a": {"type": "String"}}},
   "guideTasmi1Title": "Choisis les versets",
-  "guideTasmi1Body": "Ouvre le tasmi3 depuis Hifz, l'Accueil ou sous une page du Coran.",
+  "guideTasmi1Body": "Ouvre le tasmi3 depuis Hifz, l'Accueil ou sous une page du Coran. Choisis une sourate, un juz', un hizb, une page ou des versets.",
   "guideTasmi2Title": "Récite à voix haute",
   "guideTasmi2Body": "Touche le micro et récite de mémoire. Les mots apparaissent au fur et à mesure.",
   "guideTasmi3Title": "Corrige-toi",

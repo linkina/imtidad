@@ -20,6 +20,7 @@ import 'known_picker.dart';
 import 'learn_screen.dart';
 import 'mistake_sheet.dart';
 import '../audio/tasmi3_screen.dart';
+import '../reader/go_to_sheet.dart';
 
 /// Ouvre une séance de hifz.
 Future<void> openHifzSession(
@@ -97,12 +98,19 @@ Future<void> openHifzMode(
               title: Text(
                 last == null ? l10n.hifzChooseOther : l10n.hifzNewTasmi3,
               ),
+              subtitle: Text(
+                riwaya == Riwaya.warsh
+                    ? l10n.hifzChooseHintThumn
+                    : l10n.hifzChooseHintQuarter,
+              ),
               onTap: () async {
-                final r = await showPassageDialog(
+                final divisions = await QuranDivisions.load(riwaya, text);
+                if (!context.mounted) return;
+                final r = await showPassageSheet(
                   context,
-                  riwaya,
-                  text,
-                  title: l10n.hifzChooseOther,
+                  riwaya: riwaya,
+                  text: text,
+                  divisions: divisions,
                 );
                 if (r != null && context.mounted) {
                   Navigator.pop(context, [
