@@ -21,6 +21,7 @@ import '../wird/wird_store.dart';
 import 'bookmarks.dart';
 import 'mushaf_reader_screen.dart';
 import 'reading_timer.dart';
+import 'session_done.dart';
 import 'similar_verses_view.dart';
 
 /// Ouvre le wird dans l'affichage choisi (page du mushaf ou verset par
@@ -183,41 +184,14 @@ class _VerseReaderScreenState extends State<VerseReaderScreen> {
       await wirdStore.recordRead(widget.riwaya, text, all, advance: false);
     }
     if (!mounted) return;
-    await showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        icon: const Icon(
-          Icons.check_circle,
-          color: ImtidadColors.gold,
-          size: 48,
-        ),
-        title: Text(_wholeQuran ? l10n.sessionDone : l10n.challengeDone),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(l10n.sessionVerses(_readThisSession.length)),
-            Text(l10n.sessionTime(formatSession(_session.value))),
-            Text(
-              l10n.sessionHasanat(
-                compactCount(
-                  _sessionHasanat.value,
-                  Localizations.localeOf(context).languageCode,
-                ),
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(_goalLine(l10n, text)),
-            const SizedBox(height: 8),
-            LinearProgressIndicator(value: _goalRatio(text)),
-          ],
-        ),
-        actions: [
-          FilledButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(l10n.ok),
-          ),
-        ],
-      ),
+    await showSessionDone(
+      context,
+      title: _wholeQuran ? l10n.sessionDone : l10n.challengeDone,
+      verses: _readThisSession.length,
+      time: _session.value,
+      hasanat: _sessionHasanat.value,
+      goalLine: _goalLine(l10n, text),
+      goalRatio: _goalRatio(text),
     );
     if (mounted) Navigator.of(context).pop();
   }
@@ -238,11 +212,7 @@ class _VerseReaderScreenState extends State<VerseReaderScreen> {
   String _goalLine(AppLocalizations l10n, QuranText text) {
     final p = _challengeProgress(text);
     if (p != null) return l10n.challengeVerses(p.read, p.total);
-    return l10n.wirdToday(
-      formatRead(wirdStore.todayAmount, wirdStore.unit),
-      formatAmount(wirdStore.amount),
-      unitLabel(l10n, wirdStore.unit),
-    );
+    return wirdGoalLine(l10n);
   }
 
   double _goalRatio(QuranText text) =>

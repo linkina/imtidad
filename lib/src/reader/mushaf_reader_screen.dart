@@ -17,12 +17,14 @@ import '../quran/divisions.dart';
 import '../quran/kfgqpc_document.dart';
 import '../quran/quran_repository.dart';
 import '../quran/similar_verses.dart';
+import '../quran/text_tools.dart';
 import '../wird/wird_store.dart';
 import 'bookmarks.dart';
 import 'bookmarks_screen.dart';
 import 'go_to_sheet.dart';
 import 'reading_timer.dart';
 import 'search_screen.dart';
+import 'session_done.dart';
 import 'similar_verses_view.dart';
 import 'verse_reader_screen.dart';
 import '../quran/sura_names.dart';
@@ -176,6 +178,41 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
   bool get _wird => widget.mode == ReaderMode.wird;
   bool get _counted => widget.mode != ReaderMode.free;
 
+  /// Wird habituel ou de Ramadan : « J'ai fini » en bas de l'écran. Un défi
+  /// a son propre bouton, la lecture libre n'est pas comptée.
+  bool get _canFinish => _counted && widget.challenge == null;
+
+  /// Séance en cours, pour le bilan de fin : temps et versets lus.
+  final _session = ValueNotifier(Duration.zero);
+  final _readThisSession = <int>{};
+
+  Future<void> _record(QuranText text, List<int> read) async {
+    _readThisSession.addAll(read);
+    await wirdStore.recordRead(widget.riwaya, text, read, advance: _wird);
+    widget.onRead?.call(read);
+  }
+
+  /// « J'ai fini » : la page affichée compte comme lue, puis bilan de la
+  /// séance et retour.
+  Future<void> _finish(QuranText text) async {
+    await _record(text, _pageIndexes(text, _page).toList());
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context);
+    await showSessionDone(
+      context,
+      title: l10n.sessionDone,
+      verses: _readThisSession.length,
+      time: _session.value,
+      hasanat: _readThisSession.fold(
+        0,
+        (n, i) => n + verseHasanat(text.allVerses[i].text),
+      ),
+      goalLine: wirdGoalLine(l10n),
+      goalRatio: wirdStore.todayRatio,
+    );
+    if (mounted) Navigator.of(context).pop();
+  }
+
   void _init(QuranText text) {
     _text = text;
     if (_controller != null) return;
@@ -201,6 +238,7 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
     _player.removeListener(_followAudio);
     _player.stop();
     _controller?.dispose();
+    _session.dispose();
     super.dispose();
   }
 
@@ -210,9 +248,7 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
     setState(() => _page = newPage);
     if (_counted && newPage == old + 1) {
       // Page tournée vers l'avant : la page quittée compte comme lue.
-      final read = _pageIndexes(text, old).toList();
-      await wirdStore.recordRead(widget.riwaya, text, read, advance: _wird);
-      widget.onRead?.call(read);
+      await _record(text, _pageIndexes(text, old).toList());
     } else if (widget.mode == ReaderMode.free) {
       await appSettings.setLastFreePage(widget.riwaya, newPage);
     }
@@ -456,8 +492,7 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
         for (var i = first; i <= index; i++)
           if (_onlySura == null || text.allVerses[i].sura == _onlySura) i,
       ];
-      await wirdStore.recordRead(widget.riwaya, text, read, advance: _wird);
-      widget.onRead?.call(read);
+      await _record(text, read);
       if (mounted) {
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(l10n.wirdSaved)));
@@ -641,6 +676,7 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
         ],
       ),
       body: ReadingTimeTracker(
+        session: _session,
         child: Column(
           children: [
             if (_wird) _WirdBanner(riwaya: widget.riwaya),
@@ -677,6 +713,8 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
                 onTasmi3: () =>
                     _tasmi3(text, _pageIndexes(text, _page).toList()),
               ),
+            if (_canFinish)
+              _FinishBar(page: _page, onDone: () => _finish(text)),
             if (widget.challenge case final challenge?)
               _ChallengeBanner(
                 riwaya: widget.riwaya,
@@ -740,6 +778,53 @@ class _PageShortcuts extends StatelessWidget {
                 onTasmi3,
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Bas de l'écran du wird par pages : « J'ai fini », avec la page qui sera
+/// comptée (on peut s'arrêter juste après avoir tourné la page).
+class _FinishBar extends StatelessWidget {
+  const _FinishBar({required this.page, required this.onDone});
+
+  final int page;
+  final VoidCallback onDone;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+        child: SizedBox(
+          width: double.infinity,
+          child: FilledButton(
+            onPressed: onDone,
+            style: FilledButton.styleFrom(
+              minimumSize: const Size(0, 52),
+              backgroundColor: ImtidadColors.deepGold,
+              foregroundColor: Colors.white,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  l10n.imDone,
+                  style: const TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                Text(
+                  l10n.finishCountsPage(page),
+                  style: const TextStyle(fontSize: 12),
+                ),
+              ],
+            ),
           ),
         ),
       ),
