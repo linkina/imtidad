@@ -69,11 +69,11 @@ abstract class GroupBackend {
   /// créatrice.
   Future<void> setQuizSettings(Group g, QuizSettings s);
 
-  /// Commence le quiz [s.period] : un seul essai. Faux s'il était déjà
+  /// Commence le quiz [s.period]. Faux s'il était déjà
   /// commencé.
   Future<bool> startQuiz(Group g, QuizScore s);
 
-  /// Note finale du quiz commencé.
+  /// Note finale du quiz commencé, ou meilleure note d'un quiz rejoué.
   Future<void> finishQuiz(Group g, String period, int score, int correct);
 
   /// Mon résultat pour la période, ou null si je n'ai pas joué.
@@ -430,7 +430,8 @@ class MemoryGroupBackend implements GroupBackend {
     final q = quizOf[g.id]!;
     final id = QuizScore.docId(period, uid);
     final cur = q[id]!;
-    if (cur.done) return;
+    // Comme les règles : une note finie ne peut que monter.
+    if (cur.done && score <= cur.score) return;
     q[id] = QuizScore(
       uid: cur.uid,
       name: cur.name,

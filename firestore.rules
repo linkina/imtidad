@@ -310,8 +310,8 @@ service cloud.firestore {
         allow delete: if signedIn() && (request.auth.uid == uid || isGroupOwner(gid));
       }
 
-      // Quiz : un seul essai par période. Le résultat est créé à 0 au début
-      // de la partie, puis complété une seule fois à la fin.
+      // Quiz : un résultat par période. Il est créé à 0 au début de la
+      // partie et complété à la fin ; un quiz rejoué ne peut que le monter.
       match /quizScores/{score} {
         allow read: if isMember(gid);
         allow create: if isMember(gid)
@@ -328,7 +328,8 @@ service cloud.firestore {
           && request.resource.data.done == false;
         allow update: if isMember(gid)
           && resource.data.uid == request.auth.uid
-          && resource.data.done == false
+          && (resource.data.done == false
+            || request.resource.data.score > resource.data.score)
           && changedOnly(['score', 'correct', 'done'])
           && request.resource.data.done == true
           && request.resource.data.score is int

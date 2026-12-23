@@ -2272,7 +2272,19 @@
   "quizLevelAdvanced": "Avancé (tout le Coran)",
   "quizPlay": "Jouer",
   "quizStart": "Commencer",
-  "quizRules": "10 questions, 20 secondes chacune. Bonne réponse : 10 points, plus un bonus de rapidité. Un seul essai : un quiz commencé compte même s'il n'est pas fini.",
+  "quizRules": "10 questions, 20 secondes chacune. Bonne réponse : 10 points, plus un bonus de rapidité. Tu peux quitter et continuer plus tard, puis rejouer : ta meilleure note compte.",
+  "quizResume": "Continuer",
+  "quizUnfinished": "Quiz commencé, pas encore fini.",
+  "quizReplay": "Rejouer",
+  "quizImproved": "Bravo, c'est ta nouvelle meilleure note !",
+  "quizBestKept": "Ta meilleure note reste {n} points.",
+  "@quizBestKept": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "quizMyScore": "Ta note : {score} / {max}",
   "@quizMyScore": {
     "placeholders": {

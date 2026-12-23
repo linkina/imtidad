@@ -54,7 +54,9 @@ await t('commencer avec une note refusé', assertFails(setDoc(doc(B, 'groups/g1/
 await t('résultat au nom d\'autrui refusé', assertFails(setDoc(doc(A, 'groups/g1/quizScores/w2026-12-14_a'), qs)));
 await t('note trop haute refusée', assertFails(updateDoc(doc(B, 'groups/g1/quizScores/w2026-12-14_b'), { score: 151, correct: 10, done: true })));
 await t('finir le quiz', assertSucceeds(updateDoc(doc(B, 'groups/g1/quizScores/w2026-12-14_b'), { score: 120, correct: 9, done: true })));
-await t('rejouer refusé', assertFails(updateDoc(doc(B, 'groups/g1/quizScores/w2026-12-14_b'), { score: 150, correct: 10, done: true })));
+await t('rejouer : note plus basse refusée', assertFails(updateDoc(doc(B, 'groups/g1/quizScores/w2026-12-14_b'), { score: 90, correct: 9, done: true })));
+await t('rejouer : meilleure note acceptée', assertSucceeds(updateDoc(doc(B, 'groups/g1/quizScores/w2026-12-14_b'), { score: 140, correct: 9, done: true })));
+await t('rejouer : note trop haute refusée', assertFails(updateDoc(doc(B, 'groups/g1/quizScores/w2026-12-14_b'), { score: 151, correct: 9, done: true })));
 await t('recommencer refusé', assertFails(setDoc(doc(B, 'groups/g1/quizScores/w2026-12-14_b'), qs)));
 await t('membre lit le classement', assertSucceeds(getDocs(query(collection(A, 'groups/g1/quizScores'), where('week', '==', 'w2026-12-14')))));
 await t('non-membre ne lit pas le classement', assertFails(getDocs(collection(C, 'groups/g1/quizScores'))));
@@ -80,7 +82,7 @@ await t('membre lit les questions du cercle', assertSucceeds(getDocs(collection(
 await t('non-membre ne lit pas les questions', assertFails(getDocs(collection(C, 'groups/g1/circleQuestions'))));
 await t('membre ne supprime pas une question', assertFails(deleteDoc(doc(B, 'groups/g1/circleQuestions/c1'))));
 // hifz du cercle et verset de la semaine
-await t('créatrice choisit la sourate du hifz', assertSucceeds(updateDoc(doc(A, 'groups/g1'), { hifzSura: 67 })));
+await t('créatrice choisit la sourate du hifz', assertSucceeds(updateDoc(doc(A, 'groups/g1'), { hifzSura: 67, hifzRound: 1 })));
 await t('sourate 115 refusée', assertFails(updateDoc(doc(A, 'groups/g1'), { hifzSura: 115 })));
 await t('membre ne choisit pas la sourate', assertFails(updateDoc(doc(B, 'groups/g1'), { hifzSura: 1 })));
 await t('membre valide la sourate', assertSucceeds(updateDoc(doc(B, 'groups/g1/members/b'), { hifzDone: arrayUnion(67) })));

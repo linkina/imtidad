@@ -37,7 +37,9 @@ Aucun index composite n'est nécessaire au départ. Si Firebase en demande un
   en hizb, sinon 1 juz' par jour, à partir de ce jour-là).
 - `groups/{id}/quizScores/{période}_{uid}` : résultat du quiz أسئلة القرآن
   (nom, période, semaine, mois, note, bonnes réponses). Créé à 0 quand la
-  partie commence, complété une seule fois à la fin : un seul essai.
+  partie commence, complété à la fin. Une partie quittée reprend où elle s'était
+  arrêtée (avancement gardé sur le téléphone) ; un quiz fini peut être
+  rejoué, la note ne peut alors que monter.
   Le cercle porte aussi `quizRhythm` (daily/weekly), `quizLevel`,
   `quizSource` (quran = questions automatiques, bank = banque, circle =
   questions du cercle), `quizTheme` (un thème ou all) et `quizLang`.
