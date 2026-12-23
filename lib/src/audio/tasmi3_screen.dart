@@ -1,7 +1,7 @@
 import '../app/device.dart';
 
 import 'dart:async';
-import 'dart:math' show max;
+import 'dart:math' show max, min;
 
 import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
@@ -40,6 +40,7 @@ class Tasmi3Screen extends StatefulWidget {
     required this.text,
     required this.indexes,
     this.onLiveScore,
+    this.remember = true,
   });
 
   final Riwaya riwaya;
@@ -49,6 +50,10 @@ class Tasmi3Screen extends StatefulWidget {
   /// Appelé en fin de séance suivie en direct, avec la part de mots récités
   /// sans erreur ni indice (0 à 1). Sert au hifz du cercle.
   final ValueChanged<double>? onLiveScore;
+
+  /// Garder ce passage comme dernière récitation. Non pour la correction
+  /// d'un verset raté : on perdrait le fil de la vraie récitation.
+  final bool remember;
 
   @override
   State<Tasmi3Screen> createState() => _Tasmi3ScreenState();
@@ -145,12 +150,49 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
   static int get _aiMegabytes =>
       (AiTasmi3Model.totalBytes / (1024 * 1024)).round();
 
+  /// L'app peut être fermée sans prévenir une fois en arrière-plan.
+  late final AppLifecycleListener _lifecycle;
+
   @override
   void initState() {
     super.initState();
+    _lifecycle = AppLifecycleListener(
+      onHide: () {
+        if (_mode == _Mode.live && !_finished) unawaited(_remember());
+      },
+    );
     _aiModel.addListener(_onAiModel);
     if (_aiPossible) _aiModel.installed().then((_) => _onAiModel());
   }
+
+  late final _recitationId = '${hifzStore.now.microsecondsSinceEpoch}';
+  bool _finishedOnce = false;
+
+  /// Garde ce qui est récité jusqu'ici, pour le revoir et le continuer.
+  /// Un nouvel essai laissé en route ne remplace pas l'essai terminé.
+  Future<void> _remember({bool recorded = false}) async {
+    if (!widget.remember || (_finishedOnce && !_finished && !recorded)) return;
+    final all = recorded || _finished;
+    final words = all ? _words.length : _view.cursor;
+    final reached = all ? widget.indexes.length : _wordVerse[_lastWord];
+    if (reached == 0) return;
+    await hifzStore.saveRecitation(
+      HifzRecitation(
+        id: _recitationId,
+        riwaya: widget.riwaya,
+        at: hifzStore.now,
+        first: widget.indexes.first,
+        last: widget.indexes.last,
+        next: widget.indexes.first + reached,
+        words: words,
+        wrong: recorded ? const {} : {..._errors},
+        helped: recorded ? const {} : {..._view.hints},
+      ),
+    );
+  }
+
+  /// Mot où l'élève en est, tant que le passage n'est pas fini.
+  int get _lastWord => min(_view.cursor, _words.length - 1);
 
   void _onAiModel() {
     if (mounted) setState(() {});
@@ -158,6 +200,21 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
 
   @override
   void dispose() {
+    _lifecycle.dispose();
+    if (_mode == _Mode.live && !_finished) {
+      unawaited(_remember());
+      // Versets récités en entier avant l'arrêt.
+      final n = _wordVerse[_lastWord];
+      if (n > 0) {
+        unawaited(
+          hifzStore.recordMissed(
+            widget.riwaya,
+            widget.indexes.take(n),
+            _missedVerses,
+          ),
+        );
+      }
+    }
     _faultTimer?.cancel();
     _watchdog?.cancel();
     _aiModel.removeListener(_onAiModel);
@@ -554,8 +611,11 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
     if (!mounted) return;
     setState(() {
       _finished = true;
+      _finishedOnce = true;
       _base = _view;
     });
+    await _remember();
+    await hifzStore.recordMissed(widget.riwaya, widget.indexes, _missedVerses);
   }
 
   /// Recommencer pendant la lecture : on coupe l'écoute, puis on repart
@@ -630,7 +690,7 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
         widget.text,
         mem,
         g,
-        missed: _mode == _Mode.live ? _missedVerses : null,
+        journal: _mode != _Mode.live,
       );
     }
     await _recordTasmi3();
@@ -639,7 +699,8 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
 
   /// Enregistre le tasmi3 ; en détection directe, avec le nombre de mots
   /// vérifiés et d'erreurs (pour le taux d'erreurs de « Mon avancement »).
-  Future<void> _recordTasmi3() {
+  Future<void> _recordTasmi3() async {
+    if (_mode == _Mode.record) await _remember(recorded: true);
     if (_mode == _Mode.live && _finished && _words.isNotEmpty) {
       widget.onLiveScore?.call(_correct / _words.length);
     }

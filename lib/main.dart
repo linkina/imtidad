@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
@@ -22,6 +23,8 @@ import 'src/quran/sura_names.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Chiffres 0-9 dans toutes les dates en arabe, calendriers compris.
+  DateFormat.useNativeDigitsByDefaultFor('ar', false);
   tzdata.initializeTimeZones();
   appSettings = await AppSettings.open();
   // L'écran ne s'éteint pas pendant la lecture ou l'écoute (réglable).

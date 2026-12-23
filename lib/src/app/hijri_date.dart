@@ -9,8 +9,7 @@ String hijriDateLabel(DateTime now, String languageCode, int adjustDays) {
   final HijriCalendar h = hijriOf(now, adjustDays);
   switch (languageCode) {
     case 'ar':
-      return '${_arabicDigits(h.hDay)} ${_monthsAr[h.hMonth - 1]} '
-          '${_arabicDigits(h.hYear)} هـ';
+      return '${h.hDay} ${_monthsAr[h.hMonth - 1]} ${h.hYear} هـ';
     case 'fr':
       return '${h.hDay} ${_monthsFr[h.hMonth - 1]} ${h.hYear} H';
     default:
@@ -24,15 +23,6 @@ String hijriMonthName(int month, String languageCode) => switch (languageCode) {
   'fr' => _monthsFr[month - 1],
   _ => _monthsEn[month - 1],
 };
-
-/// Nombre en chiffres arabes-orientaux (dates hégiriennes en arabe).
-String arabicDigits(int n) => _arabicDigits(n);
-
-String _arabicDigits(int n) => n
-    .toString()
-    .split('')
-    .map((d) => String.fromCharCode(0x0660 + int.parse(d)))
-    .join();
 
 const _monthsAr = [
   'محرم',
@@ -79,8 +69,8 @@ const _monthsEn = [
   'Dhu al-Hijjah',
 ];
 
-/// Chiffres latins (0-9) pour les dates grégoriennes, même en arabe : seule
-/// la date hégirienne garde les chiffres arabes-orientaux.
+/// Chiffres 0-9 pour les dates, même en arabe. Dans l'app, seuls les numéros
+/// de versets du mushaf officiel gardent les chiffres ٠-٩.
 String latinDigits(String s) => s.replaceAllMapped(
   RegExp('[\u0660-\u0669\u06F0-\u06F9]'),
   (m) {
