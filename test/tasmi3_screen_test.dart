@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:imtidad/l10n/gen/app_localizations.dart';
 import 'package:imtidad/src/app/settings.dart';
 import 'package:imtidad/src/audio/tasmi3_screen.dart';
+import 'package:imtidad/src/hifz/hifz_store.dart';
 import 'package:imtidad/src/quran/kfgqpc_document.dart';
 import 'package:imtidad/src/quran/quran_repository.dart';
 import 'package:imtidad/src/storage/local_stores.dart';
@@ -19,6 +20,10 @@ class _FakeSpeech {
   int listens = 0;
 
   _FakeSpeech(this.t) {
+    t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('com.llfbandit.record/messages'),
+      (_) async => null,
+    );
     t.binding.defaultBinaryMessenger.setMockMethodCallHandler(_channel, (
       call,
     ) async {
@@ -118,8 +123,74 @@ void main() {
     final n = words.length;
     expect(find.text('$n mots justes sur $n'), findsOneWidget);
     expect(score, isNull); // seulement à la fermeture
+    // Gardée dès la fin, sans attendre la note.
+    final done = hifzStore.lastRecitations(Riwaya.hafs).single;
+    expect((done.first, done.finished), (first, true));
+    expect(done.wrong, isEmpty);
 
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 20));
+  });
+
+  testWidgets('tasmi3 quitté en route : passage et erreurs gardés', (t) async {
+    late QuranText text;
+    await t.runAsync(() async {
+      SharedPreferences.setMockInitialValues({});
+      appSettings = await AppSettings.open();
+      await openLocalStores(
+        await newDatabaseFactoryMemory().openDatabase('tasmi3b.db'),
+      );
+      text = await QuranRepository().load(Riwaya.hafs);
+    });
+    t.view.physicalSize = const Size(1080, 2400);
+    t.view.devicePixelRatio = 2.625;
+    addTearDown(t.view.reset);
+    final sura = text.suras[102].verses;
+    final first = text.allVerses.indexOf(sura.first);
+    final words = [for (final v in sura) ...v.text.split(' ')];
+    final v1 = sura[0].text.split(' ').length;
+    final v2 = sura[1].text.split(' ').length;
+    final speech = _FakeSpeech(t);
+    Future<void> open(bool remember) async {
+      await t.pumpWidget(
+        MaterialApp(
+          locale: const Locale('fr'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Tasmi3Screen(
+            key: UniqueKey(),
+            riwaya: Riwaya.hafs,
+            text: text,
+            indexes: [for (var i = 0; i < sura.length; i++) first + i],
+            remember: remember,
+          ),
+        ),
+      );
+      await t.pump();
+      await t.tap(find.byIcon(Icons.mic));
+      await t.pump(const Duration(milliseconds: 500));
+      // Un mot du verset 2 manque ; arrêt au début du verset 3 (les deux
+      // derniers mots d'une phrase en cours ne sont pas encore jugés).
+      await speech.hear([
+        ...words.sublist(0, v1 + 1),
+        ...words.sublist(v1 + 2, v1 + v2 + 3),
+      ]);
+      expect(find.textContaining('Mot à reprendre'), findsOneWidget);
+      await t.pumpWidget(const SizedBox());
+      await t.pump(const Duration(seconds: 20));
+      await t.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+    }
+
+    await open(false);
+    expect(hifzStore.lastRecitations(Riwaya.hafs), isEmpty);
+    expect(hifzStore.hasError(Riwaya.hafs, first + 1), isTrue);
+    await open(true);
+    final x = hifzStore.lastRecitations(Riwaya.hafs).single;
+    expect((x.first, x.next, x.finished), (first, first + 2, false));
+    expect(x.wrong, {v1 + 1});
+    expect(hifzStore.errors(Riwaya.hafs).single.index, first + 1);
+    expect(hifzStore.continuation(Riwaya.hafs, text)!.first, first + 2);
   });
 }

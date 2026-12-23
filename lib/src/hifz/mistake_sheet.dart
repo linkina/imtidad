@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
-import '../app/compact_ui.dart';
 import '../app/settings.dart';
 import '../app/theme.dart';
 import '../audio/listen_sheet.dart';
@@ -10,152 +9,6 @@ import '../quran/kfgqpc_document.dart';
 import '../quran/quran_repository.dart';
 import '../quran/sura_names.dart';
 import 'hifz_store.dart';
-import 'hifz_tab.dart';
-
-/// En haut de l'Accueil : les versets ratés un jour précédent, jusqu'à ce
-/// qu'ils soient corrigés. Une seule ligne avec leur nombre ; un toucher la
-/// déplie. Rien ne s'affiche sans erreur à revoir.
-class HifzMistakesCard extends StatefulWidget {
-  const HifzMistakesCard({super.key});
-
-  /// Versets montrés sur la carte ; les autres sont dans le journal.
-  static const shown = 3;
-
-  @override
-  State<HifzMistakesCard> createState() => _HifzMistakesCardState();
-}
-
-class _HifzMistakesCardState extends State<HifzMistakesCard> {
-  bool _open = false;
-
-  @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: Listenable.merge([hifzStore, appSettings]),
-    builder: (context, _) {
-      final riwaya = appSettings.riwaya;
-      final errors = hifzStore.errorsToReview(riwaya);
-      if (errors.isEmpty) return const SizedBox.shrink();
-      return FutureBuilder(
-        key: ValueKey(riwaya),
-        future: quranRepository.load(riwaya),
-        builder: (context, snapshot) {
-          final text = snapshot.data;
-          if (text == null) return const SizedBox.shrink();
-          return _card(context, riwaya, text, errors);
-        },
-      );
-    },
-  );
-
-  Widget _card(
-    BuildContext context,
-    Riwaya riwaya,
-    QuranText text,
-    List<HifzError> errors,
-  ) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(top: 10),
-      child: Card(
-        margin: EdgeInsets.zero,
-        clipBehavior: Clip.antiAlias,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            InkWell(
-              onTap: () => setState(() => _open = !_open),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 8,
-                ),
-                child: Row(
-                  children: [
-                    const TintedIcon(
-                      Icons.replay,
-                      SectionColors.siyam,
-                      size: 30,
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        l10n.hifzMistakesTitle,
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                    Text(
-                      '${errors.length}',
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: SectionColors.siyam,
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    Icon(
-                      _open ? Icons.expand_less : Icons.expand_more,
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            if (_open) ..._verses(l10n, theme, riwaya, text, errors),
-          ],
-        ),
-      ),
-    );
-  }
-
-  List<Widget> _verses(
-    AppLocalizations l10n,
-    ThemeData theme,
-    Riwaya riwaya,
-    QuranText text,
-    List<HifzError> errors,
-  ) => [
-    Padding(
-      padding: const EdgeInsets.fromLTRB(14, 0, 14, 8),
-      child: Text(l10n.hifzMistakesHint, style: theme.textTheme.bodySmall),
-    ),
-    for (final e in errors.take(HifzMistakesCard.shown)) ...[
-      const Divider(height: 1),
-      InkWell(
-        onTap: () => showMistakeSheet(context, riwaya, text, e.index),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                _reference(l10n, text, e.index),
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-              // Un long verset est coupé ici ; un toucher le montre
-              // en entier.
-              _VerseText(riwaya, text, [e.index], maxLines: 1),
-            ],
-          ),
-        ),
-      ),
-    ],
-    if (errors.length > HifzMistakesCard.shown) ...[
-      const Divider(height: 1),
-      TextButton(
-        onPressed: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => HifzErrorsScreen(riwaya: riwaya, text: text),
-          ),
-        ),
-        child: Text(l10n.hifzMistakesAll(errors.length)),
-      ),
-    ],
-  ];
-}
 
 String _reference(AppLocalizations l10n, QuranText text, int index) {
   final v = text.allVerses[index];
@@ -164,18 +17,11 @@ String _reference(AppLocalizations l10n, QuranText text, int index) {
 
 /// Versets [indexes] à la suite ; [marked] est mis en couleur parmi eux.
 class _VerseText extends StatelessWidget {
-  const _VerseText(
-    this.riwaya,
-    this.text,
-    this.indexes, {
-    this.maxLines,
-    this.marked,
-  });
+  const _VerseText(this.riwaya, this.text, this.indexes, {this.marked});
 
   final Riwaya riwaya;
   final QuranText text;
   final List<int> indexes;
-  final int? maxLines;
   final int? marked;
 
   @override
@@ -200,8 +46,6 @@ class _VerseText extends StatelessWidget {
     ),
     textDirection: TextDirection.rtl,
     textAlign: TextAlign.start,
-    maxLines: maxLines,
-    overflow: maxLines == null ? null : TextOverflow.ellipsis,
     style: TextStyle(
       fontFamily: riwaya.fontFamily,
       fontSize: 22 * appSettings.quranScale,
@@ -231,7 +75,7 @@ List<int> mistakeRange(QuranText text, int index, MistakeRange range) {
   ];
 }
 
-/// Un verset à corriger, en entier, seul ou avec les versets autour :
+/// Un verset récité, en entier, seul ou avec les versets autour :
 /// l'écouter, le réciter, ou dire qu'il est maîtrisé.
 Future<void> showMistakeSheet(
   BuildContext context,
@@ -340,6 +184,7 @@ class _MistakeSheetState extends State<_MistakeSheet> {
                           riwaya: widget.riwaya,
                           text: widget.text,
                           indexes: indexes,
+                          remember: false,
                         ),
                       ),
                     ),
@@ -347,14 +192,15 @@ class _MistakeSheetState extends State<_MistakeSheet> {
                 ),
               ],
             ),
-            TextButton.icon(
-              icon: const Icon(Icons.check),
-              label: Text(l10n.hifzMistakesDone),
-              onPressed: () async {
-                Navigator.pop(context);
-                await hifzStore.resolveErrors(widget.riwaya, [widget.index]);
-              },
-            ),
+            if (hifzStore.hasError(widget.riwaya, widget.index))
+              TextButton.icon(
+                icon: const Icon(Icons.check),
+                label: Text(l10n.hifzMistakesDone),
+                onPressed: () async {
+                  Navigator.pop(context);
+                  await hifzStore.resolveErrors(widget.riwaya, [widget.index]);
+                },
+              ),
           ],
         ),
       ),
