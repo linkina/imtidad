@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 
 import 'src/audio/recitation_player.dart';
+import 'src/app/hijri_date.dart';
 import 'src/app/imtidad_app.dart';
 import 'src/app/official_hijri.dart';
 import 'src/app/device.dart';
@@ -22,6 +23,7 @@ import 'src/quran/sura_names.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  useArabicDigitsInDates();
   tzdata.initializeTimeZones();
   appSettings = await AppSettings.open();
   // L'écran ne s'éteint pas pendant la lecture ou l'écoute (réglable).
