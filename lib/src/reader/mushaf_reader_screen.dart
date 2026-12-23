@@ -24,6 +24,8 @@ import 'reading_timer.dart';
 import 'search_screen.dart';
 import 'verse_reader_screen.dart';
 import '../quran/sura_names.dart';
+import '../tafsir/tafsir_repository.dart';
+import '../tafsir/tafsir_sheet.dart';
 
 /// wird : avance la position du wird. free : lecture libre, non comptée.
 /// challenge : lecture comptée pour un défi, sans déplacer le wird.
@@ -132,6 +134,7 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
   Future<(QuranText, QuranDivisions?)> _loadData() async {
     final text = await quranRepository.load(widget.riwaya);
     final divisions = await QuranDivisions.load(widget.riwaya, text);
+    await loadNuzulQuietly();
     return (text, divisions);
   }
 
@@ -305,11 +308,18 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
     final v = text.allVerses[index];
     final marked = bookmarkStore.contains(widget.riwaya, v.sura, v.number);
     final liked = likedStore.contains(widget.riwaya, v.sura, v.number);
+    final nuzul = tafsirRepository.nuzulOrNull?.ofVerse(
+      widget.riwaya,
+      v.sura,
+      v.number,
+    );
     final action = await showModalBottomSheet<String>(
       context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
       builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
+        child: ListView(
+          shrinkWrap: true,
           children: [
             ListTile(
               title: Text(l10n.verseRef(suraName(v.sura), v.sura, v.number)),
@@ -319,6 +329,17 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
               title: Text(l10n.readerListenFromHere),
               onTap: () => Navigator.pop(context, 'listen'),
             ),
+            ListTile(
+              leading: const Icon(Icons.menu_book_outlined),
+              title: Text(l10n.tafsirTitle),
+              onTap: () => Navigator.pop(context, 'tafsir'),
+            ),
+            if (nuzul != null && nuzul.isNotEmpty)
+              ListTile(
+                leading: const Icon(Icons.history_edu),
+                title: Text(l10n.nuzulVerseTitle),
+                onTap: () => Navigator.pop(context, 'nuzul'),
+              ),
             if (!_counted) ...[
               ListTile(
                 leading: const Icon(Icons.psychology_outlined),
@@ -361,6 +382,20 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
     if (!mounted) return;
     if (action == 'listen') {
       await _listen(text, divisions, index);
+    } else if (action == 'tafsir') {
+      await showTafsirSheet(
+        context,
+        riwaya: widget.riwaya,
+        text: text,
+        index: index,
+      );
+    } else if (action == 'nuzul') {
+      await showNuzulSheet(
+        context,
+        riwaya: widget.riwaya,
+        sura: v.sura,
+        verse: v.number,
+      );
     } else if (action == 'learn') {
       await _learn(text, _restOfPage(text, index));
     } else if (action == 'tasmi3') {
@@ -763,6 +798,7 @@ class _MushafPage extends StatelessWidget {
             children.add(
               _SuraHeader(
                 riwaya: riwaya,
+                sura: v.sura,
                 headers: text.suras[v.sura - 1].headers,
                 size: size,
               ),
@@ -808,11 +844,13 @@ class _MushafPage extends StatelessWidget {
 class _SuraHeader extends StatelessWidget {
   const _SuraHeader({
     required this.riwaya,
+    required this.sura,
     required this.headers,
     required this.size,
   });
 
   final Riwaya riwaya;
+  final int sura;
   final List<String> headers;
   final double size;
 
@@ -845,6 +883,7 @@ class _SuraHeader extends StatelessWidget {
                 ),
               ),
             ),
+          NuzulSuraButton(riwaya: riwaya, sura: sura),
         ],
       ),
     );
