@@ -79,6 +79,7 @@ class SacredMonthsDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final lang = Localizations.localeOf(context).languageCode;
+    String num(int n) => lang == 'ar' ? arabicDigits(n) : '$n';
     String greg(DateTime d) => latinDigits(DateFormat.MMMd(lang).format(d));
     final h = hijriOf(today, hijriAdjust);
     final months = sacredPeriodMonths(today, hijriAdjust);
@@ -90,7 +91,7 @@ class SacredMonthsDialog extends StatelessWidget {
         for (final m in months)
           NightFlyerRow(
             icon: Icons.star_rounded,
-            title: '${hijriMonthName(m.month, lang)} ${m.year}',
+            title: '${hijriMonthName(m.month, lang)} ${num(m.year)}',
             subtitle: '${greg(m.start)} – ${greg(m.end)}',
             current: m.month == h.hMonth,
           ),

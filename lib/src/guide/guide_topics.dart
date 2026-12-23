@@ -337,6 +337,15 @@ enum GuideTopic {
         ], color: color),
       ),
       GuideStep(
+        l.guideTasmi6Title,
+        l.guideTasmi6Body(l.lastRecView),
+        ArtRows([
+          (Icons.play_arrow, l.hifzContinue),
+          (Icons.menu_book_outlined, l.lastRecView),
+          (Icons.replay, l.hifzRedoLast),
+        ], color: color),
+      ),
+      GuideStep(
         l.guideTasmi5Title,
         l.guideTasmi5Body(l.tasmi3ModeRecord, l.tasmi3AiTitle),
         ArtRows([

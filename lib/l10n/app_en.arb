@@ -232,6 +232,8 @@
   "guideTasmi3Body": "On a mistake, the phone vibrates and the word stays hidden. Say it again: otherwise it appears after {n} seconds.",
   "guideTasmi4Title": "Read your result",
   "guideTasmi4Body": "Green: correct. Red: mistake or missed. Orange: helped. The app suggests a grade, but you decide, because it can be wrong.",
+  "guideTasmi6Title": "Pick up where you left off",
+  "guideTasmi6Body": "Home keeps your last recitation. “{a}” shows your mistakes in red. The card also offers to continue from the next verse.",
   "guideTasmi5Title": "Two other ways",
   "guideTasmi5Body": "“{a}”: listen back to yourself while following the text. “{b}” (Android app, in Hafs): more accurate and offline, after a download.",
   "guideAdhkar1Title": "Do your adhkar",

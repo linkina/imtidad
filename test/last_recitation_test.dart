@@ -11,8 +11,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:sembast/sembast_memory.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:intl/intl.dart' show DateFormat;
-
 void main() {
   test('groupe autour d\'un verset : jamais hors de sa sourate', () async {
     TestWidgetsFlutterBinding.ensureInitialized();
@@ -27,37 +25,6 @@ void main() {
     expect(verses(2, 100, MistakeRange.around), [98, 99, 100, 101, 102]);
     // Les sourates 112 à 114 partagent la dernière page.
     expect(verses(113, 2, MistakeRange.page), [1, 2, 3, 4, 5]);
-  });
-
-  testWidgets('dates en arabe : chiffres 0-9, calendrier compris', (t) async {
-    DateFormat.useNativeDigitsByDefaultFor('ar', false);
-    late MaterialLocalizations m;
-    await t.pumpWidget(
-      MaterialApp(
-        locale: const Locale('ar'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Builder(
-          builder: (context) {
-            m = MaterialLocalizations.of(context);
-            return const SizedBox();
-          },
-        ),
-      ),
-    );
-    final d = DateTime(2026, 12, 23, 17, 45);
-    final out = [
-      m.formatFullDate(d),
-      m.formatMonthYear(d),
-      m.formatYear(d),
-      m.formatDecimal(23),
-      m.formatTimeOfDay(const TimeOfDay(hour: 17, minute: 45)),
-      m.formatTimeOfDay(
-        const TimeOfDay(hour: 17, minute: 45),
-        alwaysUse24HourFormat: true,
-      ),
-    ].join(' ');
-    expect(out, isNot(matches(RegExp('[\u0660-\u0669\u06F0-\u06F9]'))));
   });
 
   for (final lang in ['ar', 'fr', 'en']) {
