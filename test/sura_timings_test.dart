@@ -1,9 +1,14 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:imtidad/src/audio/recitation.dart';
 import 'package:imtidad/src/audio/sura_timings.dart';
+import 'package:imtidad/src/quran/kfgqpc_document.dart';
 import 'package:imtidad/src/quran/quran_repository.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   const api =
       '[{"ayah":0,"start_time":0,"end_time":6134},'
       '{"ayah":1,"start_time":6670,"end_time":14865,"polygon":null},'
@@ -45,5 +50,31 @@ void main() {
       'https://cdn.mp3quran.net/audio/omar-kazabri/r1/002.mp3',
     );
     expect(qazabri.credit, contains('MP3Quran.net'));
+  });
+
+  test('minutages livrés avec l\'app : numérotation de notre texte', () async {
+    final text = KfgqpcDocument.parse(
+      File('assets/quran/warsh/kfgqpc-warsh-3.0.docx').readAsBytesSync(),
+    );
+    final bundled = reciters.where((r) => r.timingAsset != null);
+    expect(bundled.map((r) => r.id), contains('warsh-daghouch'));
+    for (final r in bundled) {
+      expect(r.wholeSura, isTrue);
+      for (final sura in text.suras) {
+        final t = await SuraTimings.fetch(r, sura.number);
+        expect(
+          SuraTimings.problem(t, sura.verses.length),
+          isNull,
+          reason: '${r.id}, sourate ${sura.number}',
+        );
+        for (final v in t.skip(1)) {
+          expect(
+            v.end,
+            greaterThan(v.start),
+            reason: '${sura.number}:${v.ayah}',
+          );
+        }
+      }
+    }
   });
 }

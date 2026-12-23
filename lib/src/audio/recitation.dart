@@ -4,7 +4,8 @@ import 'mp3quran_reciters.g.dart';
 import 'warsh_hafs_audio.g.dart';
 
 /// Une récitation : verset par verset ([urlPattern]), ou sourate entière
-/// avec minutages par verset ([suraServer] + [timingRead], MP3Quran.net).
+/// avec minutages par verset ([suraServer] + [timingRead] pour MP3Quran.net,
+/// ou [suraServer] + [timingAsset] pour des minutages livrés avec l'app).
 class Reciter {
   const Reciter({
     required this.id,
@@ -17,6 +18,7 @@ class Reciter {
     this.hafsFiles = false,
     this.suraServer,
     this.timingRead,
+    this.timingAsset,
   });
 
   /// Récitation de MP3Quran.net : un fichier par sourate + minutages.
@@ -41,6 +43,10 @@ class Reciter {
 
   /// Identifiant de la lecture pour les minutages (API ayat_timing).
   final int? timingRead;
+
+  /// Minutages livrés avec l'app (calculés par tool/audio_timings), pour une
+  /// source qui n'en publie pas : {"sourate": [[verset, début, fin]…]}.
+  final String? timingAsset;
 
   /// Un fichier par sourate, découpé en versets grâce aux minutages.
   bool get wholeSura => suraServer != null;
@@ -119,6 +125,20 @@ final List<Reciter> reciters = [
         '{sss}{vvv}.mp3',
     credit: 'Récitateur : Yassin Al-Jazairi (riwaya Warsh). Source : EveryAyah.com.',
     hafsFiles: true,
+  ),
+  // Internet Archive : sourates entières, sans minutages publiés. Ils sont
+  // calculés par tool/audio_timings. Demande de Sarah (22/12/2026).
+  Reciter(
+    id: 'warsh-daghouch',
+    nameAr: 'عبد الكريم الدغوش',
+    nameLatin: 'Abdelkarim Edghouch',
+    riwaya: Riwaya.warsh,
+    credit:
+        'Récitateur : Abdelkarim Edghouch (riwaya Warsh). '
+        'Source : Internet Archive (archive.org).',
+    suraServer:
+        'https://archive.org/download/Yolyo20536356835683565638568568856888',
+    timingAsset: 'assets/audio/timings/warsh-daghouch.json',
   ),
   // MP3Quran.net : sourates entières avec minutages par verset (Hafs et
   // Warsh). Décision de Sarah (19/12/2026) : app gratuite, sans pub ni
