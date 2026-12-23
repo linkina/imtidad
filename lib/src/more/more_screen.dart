@@ -8,6 +8,7 @@ import '../contact/inbox_screen.dart';
 import '../groups/groups_screen.dart';
 import '../groups/groups_store.dart';
 import '../groups/quiz/question_editor.dart';
+import '../guide/guide_screen.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../app/settings.dart';
 import '../firebase/review_sync.dart';
@@ -24,7 +25,7 @@ import 'about_screen.dart';
 import 'sections_screen.dart';
 import 'settings_screen.dart';
 
-/// Menu « Plus » : mon avancement, Coran complet, réglages, signaler une
+/// Menu « Plus » : guide d'utilisation, mon avancement, Coran complet, réglages, signaler une
 /// erreur, à propos et sources (et, pour l'admin, les messages reçus et
 /// l'administration).
 class MoreScreen extends StatelessWidget {
@@ -69,6 +70,12 @@ class MoreScreen extends StatelessWidget {
               ),
               onTap: () => open(const AccountScreen()),
             ),
+          ),
+          ListTile(
+            leading: const Icon(Icons.help_outline),
+            title: Text(l10n.guideTitle),
+            subtitle: Text(l10n.guideSub),
+            onTap: () => open(const GuideScreen()),
           ),
           // Sections sans onglet en bas : elles s'ouvrent d'ici.
           ListenableBuilder(

@@ -31,6 +31,9 @@ enum _Mode { live, record }
 /// récitation mot par mot et vibre à chaque erreur sans montrer le bon
 /// mot ; on peut aussi s'enregistrer pour se réécouter.
 class Tasmi3Screen extends StatefulWidget {
+  /// Attente sur un mot raté avant de l'afficher (citée dans le guide).
+  static const faultPause = Duration(seconds: 15);
+
   const Tasmi3Screen({
     super.key,
     required this.riwaya,
@@ -106,7 +109,7 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
 
   /// Faute en cours : le micro continue d'écouter. Si l'élève redit bien le
   /// mot, on reprend aussitôt ; sinon le bon mot s'affiche après
-  /// [faultPause] et on reprend au mot suivant.
+  /// [Tasmi3Screen.faultPause] et on reprend au mot suivant.
   Set<int>? _fault;
 
   /// Téléphone : la phrase coupée par une faute est déjà jugée, on ignore
@@ -115,8 +118,6 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
   Timer? _faultTimer;
   Timer? _watchdog;
   bool _relaunching = false;
-
-  static const faultPause = Duration(seconds: 15);
 
   /// Repère invisible posé sur le mot attendu : l'écran le suit pour que
   /// le mot en cours reste visible, même dans une très longue sourate.
@@ -387,7 +388,7 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
       final open = {...?_fault, ...fresh};
       setState(() => _fault = open);
       _faultTimer?.cancel();
-      _faultTimer = Timer(faultPause, _resumeAfterFault);
+      _faultTimer = Timer(Tasmi3Screen.faultPause, _resumeAfterFault);
       if (_ai == null || !_aiActive) {
         // La phrase entendue jusqu'ici est jugée : nouvelle écoute.
         _base = _view.copy()..retry.addAll(open);
@@ -984,7 +985,7 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
         Padding(
           padding: const EdgeInsets.only(top: 8),
           child: Text(
-            l10n.tasmi3FaultPause(faultPause.inSeconds),
+            l10n.tasmi3FaultPause(Tasmi3Screen.faultPause.inSeconds),
             textAlign: TextAlign.center,
             style: TextStyle(
               color: theme.colorScheme.error,
