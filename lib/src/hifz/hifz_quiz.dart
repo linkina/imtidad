@@ -71,7 +71,9 @@ List<String> _words(Verse v) =>
     v.text.split(' ').where((w) => w.trim().isNotEmpty).toList();
 
 /// Quiz tiré des versets mémorisés de [r] : les erreurs du journal d'abord,
-/// puis les versets les moins bien sus, puis les autres au hasard.
+/// puis les versets les moins bien sus, puis les autres au hasard. Les
+/// versets déjà demandés aujourd'hui ne reviennent que s'il n'en reste pas
+/// assez d'autres.
 List<QuizQuestion> buildQuiz(
   HifzStore store,
   Riwaya r,
@@ -86,7 +88,12 @@ List<QuizQuestion> buildQuiz(
   final rest = cards.keys.where((i) => !errors.contains(i)).toList()
     ..shuffle(rng)
     ..sort((a, b) => cards[a]!.box.compareTo(cards[b]!.box));
-  final order = [...errors.where(cards.containsKey), ...rest];
+  final asked = store.quizAskedToday(r);
+  final all = [...errors.where(cards.containsKey), ...rest];
+  final order = [
+    ...all.where((i) => !asked.contains(i)),
+    ...all.where(asked.contains),
+  ];
 
   // Réserve de réponses fausses : les versets mémorisés, ou à défaut tout
   // le texte.
@@ -95,7 +102,8 @@ List<QuizQuestion> buildQuiz(
       : [for (var i = 0; i < text.allVerses.length; i++) i];
 
   final out = <QuizQuestion>[];
-  var turn = 0;
+  // Départ au hasard, pour qu'un verset qui revient change de question.
+  var turn = rng.nextInt(QuizKind.values.length);
   for (final i in order) {
     if (out.length >= length) break;
     for (var k = 0; k < QuizKind.values.length; k++) {
