@@ -110,7 +110,8 @@ télécharge les fichiers, vérifie l'empreinte et les ajoute à la branche.
   `tool/cities/build_cities.py` (workflow « Import du texte officiel », mode
   `cities`) à partir de GeoNames (www.geonames.org), licence CC BY 4.0 :
   villes de plus de 15 000 habitants au Maroc, de plus de 100 000 ailleurs,
-  noms arabes tirés des noms alternatifs marqués « ar ».
+  noms arabes tirés des noms alternatifs marqués « ar », complétés et corrigés
+  à la main dans `tool/cities/noms_ar.json` (GeoNames en a très peu au Maroc).
 - Vérifié le 11/12/2026 par Sarah : heures du 12/12/2026 de 7 villes du Maroc à 1 minute près du calendrier officiel des Habous (`test/fixtures/habous_2026-12-12.json`, testé par `test/prayer/prayer_times_test.dart`).
 
 ## Tafsirs et أسباب النزول

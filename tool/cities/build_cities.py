@@ -17,6 +17,7 @@ import json
 import pathlib
 import re
 import sys
+import unicodedata
 import urllib.request
 import zipfile
 
@@ -43,9 +44,9 @@ def arabic_names() -> dict:
     with z.open("alternateNamesV2.txt") as lines:
         for line in io.TextIOWrapper(lines, encoding="utf-8"):
             f = line.rstrip("\n").split("\t")
-            if len(f) < 8 or f[2] != "ar" or not is_arabic(f[3]):
+            if len(f) < 8 or f[2] != "ar" or not is_arabic(clean(f[3])):
                 continue
-            gid, name = f[1], f[3].strip()
+            gid, name = f[1], clean(f[3])
             preferred, colloquial, historic = f[4] == "1", f[6] == "1", f[7] == "1"
             if colloquial or historic:
                 continue
@@ -55,16 +56,23 @@ def arabic_names() -> dict:
     return {k: v[1] for k, v in best.items()}
 
 
+def clean(name: str) -> str:
+    """Sans marques de direction, sans voyelles ni précision après la virgule."""
+    name = unicodedata.normalize("NFKC", name).replace("\u0671", "\u0627")
+    name = re.sub(r"[\u200b-\u200f\u202a-\u202e\u064b-\u0652\u0670\u0640]", "", name)
+    return name.split("،")[0].strip()
+
+
 def is_arabic(name: str) -> bool:
     """Lettres arabes seulement (ni persan, ni ourdou, ni latin)."""
-    return bool(re.fullmatch(r"[\u0621-\u063a\u0641-\u0652 ()،-]+", name.strip()))
+    return bool(re.fullmatch(r"[\u0621-\u063a\u0641-\u064a ()-]+", name))
 
 
 def untagged_arabic(country: str, alternates: str) -> str:
     """Nom en lettres arabes sans langue indiquée, dans un pays arabophone."""
     if country not in ARABIC_COUNTRIES:
         return ""
-    return next((n.strip() for n in alternates.split(",") if is_arabic(n)), "")
+    return next((n for n in map(clean, alternates.split(",")) if is_arabic(n)), "")
 
 
 def main() -> None:
