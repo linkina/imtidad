@@ -89,13 +89,13 @@ await t('créatrice choisit le verset de la semaine', assertSucceeds(updateDoc(d
 await t('verset hors limites refusé', assertFails(updateDoc(doc(A, 'groups/g1'), { weekSura: 2, weekAyah: 300, weekDay: '2026-12-14' })));
 await t('date mal écrite refusée', assertFails(updateDoc(doc(A, 'groups/g1'), { weekSura: 1, weekAyah: 1, weekDay: '14/12/2026' })));
 await t('membre ne choisit pas le verset', assertFails(updateDoc(doc(B, 'groups/g1'), { weekSura: 1, weekAyah: 1, weekDay: '2026-12-14' })));
-// nombre de membres non limité
-await env.withSecurityRulesDisabled(async (c) => { await setDoc(doc(c.firestore(), 'groups/big'), { ...group, code: 'GGGGGG', memberUids: ['a', ...Array.from({ length: 499 }, (_, i) => 'm' + i)] }); });
+// 60 membres au plus
+await env.withSecurityRulesDisabled(async (c) => { await setDoc(doc(c.firestore(), 'groups/big'), { ...group, code: 'GGGGGG', memberUids: ['a', ...Array.from({ length: 58 }, (_, i) => 'm' + i)] }); });
 bt = writeBatch(B); bt.update(doc(B, 'groups/big'), { memberUids: arrayUnion('b') }); bt.set(doc(B, 'groups/big/members/b'), { name: 'Bilal', doneCount: 0 });
-await t('rejoindre un cercle de 500 membres', assertSucceeds(bt.commit()));
-await t('la créatrice renomme un grand cercle', assertSucceeds(updateDoc(doc(A, 'groups/big'), { name: 'Grand' })));
-bt = writeBatch(B); bt.delete(doc(B, 'groups/big/members/b')); bt.update(doc(B, 'groups/big'), { memberUids: arrayRemove('b') });
-await t('quitter un grand cercle', assertSucceeds(bt.commit()));
+await t('60e membre accepté', assertSucceeds(bt.commit()));
+bt = writeBatch(C); bt.update(doc(C, 'groups/big'), { memberUids: arrayUnion('c') }); bt.set(doc(C, 'groups/big/members/c'), { name: 'C', doneCount: 0 });
+await t('61e membre refusé', assertFails(bt.commit()));
+await t('60e membre lit toujours le cercle', assertSucceeds(getDoc(doc(B, 'groups/big'))));
 // changer son nom
 await t('changer mon nom', assertSucceeds(updateDoc(doc(B, 'groups/g1/members/b'), { name: 'Bilal B' })));
 // C rejoint puis la créatrice le retire

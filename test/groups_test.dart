@@ -209,6 +209,22 @@ void main() {
       await b.leave(b.groups[g.id]!);
       expect(b.groups[g.id]!.memberUids, ['a']);
       expect((await b.join(g.code, 'B')).memberUids, ['a', 'b']);
+      // Cercle plein : refusé, sauf pour qui en est déjà membre.
+      b.groups[g.id] = b.groups[g.id]!.copyWith(
+        memberUids: ['b', for (var i = 1; i < maxMembers; i++) 'm$i'],
+      );
+      expect((await b.join(g.code, 'B')).memberUids, hasLength(maxMembers));
+      b.uid = 'c';
+      await expectLater(
+        b.join(g.code, 'C'),
+        throwsA(
+          isA<GroupException>().having(
+            (e) => e.error,
+            'error',
+            GroupError.full,
+          ),
+        ),
+      );
     });
 
     test('PendingItem : ancien format lu', () {

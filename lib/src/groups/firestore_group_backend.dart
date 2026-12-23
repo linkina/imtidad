@@ -113,14 +113,23 @@ class FirestoreGroupBackend implements GroupBackend {
     final gid = c.data()?['gid'] as String?;
     if (gid == null) throw const GroupException(GroupError.unknownCode);
     // Déjà membre (code ressaisi sans avoir quitté le cercle) : on l'ouvre
-    // sans rien réécrire. Les règles refuseraient un second ajout.
+    // sans rien réécrire. Les règles refuseraient un second ajout, et ce
+    // refus passerait pour un cercle plein.
     if (await _mine(gid) case final g?) return g;
     final batch = _db.batch()
       ..update(_g(gid), {
         'memberUids': FieldValue.arrayUnion([uid]),
       })
       ..set(_members(gid).doc(uid), {'name': memberName, 'doneCount': 0});
-    await batch.commit();
+    try {
+      await batch.commit();
+    } on FirebaseException catch (e) {
+      // Les règles refusent au-delà de [maxMembers].
+      if (e.code == 'permission-denied') {
+        throw const GroupException(GroupError.full);
+      }
+      rethrow;
+    }
     final g = await _g(gid).get();
     return Group.fromMap(gid, g.data()!);
   }
