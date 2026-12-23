@@ -167,20 +167,19 @@ class WhiteDaysDialog extends StatelessWidget {
       _ => l10n.whiteDaysTitleEve,
     };
     final month = hijriMonthName(hijri.hMonth, lang);
-    String num(int n) => lang == 'ar' ? arabicDigits(n) : '$n';
     final dates = whiteDaysDates(today, day);
     final isWhiteDay = day >= 13;
     final fastedToday = isWhiteDay && fasted[day - 13];
     return NightFlyer(
-      label: '${l10n.whiteDaysLabel} · $month ${num(hijri.hYear)}',
+      label: '${l10n.whiteDaysLabel} · $month ${hijri.hYear}',
       title: title,
       rows: [
         for (var i = 0; i < 3; i++)
           NightFlyerRow(
-            badge: num(13 + i),
+            badge: '${13 + i}',
             title: DateFormat.EEEE(lang).format(dates[i]),
             subtitle:
-                '${num(13 + i)} $month · '
+                '${13 + i} $month · '
                 '${latinDigits(DateFormat.MMMMd(lang).format(dates[i]))}',
             current: day == 13 + i,
             done: fasted[i],

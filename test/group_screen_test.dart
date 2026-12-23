@@ -3,9 +3,18 @@ import 'package:imtidad/l10n/gen/app_localizations.dart';
 import 'package:imtidad/src/groups/group_backend.dart';
 import 'package:imtidad/src/groups/group_models.dart';
 import 'package:imtidad/src/groups/group_screen.dart';
+import 'package:imtidad/src/groups/groups_screen.dart' show openGroup;
 import 'package:imtidad/src/groups/groups_store.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sembast/sembast_memory.dart';
+
+/// Serveur qui refuse le départ (réseau coupé…).
+class _LeaveFails extends MemoryGroupBackend {
+  _LeaveFails() : super(uid: 'a');
+
+  @override
+  Future<void> leave(Group g) async => throw StateError('hors ligne');
+}
 
 void main() {
   setUp(() async {
@@ -119,6 +128,54 @@ void main() {
     expect(find.text('1 sur 2 ont appris la portion du jour'), findsOneWidget);
     g = b.groups[g.id]!;
     expect(b.membersOf[g.id]!['a']!.learnedAyat(g), 5);
+
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('quitter échoue : on reste sur le cercle', (t) async {
+    final now = DateTime.now();
+    final b = _LeaveFails();
+    final g = await b.create(
+      name: 'Famille',
+      riwaya: 'hafs',
+      memberName: 'Amina',
+      pace: Pace.juz,
+      total: 30,
+      startDay: DateTime(now.year, now.month, now.day),
+    );
+    await t.pumpWidget(
+      MaterialApp(
+        locale: const Locale('fr'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => openGroup(context, b, g.id),
+            child: const Text('ouvrir'),
+          ),
+        ),
+      ),
+    );
+    Future<void> settle() async {
+      for (var i = 0; i < 5; i++) {
+        await t.pump(const Duration(milliseconds: 200));
+      }
+    }
+
+    await t.tap(find.text('ouvrir'));
+    await settle();
+    await t.tap(find.byType(PopupMenuButton<String>));
+    await settle();
+    await t.tap(find.text('Quitter le cercle'));
+    await settle();
+    await t.tap(find.widgetWithText(FilledButton, 'Quitter le cercle'));
+    await settle();
+    expect(find.byType(GroupScreen), findsOneWidget);
+    expect(
+      find.text('L\'opération n\'a pas abouti. Réessaie.'),
+      findsOneWidget,
+    );
 
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 5));

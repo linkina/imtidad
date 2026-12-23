@@ -48,7 +48,7 @@ String riwayaLabel(String riwaya) => riwaya == 'warsh' ? 'ورش' : 'حفص';
 
 String groupErrorText(AppLocalizations l10n, Object e) => switch (e) {
   GroupException(error: GroupError.unknownCode) => l10n.groupsErrUnknownCode,
-  GroupException(error: GroupError.full) => l10n.groupsErrFull,
+  GroupException(error: GroupError.full) => l10n.groupsErrFull(maxMembers),
   GroupException(error: GroupError.offline) => l10n.groupsOffline,
   _ => l10n.groupsErrGeneric,
 };
@@ -183,6 +183,8 @@ class _List extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 Text(l10n.groupsIntro),
+                const SizedBox(height: 8),
+                Text(l10n.groupsLimit(maxMembers)),
                 const SizedBox(height: 8),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,

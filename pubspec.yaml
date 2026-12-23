@@ -67,6 +67,8 @@ flutter:
     - assets/geo/
     # Adhkar du matin et du soir (Morning-And-Evening-Adhkar-DB, licence MIT).
     - assets/adhkar/
+    # Tafsirs et أسباب النزول (tool/tafsir_import, voir docs/sources.md).
+    - assets/tafsir/
     # Minutages par verset calculés par tool/audio_timings.
     - assets/audio/timings/
 

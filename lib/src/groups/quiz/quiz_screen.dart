@@ -120,14 +120,34 @@ class QuizCard extends StatelessWidget {
                 if (snap.connectionState == ConnectionState.waiting &&
                     !snap.hasData)
                   const SizedBox(height: 40)
-                else if (mine != null)
+                else if (mine != null && mine.done) ...[
                   Text(
                     source == QuizSource.quran
                         ? l10n.quizMyScore(mine.score, maxQuizScore)
                         : l10n.quizPoints(mine.score),
                     style: theme.textTheme.titleMedium,
-                  )
-                else
+                  ),
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      onPressed: () => _open(context, period, replay: true),
+                      icon: const Icon(Icons.replay),
+                      label: Text(l10n.quizReplay),
+                    ),
+                  ),
+                ] else if (mine != null) ...[
+                  Text(l10n.quizUnfinished),
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      onPressed: () => _open(context, period),
+                      icon: const Icon(Icons.play_arrow),
+                      label: Text(l10n.quizResume),
+                    ),
+                  ),
+                ] else
                   SizedBox(
                     width: double.infinity,
                     child: FilledButton.icon(
@@ -193,13 +213,23 @@ class QuizCard extends StatelessWidget {
       ),
     );
     if (ok != true || !context.mounted) return;
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) =>
-            QuizPlayScreen(backend: backend, group: group, period: period),
-      ),
-    );
+    await _open(context, period);
   }
+
+  Future<void> _open(
+    BuildContext context,
+    String period, {
+    bool replay = false,
+  }) => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => QuizPlayScreen(
+        backend: backend,
+        group: group,
+        period: period,
+        replay: replay,
+      ),
+    ),
+  );
 }
 
 /// Réglages du quiz (créatrice) : rythme, source des questions, thème,
@@ -340,18 +370,22 @@ Future<void> showQuizSettings(
   }
 }
 
-/// Une partie : 10 questions, 20 secondes chacune, un seul essai.
+/// Une partie : 10 questions, 20 secondes chacune, la meilleure note compte.
+/// Une partie quittée reprend où elle s'était arrêtée ; avec [replay], on
+/// rejoue un quiz fini, et la note n'est enregistrée que si elle est meilleure.
 class QuizPlayScreen extends StatefulWidget {
   const QuizPlayScreen({
     super.key,
     required this.backend,
     required this.group,
     required this.period,
+    this.replay = false,
   });
 
   final GroupBackend backend;
   final Group group;
   final String period;
+  final bool replay;
 
   @override
   State<QuizPlayScreen> createState() => _QuizPlayScreenState();
@@ -385,16 +419,37 @@ class _QuizPlayScreenState extends State<QuizPlayScreen> {
   var _correct = 0;
   var _finished = false;
   DateTime _shownAt = DateTime.now();
-
-  /// Temps restant au moment de la réponse.
-  Duration _answeredLeft = Duration.zero;
   Timer? _timer;
+
+  /// Temps accordé à la question affichée (moins de 20 s après une reprise).
+  Duration _budget = _fullTime;
+
+  /// Meilleure note avant cette partie, une fois un quiz rejoué enregistré.
+  int? _best;
+
+  /// Les questions sont affichées : l'avancement peut être enregistré.
+  var _playing = false;
+  late final AppLifecycleListener _lifecycle;
+
+  static const _fullTime = Duration(seconds: secondsPerQuestion);
+
+  String get _progressKey =>
+      '${widget.backend.uid}/${widget.group.id}/${widget.period}';
+
+  @override
+  void initState() {
+    super.initState();
+    // L'app peut être fermée par le téléphone une fois en arrière-plan.
+    _lifecycle = AppLifecycleListener(onHide: _saveLeft);
+  }
 
   QuizSource get _source => QuizSource.parse(widget.group.quizSource);
 
-  Future<bool> _start() {
+  /// Commence ou reprend la partie ; faux si elle est déjà finie.
+  Future<bool> _start() async {
+    if (widget.replay) return true;
     final now = DateTime.now();
-    return widget.backend.startQuiz(
+    final created = await widget.backend.startQuiz(
       widget.group,
       QuizScore(
         uid: widget.backend.uid,
@@ -404,6 +459,79 @@ class _QuizPlayScreenState extends State<QuizPlayScreen> {
         month: monthKey(now),
       ),
     );
+    if (created) return true;
+    final mine = await widget.backend
+        .myQuizScore(widget.group.id, widget.period)
+        .first;
+    if (mine == null || mine.done) return false;
+    if (groupsStore.quizProgress(_progressKey) case final p?) {
+      _index = p.index;
+      _score = p.score;
+      _correct = p.correct;
+      _budget = p.left;
+    }
+    return true;
+  }
+
+  /// Affiche la première question, ou la note si toutes les questions
+  /// avaient déjà une réponse.
+  _Game _begin(_Game game) {
+    if (!mounted) return game;
+    if (_index >= game.length) {
+      _finished = true;
+      unawaited(_finish());
+    } else {
+      _playing = true;
+      _startTimer(game);
+    }
+    return game;
+  }
+
+  void _saveProgress(int index, Duration left) {
+    if (widget.replay) return;
+    groupsStore.setQuizProgress(_progressKey, (
+      index: index,
+      score: _score,
+      correct: _correct,
+      left: left,
+    )).ignore();
+  }
+
+  /// Quitter pendant une question : elle reprendra avec le temps restant.
+  void _saveLeft() {
+    if (!_playing || _revealed || _finished) return;
+    final left = _left;
+    _saveProgress(_index, left.isNegative ? Duration.zero : left);
+  }
+
+  Future<void> _finish() async {
+    try {
+      if (widget.replay) {
+        final mine = await widget.backend
+            .myQuizScore(widget.group.id, widget.period)
+            .first;
+        if (mine == null) return;
+        if (_score > mine.score) {
+          await widget.backend.finishQuiz(
+            widget.group,
+            widget.period,
+            _score,
+            _correct,
+          );
+        }
+        if (mounted) setState(() => _best = mine.score);
+        return;
+      }
+      await widget.backend.finishQuiz(
+        widget.group,
+        widget.period,
+        _score,
+        _correct,
+      );
+      await groupsStore.setQuizProgress(_progressKey, null);
+    } catch (e) {
+      if (mounted) showGroupError(context, e);
+    }
   }
 
   Future<_Game?> _prepare() async {
@@ -423,8 +551,7 @@ class _QuizPlayScreenState extends State<QuizPlayScreen> {
       '${g.id}/${widget.period}/${g.quizLevel}/${g.riwaya}',
       QuizLevel.parse(g.quizLevel),
     );
-    _startTimer();
-    return _Game.auto(text, questions);
+    return _begin(_Game.auto(text, questions));
   }
 
   Future<_Game?> _prepareWritten() async {
@@ -455,66 +582,57 @@ class _QuizPlayScreenState extends State<QuizPlayScreen> {
           byId[id]!,
       ];
     }
-    _startTimer();
-    return _Game.written(questions);
+    return _begin(_Game.written(questions));
   }
 
-  void _startTimer() {
+  void _startTimer(_Game game) {
     _shownAt = DateTime.now();
     _timer?.cancel();
     _timer = Timer.periodic(const Duration(milliseconds: 200), (_) {
       if (!mounted || _revealed) return;
       if (_left <= Duration.zero) {
-        _answer(null);
+        _answer(game, null);
       } else {
         setState(() {});
       }
     });
   }
 
-  Duration get _left =>
-      const Duration(seconds: secondsPerQuestion) -
-      DateTime.now().difference(_shownAt);
+  Duration get _left => _budget - DateTime.now().difference(_shownAt);
 
-  void _answer(int? i) {
+  void _answer(_Game game, int? i) {
     if (_revealed) return;
     _timer?.cancel();
     final left = _left;
-    _answeredLeft = left.isNegative ? Duration.zero : left;
+    final right = i == game.answerOf(_index);
     setState(() {
       _chosen = i;
       _revealed = true;
+      _score += answerPoints(right, left.isNegative ? Duration.zero : left);
+      if (right) _correct++;
     });
+    _saveProgress(_index + 1, _fullTime);
   }
 
-  Future<void> _next(_Game game) async {
-    final right = _chosen == game.answerOf(_index);
-    _score += answerPoints(right, _answeredLeft);
-    if (right) _correct++;
+  void _next(_Game game) {
     if (_index + 1 >= game.length) {
       setState(() => _finished = true);
-      try {
-        await widget.backend.finishQuiz(
-          widget.group,
-          widget.period,
-          _score,
-          _correct,
-        );
-      } catch (e) {
-        if (mounted) showGroupError(context, e);
-      }
+      unawaited(_finish());
       return;
     }
     setState(() {
       _index++;
       _chosen = null;
       _revealed = false;
+      _budget = _fullTime;
     });
-    _startTimer();
+    _startTimer(game);
   }
 
   @override
   void dispose() {
+    _saveLeft();
+    _lifecycle.dispose();
     _timer?.cancel();
     super.dispose();
   }
@@ -583,6 +701,13 @@ class _QuizPlayScreenState extends State<QuizPlayScreen> {
             ),
             const SizedBox(height: 8),
             Text(l10n.quizResult(_correct, game.length)),
+            if (_best case final best?) ...[
+              const SizedBox(height: 8),
+              Text(
+                best < _score ? l10n.quizImproved : l10n.quizBestKept(best),
+                textAlign: TextAlign.center,
+              ),
+            ],
             const SizedBox(height: 24),
             FilledButton(
               onPressed: () => Navigator.pop(context),
@@ -707,7 +832,7 @@ class _QuizPlayScreenState extends State<QuizPlayScreen> {
             child: _OptionTile(
               selected: _chosen == i,
               state: _optionState(i, q.answer),
-              onTap: _revealed ? null : () => _answer(i),
+              onTap: _revealed ? null : () => _answer(game, i),
               child: Text(
                 o,
                 textAlign: TextAlign.center,
@@ -797,7 +922,7 @@ class _QuizPlayScreenState extends State<QuizPlayScreen> {
             child: _OptionTile(
               selected: _chosen == i,
               state: _optionState(i, q.answer),
-              onTap: _revealed ? null : () => _answer(i),
+              onTap: _revealed ? null : () => _answer(game, i),
               child: switch (o) {
                 QuizOption(verse: final v?) => _verseText(text, v, size: 18),
                 QuizOption(sura: final s?) => Text(

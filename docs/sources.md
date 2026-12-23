@@ -51,6 +51,19 @@ de page du document donnent la page du mushaf (1 à 604).
 
 Tanzil Project, https://tanzil.net, licence Creative Commons Attribution 3.0.
 
+## Versets similaires (متشابهات)
+
+Source : https://github.com/Waqar144/Quran_Mutashabihat_Data, licence CC0 1.0,
+commit `7b259fc7`, copiée dans `tool/mutashabihat/source.json`. Elle contient
+seulement des numéros de versets (compte Hafs), aucun texte. Elle n'est pas
+exhaustive.
+
+`tool/mutashabihat/build.py` écrit `lib/src/quran/similar_verses.g.dart`. Pour
+Warsh, il reporte les numéros en alignant les deux textes officiels. Six paires
+sans aucun mot commun sont laissées de côté, en attente de relecture : 7:116 et
+26:44, 9:41 et 9:88, 9:56 et 9:96, 10:75 et 27:14, 38:26 et 68:33, 52:24 et
+56:19 (numéros Hafs).
+
 ## Tests automatiques
 
 | Test | Ce qui est vérifié |
@@ -99,3 +112,58 @@ télécharge les fichiers, vérifie l'empreinte et les ajoute à la branche.
   villes de plus de 15 000 habitants au Maroc, de plus de 100 000 ailleurs,
   noms arabes tirés des noms alternatifs marqués « ar ».
 - Vérifié le 11/12/2026 par Sarah : heures du 12/12/2026 de 7 villes du Maroc à 1 minute près du calendrier officiel des Habous (`test/fixtures/habous_2026-12-12.json`, testé par `test/prayer/prayer_times_test.dart`).
+
+## Tafsirs et أسباب النزول
+
+Fichiers dans `assets/tafsir/`, construits par `tool/tafsir_import/build.py`
+(les empreintes des bases d'origine y sont vérifiées). Tous les textes sont
+copiés tels quels : aucun n'est écrit, corrigé, résumé ou traduit ici.
+
+| Fichier | Texte | Source | Version, conditions |
+| --- | --- | --- | --- |
+| `mukhtasar_ar` | المختصر في تفسير القرآن الكريم | Centre Tafsir, via https://quranenc.com (`arabic_mokhtasar`) | 1.0.0, 15/02/2017 |
+| `muyassar_ar` | التفسير الميسر | Complexe du Roi Fahd, via QuranEnc (`arabic_moyassar`) | 1.0.1, 09/11/2026 |
+| `mukhtasar_fr` | المختصر en français | Centre Tafsir, via QuranEnc (`french_mokhtasar`) | 1.0.0, 03/10/2019 |
+| `mukhtasar_en` | المختصر en anglais | Markaz Tafsir for Quranic Studies, https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data (`quran.db`) | CC BY 4.0 |
+| `asbab_ar` | أسباب النزول | même base, table `ayah_content_nozool` | CC BY 4.0 |
+
+À l'affichage, les chiffres ٠-٩ des références (dans quelques passages de
+`mukhtasar_ar`) sont montrés en 0-9, comme dans toute l'app. Les fichiers
+restent intacts.
+
+QuranEnc permet la republication sans modification, avec le nom de l'éditeur,
+de QuranEnc.com et le numéro de version. Il demande de suivre les mises à jour.
+
+Les tafsirs suivent le compte de Hafs. En Warsh, l'app relie chaque verset au
+même passage avec la table `warshHafsAudioFiles`, et prévient que le texte
+explique la lecture de Hafs.
+
+### Récits gardés
+
+Règle de Sarah : aucun récit faible. Le jugement vient toujours d'un savant,
+par écrit. Sans jugement clair, le récit n'est pas affiché. La base contient
+320 récits numérotés, chacun suivi d'une note avec ses sources et son
+jugement. 108 sont gardés (`tool/tafsir_import/selection.json`) :
+
+- `sahihayn` (83) : la note cite al-Bukhari ou Muslim ;
+- `jugement` (25) : la note cite un jugement صحيح ou حسن, confirmé par un second
+  avis (at-Tirmidhi, al-Hakim et adh-Dhahabi, Ibn Hajar, al-Albani, al-Muzaini…).
+
+Sont laissés de côté :
+
+- les récits dont la note signale une faiblesse, même compensée (ضعيف, مجهول,
+  مرسل, « حسن لشواهده »…), ou ne contient pas de jugement ;
+- les récits que خالد المزيني, dans « المحرر في أسباب نزول القرآن », ne retient
+  pas comme سبب du verset, ou auxquels il préfère un autre récit. Cela
+  concerne aussi des récits d'al-Bukhari et de Muslim : ils sont
+  authentiques, mais il ne les retient pas comme cause de la descente. Son
+  livre a seulement servi à vérifier, aucun de ses textes n'est repris ;
+- les renvois sans texte (« شبيها به »).
+
+Seul changement : les notes, placées dans le texte par la source, sont
+affichées sous le récit. Quand une note renvoie à un récit précédent, la note
+de ce récit est ajoutée. Les versets cités dans un récit sont écrits comme
+dans la source, pas d'après les fichiers officiels du Complexe.
+
+À faire relire par une personne spécialiste : la sélection, et une faute de
+frappe de la source en 4:94 (« ابن عباير »), laissée telle quelle.

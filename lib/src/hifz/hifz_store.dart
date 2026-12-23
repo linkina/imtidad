@@ -111,6 +111,71 @@ class HifzError {
   final DateTime last;
 }
 
+/// Un tasmi3 gardé pour être revu et continué : les versets de [first] à
+/// [last] (index globaux) et, en direct, les mots ratés.
+class HifzRecitation {
+  HifzRecitation({
+    required this.id,
+    required this.riwaya,
+    required this.at,
+    required this.first,
+    required this.last,
+    required this.next,
+    required this.words,
+    this.wrong = const {},
+    this.helped = const {},
+  });
+
+  factory HifzRecitation.fromMap(String id, Map<String, Object?> m) {
+    Set<int> ints(String k) => {
+      for (final n in (m[k] as List?) ?? const []) (n as num).toInt(),
+    };
+    return HifzRecitation(
+      id: id,
+      riwaya: Riwaya.values.firstWhere(
+        (r) => r.name == m['riwaya'],
+        orElse: () => Riwaya.hafs,
+      ),
+      at: DateTime.parse(m['at']! as String),
+      first: (m['first']! as num).toInt(),
+      last: (m['last']! as num).toInt(),
+      next: (m['next']! as num).toInt(),
+      words: (m['words'] as num?)?.toInt() ?? 0,
+      wrong: ints('wrong'),
+      helped: ints('helped'),
+    );
+  }
+
+  final String id;
+  final Riwaya riwaya;
+  final DateTime at;
+  final int first;
+  final int last;
+
+  /// Premier verset pas encore récité en entier ([last] + 1 à la fin).
+  final int next;
+
+  /// Nombre de mots récités.
+  final int words;
+
+  /// Mots faux ou oubliés, et mots aidés (rang dans le passage).
+  final Set<int> wrong;
+  final Set<int> helped;
+
+  bool get finished => next > last;
+
+  Map<String, Object?> toMap() => {
+    'riwaya': riwaya.name,
+    'at': at.toIso8601String(),
+    'first': first,
+    'last': last,
+    'next': next,
+    'words': words,
+    'wrong': wrong.toList()..sort(),
+    'helped': helped.toList()..sort(),
+  };
+}
+
 /// Plan du jour : nouvelle portion, révision récente, révision ancienne.
 /// Chaque part est une liste de passages (versets consécutifs d'une même
 /// sourate, en index globaux).
@@ -142,6 +207,7 @@ class HifzStore extends ChangeNotifier {
     this._cards,
     this._days,
     this._errors,
+    this._recitations,
     this._clock,
   );
 
@@ -150,12 +216,16 @@ class HifzStore extends ChangeNotifier {
   final Map<Riwaya, Map<int, HifzCard>> _cards;
   final Map<String, HifzDay> _days;
   final Map<Riwaya, Map<int, HifzError>> _errors;
+  final Map<String, HifzRecitation> _recitations;
   final DateTime Function() _clock;
 
   static final _stateStore = stringMapStoreFactory.store('hifz_state');
   static final _cardStore = stringMapStoreFactory.store('hifz_cards');
   static final _dayStore = stringMapStoreFactory.store('hifz_days');
   static final _errorStore = stringMapStoreFactory.store('hifz_errors');
+  static final _recitationStore = stringMapStoreFactory.store(
+    'hifz_recitations',
+  );
   static const _stateKey = 'state';
 
   static Future<HifzStore> open(
@@ -184,7 +254,19 @@ class HifzStore extends ChangeNotifier {
         last: DateTime.parse(rec.value['last']! as String),
       );
     }
-    return HifzStore._(db, state, cards, days, errors, clock ?? DateTime.now);
+    final recitations = {
+      for (final rec in await _recitationStore.find(db))
+        rec.key: HifzRecitation.fromMap(rec.key, rec.value),
+    };
+    return HifzStore._(
+      db,
+      state,
+      cards,
+      days,
+      errors,
+      recitations,
+      clock ?? DateTime.now,
+    );
   }
 
   static (Riwaya?, int) _splitKey(String key) {
@@ -203,6 +285,7 @@ class HifzStore extends ChangeNotifier {
   static DateTime _date(DateTime d) => DateTime(d.year, d.month, d.day);
 
   DateTime get today => _date(_clock());
+  DateTime get now => _clock();
 
   // ---- Réglages ----
 
@@ -381,15 +464,14 @@ class HifzStore extends ChangeNotifier {
 
   /// Enregistre la révision d'un passage avec la note [grade].
   ///
-  /// [missed] : versets ratés, quand le tasmi3 en direct les connaît. Eux
-  /// seuls entrent alors dans le journal, quelle que soit la note, et les
-  /// autres versets du passage en sortent.
+  /// [journal] à false quand le tasmi3 en direct a déjà noté lui-même les
+  /// versets ratés ([recordMissed]) : la note ne touche pas au journal.
   Future<void> grade(
     Riwaya r,
     QuranText text,
     Iterable<int> indexes,
     HifzGrade grade, {
-    Set<int>? missed,
+    bool journal = true,
   }) async {
     final t = today;
     final d = _days.putIfAbsent(dayKey(t), HifzDay.new);
@@ -413,11 +495,8 @@ class HifzStore extends ChangeNotifier {
       }
       await _dayStore.record(dayKey(t)).put(txn, d.toMap());
     });
-    if (missed != null) {
-      for (final i in list.where(missed.contains)) {
-        await addError(r, i);
-      }
-      await resolveErrors(r, list.where((i) => !missed.contains(i)));
+    if (!journal) {
+      notifyListeners();
     } else if (grade == HifzGrade.again) {
       await addError(r, list.first);
     } else if (grade == HifzGrade.good) {
@@ -425,6 +504,86 @@ class HifzStore extends ChangeNotifier {
     } else {
       notifyListeners();
     }
+  }
+
+  /// Versets [recited] en tasmi3 direct : ceux de [missed] entrent dans le
+  /// journal, les autres, bien récités, en sortent.
+  Future<void> recordMissed(
+    Riwaya r,
+    Iterable<int> recited,
+    Set<int> missed,
+  ) async {
+    for (final i in recited.where(missed.contains)) {
+      await addError(r, i);
+    }
+    await resolveErrors(r, recited.where((i) => !missed.contains(i)));
+  }
+
+  // ---- Récitations ----
+
+  /// Récitations du dernier jour récité, dans l'ordre, sans celles refaites
+  /// en entier depuis.
+  List<HifzRecitation> lastRecitations(Riwaya r) {
+    final all = _recitations.values.where((x) => x.riwaya == r).toList()
+      ..sort((a, b) => a.at.compareTo(b.at));
+    if (all.isEmpty) return const [];
+    final day = _date(all.last.at);
+    return [
+      for (final (n, x) in all.indexed)
+        if (_date(x.at) == day &&
+            !all.skip(n + 1).any((y) => y.first <= x.first && y.next >= x.next))
+          x,
+    ];
+  }
+
+  /// Garde la récitation [x], à la place de celle de même identifiant, et
+  /// oublie celles des jours précédents de la même riwaya.
+  Future<void> saveRecitation(HifzRecitation x) async {
+    final day = _date(x.at);
+    final old = [
+      for (final o in _recitations.values)
+        if (o.riwaya == x.riwaya && _date(o.at).isBefore(day)) o.id,
+    ];
+    old.forEach(_recitations.remove);
+    _recitations[x.id] = x;
+    await _db.transaction((txn) async {
+      for (final id in old) {
+        await _recitationStore.record(id).delete(txn);
+      }
+      await _recitationStore.record(x.id).put(txn, x.toMap());
+    });
+    notifyListeners();
+  }
+
+  /// Suite proposée après la dernière récitation : les versets qui restent
+  /// si elle a été interrompue, sinon autant de versets que la dernière
+  /// fois, sans dépasser la sourate. Une sourate finie mène à la suivante,
+  /// dans l'ordre choisi ; null après la dernière.
+  List<int>? continuation(Riwaya r, QuranText text) {
+    final day = lastRecitations(r);
+    if (day.isEmpty) return null;
+    var x = day.last;
+    if (!x.finished) return [for (var i = x.next; i <= x.last; i++) i];
+    final next = x.next;
+    var count = x.last - x.first + 1;
+    // Une récitation reprise en route compte en entier.
+    for (final o in day.reversed.skip(1)) {
+      if (o.finished || o.next != x.first) break;
+      count += o.next - o.first;
+      x = o;
+    }
+    final sura = text.allVerses[next - 1].sura;
+    var from = next;
+    if (next >= text.allVerses.length || text.allVerses[next].sura != sura) {
+      final order = suraOrder();
+      final k = order.indexOf(sura) + 1;
+      if (k >= order.length) return null;
+      from = text.indexOf(order[k], 1);
+    }
+    return [
+      for (var i = from; i < from + count && i < text.allVerses.length; i++)
+        if (text.allVerses[i].sura == text.allVerses[from].sura) i,
+    ];
   }
 
   static double _pageShare(QuranText text, int index) {

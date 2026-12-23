@@ -93,7 +93,8 @@ void main() {
     final a = text.indexOf(114, 1);
     final passage = [a, a + 1, a + 2];
     await store.markLearned(r, passage);
-    await store.grade(r, text, passage, HifzGrade.good, missed: {a + 1});
+    await store.recordMissed(r, passage, {a + 1});
+    await store.grade(r, text, passage, HifzGrade.good, journal: false);
     expect(store.errors(r).map((e) => e.index), [a + 1]);
     // Pas le jour même, puis chaque jour jusqu'à la correction.
     expect(store.errorsToReview(r), isEmpty);
@@ -103,10 +104,66 @@ void main() {
     expect(store.errorsToReview(r).map((e) => e.index), [a + 1]);
     // « À revoir » avec un autre verset raté : le premier verset, bien
     // récité, n'entre pas dans le journal, et a + 1 en sort.
-    await store.grade(r, text, passage, HifzGrade.again, missed: {a + 2});
+    await store.recordMissed(r, passage, {a + 2});
+    await store.grade(r, text, passage, HifzGrade.again, journal: false);
     expect(store.errors(r).map((e) => e.index), [a + 2]);
-    await store.grade(r, text, [a + 2], HifzGrade.good, missed: {});
+    await store.recordMissed(r, [a + 2], {});
     expect(store.errors(r), isEmpty);
+  });
+
+  test('dernière récitation : suite proposée', () async {
+    final db = await newDatabaseFactoryMemory().openDatabase('rec.db');
+    var now = DateTime(2026, 12, 12, 9);
+    var store = await HifzStore.open(db, clock: () => now);
+    var n = 0;
+    Future<void> recite(int first, int last, {int? next}) =>
+        store.saveRecitation(
+          HifzRecitation(
+            id: '${n++}',
+            riwaya: r,
+            at: now = now.add(const Duration(minutes: 1)),
+            first: first,
+            last: last,
+            next: next ?? last + 1,
+            words: 10,
+            wrong: {3},
+          ),
+        );
+    final a = text.indexOf(9, 1);
+    expect(store.continuation(r, text), isNull);
+    // Interrompue : on reprend au verset où l'on s'est arrêté.
+    await recite(a, a + 1, next: a + 1);
+    expect(store.continuation(r, text), [a + 1]);
+    // Reprise puis finie : la suite a la longueur du passage entier.
+    await recite(a + 1, a + 1);
+    expect(store.continuation(r, text), [a + 2, a + 3]);
+    expect(store.lastRecitations(r), hasLength(2));
+    // Refaite en entier : elle remplace les deux parties.
+    await recite(a, a + 1);
+    expect(store.lastRecitations(r), hasLength(1));
+    // Pas plus loin que la fin de la sourate (6 versets).
+    await recite(a, a + 3);
+    expect(store.continuation(r, text), [a + 4, a + 5]);
+    // Sourate finie : la suivante, dans l'ordre choisi.
+    await recite(a + 4, a + 5);
+    await store.setRhythm(order: HifzOrder.forward);
+    expect(store.continuation(r, text)!.first, text.indexOf(10, 1));
+    await store.setRhythm(order: HifzOrder.backward);
+    expect(store.continuation(r, text), [
+      text.indexOf(8, 1),
+      text.indexOf(8, 2),
+    ]);
+    // Le lendemain, une nouvelle récitation remplace celles de la veille,
+    // et tout est gardé après réouverture.
+    now = DateTime(2026, 12, 13, 9);
+    expect(store.lastRecitations(r), hasLength(2));
+    await recite(text.indexOf(1, 5), text.indexOf(1, 6));
+    store = await HifzStore.open(db, clock: () => now);
+    final x = store.lastRecitations(r).single;
+    expect((x.first, x.next), (text.indexOf(1, 5), text.indexOf(2, 1)));
+    expect(x.wrong, {3});
+    // Ordre inverse : rien après Al-Fatiha.
+    expect(store.continuation(r, text), isNull);
   });
 
   test('versets déjà sus : révision étalée, manzil', () async {

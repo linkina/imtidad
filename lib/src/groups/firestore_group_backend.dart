@@ -112,6 +112,10 @@ class FirestoreGroupBackend implements GroupBackend {
     final c = await _db.collection('codes').doc(code).get();
     final gid = c.data()?['gid'] as String?;
     if (gid == null) throw const GroupException(GroupError.unknownCode);
+    // Déjà membre (code ressaisi sans avoir quitté le cercle) : on l'ouvre
+    // sans rien réécrire. Les règles refuseraient un second ajout, et ce
+    // refus passerait pour un cercle plein.
+    if (await _mine(gid) case final g?) return g;
     final batch = _db.batch()
       ..update(_g(gid), {
         'memberUids': FieldValue.arrayUnion([uid]),
@@ -128,6 +132,20 @@ class FirestoreGroupBackend implements GroupBackend {
     }
     final g = await _g(gid).get();
     return Group.fromMap(gid, g.data()!);
+  }
+
+  /// Le cercle [gid] si j'en suis membre, sinon null (les règles ne le
+  /// laissent lire qu'à ses membres).
+  Future<Group?> _mine(String gid) async {
+    try {
+      final data = (await _g(gid).get()).data();
+      if (data == null) return null;
+      final g = Group.fromMap(gid, data);
+      return g.memberUids.contains(uid) ? g : null;
+    } on FirebaseException catch (e) {
+      if (e.code == 'permission-denied') return null;
+      rethrow;
+    }
   }
 
   @override
@@ -365,6 +383,10 @@ class FirestoreGroupBackend implements GroupBackend {
       (s) => [for (final d in s.docs) QuizScore.fromMap(d.data())],
     );
   }
+
+  @override
+  Future<int> quizCount(String gid) async =>
+      (await _quiz(gid).count().get()).count ?? 0;
 
   @override
   Future<void> setCircleHifz(

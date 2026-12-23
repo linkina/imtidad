@@ -6,6 +6,7 @@ import '../quran/quran_repository.dart';
 import 'device.dart';
 import '../ramadan/ramadan_test_mode.dart';
 import '../siyam/siyam_store.dart' show realHijriOf;
+import '../tafsir/tafsir_repository.dart';
 
 /// Sections qui peuvent avoir leur onglet en bas de l'écran. L'Accueil et
 /// « Plus » sont toujours là ; une section non choisie s'ouvre depuis
@@ -76,6 +77,24 @@ class AppSettings extends ChangeNotifier {
 
   Future<void> setQuranScale(double scale) async {
     await _prefs.setDouble(_quranScaleKey, scale.clamp(0.8, 2.0));
+    notifyListeners();
+  }
+
+  /// Colore, dans la lecture, les versets qui ont des versets similaires.
+  /// Activé par défaut.
+  bool get colorSimilar => _prefs.getBool('settings.colorSimilar') ?? true;
+
+  Future<void> setColorSimilar(bool value) async {
+    await _prefs.setBool('settings.colorSimilar', value);
+    notifyListeners();
+  }
+
+  /// Tafsir choisi, ou null pour suivre la langue de l'app.
+  TafsirEdition? get tafsirEdition =>
+      TafsirEdition.values.asNameMap()[_prefs.getString('settings.tafsir')];
+
+  Future<void> setTafsirEdition(TafsirEdition edition) async {
+    await _prefs.setString('settings.tafsir', edition.name);
     notifyListeners();
   }
 

@@ -12,13 +12,13 @@ import '../quran/kfgqpc_document.dart';
 import '../quran/quran_repository.dart';
 import '../quran/sura_names.dart';
 import '../app/compact_ui.dart';
-import 'hifz_mistakes_card.dart';
 import 'hifz_quiz_screen.dart';
 import 'hifz_session_screen.dart';
 import 'hifz_setup_screen.dart';
 import 'hifz_store.dart';
 import 'known_picker.dart';
 import 'learn_screen.dart';
+import 'mistake_sheet.dart';
 import '../audio/tasmi3_screen.dart';
 
 /// Ouvre une séance de hifz.
@@ -50,7 +50,12 @@ Future<void> openHifzMode(
 }) async {
   final l10n = AppLocalizations.of(context);
   final plan = hifzStore.isSetUp(riwaya) ? hifzStore.plan(riwaya, text) : null;
+  final last = tasmi3 ? hifzStore.lastRecitations(riwaya).lastOrNull : null;
+  final next = tasmi3 ? hifzStore.continuation(riwaya, text) : null;
   final suggestions = <(String, List<int>)>[
+    if (next != null) (l10n.hifzContinue, next),
+    if (last != null)
+      (l10n.hifzRedoLast, [for (var i = last.first; i <= last.last; i++) i]),
     if (!tasmi3 && plan != null && plan.sabaq.isNotEmpty)
       (l10n.hifzSabaq, plan.sabaq),
     if (tasmi3 && plan != null)
@@ -75,8 +80,12 @@ Future<void> openHifzMode(
             ),
             for (final (label, p) in suggestions)
               ListTile(
-                leading: const Icon(
-                  Icons.today_outlined,
+                leading: Icon(
+                  label == l10n.hifzContinue
+                      ? Icons.play_arrow
+                      : label == l10n.hifzRedoLast
+                      ? Icons.replay
+                      : Icons.today_outlined,
                   color: SectionColors.hifz,
                 ),
                 title: Text(label),
@@ -85,7 +94,9 @@ Future<void> openHifzMode(
               ),
             ListTile(
               leading: const Icon(Icons.edit_note, color: SectionColors.hifz),
-              title: Text(l10n.hifzChooseOther),
+              title: Text(
+                last == null ? l10n.hifzChooseOther : l10n.hifzNewTasmi3,
+              ),
               onTap: () async {
                 final r = await showPassageDialog(
                   context,

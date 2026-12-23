@@ -15,6 +15,7 @@ const backupStores = [
   'hifz_cards',
   'hifz_days',
   'hifz_errors',
+  'hifz_recitations',
   'adhkar_state',
   'adhkar_days',
   'ramadan_state',
