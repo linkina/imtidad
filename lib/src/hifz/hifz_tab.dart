@@ -165,10 +165,10 @@ class HifzModes extends StatelessWidget {
       if (withQuiz) ...[
         (
           icon: Icons.quiz_outlined,
-          label: l10n.hifzQuiz,
-          sub: hifzStore.quizDoneToday(riwaya)
-              ? l10n.hifzQuizDoneSub
-              : l10n.hifzQuizSub,
+          label: hifzStore.quizDoneToday(riwaya)
+              ? l10n.hifzQuizNew
+              : l10n.hifzQuiz,
+          sub: l10n.hifzQuizSub,
           color: SectionColors.coran,
           onTap: () => push(HifzQuizScreen(riwaya: riwaya, text: text)),
         ),

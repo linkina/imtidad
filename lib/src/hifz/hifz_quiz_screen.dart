@@ -68,7 +68,7 @@ class _HifzQuizScreenState extends State<HifzQuizScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text(l10n.ok),
+            child: Text(MaterialLocalizations.of(context).closeButtonLabel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
