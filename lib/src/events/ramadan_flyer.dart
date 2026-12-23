@@ -46,7 +46,6 @@ class RamadanDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final lang = Localizations.localeOf(context).languageCode;
-    String num(int n) => lang == 'ar' ? arabicDigits(n) : '$n';
     String greg(DateTime d) =>
         latinDigits(DateFormat.MMMMEEEEd(lang).format(d));
     final h = hijriOf(today, hijriAdjust);
@@ -56,14 +55,14 @@ class RamadanDialog extends StatelessWidget {
     final style = NightFlyerStyle.indigo;
     NightFlyerRow row(int hDay, String title, DateTime d, bool current) =>
         NightFlyerRow(
-          badge: num(hDay),
+          badge: '$hDay',
           title: title,
-          subtitle: '${num(hDay)} $month · ${greg(d)}',
+          subtitle: '$hDay $month · ${greg(d)}',
           current: current,
         );
     return NightFlyer(
       style: style,
-      label: '$month ${num(h.hYear)}',
+      label: '$month ${h.hYear}',
       title: l10n.ramadanMubarak,
       rows: [
         row(1, l10n.ramadanRowStart, dates.start, h.hDay < 21),

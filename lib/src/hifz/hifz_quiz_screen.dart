@@ -9,7 +9,8 @@ import 'hifz_quiz.dart';
 import 'hifz_store.dart';
 
 /// Quiz du jour : chaque réponse est notée, et une erreur entre dans le
-/// journal jusqu'à être corrigée.
+/// journal jusqu'à être corrigée. Une fois fini, on peut en générer un
+/// nouveau, autant de fois qu'on veut.
 class HifzQuizScreen extends StatefulWidget {
   const HifzQuizScreen({super.key, required this.riwaya, required this.text});
 
@@ -21,14 +22,13 @@ class HifzQuizScreen extends StatefulWidget {
 }
 
 class _HifzQuizScreenState extends State<HifzQuizScreen> {
-  late final List<QuizQuestion> _quiz = buildQuiz(
-    hifzStore,
-    widget.riwaya,
-    widget.text,
-  );
+  late List<QuizQuestion> _quiz = _build();
   int _n = 0;
   int? _chosen;
   int _ok = 0;
+
+  List<QuizQuestion> _build() =>
+      buildQuiz(hifzStore, widget.riwaya, widget.text);
 
   Future<void> _choose(int i) async {
     if (_chosen != null) return;
@@ -50,7 +50,9 @@ class _HifzQuizScreenState extends State<HifzQuizScreen> {
       return;
     }
     final l10n = AppLocalizations.of(context);
-    await showDialog<void>(
+    await hifzStore.markQuizDone(widget.riwaya);
+    if (!mounted) return;
+    final again = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         icon: const Icon(
@@ -64,14 +66,28 @@ class _HifzQuizScreenState extends State<HifzQuizScreen> {
           textAlign: TextAlign.center,
         ),
         actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(MaterialLocalizations.of(context).closeButtonLabel),
+          ),
           FilledButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(l10n.ok),
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.hifzQuizNew),
           ),
         ],
       ),
     );
-    if (mounted) Navigator.pop(context);
+    if (!mounted) return;
+    if (again != true) {
+      Navigator.pop(context);
+      return;
+    }
+    setState(() {
+      _quiz = _build();
+      _n = 0;
+      _chosen = null;
+      _ok = 0;
+    });
   }
 
   @override
@@ -99,6 +115,8 @@ class _HifzQuizScreenState extends State<HifzQuizScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.hifzQuiz)),
       body: ListView(
+        // Chaque question s'affiche depuis le haut.
+        key: ObjectKey(q),
         padding: const EdgeInsets.all(16),
         children: [
           Text(

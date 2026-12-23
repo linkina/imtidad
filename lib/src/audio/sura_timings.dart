@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 
 import 'recitation.dart';
@@ -57,11 +58,24 @@ class SuraTimings {
 
   static final _cache = <String, List<VerseTiming>>{};
 
-  /// Minutages lus en ligne (web), gardés en mémoire.
+  static final _assets = <String, Future<Map<String, dynamic>>>{};
+
+  /// Minutages livrés avec l'app pour [r] ([Reciter.timingAsset]).
+  static Future<List<VerseTiming>> fromAsset(Reciter r, int sura) async {
+    final all = await (_assets[r.id] ??= rootBundle
+        .loadString(r.timingAsset!)
+        .then((s) => jsonDecode(s) as Map<String, dynamic>));
+    final t = all['$sura'];
+    if (t == null) throw FormatException('minutages : sourate $sura absente');
+    return decode(jsonEncode(t));
+  }
+
+  /// Minutages lus en ligne (web) ou livrés avec l'app, gardés en mémoire.
   static Future<List<VerseTiming>> fetch(Reciter r, int sura) async {
     final key = '${r.id}:$sura';
     final cached = _cache[key];
     if (cached != null) return cached;
+    if (r.timingAsset != null) return _cache[key] = await fromAsset(r, sura);
     final res = await http
         .get(apiUrl(r.timingRead!, sura))
         .timeout(const Duration(seconds: 30));

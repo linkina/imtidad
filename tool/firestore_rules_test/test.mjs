@@ -1,6 +1,6 @@
 import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
 import { readFileSync } from 'fs';
-import { doc, setDoc, getDoc, updateDoc, deleteDoc, writeBatch, collection, query, where, getDocs, arrayUnion, arrayRemove, increment, runTransaction } from 'firebase/firestore';
+import { doc, setDoc, getDoc, updateDoc, deleteDoc, writeBatch, collection, query, where, getDocs, getCountFromServer, arrayUnion, arrayRemove, increment, runTransaction } from 'firebase/firestore';
 
 const env = await initializeTestEnvironment({ projectId: 'demo-imtidad', firestore: { rules: readFileSync('../../firestore.rules', 'utf8'), host: '127.0.0.1', port: 8085 } });
 const db = (uid) => env.authenticatedContext(uid).firestore();
@@ -54,9 +54,13 @@ await t('commencer avec une note refusé', assertFails(setDoc(doc(B, 'groups/g1/
 await t('résultat au nom d\'autrui refusé', assertFails(setDoc(doc(A, 'groups/g1/quizScores/w2026-12-14_a'), qs)));
 await t('note trop haute refusée', assertFails(updateDoc(doc(B, 'groups/g1/quizScores/w2026-12-14_b'), { score: 151, correct: 10, done: true })));
 await t('finir le quiz', assertSucceeds(updateDoc(doc(B, 'groups/g1/quizScores/w2026-12-14_b'), { score: 120, correct: 9, done: true })));
-await t('rejouer refusé', assertFails(updateDoc(doc(B, 'groups/g1/quizScores/w2026-12-14_b'), { score: 150, correct: 10, done: true })));
+await t('rejouer : note plus basse refusée', assertFails(updateDoc(doc(B, 'groups/g1/quizScores/w2026-12-14_b'), { score: 90, correct: 9, done: true })));
+await t('rejouer : meilleure note acceptée', assertSucceeds(updateDoc(doc(B, 'groups/g1/quizScores/w2026-12-14_b'), { score: 140, correct: 9, done: true })));
+await t('rejouer : note trop haute refusée', assertFails(updateDoc(doc(B, 'groups/g1/quizScores/w2026-12-14_b'), { score: 151, correct: 9, done: true })));
 await t('recommencer refusé', assertFails(setDoc(doc(B, 'groups/g1/quizScores/w2026-12-14_b'), qs)));
 await t('membre lit le classement', assertSucceeds(getDocs(query(collection(A, 'groups/g1/quizScores'), where('week', '==', 'w2026-12-14')))));
+await t('membre compte les quiz joués', assertSucceeds(getCountFromServer(collection(A, 'groups/g1/quizScores'))));
+await t('non-membre ne compte pas les quiz', assertFails(getCountFromServer(collection(C, 'groups/g1/quizScores'))));
 await t('non-membre ne lit pas le classement', assertFails(getDocs(collection(C, 'groups/g1/quizScores'))));
 // quiz : source des questions, séries figées, questions du cercle
 await t('créatrice choisit la banque', assertSucceeds(updateDoc(doc(A, 'groups/g1'), { quizSource: 'bank', quizTheme: 'sira', quizLang: 'ar' })));
@@ -80,7 +84,7 @@ await t('membre lit les questions du cercle', assertSucceeds(getDocs(collection(
 await t('non-membre ne lit pas les questions', assertFails(getDocs(collection(C, 'groups/g1/circleQuestions'))));
 await t('membre ne supprime pas une question', assertFails(deleteDoc(doc(B, 'groups/g1/circleQuestions/c1'))));
 // hifz du cercle et verset de la semaine
-await t('créatrice choisit la sourate du hifz', assertSucceeds(updateDoc(doc(A, 'groups/g1'), { hifzSura: 67 })));
+await t('créatrice choisit la sourate du hifz', assertSucceeds(updateDoc(doc(A, 'groups/g1'), { hifzSura: 67, hifzRound: increment(1) })));
 await t('sourate 115 refusée', assertFails(updateDoc(doc(A, 'groups/g1'), { hifzSura: 115 })));
 await t('membre ne choisit pas la sourate', assertFails(updateDoc(doc(B, 'groups/g1'), { hifzSura: 1 })));
 await t('membre valide la sourate', assertSucceeds(updateDoc(doc(B, 'groups/g1/members/b'), { hifzDone: arrayUnion(67) })));
@@ -89,6 +93,13 @@ await t('créatrice choisit le verset de la semaine', assertSucceeds(updateDoc(d
 await t('verset hors limites refusé', assertFails(updateDoc(doc(A, 'groups/g1'), { weekSura: 2, weekAyah: 300, weekDay: '2026-12-14' })));
 await t('date mal écrite refusée', assertFails(updateDoc(doc(A, 'groups/g1'), { weekSura: 1, weekAyah: 1, weekDay: '14/12/2026' })));
 await t('membre ne choisit pas le verset', assertFails(updateDoc(doc(B, 'groups/g1'), { weekSura: 1, weekAyah: 1, weekDay: '2026-12-14' })));
+// 60 membres au plus
+await env.withSecurityRulesDisabled(async (c) => { await setDoc(doc(c.firestore(), 'groups/big'), { ...group, code: 'GGGGGG', memberUids: ['a', ...Array.from({ length: 58 }, (_, i) => 'm' + i)] }); });
+bt = writeBatch(B); bt.update(doc(B, 'groups/big'), { memberUids: arrayUnion('b') }); bt.set(doc(B, 'groups/big/members/b'), { name: 'Bilal', doneCount: 0 });
+await t('60e membre accepté', assertSucceeds(bt.commit()));
+bt = writeBatch(C); bt.update(doc(C, 'groups/big'), { memberUids: arrayUnion('c') }); bt.set(doc(C, 'groups/big/members/c'), { name: 'C', doneCount: 0 });
+await t('61e membre refusé', assertFails(bt.commit()));
+await t('60e membre lit toujours le cercle', assertSucceeds(getDoc(doc(B, 'groups/big'))));
 // changer son nom
 await t('changer mon nom', assertSucceeds(updateDoc(doc(B, 'groups/g1/members/b'), { name: 'Bilal B' })));
 // C rejoint puis la créatrice le retire
@@ -96,6 +107,17 @@ bt = writeBatch(C); bt.update(doc(C, 'groups/g1'), { memberUids: arrayUnion('c')
 await t('C rejoint', assertSucceeds(bt.commit()));
 bt = writeBatch(A); bt.delete(doc(A, 'groups/g1/members/c')); bt.update(doc(A, 'groups/g1'), { memberUids: arrayRemove('c') });
 await t('créatrice retire C', assertSucceeds(bt.commit()));
+// quitter puis revenir avec le code ; code ressaisi sans avoir quitté : les
+// règles refusent, l'app vérifie donc d'abord si elle peut lire le cercle
+const joinC = () => { const b = writeBatch(C); b.update(doc(C, 'groups/g1'), { memberUids: arrayUnion('c') }); b.set(doc(C, 'groups/g1/members/c'), { name: 'C', doneCount: 0 }); return b.commit(); };
+const leaveC = () => { const b = writeBatch(C); b.delete(doc(C, 'groups/g1/members/c')); b.update(doc(C, 'groups/g1'), { memberUids: arrayRemove('c') }); return b.commit(); };
+await t('C revient', assertSucceeds(joinC()));
+await t('C, déjà membre, lit le cercle', assertSucceeds(getDoc(doc(C, 'groups/g1'))));
+await t('C, déjà membre, ne s\'ajoute pas deux fois', assertFails(joinC()));
+await t('C quitte', assertSucceeds(leaveC()));
+await t('C parti ne lit plus le cercle', assertFails(getDoc(doc(C, 'groups/g1'))));
+await t('C revient après avoir quitté', assertSucceeds(joinC()));
+await t('C quitte à nouveau', assertSucceeds(leaveC()));
 await t('B ne peut pas retirer A', assertFails(updateDoc(doc(B, 'groups/g1'), { memberUids: arrayRemove('a') })));
 // la créatrice part : transmet puis se retire
 await t('transmettre', assertSucceeds(updateDoc(doc(A, 'groups/g1'), { ownerUid: 'b' })));

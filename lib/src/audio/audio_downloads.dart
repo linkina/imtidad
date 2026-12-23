@@ -281,18 +281,9 @@ class AudioDownloads extends ChangeNotifier {
     final json = await timingFile(r, sura.number);
     if (await mp3.exists() && await json.exists()) return;
     await mp3.parent.create(recursive: true);
-    final timingRes =
-        await (await client
-                .getUrl(SuraTimings.apiUrl(r.timingRead!, sura.number))
-                .timeout(stallTimeout))
-            .close()
-            .timeout(stallTimeout);
-    if (timingRes.statusCode != 200) {
-      throw HttpException('minutages : HTTP ${timingRes.statusCode}');
-    }
-    final timings = SuraTimings.parseApi(
-      await timingRes.timeout(stallTimeout).transform(utf8.decoder).join(),
-    );
+    final timings = r.timingAsset != null
+        ? await SuraTimings.fromAsset(r, sura.number)
+        : await _apiTimings(client, r, sura.number);
     final problem = SuraTimings.problem(timings, sura.verses.length);
     if (problem != null) throw FormatException(problem);
     if (!await mp3.exists()) {
@@ -328,6 +319,25 @@ class AudioDownloads extends ChangeNotifier {
       await tmp.rename(mp3.path);
     }
     await json.writeAsString(SuraTimings.encode(timings), flush: true);
+  }
+
+  Future<List<VerseTiming>> _apiTimings(
+    HttpClient client,
+    Reciter r,
+    int sura,
+  ) async {
+    final timingRes =
+        await (await client
+                .getUrl(SuraTimings.apiUrl(r.timingRead!, sura))
+                .timeout(stallTimeout))
+            .close()
+            .timeout(stallTimeout);
+    if (timingRes.statusCode != 200) {
+      throw HttpException('minutages : HTTP ${timingRes.statusCode}');
+    }
+    return SuraTimings.parseApi(
+      await timingRes.timeout(stallTimeout).transform(utf8.decoder).join(),
+    );
   }
 
   static const userAgent =

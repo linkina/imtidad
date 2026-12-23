@@ -550,6 +550,8 @@ String? normalizeCode(String input) {
 
 const maxNameLength = 30;
 const maxGroupNameLength = 40;
+
+/// Membres au plus par cercle (choix de Sarah), aussi dans les règles.
 const maxMembers = 60;
 
 /// Nom nettoyé (espaces en trop retirés), ou null s'il est vide.

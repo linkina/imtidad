@@ -215,7 +215,13 @@ class _Menu extends StatelessWidget {
                   l10n.groupsLeave,
                 ) &&
                 context.mounted) {
-              await _run(context, () => backend.leave(group));
+              // En cas d'échec, on reste sur le cercle : on en est encore
+              // membre.
+              final left = await _run(context, () async {
+                await backend.leave(group);
+                return true;
+              });
+              if (left != true) return;
               await groupsStore.updatePending(group, const []);
               if (context.mounted) Navigator.pop(context);
             }

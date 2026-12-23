@@ -1,7 +1,7 @@
 import '../app/device.dart';
 
 import 'dart:async';
-import 'dart:math' show max;
+import 'dart:math' show max, min;
 
 import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
@@ -19,6 +19,7 @@ import '../hifz/hifz_store.dart';
 import '../quran/kfgqpc_document.dart';
 import '../quran/quran_repository.dart';
 import '../quran/sura_names.dart';
+import '../quran/text_tools.dart' show searchKey;
 import 'ai_tasmi3.dart';
 import 'listen_sheet.dart';
 import 'recitation_player.dart';
@@ -32,12 +33,16 @@ enum _Mode { live, record }
 /// récitation mot par mot et vibre à chaque erreur sans montrer le bon
 /// mot ; on peut aussi s'enregistrer pour se réécouter.
 class Tasmi3Screen extends StatefulWidget {
+  /// Attente sur un mot raté avant de l'afficher (citée dans le guide).
+  static const faultPause = Duration(seconds: 5);
+
   const Tasmi3Screen({
     super.key,
     required this.riwaya,
     required this.text,
     required this.indexes,
     this.onLiveScore,
+    this.remember = true,
   });
 
   final Riwaya riwaya;
@@ -47,6 +52,10 @@ class Tasmi3Screen extends StatefulWidget {
   /// Appelé en fin de séance suivie en direct, avec la part de mots récités
   /// sans erreur ni indice (0 à 1). Sert au hifz du cercle.
   final ValueChanged<double>? onLiveScore;
+
+  /// Garder ce passage comme dernière récitation. Non pour la correction
+  /// d'un verset raté : on perdrait le fil de la vraie récitation.
+  final bool remember;
 
   @override
   State<Tasmi3Screen> createState() => _Tasmi3ScreenState();
@@ -133,7 +142,7 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
 
   /// Faute en cours : le micro continue d'écouter. Si l'élève redit bien le
   /// mot, on reprend aussitôt ; sinon le bon mot s'affiche après
-  /// [faultPause] et on reprend au mot suivant.
+  /// [Tasmi3Screen.faultPause] et on reprend au mot suivant.
   Set<int>? _fault;
 
   /// Téléphone : la phrase coupée par une faute est déjà jugée, on ignore
@@ -142,8 +151,6 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
   Timer? _faultTimer;
   Timer? _watchdog;
   bool _relaunching = false;
-
-  static const faultPause = Duration(seconds: 15);
 
   /// Repère invisible posé sur le mot attendu : l'écran le suit pour que
   /// le mot en cours reste visible, même dans une très longue sourate.
@@ -171,12 +178,130 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
   static int get _aiMegabytes =>
       (AiTasmi3Model.totalBytes / (1024 * 1024)).round();
 
+  /// L'app peut être fermée sans prévenir une fois en arrière-plan.
+  late final AppLifecycleListener _lifecycle;
+
   @override
   void initState() {
     super.initState();
+    _lifecycle = AppLifecycleListener(
+      onHide: () {
+        if (_mode == _Mode.live && !_finished) {
+          unawaited(_remember());
+          unawaited(_addRecited(_wordVerse[_lastWord]));
+        }
+      },
+    );
     _aiModel.addListener(_onAiModel);
     if (_aiPossible) _aiModel.installed().then((_) => _onAiModel());
   }
+
+  late final _recitationId = '${hifzStore.now.microsecondsSinceEpoch}';
+  bool _finishedOnce = false;
+
+  /// Garde ce qui est récité jusqu'ici, pour le revoir et le continuer.
+  /// Un nouvel essai laissé en route ne remplace pas l'essai terminé.
+  Future<void> _remember({bool recorded = false}) async {
+    if (!widget.remember || (_finishedOnce && !_finished && !recorded)) return;
+    final all = recorded || _finished;
+    final words = all ? _words.length : _view.cursor;
+    final reached = all ? widget.indexes.length : _wordVerse[_lastWord];
+    if (reached == 0) return;
+    await hifzStore.saveRecitation(
+      HifzRecitation(
+        id: _recitationId,
+        riwaya: widget.riwaya,
+        at: hifzStore.now,
+        first: widget.indexes.first,
+        last: widget.indexes.last,
+        next: widget.indexes.first + reached,
+        words: words,
+        wrong: recorded ? const {} : {..._errors},
+        helped: recorded ? const {} : {..._view.hints},
+      ),
+    );
+  }
+
+  /// Versets entrés en révision grâce à ce tasmi3.
+  final _added = <int>{};
+
+  /// L'élève les a retirés : un nouvel essai ne les remet pas.
+  bool _addRefused = false;
+
+  /// Pour annoncer l'ajout après la fermeture d'un tasmi3 interrompu.
+  late ScaffoldMessengerState _messenger;
+  late AppLocalizations _l10n;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _messenger = ScaffoldMessenger.of(context);
+    _l10n = AppLocalizations.of(context);
+  }
+
+  /// Fait entrer en révision les versets récités parmi les [count] premiers.
+  Future<void> _addRecited(int count) async {
+    if (_addRefused) return;
+    final recited = _recitedVerses(count);
+    _added.addAll(
+      recited.where((i) => !hifzStore.isMemorized(widget.riwaya, i)),
+    );
+    await hifzStore.addRecited(widget.riwaya, widget.text, recited);
+  }
+
+  /// Versets vraiment récités parmi les [count] premiers : pas ceux dont
+  /// aucun mot n'a été dit juste (sautés, ou montrés mot à mot). Un verset
+  /// d'un ou deux mots suit le reste, car un seul mot mal entendu ne dit
+  /// rien.
+  List<int> _recitedVerses(int count) {
+    final total = List.filled(count, 0);
+    final right = List.filled(count, 0);
+    for (var w = 0; w < _words.length && _wordVerse[w] < count; w++) {
+      if (searchKey(_words[w]).isEmpty) continue;
+      total[_wordVerse[w]]++;
+      if (!_errors.contains(w) && !_view.hints.contains(w)) {
+        right[_wordVerse[w]]++;
+      }
+    }
+    return [
+      for (var k = 0; k < count; k++)
+        if (right[k] > 0 || total[k] <= 2) widget.indexes[k],
+    ];
+  }
+
+  Future<void> _removeAdded() async {
+    final done = hifzStore.removeRecited(widget.riwaya, {..._added});
+    _addRefused = true;
+    _added.clear();
+    await done;
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _addBack() async {
+    _addRefused = false;
+    await _addRecited(widget.indexes.length);
+    if (mounted) setState(() {});
+  }
+
+  /// Tasmi3 interrompu : l'ajout est annoncé sur la page d'où l'on vient.
+  Future<void> _addOnLeave(int count) async {
+    final messenger = _messenger, l10n = _l10n, riwaya = widget.riwaya;
+    await _addRecited(count);
+    if (_added.isEmpty || _finishedOnce || !messenger.mounted) return;
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(l10n.tasmi3Added(_added.length)),
+        persist: false,
+        action: SnackBarAction(
+          label: l10n.tasmi3AddedRemove,
+          onPressed: () => hifzStore.removeRecited(riwaya, _added),
+        ),
+      ),
+    );
+  }
+
+  /// Mot où l'élève en est, tant que le passage n'est pas fini.
+  int get _lastWord => min(_view.cursor, _words.length - 1);
 
   void _onAiModel() {
     if (mounted) setState(() {});
@@ -184,6 +309,23 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
 
   @override
   void dispose() {
+    _lifecycle.dispose();
+    _list.dispose();
+    if (_mode == _Mode.live && !_finished) {
+      unawaited(_remember());
+      // Versets récités en entier avant l'arrêt.
+      final n = _wordVerse[_lastWord];
+      if (n > 0) {
+        unawaited(
+          hifzStore.recordMissed(
+            widget.riwaya,
+            widget.indexes.take(n),
+            _missedVerses,
+          ),
+        );
+        unawaited(_addOnLeave(n));
+      }
+    }
     _faultTimer?.cancel();
     _watchdog?.cancel();
     _aiModel.removeListener(_onAiModel);
@@ -414,7 +556,7 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
       final open = {...?_fault, ...fresh};
       setState(() => _fault = open);
       _faultTimer?.cancel();
-      _faultTimer = Timer(faultPause, _resumeAfterFault);
+      _faultTimer = Timer(Tasmi3Screen.faultPause, _resumeAfterFault);
       if (_ai == null || !_aiActive) {
         // La phrase entendue jusqu'ici est jugée : nouvelle écoute.
         _base = _view.copy()..retry.addAll(open);
@@ -571,6 +713,10 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
     setState(() {});
   }
 
+  /// Défilement de l'écran : remonté en haut à la fin pour montrer le
+  /// résultat (le texte suivi pendant la récitation peut l'avoir caché).
+  final _list = ScrollController();
+
   Future<void> _finish() async {
     _faultTimer?.cancel();
     _fault = null;
@@ -578,10 +724,18 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
     if (_ai != null) await _ai!.pause();
     await _speech.stop();
     if (!mounted) return;
+    final adding = _addRecited(widget.indexes.length);
     setState(() {
       _finished = true;
+      _finishedOnce = true;
       _base = _view;
     });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _list.hasClients) _list.jumpTo(0);
+    });
+    await adding;
+    await _remember();
+    await hifzStore.recordMissed(widget.riwaya, widget.indexes, _missedVerses);
   }
 
   /// Recommencer pendant la lecture : on coupe l'écoute, puis on repart
@@ -642,19 +796,27 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
       if (hifzStore.isMemorized(widget.riwaya, i)) i,
   ];
 
+  /// Versets avec un mot faux, oublié ou montré par l'app. Un mot que
+  /// l'élève a corrigé seul ne compte pas.
+  Set<int> get _missedVerses => {
+    for (final w in {..._errors, ..._view.hints}) widget.indexes[_wordVerse[w]],
+  };
+
   Future<void> _grade(HifzGrade g) async {
-    final mem = _memorized;
-    if (_mode == _Mode.live) {
-      // Les versets avec une erreur vont dans le journal.
-      final withErrors = {
-        for (final w in _errors) widget.indexes[_wordVerse[w]],
-      };
-      for (final i in withErrors) {
-        if (mem.contains(i)) await hifzStore.addError(widget.riwaya, i);
-      }
+    // Enregistré : rien n'est vérifié, c'est la note qui dit que le passage
+    // a été récité.
+    if (_mode == _Mode.record) {
+      await hifzStore.addRecited(widget.riwaya, widget.text, widget.indexes);
     }
+    final mem = _memorized;
     if (mem.isNotEmpty) {
-      await hifzStore.grade(widget.riwaya, widget.text, mem, g);
+      await hifzStore.grade(
+        widget.riwaya,
+        widget.text,
+        mem,
+        g,
+        journal: _mode != _Mode.live,
+      );
     }
     await _recordTasmi3();
     if (mounted) Navigator.pop(context, true);
@@ -662,7 +824,8 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
 
   /// Enregistre le tasmi3 ; en détection directe, avec le nombre de mots
   /// vérifiés et d'erreurs (pour le taux d'erreurs de « Mon avancement »).
-  Future<void> _recordTasmi3() {
+  Future<void> _recordTasmi3() async {
+    if (_mode == _Mode.record) await _remember(recorded: true);
     if (_mode == _Mode.live && _finished && _words.isNotEmpty) {
       widget.onLiveScore?.call(_correct / _words.length);
     }
@@ -747,6 +910,7 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
           ),
           Expanded(
             child: ListView(
+              controller: _list,
               padding: const EdgeInsets.all(16),
               children: [
                 if (_mode == _Mode.record) ...[
@@ -771,8 +935,36 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
     );
   }
 
+  /// Fermer sans noter.
+  Future<void> _close() async {
+    await _recordTasmi3();
+    if (mounted) Navigator.pop(context, true);
+  }
+
+  /// Ce que devient le passage en révision, avec le choix inverse.
+  Widget _reviewLine(
+    String text,
+    String action,
+    VoidCallback onTap,
+    TextStyle? style,
+  ) => Padding(
+    padding: const EdgeInsets.only(bottom: 4),
+    child: Row(
+      children: [
+        const Icon(Icons.event_repeat, size: 18, color: SectionColors.hifz),
+        const SizedBox(width: 8),
+        Expanded(child: Text(text, style: style)),
+        TextButton(onPressed: onTap, child: Text(action)),
+      ],
+    ),
+  );
+
   Widget _gradeBar(AppLocalizations l10n, ThemeData theme) {
     final mem = _memorized;
+    final record = _mode == _Mode.record;
+    // Avant la note d'un enregistrement, ou après un retrait.
+    final fresh = record && mem.length < widget.indexes.length;
+    final small = theme.textTheme.bodySmall;
     final suggested = _mode == _Mode.live ? _suggested : null;
     // Refaire le même passage sans sortir (détection directe terminée).
     final restart = _mode == _Mode.live && _finished
@@ -793,27 +985,25 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
       top: false,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-        child: mem.isEmpty
+        child: mem.isEmpty && !record
             ? Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   ?restart,
-                  Text(
-                    l10n.tasmi3NotInReview,
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.bodySmall,
-                  ),
-                  const SizedBox(height: 8),
+                  if (_addRefused)
+                    _reviewLine(
+                      l10n.tasmi3Removed,
+                      l10n.tasmi3AddBack,
+                      _addBack,
+                      small,
+                    ),
                   FilledButton(
                     style: FilledButton.styleFrom(
                       minimumSize: const Size.fromHeight(48),
                       backgroundColor: SectionColors.hifz,
                       foregroundColor: Colors.white,
                     ),
-                    onPressed: () async {
-                      await _recordTasmi3();
-                      if (mounted) Navigator.pop(context, true);
-                    },
+                    onPressed: _close,
                     child: Text(l10n.tasmi3Close),
                   ),
                 ],
@@ -822,6 +1012,27 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   ?restart,
+                  if (fresh)
+                    _reviewLine(
+                      l10n.tasmi3GradeAdds,
+                      l10n.tasmi3CloseNoAdd,
+                      _close,
+                      small,
+                    )
+                  else if (!record && _added.isNotEmpty)
+                    _reviewLine(
+                      l10n.tasmi3Added(_added.length),
+                      l10n.tasmi3AddedRemove,
+                      _removeAdded,
+                      small,
+                    )
+                  else if (!record && _addRefused)
+                    _reviewLine(
+                      l10n.tasmi3Removed,
+                      l10n.tasmi3AddBack,
+                      _addBack,
+                      small,
+                    ),
                   if (suggested != null)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 6),
@@ -1011,7 +1222,7 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
         Padding(
           padding: const EdgeInsets.only(top: 8),
           child: Text(
-            l10n.tasmi3FaultPause(faultPause.inSeconds),
+            l10n.tasmi3FaultPause(Tasmi3Screen.faultPause.inSeconds),
             textAlign: TextAlign.center,
             style: TextStyle(
               color: theme.colorScheme.error,

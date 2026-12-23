@@ -37,7 +37,8 @@ abstract class GroupBackend {
   });
 
   /// Rejoint le cercle du [code] ; [GroupException] si le code n'existe pas
-  /// ou si le cercle est plein.
+  /// ou si le cercle est plein ([maxMembers]). Déjà membre : renvoie le
+  /// cercle, sans toucher à sa fiche.
   Future<Group> join(String code, String memberName);
 
   /// Ancien cercle (parts réparties) → khatma ensemble. Réservé à la
@@ -69,11 +70,11 @@ abstract class GroupBackend {
   /// créatrice.
   Future<void> setQuizSettings(Group g, QuizSettings s);
 
-  /// Commence le quiz [s.period] : un seul essai. Faux s'il était déjà
+  /// Commence le quiz [s.period]. Faux s'il était déjà
   /// commencé.
   Future<bool> startQuiz(Group g, QuizScore s);
 
-  /// Note finale du quiz commencé.
+  /// Note finale du quiz commencé, ou meilleure note d'un quiz rejoué.
   Future<void> finishQuiz(Group g, String period, int score, int correct);
 
   /// Mon résultat pour la période, ou null si je n'ai pas joué.
@@ -81,6 +82,10 @@ abstract class GroupBackend {
 
   /// Résultats de la semaine ([week]) ou du mois ([month]).
   Stream<List<QuizScore>> quizScores(String gid, {String? week, String? month});
+
+  /// Nombre de quiz joués dans le cercle depuis le début (insignes), compté
+  /// par le serveur : télécharger tous les résultats userait le quota gratuit.
+  Future<int> quizCount(String gid);
 
   /// Série de questions figée pour [setId] : celle déjà fixée par un autre
   /// membre, sinon [pick] (qu'on enregistre).
@@ -430,7 +435,8 @@ class MemoryGroupBackend implements GroupBackend {
     final q = quizOf[g.id]!;
     final id = QuizScore.docId(period, uid);
     final cur = q[id]!;
-    if (cur.done) return;
+    // Comme les règles : une note finie ne peut que monter.
+    if (cur.done && score <= cur.score) return;
     q[id] = QuizScore(
       uid: cur.uid,
       name: cur.name,
@@ -461,6 +467,9 @@ class MemoryGroupBackend implements GroupBackend {
           s,
     ],
   );
+
+  @override
+  Future<int> quizCount(String gid) async => quizOf[gid]?.length ?? 0;
 
   @override
   Future<void> setMyName(Group g, String name) async {
