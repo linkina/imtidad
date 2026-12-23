@@ -7,19 +7,42 @@ import '../quran/kfgqpc_document.dart';
 import '../quran/quran_repository.dart';
 import '../quran/sura_names.dart';
 
-/// Aller à une sourate, un juz', un hizb, une page ou un verset.
+/// Aller à une sourate, un juz', un hizb, un thumn, une page ou un verset.
 /// Renvoie l'index global du verset choisi.
 Future<int?> showGoToSheet(
   BuildContext context, {
   required Riwaya riwaya,
   required QuranText text,
   QuranDivisions? divisions,
-}) => showModalBottomSheet<int>(
+}) async => (await _showSheet(context, riwaya, text, divisions))?.$1;
+
+/// Choisir un passage entier : sourate, juz', hizb, thumn, page, ou du
+/// verset… au verset…. Renvoie les index globaux du premier et du dernier
+/// verset.
+Future<(int, int)?> showPassageSheet(
+  BuildContext context, {
+  required Riwaya riwaya,
+  required QuranText text,
+  QuranDivisions? divisions,
+}) => _showSheet(context, riwaya, text, divisions, passage: true);
+
+Future<(int, int)?> _showSheet(
+  BuildContext context,
+  Riwaya riwaya,
+  QuranText text,
+  QuranDivisions? divisions, {
+  bool passage = false,
+}) => showModalBottomSheet<(int, int)>(
   context: context,
   isScrollControlled: true,
   builder: (context) => FractionallySizedBox(
     heightFactor: 0.85,
-    child: _GoToSheet(riwaya: riwaya, text: text, divisions: divisions),
+    child: _GoToSheet(
+      riwaya: riwaya,
+      text: text,
+      divisions: divisions,
+      passage: passage,
+    ),
   ),
 );
 
@@ -28,11 +51,15 @@ class _GoToSheet extends StatelessWidget {
     required this.riwaya,
     required this.text,
     required this.divisions,
+    required this.passage,
   });
 
   final Riwaya riwaya;
   final QuranText text;
   final QuranDivisions? divisions;
+
+  /// Choix d'un passage (premier et dernier verset), pas d'une position.
+  final bool passage;
 
   @override
   Widget build(BuildContext context) {
@@ -44,8 +71,24 @@ class _GoToSheet extends StatelessWidget {
         (l10n.goToJuz, _divisionList(context, d.juzStarts, l10n.juzLabel)),
       if (d != null)
         (l10n.goToHizb, _divisionList(context, d.hizbStarts, l10n.hizbLabel)),
+      // Le texte officiel Hafs ne marque que les quarts de hizb.
+      if (d != null)
+        d.eighthStarts != null
+            ? (
+                l10n.goToThumn,
+                _hizbPartList(context, d.eighthStarts!, l10n.thumnLabel),
+              )
+            : (
+                l10n.goToQuarter,
+                _hizbPartList(context, d.quarterStarts, l10n.quarterLabel),
+              ),
       (l10n.goToPage, _PageForm(text: text)),
-      (l10n.goToVerse, _VerseForm(riwaya: riwaya, text: text)),
+      (
+        passage ? l10n.passageVerses : l10n.goToVerse,
+        passage
+            ? _PassageForm(riwaya: riwaya, text: text)
+            : _VerseForm(riwaya: riwaya, text: text),
+      ),
     ];
     return DefaultTabController(
       length: tabs.length,
@@ -86,7 +129,10 @@ class _GoToSheet extends StatelessWidget {
             '${l10n.versesCount(s.verses.length)} · '
             '${l10n.pageLabel(s.verses.first.page)}',
           ),
-          onTap: () => Navigator.pop(context, text.indexOf(s.number, 1)),
+          onTap: () {
+            final first = text.indexOf(s.number, 1);
+            Navigator.pop(context, (first, first + s.verses.length - 1));
+          },
         );
       },
     );
@@ -97,19 +143,63 @@ class _GoToSheet extends StatelessWidget {
     List<int> starts,
     String Function(int) label,
   ) {
-    final l10n = AppLocalizations.of(context);
     return ListView.builder(
       itemCount: starts.length,
-      itemBuilder: (context, i) {
-        final v = text.allVerses[starts[i]];
-        return ListTile(
-          title: Text(label(i + 1)),
-          subtitle: Text(
-            '${l10n.verseRef(suraName(v.sura), v.sura, v.number)} · ${l10n.pageLabel(v.page)}',
-          ),
-          onTap: () => Navigator.pop(context, starts[i]),
-        );
-      },
+      itemBuilder: (context, i) =>
+          _divisionTile(context, starts, i, label(i + 1)),
+    );
+  }
+
+  /// Une division : elle va jusqu'au verset avant la suivante.
+  Widget _divisionTile(
+    BuildContext context,
+    List<int> starts,
+    int i,
+    String title, {
+    EdgeInsetsGeometry? padding,
+  }) {
+    final next = i + 1 < starts.length ? starts[i + 1] : text.allVerses.length;
+    return ListTile(
+      contentPadding: padding,
+      title: Text(title),
+      subtitle: Text(_place(context, starts[i])),
+      onTap: () => Navigator.pop(context, (starts[i], next - 1)),
+    );
+  }
+
+  String _place(BuildContext context, int index) {
+    final l10n = AppLocalizations.of(context);
+    final v = text.allVerses[index];
+    return '${l10n.verseRef(suraName(v.sura), v.sura, v.number)} · '
+        '${l10n.pageLabel(v.page)}';
+  }
+
+  /// Les parties (thumn ou quarts) rangées par hizb : toucher un hizb
+  /// l'ouvre, une liste de 480 lignes serait trop longue à parcourir.
+  Widget _hizbPartList(
+    BuildContext context,
+    List<int> starts,
+    String Function(int) label,
+  ) {
+    final l10n = AppLocalizations.of(context);
+    final perHizb = starts.length ~/ 60;
+    return ListView.builder(
+      itemCount: 60,
+      itemBuilder: (context, h) => ExpansionTile(
+        key: PageStorageKey('hizb-$h'),
+        title: Text(l10n.hizbLabel(h + 1)),
+        subtitle: Text(_place(context, starts[h * perHizb])),
+        children: [
+          for (var k = 0; k < perHizb; k++)
+            _divisionTile(
+              context,
+              starts,
+              h * perHizb + k,
+              label(k + 1),
+              padding: const EdgeInsetsDirectional.only(start: 32, end: 16),
+            ),
+        ],
+      ),
     );
   }
 }
@@ -137,7 +227,8 @@ class _PageFormState extends State<_PageForm> {
     if (p == null || p < 1 || p > widget.text.pageCount) return;
     var index = widget.text.firstIndexOnPage(p);
     if (index >= widget.text.allVerses.length) index--;
-    Navigator.pop(context, index);
+    final count = widget.text.versesOnPage(p).length;
+    Navigator.pop(context, (index, count == 0 ? index : index + count - 1));
   }
 
   @override
@@ -270,12 +361,106 @@ class _VerseFormState extends State<_VerseForm> {
           ),
           const SizedBox(height: 16),
           FilledButton(
-            onPressed: () =>
-                Navigator.pop(context, widget.text.indexOf(_sura, _verse)),
+            onPressed: () {
+              final index = widget.text.indexOf(_sura, _verse);
+              Navigator.pop(context, (index, index));
+            },
             child: Text(l10n.ok),
           ),
         ],
       ),
     );
   }
+}
+
+/// Choix d'un passage, du verset… au verset…, en index globaux.
+class PassagePicker extends StatelessWidget {
+  const PassagePicker({
+    super.key,
+    required this.riwaya,
+    required this.text,
+    required this.passage,
+    required this.onChanged,
+  });
+
+  final Riwaya riwaya;
+  final QuranText text;
+  final (int, int) passage;
+  final ValueChanged<(int, int)> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final from = text.allVerses[passage.$1], to = text.allVerses[passage.$2];
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(l10n.hifzFromVerse),
+        VersePicker(
+          riwaya: riwaya,
+          text: text,
+          sura: from.sura,
+          verse: from.number,
+          onChanged: (s, v) {
+            final a = text.indexOf(s, v);
+            // Une fin devenue impossible passe à la fin de la sourate.
+            onChanged((
+              a,
+              passage.$2 < a
+                  ? text.indexOf(s, text.suras[s - 1].verses.length)
+                  : passage.$2,
+            ));
+          },
+        ),
+        const SizedBox(height: 12),
+        Text(l10n.hifzToVerse),
+        VersePicker(
+          riwaya: riwaya,
+          text: text,
+          sura: to.sura,
+          verse: to.number,
+          min: (from.sura, from.number),
+          onChanged: (s, v) => onChanged((passage.$1, text.indexOf(s, v))),
+        ),
+      ],
+    );
+  }
+}
+
+class _PassageForm extends StatefulWidget {
+  const _PassageForm({required this.riwaya, required this.text});
+
+  final Riwaya riwaya;
+  final QuranText text;
+
+  @override
+  State<_PassageForm> createState() => _PassageFormState();
+}
+
+class _PassageFormState extends State<_PassageForm> {
+  late (int, int) _passage = (
+    widget.text.indexOf(114, 1),
+    widget.text.allVerses.length - 1,
+  );
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    padding: const EdgeInsets.all(16),
+    child: Column(
+      children: [
+        PassagePicker(
+          riwaya: widget.riwaya,
+          text: widget.text,
+          passage: _passage,
+          onChanged: (p) => setState(() => _passage = p),
+        ),
+        const SizedBox(height: 16),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, _passage),
+          child: Text(AppLocalizations.of(context).ok),
+        ),
+      ],
+    ),
+  );
 }

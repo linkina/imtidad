@@ -190,6 +190,9 @@ void main() {
     expect(x.wrong, {3});
     // Ordre inverse : rien après Al-Fatiha.
     expect(store.continuation(r, text), isNull);
+    // Juz' entier dans l'ordre inverse : pas ses propres sourates.
+    await recite(text.indexOf(78, 1), text.allVerses.length - 1);
+    expect(store.continuation(r, text)!.first, text.indexOf(77, 1));
   });
 
   test('versets déjà sus : révision étalée, manzil', () async {
