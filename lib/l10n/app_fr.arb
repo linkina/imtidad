@@ -2620,7 +2620,8 @@
   "circleHifzPlanTitle": "Programme de hifz",
   "circleHifzFrom": "À partir du verset",
   "circleHifzPerDay": "Versets par jour",
-  "circleHifzSummary": "{ayat} versets en {days} jours : fin le {date}",
+  "circleHifzStartDay": "Début du hifz",
+  "circleHifzSummary": "{ayat, plural, =1{1 verset} other{{ayat} versets}} en {days, plural, =1{1 jour} other{{days} jours}} : fin le {date}",
   "@circleHifzSummary": {
     "placeholders": {
       "ayat": {

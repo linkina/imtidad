@@ -896,7 +896,7 @@ class _HifzPlanDialogState extends State<_HifzPlanDialog> {
               onChanged: (x) => setState(() => _perDay = x ?? _perDay),
             ),
             const SizedBox(height: 8),
-            Text(l10n.groupsStartDay, style: theme.textTheme.titleSmall),
+            Text(l10n.circleHifzStartDay, style: theme.textTheme.titleSmall),
             RadioGroup<bool>(
               groupValue: _tomorrow,
               onChanged: (v) => setState(() => _tomorrow = v ?? false),
