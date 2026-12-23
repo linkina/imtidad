@@ -51,6 +51,19 @@ de page du document donnent la page du mushaf (1 à 604).
 
 Tanzil Project, https://tanzil.net, licence Creative Commons Attribution 3.0.
 
+## Versets similaires (متشابهات)
+
+Source : https://github.com/Waqar144/Quran_Mutashabihat_Data, licence CC0 1.0,
+commit `7b259fc7`, copiée dans `tool/mutashabihat/source.json`. Elle contient
+seulement des numéros de versets (compte Hafs), aucun texte. Elle n'est pas
+exhaustive.
+
+`tool/mutashabihat/build.py` écrit `lib/src/quran/similar_verses.g.dart`. Pour
+Warsh, il reporte les numéros en alignant les deux textes officiels. Six paires
+sans aucun mot commun sont laissées de côté, en attente de relecture : 7:116 et
+26:44, 9:41 et 9:88, 9:56 et 9:96, 10:75 et 27:14, 38:26 et 68:33, 52:24 et
+56:19 (numéros Hafs).
+
 ## Tests automatiques
 
 | Test | Ce qui est vérifié |

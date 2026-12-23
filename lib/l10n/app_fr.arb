@@ -2953,5 +2953,23 @@
   "contactWaiting": "En attente de réponse",
   "contactAnswer": "Réponse d'Imtidad",
   "contactReplyNotifTitle": "Imtidad a répondu à ton message",
-  "contactReplyChannel": "Réponses à mes messages"
+  "contactReplyChannel": "Réponses à mes messages",
+  "similarTitle": "{count, plural, =1{1 passage similaire} other{{count} passages similaires}}",
+  "@similarTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "similarShowAll": "Tout afficher ({count})",
+  "@similarShowAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "similarColor": "Colorer les versets similaires",
+  "aboutSimilar": "Versets similaires : liste de Waqar144 (Quran_Mutashabihat_Data, CC0), d'après le travail de Qari Idrees Al-Asim. Elle ne contient que des numéros de versets ; en Warsh, ils sont reportés sur le texte officiel. Elle n'est pas exhaustive."
 }
