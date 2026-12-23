@@ -1975,6 +1975,10 @@
   },
   "hifzLearnCardSub": "Écouter chaque verset plusieurs fois pour le mémoriser",
   "hifzTasmi3Card": "Tasmi3",
+  "hifzTasmi3Tile": "Tasmi3",
+  "@hifzTasmi3Tile": {
+    "description": "Tuile de l'accès rapide de la page Hifz qui ouvre le tasmi3 (sans article, comme la tuile « حفظ »)."
+  },
   "hifzTasmi3CardSub": "Réciter de mémoire : l'app repère les erreurs",
   "hifzKnownButton": "Ce que je savais déjà avant l'app",
   "hifzChooseTitleTasmi3": "Versets du tasmi3",

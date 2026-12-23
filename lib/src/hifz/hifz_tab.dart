@@ -165,7 +165,7 @@ class HifzModes extends StatelessWidget {
       ),
       (
         icon: Icons.mic_none,
-        label: l10n.hifzTasmi3Card,
+        label: l10n.hifzTasmi3Tile,
         sub: l10n.hifzTasmi3CardSub,
         color: SectionColors.adhkar,
         onTap: () => openHifzMode(context, riwaya, text, tasmi3: true),
