@@ -1,12 +1,14 @@
 # Dates hégiriennes officielles par pays
 
-L'app calcule la date hégirienne (calendrier Umm al-Qura), avec un ajustement manuel de ±1 ou 2 jours dans les réglages. Pour Ramadan, Shawwal et Dhul-Hijja, chaque pays annonce le début du mois après l'observation du croissant. Ces dates officielles sont tenues à la main dans Firestore, sans nouvelle version de l'app.
+L'app calcule la date hégirienne (calendrier Umm al-Qura), avec un ajustement manuel de ±1 ou 2 jours dans les réglages. Chaque pays annonce le début du mois après l'observation du croissant. L'admin fixe ces dates officielles dans l'app, sans nouvelle version.
 
 Rien n'est deviné : tant qu'aucune date n'est saisie pour un pays, l'app garde le calendrier calculé.
 
 ## Où les saisir
 
-Console Firebase, projet `imtidad-e7f1e`, Firestore Database, document `config/hijri` :
+Dans l'app : écran Admin, onglet « Date hégirienne ». On choisit le pays, puis le 1er jour du mois parmi les deux dates possibles (mois en cours de 29 ou 30 jours). La dernière date se retire avec la corbeille, pour la corriger.
+
+Au même endroit dans la console, si besoin : console Firebase, projet `imtidad-e7f1e`, Firestore Database, document `config/hijri` :
 
 | Champ | Type | Valeur |
 | --- | --- | --- |
@@ -31,12 +33,12 @@ countries:
 ## Comment l'app s'en sert
 
 - Le pays est celui de la ville choisie pour les heures de prière.
-- Une date officielle vaut pour les 30 jours qui suivent le 1er du mois. Dès que le mois suivant est annoncé (par exemple la fin de Ramadan), il faut ajouter aussi son début : c'est lui qui dit si le mois a eu 29 ou 30 jours.
-- Pendant ces jours, l'ajustement manuel ne s'applique pas. Le réglage l'indique.
-- En dehors, l'app revient au calendrier calculé avec l'ajustement manuel.
+- Une date officielle vaut jusqu'au début officiel du mois suivant, 30 jours au plus. Tant que le mois suivant n'est pas fixé, il commence le 31e jour, et la suite garde le calendrier calculé, décalé pour s'enchaîner sans saut.
+- L'ajustement manuel de l'utilisateur s'ajoute à la date officielle. Il est gardé à part de celui du calendrier calculé et part de 0, pour ne pas corriger deux fois.
+- Avant la première date fixée, ou dans un pays sans date, l'app garde le calendrier calculé avec l'ajustement manuel.
 - Les dates sont lues au démarrage et gardées sur le téléphone : elles servent aussi sans internet.
 - Elles s'appliquent partout : date de l'en-tête, Siyam (Ramadan, ayyam al-bid), défis (Shawwal, Arafa, Achoura), rappels de jeûne.
 
 ## Règles Firestore
 
-`firestore.rules` autorise la lecture de `config/hijri` à l'app (connexion anonyme) et interdit toute écriture depuis l'app. La console Firebase n'est pas concernée par ces règles. Les règles doivent être publiées dans la console pour que l'app puisse lire le document.
+`firestore.rules` autorise la lecture de `config/hijri` à l'app (connexion anonyme) et l'écriture seulement à l'admin. Les règles doivent être publiées dans la console pour que l'onglet Admin puisse enregistrer.

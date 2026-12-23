@@ -32,13 +32,20 @@ Future<void> main() async {
   prayerSettings = await PrayerSettings.open();
   // Dates hégiriennes officielles du pays (gardées sur le téléphone).
   officialHijri
-    ..countryOf = (() => prayerSettings.city?.country)
+    // Laâyoune et Dakhla (code EH) suivent les annonces du Maroc.
+    ..countryOf = (() {
+      final c = prayerSettings.city?.country;
+      return c == 'EH' ? 'MA' : c;
+    })
     ..loadCache(await SharedPreferences.getInstance());
   // Réglages des défis tenus dans la console Firebase (gardés aussi).
   challengeControl.loadCache(await SharedPreferences.getInstance());
   reviewProgress = await ReviewProgress.open();
   await openLocalStores(await openLocalDb());
-  officialHijri.addListener(() => siyamStore.calendarChanged());
+  officialHijri.addListener(() {
+    siyamStore.calendarChanged();
+    appSettings.calendarChanged();
+  });
   unawaited(refreshOfficialHijri().catchError((_) {}));
   unawaited(refreshChallengeControl().catchError((_) {}));
   // Sans attendre : le texte du Coran se charge en arrière-plan.

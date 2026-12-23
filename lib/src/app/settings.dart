@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../quran/quran_repository.dart';
 import 'device.dart';
+import 'official_hijri.dart';
 import '../ramadan/ramadan_test_mode.dart';
 import '../siyam/siyam_store.dart' show realHijriOf;
 import '../tafsir/tafsir_repository.dart';
@@ -28,6 +29,7 @@ class AppSettings extends ChangeNotifier {
   static const _localeKey = 'settings.locale';
   static const _riwayaKey = 'settings.riwaya';
   static const _hijriKey = 'settings.hijriAdjust';
+  static const _hijriOfficialKey = 'settings.hijriOfficialAdjust';
   static const _themeKey = 'settings.themeMode';
   static const _quranScaleKey = 'settings.quranScale';
 
@@ -52,13 +54,22 @@ class AppSettings extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Décalage manuel de la date hégirienne (−2 à +2 jours).
-  int get hijriAdjust => _prefs.getInt(_hijriKey) ?? 0;
+  /// Décalage manuel de la date hégirienne (−2 à +2 jours). Celui qui
+  /// corrige la date officielle du pays est gardé à part et part de 0 : un
+  /// ancien décalage du calendrier calculé corrigerait deux fois.
+  int get hijriAdjust => _prefs.getInt(_activeHijriKey) ?? 0;
 
   Future<void> setHijriAdjust(int days) async {
-    await _prefs.setInt(_hijriKey, days.clamp(-2, 2));
+    await _prefs.setInt(_activeHijriKey, days.clamp(-2, 2));
     notifyListeners();
   }
+
+  String get _activeHijriKey => officialHijri.lookup(DateTime.now()) == null
+      ? _hijriKey
+      : _hijriOfficialKey;
+
+  /// Les dates officielles du pays ont changé : tout l'affichage suit.
+  void calendarChanged() => notifyListeners();
 
   /// Mode clair, sombre (mode nuit) ou celui du téléphone.
   ThemeMode get themeMode => ThemeMode.values.firstWhere(

@@ -395,11 +395,15 @@ service cloud.firestore {
     }
 
     // ---- Dates hégiriennes officielles par pays ----
-    // Tenues à la main dans la console Firebase (voir docs/hijri-officiel.md).
-    // L'app les lit, personne ne les écrit depuis l'app.
+    // 1er jour de chaque mois (voir docs/hijri-officiel.md). L'app les lit ;
+    // seule l'admin les fixe, depuis l'onglet « Date hégirienne » de l'écran
+    // Admin (ou dans la console).
     match /config/hijri {
       allow read: if request.auth != null;
-      allow write: if false;
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['format', 'countries'])
+        && request.resource.data.format == 1
+        && request.resource.data.countries is map;
     }
 
     // ---- Défis pilotés depuis la console ----
