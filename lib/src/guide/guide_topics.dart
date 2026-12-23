@@ -228,7 +228,7 @@ enum GuideTopic {
       ),
       GuideStep(
         l.guideWird2Title,
-        l.guideWird2Body(l.wirdContinue, l.readUpToHere),
+        l.guideWird2Body(l.wirdContinue, l.readUpToHere, l.imDone),
         ArtHero(
           color: color,
           title: l.wirdTodayTitle,
