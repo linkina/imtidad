@@ -54,7 +54,9 @@ await t('commencer avec une note refusé', assertFails(setDoc(doc(B, 'groups/g1/
 await t('résultat au nom d\'autrui refusé', assertFails(setDoc(doc(A, 'groups/g1/quizScores/w2026-12-14_a'), qs)));
 await t('note trop haute refusée', assertFails(updateDoc(doc(B, 'groups/g1/quizScores/w2026-12-14_b'), { score: 151, correct: 10, done: true })));
 await t('finir le quiz', assertSucceeds(updateDoc(doc(B, 'groups/g1/quizScores/w2026-12-14_b'), { score: 120, correct: 9, done: true })));
-await t('rejouer refusé', assertFails(updateDoc(doc(B, 'groups/g1/quizScores/w2026-12-14_b'), { score: 150, correct: 10, done: true })));
+await t('rejouer : note plus basse refusée', assertFails(updateDoc(doc(B, 'groups/g1/quizScores/w2026-12-14_b'), { score: 90, correct: 9, done: true })));
+await t('rejouer : meilleure note acceptée', assertSucceeds(updateDoc(doc(B, 'groups/g1/quizScores/w2026-12-14_b'), { score: 140, correct: 9, done: true })));
+await t('rejouer : note trop haute refusée', assertFails(updateDoc(doc(B, 'groups/g1/quizScores/w2026-12-14_b'), { score: 151, correct: 9, done: true })));
 await t('recommencer refusé', assertFails(setDoc(doc(B, 'groups/g1/quizScores/w2026-12-14_b'), qs)));
 await t('membre lit le classement', assertSucceeds(getDocs(query(collection(A, 'groups/g1/quizScores'), where('week', '==', 'w2026-12-14')))));
 await t('membre compte les quiz joués', assertSucceeds(getCountFromServer(collection(A, 'groups/g1/quizScores'))));

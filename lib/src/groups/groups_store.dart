@@ -12,6 +12,10 @@ import 'group_models.dart';
 /// programmés sans réseau).
 typedef PendingPart = ({String group, PendingItem item});
 
+/// Où en est un quiz commencé : prochaine question, points et bonnes
+/// réponses déjà acquis, temps restant sur cette question.
+typedef QuizProgress = ({int index, int score, int correct, Duration left});
+
 /// Réglages locaux des groupes et lien avec le serveur.
 ///
 /// Rien n'est envoyé tant que l'utilisatrice ne crée ou ne rejoint pas un
@@ -108,6 +112,48 @@ class GroupsStore extends ChangeNotifier {
     _state['pending'] = kept;
     _state['circles'] = ids.length;
     return _save();
+  }
+
+  // ---- Quiz commencé, à reprendre ----
+
+  static const _maxQuizProgress = 20;
+
+  Map<String, Object?> get _quizProgress => {
+    ...?(_state['quizProgress'] as Map?)?.cast<String, Object?>(),
+  };
+
+  /// Avancement du quiz [key], gardé sur le téléphone seulement.
+  QuizProgress? quizProgress(String key) {
+    final m = _quizProgress[key];
+    if (m is! Map) return null;
+    int read(String k) => (m[k] as num?)?.toInt() ?? 0;
+    return (
+      index: read('index'),
+      score: read('score'),
+      correct: read('correct'),
+      left: Duration(milliseconds: read('left')),
+    );
+  }
+
+  /// Enregistre l'avancement, ou l'efface ([p] null). Sans prévenir les
+  /// écrans : aucun ne l'affiche, et l'appel peut venir d'un écran qui se
+  /// ferme.
+  Future<void> setQuizProgress(String key, QuizProgress? p) async {
+    final all = _quizProgress..remove(key);
+    if (p != null) {
+      all[key] = {
+        'index': p.index,
+        'score': p.score,
+        'correct': p.correct,
+        'left': p.left.inMilliseconds,
+      };
+    }
+    // Les plus anciens (quiz jamais finis) sont oubliés.
+    while (all.length > _maxQuizProgress) {
+      all.remove(all.keys.first);
+    }
+    _state['quizProgress'] = all;
+    await _store.record(_key).put(_db, _state);
   }
 
   // ---- Serveur ----
