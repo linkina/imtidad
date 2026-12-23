@@ -88,6 +88,27 @@ void main() {
     expect(store.streak, 2);
   });
 
+  test('versets ratés : gardés même « bien su », revus le lendemain', () async {
+    final (store, setNow) = await open(DateTime(2026, 12, 12, 9));
+    final a = text.indexOf(114, 1);
+    final passage = [a, a + 1, a + 2];
+    await store.markLearned(r, passage);
+    await store.grade(r, text, passage, HifzGrade.good, missed: {a + 1});
+    expect(store.errors(r).map((e) => e.index), [a + 1]);
+    // Pas le jour même, puis chaque jour jusqu'à la correction.
+    expect(store.errorsToReview(r), isEmpty);
+    setNow(DateTime(2026, 12, 13, 0, 5));
+    expect(store.errorsToReview(r).map((e) => e.index), [a + 1]);
+    setNow(DateTime(2026, 12, 16, 9));
+    expect(store.errorsToReview(r).map((e) => e.index), [a + 1]);
+    // « À revoir » avec un autre verset raté : le premier verset, bien
+    // récité, n'entre pas dans le journal, et a + 1 en sort.
+    await store.grade(r, text, passage, HifzGrade.again, missed: {a + 2});
+    expect(store.errors(r).map((e) => e.index), [a + 2]);
+    await store.grade(r, text, [a + 2], HifzGrade.good, missed: {});
+    expect(store.errors(r), isEmpty);
+  });
+
   test('versets déjà sus : révision étalée, manzil', () async {
     final (store, _) = await open(DateTime(2026, 12, 12, 9));
     await store.setRhythm(reviewPages: 1);

@@ -12,6 +12,7 @@ import '../adhkar/adhkar_store.dart';
 import '../adhkar/adhkar_tab.dart';
 import '../groups/groups_screen.dart';
 import '../groups/groups_store.dart';
+import '../hifz/hifz_mistakes_card.dart';
 import '../hifz/hifz_store.dart';
 import '../hifz/hifz_tab.dart';
 import '../siyam/siyam_store.dart';
@@ -150,6 +151,7 @@ class _HomeTabState extends State<HomeTab> {
               ),
             ),
             // Ce qui concerne une section masquée n'est pas affiché.
+            if (appSettings.shows(AppSection.hifz)) const HifzMistakesCard(),
             if (appSettings.shows(AppSection.wird)) ...[
               const SizedBox(height: 10),
               const _WirdHero(),

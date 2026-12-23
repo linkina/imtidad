@@ -615,19 +615,22 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
       if (hifzStore.isMemorized(widget.riwaya, i)) i,
   ];
 
+  /// Versets avec un mot faux, oublié ou montré par l'app. Un mot que
+  /// l'élève a corrigé seul ne compte pas.
+  Set<int> get _missedVerses => {
+    for (final w in {..._errors, ..._view.hints}) widget.indexes[_wordVerse[w]],
+  };
+
   Future<void> _grade(HifzGrade g) async {
     final mem = _memorized;
-    if (_mode == _Mode.live) {
-      // Les versets avec une erreur vont dans le journal.
-      final withErrors = {
-        for (final w in _errors) widget.indexes[_wordVerse[w]],
-      };
-      for (final i in withErrors) {
-        if (mem.contains(i)) await hifzStore.addError(widget.riwaya, i);
-      }
-    }
     if (mem.isNotEmpty) {
-      await hifzStore.grade(widget.riwaya, widget.text, mem, g);
+      await hifzStore.grade(
+        widget.riwaya,
+        widget.text,
+        mem,
+        g,
+        missed: _mode == _Mode.live ? _missedVerses : null,
+      );
     }
     await _recordTasmi3();
     if (mounted) Navigator.pop(context, true);

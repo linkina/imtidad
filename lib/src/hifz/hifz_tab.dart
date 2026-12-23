@@ -12,6 +12,7 @@ import '../quran/kfgqpc_document.dart';
 import '../quran/quran_repository.dart';
 import '../quran/sura_names.dart';
 import '../app/compact_ui.dart';
+import 'hifz_mistakes_card.dart';
 import 'hifz_quiz_screen.dart';
 import 'hifz_session_screen.dart';
 import 'hifz_setup_screen.dart';
@@ -916,9 +917,12 @@ class HifzErrorsScreen extends StatelessWidget {
                               backgroundColor: SectionColors.hifz,
                               foregroundColor: Colors.white,
                             ),
-                            onPressed: () => openHifzSession(context, text, [
+                            onPressed: () => showMistakeSheet(
+                              context,
+                              riwaya,
+                              text,
                               e.index,
-                            ], HifzSessionKind.review),
+                            ),
                             child: Text(l10n.hifzReview),
                           ),
                         ),
