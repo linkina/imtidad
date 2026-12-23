@@ -55,6 +55,15 @@ void main() {
       footer: 'F',
     );
     expect(fr, contains(d.sourceEn));
+    final linked = dhikrShareText(
+      d,
+      text: text,
+      riwaya: Riwaya.hafs,
+      lang: 'ar',
+      footer: 'F',
+      link: 'https://exemple.test',
+    );
+    expect(linked, endsWith('F\nhttps://exemple.test'));
   });
 
   test('un passage du Coran se partage avec le texte officiel', () {

@@ -4,13 +4,15 @@ import 'adhkar_data.dart';
 
 /// Texte d'un dhikr à partager : l'arabe tel que l'app l'affiche (versets
 /// officiels de la riwaya pour les passages du Coran), puis la source dans
-/// la langue de l'app, puis la mention de l'app. Rien n'est retapé.
+/// la langue de l'app, puis la mention de l'app suivie de son lien (que
+/// WhatsApp rend cliquable). Rien n'est retapé.
 String dhikrShareText(
   Dhikr d, {
   required QuranText text,
   required Riwaya riwaya,
   required String lang,
   required String footer,
+  String? link,
 }) {
   final quran = d.quran;
   final arabic = [
@@ -21,6 +23,6 @@ String dhikrShareText(
   return [
     arabic.join('\n'),
     if (source.isNotEmpty) source,
-    footer,
+    link == null ? footer : '$footer\n$link',
   ].join('\n\n');
 }
