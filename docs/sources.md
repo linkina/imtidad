@@ -114,6 +114,10 @@ copiés tels quels : aucun n'est écrit, corrigé, résumé ou traduit ici.
 | `mukhtasar_en` | المختصر en anglais | Markaz Tafsir for Quranic Studies, https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data (`quran.db`) | CC BY 4.0 |
 | `asbab_ar` | أسباب النزول | même base, table `ayah_content_nozool` | CC BY 4.0 |
 
+À l'affichage, les chiffres ٠-٩ des références (dans quelques passages de
+`mukhtasar_ar`) sont montrés en 0-9, comme dans toute l'app. Les fichiers
+restent intacts.
+
 QuranEnc permet la republication sans modification, avec le nom de l'éditeur,
 de QuranEnc.com et le numéro de version. Il demande de suivre les mises à jour.
 

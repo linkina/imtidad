@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:imtidad/l10n/gen/app_localizations.dart';
+import 'package:imtidad/src/app/hijri_date.dart' show latinDigits;
 import 'package:imtidad/src/app/settings.dart';
 import 'package:imtidad/src/quran/kfgqpc_document.dart';
 import 'package:imtidad/src/quran/quran_repository.dart';
@@ -139,6 +140,28 @@ void main() {
       await tester.tap(find.byIcon(Icons.chevron_right));
       await settle(tester);
       expect(find.text(ar[107][1]), findsOneWidget);
+    });
+
+    testWidgets('références en chiffres 0-9, fichier intact', (tester) async {
+      final data = parseTafsir(
+        File(TafsirEdition.mukhtasarAr.asset).readAsStringSync(),
+      );
+      final digits = RegExp('[\u0660-\u0669]');
+      final sura = data.indexWhere((s) => s.any(digits.hasMatch));
+      final verse = data[sura].indexWhere(digits.hasMatch);
+      final source = data[sura][verse];
+      await pump(
+        tester,
+        TafsirView(
+          riwaya: Riwaya.hafs,
+          text: hafs,
+          index: hafs.indexOf(sura + 1, verse + 1),
+        ),
+        'ar',
+      );
+      await settle(tester);
+      expect(find.text(source), findsNothing);
+      expect(find.text(latinDigits(source)), findsOneWidget);
     });
 
     testWidgets('Warsh : note sur la lecture de Hafs', (tester) async {

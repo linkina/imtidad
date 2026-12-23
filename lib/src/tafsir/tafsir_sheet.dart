@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
+import '../app/hijri_date.dart' show latinDigits;
 import '../app/settings.dart';
 import '../app/theme.dart';
 import '../quran/kfgqpc_document.dart';
@@ -308,7 +309,8 @@ class _NarrationCard extends StatelessWidget {
   }
 }
 
-/// Texte d'une source, affiché sans aucune modification.
+/// Texte d'une source, sans changer un mot. Seuls les chiffres sont affichés
+/// en 0-9, comme dans toute l'app (choix de Sarah) ; le fichier reste intact.
 class _SourceText extends StatelessWidget {
   const _SourceText(this.text, {required this.language});
 
@@ -317,7 +319,7 @@ class _SourceText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SelectableText(
-    text,
+    latinDigits(text),
     textDirection: _directionOf(language),
     textAlign: TextAlign.start,
     style: language == 'ar'
