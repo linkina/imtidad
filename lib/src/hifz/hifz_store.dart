@@ -380,12 +380,17 @@ class HifzStore extends ChangeNotifier {
   }
 
   /// Enregistre la révision d'un passage avec la note [grade].
+  ///
+  /// [missed] : versets ratés, quand le tasmi3 en direct les connaît. Eux
+  /// seuls entrent alors dans le journal, quelle que soit la note, et les
+  /// autres versets du passage en sortent.
   Future<void> grade(
     Riwaya r,
     QuranText text,
     Iterable<int> indexes,
-    HifzGrade grade,
-  ) async {
+    HifzGrade grade, {
+    Set<int>? missed,
+  }) async {
     final t = today;
     final d = _days.putIfAbsent(dayKey(t), HifzDay.new);
     final list = indexes.toList();
@@ -408,7 +413,12 @@ class HifzStore extends ChangeNotifier {
       }
       await _dayStore.record(dayKey(t)).put(txn, d.toMap());
     });
-    if (grade == HifzGrade.again) {
+    if (missed != null) {
+      for (final i in list.where(missed.contains)) {
+        await addError(r, i);
+      }
+      await resolveErrors(r, list.where((i) => !missed.contains(i)));
+    } else if (grade == HifzGrade.again) {
       await addError(r, list.first);
     } else if (grade == HifzGrade.good) {
       await resolveErrors(r, list);
@@ -554,6 +564,13 @@ class HifzStore extends ChangeNotifier {
 
   List<HifzError> errors(Riwaya r) =>
       _errors[r]!.values.toList()..sort((a, b) => b.last.compareTo(a.last));
+
+  /// Erreurs des jours passés, encore à corriger : celles d'aujourd'hui
+  /// attendent le lendemain.
+  List<HifzError> errorsToReview(Riwaya r) => [
+    for (final e in errors(r))
+      if (_date(e.last).isBefore(today)) e,
+  ];
 
   bool hasError(Riwaya r, int index) => _errors[r]!.containsKey(index);
 

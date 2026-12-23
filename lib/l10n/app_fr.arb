@@ -950,6 +950,12 @@
     }
   },
   "hifzNextQuestion": "Question suivante",
+  "hifzMistakesTitle": "Versets à corriger",
+  "hifzMistakesHint": "Un verset disparaît une fois récité sans erreur.",
+  "hifzMistakesDone": "Je le maîtrise",
+  "hifzMistakesListen": "Écouter",
+  "hifzMistakesAll": "Tout voir ({count})",
+  "@hifzMistakesAll": {"placeholders": {"count": {"type": "int"}}},
   "hifzNoErrors": "Aucune erreur à corriger",
   "hifzNoReview": "Rien à réviser",
   "hifzNotSetUpHome": "Configure ton hifz pour avoir un plan chaque jour",
