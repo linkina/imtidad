@@ -1,6 +1,6 @@
 import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
 import { readFileSync } from 'fs';
-import { doc, setDoc, getDoc, updateDoc, deleteDoc, writeBatch, collection, query, where, getDocs, arrayUnion, arrayRemove, increment, runTransaction } from 'firebase/firestore';
+import { doc, setDoc, getDoc, updateDoc, deleteDoc, writeBatch, collection, query, where, getDocs, getCountFromServer, arrayUnion, arrayRemove, increment, runTransaction } from 'firebase/firestore';
 
 const env = await initializeTestEnvironment({ projectId: 'demo-imtidad', firestore: { rules: readFileSync('../../firestore.rules', 'utf8'), host: '127.0.0.1', port: 8085 } });
 const db = (uid) => env.authenticatedContext(uid).firestore();
@@ -57,6 +57,8 @@ await t('finir le quiz', assertSucceeds(updateDoc(doc(B, 'groups/g1/quizScores/w
 await t('rejouer refusé', assertFails(updateDoc(doc(B, 'groups/g1/quizScores/w2026-12-14_b'), { score: 150, correct: 10, done: true })));
 await t('recommencer refusé', assertFails(setDoc(doc(B, 'groups/g1/quizScores/w2026-12-14_b'), qs)));
 await t('membre lit le classement', assertSucceeds(getDocs(query(collection(A, 'groups/g1/quizScores'), where('week', '==', 'w2026-12-14')))));
+await t('membre compte les quiz joués', assertSucceeds(getCountFromServer(collection(A, 'groups/g1/quizScores'))));
+await t('non-membre ne compte pas les quiz', assertFails(getCountFromServer(collection(C, 'groups/g1/quizScores'))));
 await t('non-membre ne lit pas le classement', assertFails(getDocs(collection(C, 'groups/g1/quizScores'))));
 // quiz : source des questions, séries figées, questions du cercle
 await t('créatrice choisit la banque', assertSucceeds(updateDoc(doc(A, 'groups/g1'), { quizSource: 'bank', quizTheme: 'sira', quizLang: 'ar' })));

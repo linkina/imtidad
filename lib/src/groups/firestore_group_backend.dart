@@ -385,6 +385,10 @@ class FirestoreGroupBackend implements GroupBackend {
   }
 
   @override
+  Future<int> quizCount(String gid) async =>
+      (await _quiz(gid).count().get()).count ?? 0;
+
+  @override
   Future<void> setCircleHifz(
     Group g,
     int sura, {

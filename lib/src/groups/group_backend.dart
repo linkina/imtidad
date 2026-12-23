@@ -83,6 +83,10 @@ abstract class GroupBackend {
   /// Résultats de la semaine ([week]) ou du mois ([month]).
   Stream<List<QuizScore>> quizScores(String gid, {String? week, String? month});
 
+  /// Nombre de quiz joués dans le cercle depuis le début (insignes), compté
+  /// par le serveur : télécharger tous les résultats userait le quota gratuit.
+  Future<int> quizCount(String gid);
+
   /// Série de questions figée pour [setId] : celle déjà fixée par un autre
   /// membre, sinon [pick] (qu'on enregistre).
   Future<List<String>> quizSet(
@@ -462,6 +466,9 @@ class MemoryGroupBackend implements GroupBackend {
           s,
     ],
   );
+
+  @override
+  Future<int> quizCount(String gid) async => quizOf[gid]?.length ?? 0;
 
   @override
   Future<void> setMyName(Group g, String name) async {

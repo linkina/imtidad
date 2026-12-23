@@ -79,7 +79,7 @@ Les comptes sont anonymes : aucune adresse e-mail ni numéro n'est stocké.
 
 ## Vérification
 
-Les règles ont été testées avec l'émulateur Firestore (157 cas dans
+Les règles ont été testées avec l'émulateur Firestore (159 cas dans
 `tool/firestore_rules_test` : rejoindre avec le code, cocher ses jours et
 pas ceux des autres, khatma suivante réservée à la créatrice, conversion
 des anciens cercles, retirer un membre, transmettre puis supprimer un

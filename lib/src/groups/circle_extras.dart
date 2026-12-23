@@ -1206,7 +1206,7 @@ List<CircleBadge> circleBadges({
     (kind: BadgeKind.quiz, goal: n, earned: quizzes >= n),
 ];
 
-class CircleBadges extends StatelessWidget {
+class CircleBadges extends StatefulWidget {
   const CircleBadges({
     super.key,
     required this.backend,
@@ -1237,18 +1237,26 @@ class CircleBadges extends StatelessWidget {
   };
 
   @override
+  State<CircleBadges> createState() => _CircleBadgesState();
+}
+
+class _CircleBadgesState extends State<CircleBadges> {
+  // Demandé une fois par ouverture, pas à chaque reconstruction.
+  late final _quizzes = widget.backend.quizCount(widget.group.id);
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    return StreamBuilder(
-      stream: backend.quizScores(group.id),
+    return FutureBuilder(
+      future: _quizzes,
       builder: (context, snap) {
         final badges = circleBadges(
-          khatmas: group.completedKhatmas,
-          weeks: fullWeeks(group, members, today),
-          quizzes: (snap.data ?? const <QuizScore>[]).length,
+          khatmas: widget.group.completedKhatmas,
+          weeks: fullWeeks(widget.group, widget.members, today),
+          quizzes: snap.data ?? 0,
         );
         return Wrap(
           spacing: 8,
@@ -1256,27 +1264,29 @@ class CircleBadges extends StatelessWidget {
           children: [
             for (final b in badges)
               Tooltip(
-                message: label(l10n, b),
+                message: CircleBadges.label(l10n, b),
                 child: Container(
                   width: 100,
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(12),
                     color: b.earned
-                        ? color(b.kind).withValues(alpha: 0.15)
+                        ? CircleBadges.color(b.kind).withValues(alpha: 0.15)
                         : theme.colorScheme.surfaceContainerHighest,
                   ),
                   child: Column(
                     children: [
                       Icon(
-                        b.earned ? icon(b.kind) : Icons.lock_outline,
+                        b.earned
+                            ? CircleBadges.icon(b.kind)
+                            : Icons.lock_outline,
                         color: b.earned
-                            ? color(b.kind)
+                            ? CircleBadges.color(b.kind)
                             : theme.colorScheme.onSurfaceVariant,
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        label(l10n, b),
+                        CircleBadges.label(l10n, b),
                         textAlign: TextAlign.center,
                         style: theme.textTheme.labelSmall,
                       ),
