@@ -30,6 +30,7 @@ Future<void> main() async {
   unawaited(Device.keepScreenOn(appSettings.keepScreenOn));
   await SuraNames.load();
   prayerSettings = await PrayerSettings.open();
+  unawaited(prayerSettings.fillArabicCityName().catchError((_) {}));
   // Dates hégiriennes officielles du pays (gardées sur le téléphone).
   officialHijri
     ..countryOf = (() => hijriCountry(prayerSettings.city?.country))

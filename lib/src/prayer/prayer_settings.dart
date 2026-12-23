@@ -111,6 +111,17 @@ class PrayerSettings extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Une ville enregistrée avant que son nom arabe soit connu le reçoit ici,
+  /// sans que l'utilisateur ait à la choisir de nouveau.
+  Future<void> fillArabicCityName([CityDatabase? cities]) async {
+    final saved = city;
+    if (saved == null || saved.nameAr.isNotEmpty) return;
+    final nameAr = (cities ?? await CityDatabase.load()).arabicNameOf(saved);
+    // La ville a pu être changée pendant le chargement de la liste.
+    if (nameAr.isEmpty || city?.name != saved.name) return;
+    await setCity(saved.withArabicName(nameAr));
+  }
+
   /// Méthode choisie à la main, ou null pour celle du pays.
   CalculationMethod? get chosenMethod => CalculationMethod.values
       .where((m) => m.name == _prefs.getString(_methodKey))
