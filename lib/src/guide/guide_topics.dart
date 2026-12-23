@@ -275,11 +275,11 @@ enum GuideTopic {
       ),
       GuideStep(
         l.guideHifz7Title,
-        l.guideHifz7Body(l.hifzMistakesTitle),
+        l.guideHifz7Body(l.lastRecView),
         ArtColumn([
           ArtRows(
-            [(Icons.error_outline, l.hifzMistakesTitle)],
-            color: SectionColors.siyam,
+            [(Icons.menu_book_outlined, l.lastRecView)],
+            color: color,
             tapped: 0,
           ),
           ArtChips(

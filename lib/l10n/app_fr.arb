@@ -427,7 +427,7 @@
   "guideHifz6Body": "En bas de la page, « {a} » et « {b} » ajoutent ce que tu as fait hors de l'app.",
   "@guideHifz6Body": {"placeholders": {"a": {"type": "String"}, "b": {"type": "String"}}},
   "guideHifz7Title": "Revois tes erreurs",
-  "guideHifz7Body": "Le lendemain d'une erreur, « {a} » apparaît en haut de l'Accueil. Révise le verset seul, avec ceux autour ou avec sa page : il disparaît une fois récité sans erreur.",
+  "guideHifz7Body": "Sur l'Accueil, ouvre ta dernière récitation avec « {a} » et touche un verset en rouge. Révise-le seul, avec ceux autour ou avec sa page : il redevient vert une fois récité sans erreur.",
   "@guideHifz7Body": {"placeholders": {"a": {"type": "String"}}},
   "guideTasmi1Title": "Choisis les versets",
   "guideTasmi1Body": "Ouvre le tasmi3 depuis Hifz, l'Accueil ou sous une page du Coran.",
