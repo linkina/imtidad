@@ -270,4 +270,74 @@ void main() {
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 20));
   });
+
+  testWidgets('révision : passages qui ne se suivent pas', (t) async {
+    late QuranText text;
+    await t.runAsync(() async {
+      SharedPreferences.setMockInitialValues({});
+      appSettings = await AppSettings.open();
+      await openLocalStores(
+        await newDatabaseFactoryMemory().openDatabase('tasmi3d.db'),
+      );
+      text = await QuranRepository().load(Riwaya.hafs);
+    });
+    t.view.physicalSize = const Size(1080, 2400);
+    t.view.devicePixelRatio = 2.625;
+    addTearDown(t.view.reset);
+    // Al-Mulk 1-2, puis 20-21.
+    final a = text.indexOf(67, 1), b = text.indexOf(67, 20);
+    List<String> words(int i) => text.allVerses[i].text.split(' ');
+    final one = [...words(a), ...words(a + 1)];
+    final two = [...words(b), ...words(b + 1)];
+    final speech = _FakeSpeech(t);
+    await t.pumpWidget(
+      MaterialApp(
+        locale: const Locale('fr'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Tasmi3Screen(
+          riwaya: Riwaya.hafs,
+          text: text,
+          indexes: [a, a + 1, b, b + 1],
+        ),
+      ),
+    );
+    await t.pump();
+    // Le titre dit le passage en cours, le trait où reprendre ensuite.
+    expect(find.textContaining('versets 1–2\n1 / 2'), findsOneWidget);
+    expect(find.textContaining('versets 20–21'), findsOneWidget);
+    await t.tap(find.byIcon(Icons.mic));
+    await t.pump(const Duration(milliseconds: 500));
+    // Les deux derniers mots d'une phrase en cours ne sont pas jugés.
+    await speech.hear([...one, 'كتاب', 'قلم']);
+    expect(find.textContaining('versets 20–21\n2 / 2'), findsOneWidget);
+    // Des mots dits avant de reprendre ne sont pas une faute.
+    await speech.hear([...one, 'كتاب', 'قلم', ...two.sublist(0, 5)]);
+    expect(find.textContaining('Mot à reprendre'), findsNothing);
+    // Le 6e mot du second passage manque.
+    await speech.hear([
+      ...one,
+      'كتاب',
+      'قلم',
+      ...two.sublist(0, 5),
+      ...two.sublist(6, 9),
+    ]);
+    expect(find.textContaining('Mot à reprendre'), findsOneWidget);
+    await t.pump(const Duration(seconds: 6));
+    await speech.hear(two.sublist(7), end: true);
+    await t.pump(const Duration(seconds: 3));
+    final n = one.length + two.length;
+    expect(find.text('${n - 1} mots justes sur $n'), findsOneWidget);
+    // Une récitation gardée par passage, sans les versets entre les deux.
+    final kept = hifzStore.lastRecitations(Riwaya.hafs);
+    expect(
+      [for (final x in kept) (x.first, x.next, x.last, x.words)],
+      [(a, a + 2, a + 1, one.length), (b, b + 2, b + 1, two.length)],
+    );
+    expect(kept.first.wrong, isEmpty);
+    expect(kept.last.wrong, {5});
+    expect(hifzStore.errors(Riwaya.hafs).single.index, b);
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 20));
+  });
 }

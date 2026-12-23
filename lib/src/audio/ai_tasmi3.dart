@@ -297,20 +297,21 @@ class AiWordMap {
   int? toPassage(int engineWord) => _back[engineWord];
 }
 
-/// Un passage sur une ou plusieurs sourates : le moteur ne suit qu'une
-/// sourate à la fois, on garde donc une correspondance par sourate, avec
-/// la place de son premier mot dans le passage.
+/// Un passage sur une ou plusieurs sourates, ou plusieurs passages à la
+/// suite (révision) : le moteur ne suit qu'une suite de versets d'une même
+/// sourate à la fois, on garde donc une correspondance par suite, avec la
+/// place de son premier mot dans l'ensemble.
 class AiPassagePlan {
   AiPassagePlan._(this.parts, this.offsets);
 
   final List<AiWordMap> parts;
   final List<int> offsets;
 
-  /// Découpe [verses] par sourate et construit chaque correspondance avec
+  /// Découpe [verses] en versets qui se suivent dans une même sourate et construit chaque correspondance avec
   /// [mapOf]. Null si l'une d'elles échoue (on garde alors le téléphone).
   static AiPassagePlan? build(
     List<Verse> verses,
-    AiWordMap? Function(List<Verse> suraVerses) mapOf,
+    AiWordMap? Function(List<Verse> part) mapOf,
   ) {
     if (verses.isEmpty) return null;
     final parts = <AiWordMap>[];
@@ -319,9 +320,11 @@ class AiPassagePlan {
     var i = 0;
     while (i < verses.length) {
       var j = i;
-      while (j < verses.length && verses[j].sura == verses[i].sura) {
+      do {
         j++;
-      }
+      } while (j < verses.length &&
+          verses[j].sura == verses[i].sura &&
+          verses[j].number == verses[j - 1].number + 1);
       final map = mapOf(verses.sublist(i, j));
       if (map == null) return null;
       parts.add(map);
@@ -332,7 +335,7 @@ class AiPassagePlan {
     return AiPassagePlan._(parts, offsets);
   }
 
-  /// Partie (sourate) qui contient le mot [passageWord] du passage.
+  /// Partie qui contient le mot [passageWord] du passage.
   int partOf(int passageWord) {
     for (var p = parts.length - 1; p > 0; p--) {
       if (passageWord >= offsets[p]) return p;
@@ -406,10 +409,10 @@ class AiTasmi3Session {
   AiPassagePlan? _plan;
   StreamSubscription<WordMatchedEvent>? _sub;
 
-  /// Sourate suivie en ce moment (indice dans le plan).
+  /// Partie suivie en ce moment (indice dans le plan).
   int _part = 0;
 
-  /// Juste après un passage à la sourate suivante, le moteur peut encore
+  /// Juste après un passage à la partie suivante, le moteur peut encore
   /// envoyer un mot de l'ancienne : on n'accepte alors que les premiers
   /// mots de la nouvelle.
   bool _justSwitched = false;
@@ -465,7 +468,7 @@ class AiTasmi3Session {
     return plan != null;
   }
 
-  /// Le moteur suit la sourate [part], à partir de son mot [engineWord].
+  /// Le moteur suit la partie [part], à partir de son mot [engineWord].
   void _follow(int part, int engineWord) {
     final plan = _plan!;
     _justSwitched = part != _part;
@@ -503,7 +506,7 @@ class AiTasmi3Session {
   }
 
   /// Comme [resumeAt], mais seulement si le mot est dans une autre
-  /// sourate que celle suivie (indice « mot suivant »).
+  /// partie que celle suivie (indice « mot suivant »).
   void keepUpWith(int passageWord) {
     final plan = _plan;
     if (plan == null || plan.partOf(passageWord) == _part) return;
@@ -511,7 +514,7 @@ class AiTasmi3Session {
   }
 
   /// Écoute le micro. [onWord] reçoit le mot du passage et s'il a été
-  /// sauté (true) ou reconnu (false). À la fin d'une sourate, le moteur
+  /// sauté (true) ou reconnu (false). À la fin d'une partie, le moteur
   /// passe tout seul à la suivante.
   Future<void> start(void Function(int word, bool missed) onWord) async {
     final plan = _plan;

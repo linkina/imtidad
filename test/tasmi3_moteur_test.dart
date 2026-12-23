@@ -8,6 +8,12 @@ import 'package:recite_quran/recite_quran.dart' as rq;
 /// données publié) à la place du micro, comme s'ils arrivaient peu à peu.
 class _Voice {
   _Voice(this.words, {int start = 0, int? end}) {
+    follow(start, end);
+  }
+
+  /// Comme l'app au début de chaque partie : nouvelle plage, texte vidé.
+  void follow(int start, int? end) {
+    _text = '';
     final bounds = [0];
     for (final w in words) {
       bounds.add(bounds.last + w.length);
@@ -171,5 +177,20 @@ void main() {
       ..say(wa + 1, wa + 2);
     expect(v.red[wa], isTrue);
     expect(v.red[wa + 1], isFalse);
+  });
+
+  test('révision : le moteur se perd entre deux passages éloignés', () {
+    // Une seule plage pour deux passages : plus rien n'est reconnu.
+    final lost = _Voice(mulk, end: 100)
+      ..say(0, 20)
+      ..say(80, 100);
+    expect(lost.green.where((w) => w >= 80), isEmpty);
+    // Replacé au début du second passage, il suit.
+    final v = _Voice(mulk, end: 19)
+      ..say(0, 20)
+      ..follow(80, 99)
+      ..say(80, 100);
+    expect(v.flagged, isEmpty);
+    expect(v.green, containsAll({..._range(0, 20), ..._range(80, 100)}));
   });
 }

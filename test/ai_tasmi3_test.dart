@@ -152,6 +152,40 @@ void main() {
     timeout: const Timeout(Duration(minutes: 2)),
   );
 
+  test('révision en Warsh : chaque passage garde ses propres mots', () async {
+    final hafs = await QuranRepository().load(Riwaya.hafs);
+    final warsh = await QuranRepository().load(Riwaya.warsh);
+    final repo = rq.QuranRepository(
+      rq.QuranMetadataService(
+        loader: () async => utf8.decode(
+          gzip.decode(
+            File('tool/tasmi3_model/ordered_quran_phonemes.json.gz')
+                .readAsBytesSync(),
+          ),
+        ),
+      ),
+    );
+    await repo.loadSurahAsync(67);
+    final mulk = warsh.suras[66].verses;
+    AiWordMap? mapOf(List<Verse> part) => AiWordMap.across(
+      passage: part,
+      warshSura: mulk,
+      hafsSura: hafs.suras[66].verses,
+      engineStart: (a) => repo.getAyahStartGlobalIndex(67, a),
+      engineCount: (a) => repo.getVerse(67, a)?.phonemeWords.length ?? -1,
+    );
+    final first = mulk.sublist(0, 2), second = mulk.sublist(19, 21);
+    final plan = AiPassagePlan.build([...first, ...second], mapOf)!;
+    expect(plan.parts, hasLength(2));
+    // Les mêmes mots que si le second passage était récité seul.
+    final alone = mapOf(second)!;
+    final n = plan.offsets[1];
+    expect(plan.parts[1].startWord, alone.startWord);
+    expect(plan.toPassage(1, alone.startWord), n);
+    expect(plan.toPassage(1, alone.endWord), n + alone.lastMapped);
+    expect(plan.toPassage(0, alone.startWord), isNull);
+  }, timeout: const Timeout(Duration(minutes: 2)));
+
   test('suivi : mots reconnus et sautés venant du moteur', () {
     final t = Tasmi3Tracker(['قل', 'هو', 'الله', 'أحد']);
     t.heard(0);

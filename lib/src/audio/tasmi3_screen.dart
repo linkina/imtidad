@@ -98,6 +98,28 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
         k,
   ];
 
+  /// Passages récités à la suite : un seul quand les versets se suivent,
+  /// souvent plusieurs pour la révision du jour.
+  late final List<List<int>> _runs = consecutiveRuns(widget.indexes);
+
+  /// Rang du premier verset de chaque passage de [_runs].
+  late final List<int> _runVerse = () {
+    var k = 0;
+    return [for (final r in _runs) (k += r.length) - r.length];
+  }();
+
+  /// Premier mot de chaque passage de [_runs].
+  late final List<int> _runWord = [
+    for (final k in _runVerse) _wordVerse.indexOf(k),
+  ];
+
+  /// Passage où l'élève en est (le premier une fois le tasmi3 fini).
+  int get _run {
+    if (_mode != _Mode.live || _finished) return 0;
+    final w = _lastWord;
+    return _runWord.lastIndexWhere((first) => first <= w);
+  }
+
   /// Basmala du document (paragraphe qui suit le titre), absente pour
   /// At-Tawba et pour Al-Fatiha en Hafs où elle est le premier verset.
   String? _basmala(int sura) {
@@ -121,8 +143,11 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
     return result;
   }();
 
-  Tasmi3Tracker _newTracker() =>
-      Tasmi3Tracker(_words, allowedBefore: _allowedBefore);
+  Tasmi3Tracker _newTracker() => Tasmi3Tracker(
+    _words,
+    allowedBefore: _allowedBefore,
+    passageStarts: _runWord.skip(1).toSet(),
+  );
 
   /// Ce qui est sûr (résultats définitifs) et ce qui est affiché (avec la
   /// phrase en cours).
@@ -206,20 +231,33 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
     final all = recorded || _finished;
     final words = all ? _words.length : _view.cursor;
     final reached = all ? widget.indexes.length : _wordVerse[_lastWord];
-    if (reached == 0) return;
-    await hifzStore.saveRecitation(
-      HifzRecitation(
-        id: _recitationId,
-        riwaya: widget.riwaya,
-        at: hifzStore.now,
-        first: widget.indexes.first,
-        last: widget.indexes.last,
-        next: widget.indexes.first + reached,
-        words: words,
-        wrong: recorded ? const {} : {..._errors},
-        helped: recorded ? const {} : {..._view.hints},
-      ),
-    );
+    final at = hifzStore.now;
+    final wrong = recorded ? const <int>{} : _errors;
+    final helped = recorded ? const <int>{} : {..._view.hints};
+    // Une récitation gardée est une suite de versets : une par passage.
+    for (final (n, run) in _runs.indexed) {
+      final verses = min(reached - _runVerse[n], run.length);
+      if (verses <= 0) break;
+      final from = _runWord[n];
+      final to = n + 1 < _runs.length ? _runWord[n + 1] : _words.length;
+      Set<int> inRun(Set<int> all) => {
+        for (final w in all)
+          if (w >= from && w < to) w - from,
+      };
+      await hifzStore.saveRecitation(
+        HifzRecitation(
+          id: _runs.length == 1 ? _recitationId : '$_recitationId-$n',
+          riwaya: widget.riwaya,
+          at: at.add(Duration(microseconds: n)),
+          first: run.first,
+          last: run.last,
+          next: run.first + verses,
+          words: min(words, to) - from,
+          wrong: inRun(wrong),
+          helped: inRun(helped),
+        ),
+      );
+    }
   }
 
   /// Versets entrés en révision grâce à ce tasmi3.
@@ -857,8 +895,8 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
               context,
               riwaya: widget.riwaya,
               text: widget.text,
-              start: widget.indexes.first,
-              end: _sameSuraEnd(),
+              start: _runs[_run].first,
+              end: _sameSuraEnd(_runs[_run]),
             ),
           ),
           if (_aiPossible && _aiModel.isInstalled == true)
@@ -878,11 +916,10 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
             child: Text(
-              passageLabel(l10n, widget.text, [
-                widget.indexes.first,
-                widget.indexes.last,
-              ]),
+              _title(l10n),
               textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
               style: theme.textTheme.titleMedium,
             ),
           ),
@@ -1089,12 +1126,22 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
     );
   }
 
+  /// Le passage récité ; quand il y en a plusieurs, celui où l'élève en
+  /// est et son rang, ou tous une fois le tasmi3 fini.
+  String _title(AppLocalizations l10n) {
+    final labels = [for (final r in _runs) passageLabel(l10n, widget.text, r)];
+    if (labels.length == 1) return labels.single;
+    return _mode == _Mode.live && !_finished
+        ? '${labels[_run]}\n${_run + 1} / ${labels.length}'
+        : labels.join('\n');
+  }
+
   /// Fin de la plage écoutable : la fin du passage s'il reste dans la
   /// sourate du premier verset.
-  int? _sameSuraEnd() {
-    final first = widget.text.allVerses[widget.indexes.first];
-    final last = widget.text.allVerses[widget.indexes.last];
-    return first.sura == last.sura ? widget.indexes.last : null;
+  int? _sameSuraEnd(List<int> run) {
+    final first = widget.text.allVerses[run.first];
+    final last = widget.text.allVerses[run.last];
+    return first.sura == last.sura ? run.last : null;
   }
 
   List<Widget> _recordBody(AppLocalizations l10n, ThemeData theme) => [
@@ -1395,8 +1442,8 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
       final verse = widget.text.allVerses[i];
       final words = verse.text.split(' ');
       final firstWord = w;
-      if (verse.number == 1) {
-        final start = _suraStart(verse.sura, w > 0, style, theme);
+      if (_startsBlock(verse, i)) {
+        final start = _blockStart(verse, i, style, theme);
         if (start.isNotEmpty) {
           if (spans.isNotEmpty) blocks.add(_richBlock(spans));
           spans = <InlineSpan>[];
@@ -1470,35 +1517,51 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
     textDirection: TextDirection.rtl,
   );
 
-  /// Début d'une sourate dans le passage : quand ce n'est pas la première,
-  /// un trait avec son nom la sépare de la précédente ; puis sa basmala.
-  List<Widget> _suraStart(
-    int sura,
-    bool separate,
+  bool _startsBlock(Verse verse, int index) =>
+      verse.number == 1 || _runs.any((r) => r.first == index);
+
+  /// Début d'une sourate ou d'un passage de la révision : quand ce n'est pas
+  /// le premier, un trait avec son nom le sépare du précédent (et dit où
+  /// reprendre) ; puis la basmala au début de la sourate.
+  List<Widget> _blockStart(
+    Verse verse,
+    int index,
     TextStyle style,
     ThemeData theme,
   ) {
+    final separate = index != widget.indexes.first;
+    final run = _runs.where((r) => r.first == index).firstOrNull;
     // Basmala au début de chaque sourate, en Hafs comme en Warsh.
-    final basmala = _basmala(sura);
+    final basmala = verse.number == 1 ? _basmala(verse.sura) : null;
     return [
       if (separate)
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 8),
-          child: Row(
-            children: [
-              const Expanded(child: Divider()),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Text(
-                  suraName(sura),
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: StyleColors.accentDark,
-                    fontWeight: FontWeight.w600,
+          child: LayoutBuilder(
+            builder: (context, box) => Row(
+              children: [
+                const Expanded(child: Divider()),
+                Container(
+                  constraints: BoxConstraints(maxWidth: box.maxWidth - 48),
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: Text(
+                    run == null
+                        ? suraName(verse.sura)
+                        : passageLabel(
+                            AppLocalizations.of(context),
+                            widget.text,
+                            run,
+                          ),
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: StyleColors.accentDark,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
-              ),
-              const Expanded(child: Divider()),
-            ],
+                const Expanded(child: Divider()),
+              ],
+            ),
           ),
         ),
       if (basmala != null)
@@ -1550,13 +1613,8 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
     var spans = <InlineSpan>[];
     for (final i in widget.indexes) {
       final verse = widget.text.allVerses[i];
-      if (verse.number == 1) {
-        final start = _suraStart(
-          verse.sura,
-          i != widget.indexes.first,
-          style,
-          theme,
-        );
+      if (_startsBlock(verse, i)) {
+        final start = _blockStart(verse, i, style, theme);
         if (start.isNotEmpty) {
           if (spans.isNotEmpty) blocks.add(_richBlock(spans, style));
           spans = <InlineSpan>[];

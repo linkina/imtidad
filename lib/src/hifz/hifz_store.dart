@@ -209,6 +209,21 @@ class HifzPlan {
 /// sabqi (révision récente), sinon dans le manzil.
 const recentDays = 30;
 
+/// Découpe [indexes] en suites de versets qui se suivent dans le mushaf,
+/// même d'une sourate à l'autre. Un passage choisi n'en a qu'une ; la
+/// révision du jour en enchaîne souvent plusieurs.
+List<List<int>> consecutiveRuns(List<int> indexes) {
+  final out = <List<int>>[];
+  for (final i in indexes) {
+    if (out.isNotEmpty && out.last.last == i - 1) {
+      out.last.add(i);
+    } else {
+      out.add([i]);
+    }
+  }
+  return out;
+}
+
 /// Versets mémorisés, révisions, quiz et réglages du hifz, dans la base
 /// locale. Les versets sont rangés par riwaya.
 class HifzStore extends ChangeNotifier {
