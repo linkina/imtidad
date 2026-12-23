@@ -714,11 +714,38 @@ class HifzStore extends ChangeNotifier {
     d.quiz++;
     if (correct) d.quizOk++;
     await _dayStore.record(dayKey(t)).put(_db, d.toMap());
+    await _saveQuizDay(r, asked: {...quizAskedToday(r), index});
     if (correct) {
       await resolveErrors(r, [index]);
     } else {
       await addError(r, index);
     }
+  }
+
+  /// Suivi des quiz du jour ; vide si la dernière note date d'un autre jour.
+  Map<String, Object?> _quizDay(Riwaya r) {
+    final m = _state['quizDay_${r.name}'] as Map?;
+    return m == null || m['day'] != dayKey(today)
+        ? const {}
+        : m.cast<String, Object?>();
+  }
+
+  /// Versets déjà demandés aujourd'hui : un nouveau quiz en prend d'autres.
+  Set<int> quizAskedToday(Riwaya r) =>
+      ((_quizDay(r)['asked'] as List?) ?? const []).cast<int>().toSet();
+
+  /// Un quiz a été terminé aujourd'hui.
+  bool quizDoneToday(Riwaya r) => _quizDay(r)['done'] == true;
+
+  Future<void> markQuizDone(Riwaya r) => _saveQuizDay(r, done: true);
+
+  Future<void> _saveQuizDay(Riwaya r, {Set<int>? asked, bool? done}) async {
+    _state['quizDay_${r.name}'] = <String, Object?>{
+      'day': dayKey(today),
+      'asked': (asked ?? quizAskedToday(r)).toList(),
+      'done': done ?? quizDoneToday(r),
+    };
+    await _saveState();
   }
 
   List<HifzError> errors(Riwaya r) =>

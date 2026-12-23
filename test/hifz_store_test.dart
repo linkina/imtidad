@@ -182,6 +182,38 @@ void main() {
     expect(p.manzil.expand((x) => x).length, 3);
   });
 
+  test(
+    'nouveau quiz : d\'autres versets, puis on repart le lendemain',
+    () async {
+      final (store, setNow) = await open(DateTime(2026, 12, 12, 9));
+      final known = [for (var i = text.indexOf(108, 1); i < 684; i++) i];
+      await store.completeSetup(r, text, known);
+      Future<Set<int>> play(int seed) async {
+        final quiz = buildQuiz(store, r, text, random: Random(seed));
+        expect(quiz, hasLength(quizLength));
+        for (final q in quiz) {
+          // Une erreur du jour ne doit pas revenir aussitôt.
+          await store.recordQuiz(r, q.index, correct: q != quiz.first);
+        }
+        await store.markQuizDone(r);
+        return {for (final q in quiz) q.index};
+      }
+
+      expect(store.quizDoneToday(r), isFalse);
+      final first = await play(1);
+      expect(store.quizDoneToday(r), isTrue);
+      expect(store.quizDoneToday(Riwaya.warsh), isFalse);
+      final second = await play(2);
+      expect(first.intersection(second), isEmpty);
+      // 42 versets mémorisés : le troisième quiz complète avec des anciens.
+      final third = await play(3);
+      expect(third.difference({...first, ...second}), hasLength(12));
+      setNow(DateTime(2026, 12, 13, 9));
+      expect(store.quizDoneToday(r), isFalse);
+      expect(store.quizAskedToday(r), isEmpty);
+    },
+  );
+
   test('quiz : 15 questions, réponses tirées du texte', () async {
     final (store, _) = await open(DateTime(2026, 12, 12, 9));
     final known = [for (var i = text.indexOf(110, 1); i < 684; i++) i];
