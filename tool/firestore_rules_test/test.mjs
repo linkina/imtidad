@@ -80,7 +80,7 @@ await t('membre lit les questions du cercle', assertSucceeds(getDocs(collection(
 await t('non-membre ne lit pas les questions', assertFails(getDocs(collection(C, 'groups/g1/circleQuestions'))));
 await t('membre ne supprime pas une question', assertFails(deleteDoc(doc(B, 'groups/g1/circleQuestions/c1'))));
 // hifz du cercle et verset de la semaine
-await t('créatrice choisit la sourate du hifz', assertSucceeds(updateDoc(doc(A, 'groups/g1'), { hifzSura: 67 })));
+await t('créatrice choisit la sourate du hifz', assertSucceeds(updateDoc(doc(A, 'groups/g1'), { hifzSura: 67, hifzRound: increment(1) })));
 await t('sourate 115 refusée', assertFails(updateDoc(doc(A, 'groups/g1'), { hifzSura: 115 })));
 await t('membre ne choisit pas la sourate', assertFails(updateDoc(doc(B, 'groups/g1'), { hifzSura: 1 })));
 await t('membre valide la sourate', assertSucceeds(updateDoc(doc(B, 'groups/g1/members/b'), { hifzDone: arrayUnion(67) })));
@@ -89,6 +89,13 @@ await t('créatrice choisit le verset de la semaine', assertSucceeds(updateDoc(d
 await t('verset hors limites refusé', assertFails(updateDoc(doc(A, 'groups/g1'), { weekSura: 2, weekAyah: 300, weekDay: '2026-12-14' })));
 await t('date mal écrite refusée', assertFails(updateDoc(doc(A, 'groups/g1'), { weekSura: 1, weekAyah: 1, weekDay: '14/12/2026' })));
 await t('membre ne choisit pas le verset', assertFails(updateDoc(doc(B, 'groups/g1'), { weekSura: 1, weekAyah: 1, weekDay: '2026-12-14' })));
+// nombre de membres non limité
+await env.withSecurityRulesDisabled(async (c) => { await setDoc(doc(c.firestore(), 'groups/big'), { ...group, code: 'GGGGGG', memberUids: ['a', ...Array.from({ length: 499 }, (_, i) => 'm' + i)] }); });
+bt = writeBatch(B); bt.update(doc(B, 'groups/big'), { memberUids: arrayUnion('b') }); bt.set(doc(B, 'groups/big/members/b'), { name: 'Bilal', doneCount: 0 });
+await t('rejoindre un cercle de 500 membres', assertSucceeds(bt.commit()));
+await t('la créatrice renomme un grand cercle', assertSucceeds(updateDoc(doc(A, 'groups/big'), { name: 'Grand' })));
+bt = writeBatch(B); bt.delete(doc(B, 'groups/big/members/b')); bt.update(doc(B, 'groups/big'), { memberUids: arrayRemove('b') });
+await t('quitter un grand cercle', assertSucceeds(bt.commit()));
 // changer son nom
 await t('changer mon nom', assertSucceeds(updateDoc(doc(B, 'groups/g1/members/b'), { name: 'Bilal B' })));
 // C rejoint puis la créatrice le retire
@@ -96,6 +103,17 @@ bt = writeBatch(C); bt.update(doc(C, 'groups/g1'), { memberUids: arrayUnion('c')
 await t('C rejoint', assertSucceeds(bt.commit()));
 bt = writeBatch(A); bt.delete(doc(A, 'groups/g1/members/c')); bt.update(doc(A, 'groups/g1'), { memberUids: arrayRemove('c') });
 await t('créatrice retire C', assertSucceeds(bt.commit()));
+// quitter puis revenir avec le code ; code ressaisi sans avoir quitté : les
+// règles refusent, l'app vérifie donc d'abord si elle peut lire le cercle
+const joinC = () => { const b = writeBatch(C); b.update(doc(C, 'groups/g1'), { memberUids: arrayUnion('c') }); b.set(doc(C, 'groups/g1/members/c'), { name: 'C', doneCount: 0 }); return b.commit(); };
+const leaveC = () => { const b = writeBatch(C); b.delete(doc(C, 'groups/g1/members/c')); b.update(doc(C, 'groups/g1'), { memberUids: arrayRemove('c') }); return b.commit(); };
+await t('C revient', assertSucceeds(joinC()));
+await t('C, déjà membre, lit le cercle', assertSucceeds(getDoc(doc(C, 'groups/g1'))));
+await t('C, déjà membre, ne s\'ajoute pas deux fois', assertFails(joinC()));
+await t('C quitte', assertSucceeds(leaveC()));
+await t('C parti ne lit plus le cercle', assertFails(getDoc(doc(C, 'groups/g1'))));
+await t('C revient après avoir quitté', assertSucceeds(joinC()));
+await t('C quitte à nouveau', assertSucceeds(leaveC()));
 await t('B ne peut pas retirer A', assertFails(updateDoc(doc(B, 'groups/g1'), { memberUids: arrayRemove('a') })));
 // la créatrice part : transmet puis se retire
 await t('transmettre', assertSucceeds(updateDoc(doc(A, 'groups/g1'), { ownerUid: 'b' })));

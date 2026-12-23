@@ -227,8 +227,7 @@ service cloud.firestore {
         (resource.data.ownerUid == request.auth.uid
           && changedOnly(['name', 'memberUids', 'ownerUid'])
           && validName(request.resource.data.name, 40)
-          && request.resource.data.ownerUid in request.resource.data.memberUids
-          && request.resource.data.memberUids.size() <= 60)
+          && request.resource.data.ownerUid in request.resource.data.memberUids)
         // La créatrice : hifz du cercle (une sourate, 0 = aucune), avec
         // ou sans programme quotidien (versets hifzFrom à hifzTo,
         // hifzPerDay par jour dès hifzStart). Chaque nouveau programme
@@ -269,12 +268,11 @@ service cloud.firestore {
           && request.resource.data.round >= 1
           && request.resource.data.round <= resource.data.round + 1
           && validTogether(request.resource.data))
-        // Rejoindre : s'ajouter soi-même (le gid ne se trouve que par le code).
+        // Rejoindre, sans limite de nombre : s'ajouter soi-même (le gid ne se trouve que par le code).
         || (changedOnly(['memberUids'])
           && !(request.auth.uid in resource.data.memberUids)
           && request.resource.data.memberUids.hasAll(resource.data.memberUids)
-          && request.resource.data.memberUids.removeAll(resource.data.memberUids) == [request.auth.uid]
-          && request.resource.data.memberUids.size() <= 60)
+          && request.resource.data.memberUids.removeAll(resource.data.memberUids) == [request.auth.uid])
         // Quitter : se retirer soi-même.
         || (changedOnly(['memberUids'])
           && request.auth.uid in resource.data.memberUids

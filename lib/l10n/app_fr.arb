@@ -1488,7 +1488,6 @@
   "groupsCopyInvite": "Copier l'invitation",
   "groupsCreated": "Cercle créé. Envoie le code aux personnes que tu veux inviter.",
   "groupsErrUnknownCode": "Ce code ne correspond à aucun cercle.",
-  "groupsErrFull": "Ce cercle est complet.",
   "groupsErrGeneric": "L'opération n'a pas abouti. Réessaie.",
   "groupsKhatmaN": "Khatma n° {n}",
   "@groupsKhatmaN": {

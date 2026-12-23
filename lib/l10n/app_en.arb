@@ -636,7 +636,6 @@
   "groupsCopyInvite": "Copy the invitation",
   "groupsCreated": "Circle created. Send the code to the people you want to invite.",
   "groupsErrUnknownCode": "This code doesn't match any circle.",
-  "groupsErrFull": "This circle is full.",
   "groupsErrGeneric": "That didn't work. Please try again.",
   "groupsKhatmaN": "Khatma #{n}",
   "groupsCompletedKhatmas": "Completed khatmas: {n}",

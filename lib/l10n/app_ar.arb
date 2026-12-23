@@ -634,7 +634,6 @@
   "groupsCopyInvite": "نسخ الدعوة",
   "groupsCreated": "تم إنشاء الحلقة. أرسل الرمز إلى من تريد دعوتهم.",
   "groupsErrUnknownCode": "هذا الرمز لا يطابق أي حلقة.",
-  "groupsErrFull": "هذه الحلقة مكتملة.",
   "groupsErrGeneric": "لم تنجح العملية. أعد المحاولة.",
   "groupsKhatmaN": "الختمة رقم {n}",
   "groupsCompletedKhatmas": "ختمات مكتملة: {n}",

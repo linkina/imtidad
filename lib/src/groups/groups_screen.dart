@@ -48,7 +48,6 @@ String riwayaLabel(String riwaya) => riwaya == 'warsh' ? 'ورش' : 'حفص';
 
 String groupErrorText(AppLocalizations l10n, Object e) => switch (e) {
   GroupException(error: GroupError.unknownCode) => l10n.groupsErrUnknownCode,
-  GroupException(error: GroupError.full) => l10n.groupsErrFull,
   GroupException(error: GroupError.offline) => l10n.groupsOffline,
   _ => l10n.groupsErrGeneric,
 };

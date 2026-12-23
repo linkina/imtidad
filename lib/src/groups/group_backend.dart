@@ -6,7 +6,7 @@ import 'quiz/quiz_models.dart';
 import 'quiz/written_question.dart';
 
 /// Erreurs prévues, affichées avec un message clair.
-enum GroupError { unknownCode, full, offline }
+enum GroupError { unknownCode, offline }
 
 class GroupException implements Exception {
   const GroupException(this.error);
@@ -36,8 +36,9 @@ abstract class GroupBackend {
     required DateTime startDay,
   });
 
-  /// Rejoint le cercle du [code] ; [GroupException] si le code n'existe pas
-  /// ou si le cercle est plein.
+  /// Rejoint le cercle du [code] ; [GroupException] si le code n'existe
+  /// pas. Déjà membre : renvoie le cercle, sans toucher à sa fiche. Le nombre
+  /// de membres n'est pas limité.
   Future<Group> join(String code, String memberName);
 
   /// Ancien cercle (parts réparties) → khatma ensemble. Réservé à la
@@ -245,9 +246,6 @@ class MemoryGroupBackend implements GroupBackend {
     final g = groups.values.where((g) => g.code == code).firstOrNull;
     if (g == null) throw const GroupException(GroupError.unknownCode);
     if (g.memberUids.contains(uid)) return g;
-    if (g.memberUids.length >= maxMembers) {
-      throw const GroupException(GroupError.full);
-    }
     final j = g.copyWith(memberUids: [...g.memberUids, uid]);
     groups[g.id] = j;
     membersOf[g.id]![uid] = Member(uid: uid, name: memberName);

@@ -550,7 +550,6 @@ String? normalizeCode(String input) {
 
 const maxNameLength = 30;
 const maxGroupNameLength = 40;
-const maxMembers = 60;
 
 /// Nom nettoyé (espaces en trop retirés), ou null s'il est vide.
 String? cleanName(String input, {int max = maxNameLength}) {
