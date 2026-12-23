@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../events/eid_flyer.dart';
+import '../events/event_dialog.dart' show showEid;
 import '../../l10n/gen/app_localizations.dart';
 import '../adhkar/adhkar_store.dart';
 import '../app/device.dart';
@@ -219,6 +221,16 @@ class NotificationsScreen extends StatelessWidget {
                             openSiyam: () {},
                             previewDay: d,
                           ),
+                        ),
+                      for (final e in Eid.values)
+                        OutlinedButton.icon(
+                          icon: const Icon(Icons.celebration_outlined),
+                          label: Text(
+                            e == Eid.fitr
+                                ? l10n.eidFitrTitle
+                                : l10n.eidAdhaTitle,
+                          ),
+                          onPressed: () => showEid(context, e, preview: true),
                         ),
                     ],
                   ),

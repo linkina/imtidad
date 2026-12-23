@@ -1387,5 +1387,14 @@
   "nuzulVerse": "Verse {n}",
   "nuzulVerses": "Verses {a} to {b}",
   "nuzulSource": "Texts: Markaz Tafsir for Quranic Studies (tafsir.net), CC BY 4.0 licence. Narrations selected by Imtidad, words unchanged, notes placed under each one.",
-  "aboutTafsir": "Tafsirs: المختصر (Arabic, French) and التفسير الميسر come from QuranEnc.com; المختصر in English and أسباب النزول come from Markaz Tafsir for Quranic Studies, CC BY 4.0 licence. The texts are reproduced unchanged. For أسباب النزول, only some narrations are kept: those the source grades as authentic."
+  "aboutTafsir": "Tafsirs: المختصر (Arabic, French) and التفسير الميسر come from QuranEnc.com; المختصر in English and أسباب النزول come from Markaz Tafsir for Quranic Studies, CC BY 4.0 licence. The texts are reproduced unchanged. For أسباب النزول, only some narrations are kept: those the source grades as authentic.",
+  "eidFitrTitle": "Eid al-Fitr Mubarak",
+  "eidAdhaTitle": "Eid al-Adha Mubarak",
+  "eidTakbirSource": "Takbir of Ibn Mas'ud · Irwa al-Ghalil 3/125, authentic",
+  "eidDuaSource": "Greeting of the Companions · Tamam al-Minna 354, authentic",
+  "eidWish": "Imtidad wishes you a joyful Eid, you and everyone you love.",
+  "eidShare": "Send my wishes",
+  "eidChannel": "Eid greetings",
+  "guidePrayer7Title": "Receive Eid greetings",
+  "guidePrayer7Body": "For Eid al-Fitr and Eid al-Adha, a window opens with a verse, the takbir and a dua. Tap “{a}” to share them with your loved ones."
 }

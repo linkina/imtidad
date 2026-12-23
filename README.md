@@ -23,6 +23,11 @@ Exceptions, validées par la propriétaire du projet le 13 déc. 2026 :
   1250 et 1252), Shawwal « مَنْ صَامَ رَمَضَانَ ثُمَّ أَتْبَعَهُ سِتًّا مِنْ
   شَوَّالٍ كَانَ كَصِيَامِ الدَّهْرِ » (Muslim 1164, d'après Abou Ayyoub
   al-Ansari).
+- Vœux de l'Aïd (`lib/src/events/eid_flyer.dart`, textes validés par la
+  propriétaire du projet le 23 déc. 2026), copiés tels quels de dorar.net :
+  takbir d'Ibn Mas'oud (Irwa al-Ghalil 3/125, https://dorar.net/hadith/sharh/216076)
+  et « taqabbala Allahou minna wa mink », vœu des Compagnons (Tamam al-Minna
+  354, https://dorar.net/hadith/sharh/209178).
 
 Les versets des fenêtres d'annonce ne sont pas tapés : seule leur référence
 est dans le code, le texte est lu dans le mushaf.

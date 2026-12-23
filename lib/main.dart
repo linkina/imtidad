@@ -32,11 +32,7 @@ Future<void> main() async {
   prayerSettings = await PrayerSettings.open();
   // Dates hégiriennes officielles du pays (gardées sur le téléphone).
   officialHijri
-    // Laâyoune et Dakhla (code EH) suivent les annonces du Maroc.
-    ..countryOf = (() {
-      final c = prayerSettings.city?.country;
-      return c == 'EH' ? 'MA' : c;
-    })
+    ..countryOf = (() => hijriCountry(prayerSettings.city?.country))
     ..loadCache(await SharedPreferences.getInstance());
   // Réglages des défis tenus dans la console Firebase (gardés aussi).
   challengeControl.loadCache(await SharedPreferences.getInstance());

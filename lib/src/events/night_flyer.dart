@@ -380,6 +380,7 @@ class NightFlyer extends StatelessWidget {
     this.secondary,
     this.footer,
     this.style,
+    this.artHeight = 0,
   });
 
   final String label;
@@ -393,6 +394,9 @@ class NightFlyer extends StatelessWidget {
 
   /// Couleurs et dessin ; pleine lune bleue par défaut.
   final NightFlyerStyle? style;
+
+  /// Place laissée au dessin entre la croix et le petit titre.
+  final double artHeight;
 
   static const ink = Colors.white;
 
@@ -432,6 +436,7 @@ class NightFlyer extends StatelessWidget {
                           onPressed: () => Navigator.of(context).pop(),
                         ),
                       ),
+                      SizedBox(height: artHeight),
                       Text(
                         label,
                         textAlign: TextAlign.center,
