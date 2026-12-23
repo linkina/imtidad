@@ -11,6 +11,21 @@ import 'package:sembast/sembast_memory.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  test('groupe autour d\'un verset : jamais hors de sa sourate', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    final text = await QuranRepository().load(Riwaya.hafs);
+    List<int> verses(int sura, int verse, MistakeRange range) => [
+      for (final i in mistakeRange(text, text.indexOf(sura, verse), range))
+        text.allVerses[i].number,
+    ];
+    expect(verses(1, 1, MistakeRange.around), [1, 2, 3]);
+    expect(verses(112, 4, MistakeRange.around), [2, 3, 4]);
+    expect(verses(114, 6, MistakeRange.around), [4, 5, 6]);
+    expect(verses(2, 100, MistakeRange.around), [98, 99, 100, 101, 102]);
+    // Les sourates 112 à 114 partagent la dernière page.
+    expect(verses(113, 2, MistakeRange.page), [1, 2, 3, 4, 5]);
+  });
+
   for (final lang in ['ar', 'fr', 'en']) {
     testWidgets('carte des erreurs de la veille ($lang)', (t) async {
       var now = DateTime(2026, 12, 12, 21);
@@ -60,17 +75,37 @@ void main() {
       await settle();
       final l10n = AppLocalizations.of(t.element(find.byType(Card)));
       expect(find.text(l10n.hifzMistakesTitle), findsOneWidget);
+      // Repliée : seulement le nombre.
+      expect(find.text('4'), findsOneWidget);
+      expect(find.text(l10n.hifzMistakesAll(4)), findsNothing);
+      await t.tap(find.text(l10n.hifzMistakesTitle));
+      await t.pumpAndSettle();
       expect(find.text(l10n.hifzMistakesAll(4)), findsOneWidget);
 
       // Le verset entier s'ouvre sans déborder ; « maîtrisé » le retire.
       final v = text.allVerses[baqara];
       await t.tap(find.text('${v.text}${v.endMarker}'));
       await t.pumpAndSettle();
+      for (final (label, n) in [
+        (l10n.hifzMistakesAround, 5),
+        (l10n.hifzMistakesPage, 1),
+        (l10n.hifzMistakesAlone, 1),
+      ]) {
+        await t.tap(find.text(label));
+        await t.pumpAndSettle();
+        final verses = t.widget<Text>(
+          find.descendant(
+            of: find.byType(SingleChildScrollView),
+            matching: find.byType(Text),
+          ),
+        );
+        expect((verses.textSpan! as TextSpan).children, hasLength(n));
+      }
       await t.tap(find.text(l10n.hifzMistakesDone));
       await settle();
       expect(hifzStore.hasError(appSettings.riwaya, baqara), isFalse);
       expect(find.text(l10n.hifzMistakesAll(4)), findsNothing);
-      expect(find.byType(InkWell), findsNWidgets(3));
+      expect(find.byType(InkWell), findsNWidgets(4));
     });
   }
 }

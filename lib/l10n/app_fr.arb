@@ -950,6 +950,9 @@
     }
   },
   "hifzNextQuestion": "Question suivante",
+  "hifzMistakesAlone": "Verset seul",
+  "hifzMistakesAround": "Avec ceux autour",
+  "hifzMistakesPage": "La page",
   "hifzMistakesTitle": "Versets à corriger",
   "hifzMistakesHint": "Un verset disparaît une fois récité sans erreur.",
   "hifzMistakesDone": "Je le maîtrise",

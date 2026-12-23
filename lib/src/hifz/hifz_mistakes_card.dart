@@ -13,12 +13,20 @@ import 'hifz_store.dart';
 import 'hifz_tab.dart';
 
 /// En haut de l'Accueil : les versets ratés un jour précédent, jusqu'à ce
-/// qu'ils soient corrigés. Rien ne s'affiche sans erreur à revoir.
-class HifzMistakesCard extends StatelessWidget {
+/// qu'ils soient corrigés. Une seule ligne avec leur nombre ; un toucher la
+/// déplie. Rien ne s'affiche sans erreur à revoir.
+class HifzMistakesCard extends StatefulWidget {
   const HifzMistakesCard({super.key});
 
   /// Versets montrés sur la carte ; les autres sont dans le journal.
   static const shown = 3;
+
+  @override
+  State<HifzMistakesCard> createState() => _HifzMistakesCardState();
+}
+
+class _HifzMistakesCardState extends State<HifzMistakesCard> {
+  bool _open = false;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -55,72 +63,98 @@ class HifzMistakesCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
-              child: Row(
-                children: [
-                  const TintedIcon(Icons.replay, SectionColors.siyam, size: 38),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l10n.hifzMistakesTitle,
-                          style: theme.textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        Text(
-                          l10n.hifzMistakesHint,
-                          style: theme.textTheme.bodySmall,
-                        ),
-                      ],
+            InkWell(
+              onTap: () => setState(() => _open = !_open),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+                child: Row(
+                  children: [
+                    const TintedIcon(
+                      Icons.replay,
+                      SectionColors.siyam,
+                      size: 30,
                     ),
-                  ),
-                ],
-              ),
-            ),
-            for (final e in errors.take(shown)) ...[
-              const Divider(height: 1),
-              InkWell(
-                onTap: () => showMistakeSheet(context, riwaya, text, e.index),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(
-                        _reference(l10n, text, e.index),
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        l10n.hifzMistakesTitle,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
-                      // Un long verset est coupé ici ; un toucher le montre
-                      // en entier.
-                      _VerseText(riwaya, text.allVerses[e.index], maxLines: 2),
-                    ],
-                  ),
+                    ),
+                    Text(
+                      '${errors.length}',
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: SectionColors.siyam,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    Icon(
+                      _open ? Icons.expand_less : Icons.expand_more,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ],
                 ),
               ),
-            ],
-            if (errors.length > shown) ...[
-              const Divider(height: 1),
-              TextButton(
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) =>
-                        HifzErrorsScreen(riwaya: riwaya, text: text),
-                  ),
-                ),
-                child: Text(l10n.hifzMistakesAll(errors.length)),
-              ),
-            ],
+            ),
+            if (_open) ..._verses(l10n, theme, riwaya, text, errors),
           ],
         ),
       ),
     );
   }
+
+  List<Widget> _verses(
+    AppLocalizations l10n,
+    ThemeData theme,
+    Riwaya riwaya,
+    QuranText text,
+    List<HifzError> errors,
+  ) => [
+    Padding(
+      padding: const EdgeInsets.fromLTRB(14, 0, 14, 8),
+      child: Text(l10n.hifzMistakesHint, style: theme.textTheme.bodySmall),
+    ),
+    for (final e in errors.take(HifzMistakesCard.shown)) ...[
+      const Divider(height: 1),
+      InkWell(
+        onTap: () => showMistakeSheet(context, riwaya, text, e.index),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                _reference(l10n, text, e.index),
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+              // Un long verset est coupé ici ; un toucher le montre
+              // en entier.
+              _VerseText(riwaya, text, [e.index], maxLines: 1),
+            ],
+          ),
+        ),
+      ),
+    ],
+    if (errors.length > HifzMistakesCard.shown) ...[
+      const Divider(height: 1),
+      TextButton(
+        onPressed: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => HifzErrorsScreen(riwaya: riwaya, text: text),
+          ),
+        ),
+        child: Text(l10n.hifzMistakesAll(errors.length)),
+      ),
+    ],
+  ];
 }
 
 String _reference(AppLocalizations l10n, QuranText text, int index) {
@@ -128,16 +162,42 @@ String _reference(AppLocalizations l10n, QuranText text, int index) {
   return l10n.verseRef(suraName(v.sura), v.sura, v.number);
 }
 
+/// Versets [indexes] à la suite ; [marked] est mis en couleur parmi eux.
 class _VerseText extends StatelessWidget {
-  const _VerseText(this.riwaya, this.verse, {this.maxLines});
+  const _VerseText(
+    this.riwaya,
+    this.text,
+    this.indexes, {
+    this.maxLines,
+    this.marked,
+  });
 
   final Riwaya riwaya;
-  final Verse verse;
+  final QuranText text;
+  final List<int> indexes;
   final int? maxLines;
+  final int? marked;
 
   @override
-  Widget build(BuildContext context) => Text(
-    '${verse.text}${verse.endMarker}',
+  Widget build(BuildContext context) => Text.rich(
+    TextSpan(
+      children: [
+        for (final i in indexes)
+          TextSpan(
+            text:
+                '${i == indexes.first ? '' : ' '}'
+                '${text.allVerses[i].text}${text.allVerses[i].endMarker}',
+            style: i == marked
+                ? TextStyle(
+                    backgroundColor: tint(
+                      SectionColors.siyam,
+                      Theme.of(context).brightness,
+                    ),
+                  )
+                : null,
+          ),
+      ],
+    ),
     textDirection: TextDirection.rtl,
     textAlign: TextAlign.start,
     maxLines: maxLines,
@@ -150,8 +210,29 @@ class _VerseText extends StatelessWidget {
   );
 }
 
-/// Un verset à corriger, en entier : l'écouter, le réciter, ou dire qu'il
-/// est maîtrisé.
+/// Versets révisés avec le verset raté.
+enum MistakeRange { verse, around, page }
+
+/// Versets à réviser avec [index] : lui seul, avec les deux versets avant et
+/// après, ou avec sa page. On reste dans sa sourate.
+List<int> mistakeRange(QuranText text, int index, MistakeRange range) {
+  final v = text.allVerses[index];
+  final (from, to) = switch (range) {
+    MistakeRange.verse => (index, index),
+    MistakeRange.around => (index - 2, index + 2),
+    MistakeRange.page => (
+      text.firstIndexOnPage(v.page),
+      text.firstIndexOnPage(v.page) + text.versesOnPage(v.page).length - 1,
+    ),
+  };
+  return [
+    for (var i = from < 0 ? 0 : from; i <= to; i++)
+      if (i < text.allVerses.length && text.allVerses[i].sura == v.sura) i,
+  ];
+}
+
+/// Un verset à corriger, en entier, seul ou avec les versets autour :
+/// l'écouter, le réciter, ou dire qu'il est maîtrisé.
 Future<void> showMistakeSheet(
   BuildContext context,
   Riwaya riwaya,
@@ -162,8 +243,31 @@ Future<void> showMistakeSheet(
   isScrollControlled: true,
   useSafeArea: true,
   showDragHandle: true,
-  builder: (sheet) {
-    final l10n = AppLocalizations.of(sheet);
+  builder: (_) => _MistakeSheet(riwaya: riwaya, text: text, index: index),
+);
+
+class _MistakeSheet extends StatefulWidget {
+  const _MistakeSheet({
+    required this.riwaya,
+    required this.text,
+    required this.index,
+  });
+
+  final Riwaya riwaya;
+  final QuranText text;
+  final int index;
+
+  @override
+  State<_MistakeSheet> createState() => _MistakeSheetState();
+}
+
+class _MistakeSheetState extends State<_MistakeSheet> {
+  MistakeRange _range = MistakeRange.around;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final indexes = mistakeRange(widget.text, widget.index, _range);
     return SafeArea(
       top: false,
       child: Padding(
@@ -173,14 +277,36 @@ Future<void> showMistakeSheet(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              _reference(l10n, text, index),
+              _reference(l10n, widget.text, widget.index),
               textAlign: TextAlign.center,
-              style: Theme.of(sheet).textTheme.titleMedium,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 8),
+            SegmentedButton<MistakeRange>(
+              showSelectedIcon: false,
+              segments: [
+                for (final (r, label) in [
+                  (MistakeRange.verse, l10n.hifzMistakesAlone),
+                  (MistakeRange.around, l10n.hifzMistakesAround),
+                  (MistakeRange.page, l10n.hifzMistakesPage),
+                ])
+                  ButtonSegment(
+                    value: r,
+                    label: Text(label, textAlign: TextAlign.center),
+                  ),
+              ],
+              selected: {_range},
+              onSelectionChanged: (s) => setState(() => _range = s.first),
             ),
             const SizedBox(height: 8),
             Flexible(
               child: SingleChildScrollView(
-                child: _VerseText(riwaya, text.allVerses[index]),
+                child: _VerseText(
+                  widget.riwaya,
+                  widget.text,
+                  indexes,
+                  marked: indexes.length > 1 ? widget.index : null,
+                ),
               ),
             ),
             const SizedBox(height: 12),
@@ -191,11 +317,11 @@ Future<void> showMistakeSheet(
                     icon: const Icon(Icons.headphones),
                     label: Text(l10n.hifzMistakesListen),
                     onPressed: () => showListenSheet(
-                      sheet,
-                      riwaya: riwaya,
-                      text: text,
-                      start: index,
-                      end: index,
+                      context,
+                      riwaya: widget.riwaya,
+                      text: widget.text,
+                      start: indexes.first,
+                      end: indexes.last,
                     ),
                   ),
                 ),
@@ -208,12 +334,12 @@ Future<void> showMistakeSheet(
                     ),
                     icon: const Icon(Icons.mic_none),
                     label: Text(l10n.hifzTasmi3Card),
-                    onPressed: () => Navigator.of(sheet).pushReplacement(
+                    onPressed: () => Navigator.of(context).pushReplacement(
                       MaterialPageRoute<void>(
                         builder: (_) => Tasmi3Screen(
-                          riwaya: riwaya,
-                          text: text,
-                          indexes: [index],
+                          riwaya: widget.riwaya,
+                          text: widget.text,
+                          indexes: indexes,
                         ),
                       ),
                     ),
@@ -225,13 +351,13 @@ Future<void> showMistakeSheet(
               icon: const Icon(Icons.check),
               label: Text(l10n.hifzMistakesDone),
               onPressed: () async {
-                Navigator.pop(sheet);
-                await hifzStore.resolveErrors(riwaya, [index]);
+                Navigator.pop(context);
+                await hifzStore.resolveErrors(widget.riwaya, [widget.index]);
               },
             ),
           ],
         ),
       ),
     );
-  },
-);
+  }
+}
