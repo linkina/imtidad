@@ -27,12 +27,18 @@ const hifzIntervals = [1, 2, 4, 7, 15, 30, 60];
 
 /// Un verset mémorisé.
 class HifzCard {
-  HifzCard({required this.box, required this.due, required this.learned});
+  HifzCard({
+    required this.box,
+    required this.due,
+    required this.learned,
+    this.recited = false,
+  });
 
   factory HifzCard.fromMap(Map<String, Object?> m) => HifzCard(
     box: (m['box'] as int?) ?? 1,
     due: DateTime.parse(m['due']! as String),
     learned: DateTime.parse(m['learned']! as String),
+    recited: m['recited'] == true,
   );
 
   /// Boîte de révision, de 1 à [hifzIntervals].length.
@@ -44,10 +50,15 @@ class HifzCard {
   /// Jour où le verset a été mémorisé (ou ajouté comme déjà su).
   DateTime learned;
 
+  /// Entré en révision par un tasmi3, sans compter comme nouveau verset
+  /// mémorisé tant que l'élève ne l'a pas dit.
+  bool recited;
+
   Map<String, Object?> toMap() => {
     'box': box,
     'due': HifzStore.dayKey(due),
     'learned': HifzStore.dayKey(learned),
+    if (recited) 'recited': true,
   };
 }
 
@@ -403,11 +414,10 @@ class HifzStore extends ChangeNotifier {
 
   /// Oublie des versets (retirés de la liste des versets mémorisés).
   Future<void> forget(Riwaya r, Iterable<int> indexes) async {
+    final gone = indexes.where((i) => _cards[r]!.remove(i) != null).toList();
     await _db.transaction((txn) async {
-      for (final i in indexes) {
-        if (_cards[r]!.remove(i) != null) {
-          await _cardStore.record(_key(r, i)).delete(txn);
-        }
+      for (final i in gone) {
+        await _cardStore.record(_key(r, i)).delete(txn);
       }
     });
     notifyListeners();
@@ -444,13 +454,18 @@ class HifzStore extends ChangeNotifier {
   Future<void> markLearned(Riwaya r, Iterable<int> indexes) async {
     final t = today;
     final d = _days.putIfAbsent(dayKey(t), HifzDay.new);
-    final fresh = indexes.where((i) => !_cards[r]!.containsKey(i)).toList();
-    for (final i in fresh) {
-      _cards[r]![i] = HifzCard(
-        box: 1,
-        due: t.add(Duration(days: hifzIntervals.first)),
-        learned: t,
-      );
+    final fresh = <int>[];
+    for (final i in indexes) {
+      final card = _cards[r]![i];
+      if (card == null) {
+        _cards[r]![i] = _newCard(t);
+      } else if (card.recited && card.learned == t) {
+        // Récité puis coché le même jour : il compte une seule fois.
+        card.recited = false;
+      } else {
+        continue;
+      }
+      fresh.add(i);
     }
     d.learned += fresh.length;
     await _db.transaction((txn) async {
@@ -460,6 +475,57 @@ class HifzStore extends ChangeNotifier {
       await _dayStore.record(dayKey(t)).put(txn, d.toMap());
     });
     notifyListeners();
+  }
+
+  static HifzCard _newCard(DateTime t, {bool recited = false}) => HifzCard(
+    box: 1,
+    due: DateTime(t.year, t.month, t.day + hifzIntervals.first),
+    learned: t,
+    recited: recited,
+  );
+
+  /// Fait entrer en révision, dès demain, les versets [indexes] récités de
+  /// mémoire et rend ceux qui n'y étaient pas. Seuls ceux de la portion du
+  /// jour comptent comme nouveaux versets mémorisés : les autres étaient
+  /// sans doute déjà sus.
+  Future<List<int>> addRecited(
+    Riwaya r,
+    QuranText text,
+    Iterable<int> indexes,
+  ) async {
+    final added = indexes.where((i) => !_cards[r]!.containsKey(i)).toList();
+    if (added.isEmpty) return added;
+    final sabaq = isSetUp(r) ? plan(r, text).sabaq.toSet() : const <int>{};
+    final t = today;
+    for (final i in added) {
+      _cards[r]![i] = _newCard(t, recited: true);
+    }
+    final learned = added.where(sabaq.contains).toList();
+    await _db.transaction((txn) async {
+      for (final i in added) {
+        await _cardStore.record(_key(r, i)).put(txn, _cards[r]![i]!.toMap());
+      }
+    });
+    if (learned.isEmpty) {
+      notifyListeners();
+    } else {
+      await markLearned(r, learned);
+    }
+    return added;
+  }
+
+  /// Annule [addRecited] pour les versets [added].
+  Future<void> removeRecited(Riwaya r, Iterable<int> added) async {
+    final d = day(today);
+    final counted = added.where((i) {
+      final card = _cards[r]![i];
+      return card != null && !card.recited && card.learned == today;
+    }).length;
+    if (d != null && counted > 0) {
+      d.learned = (d.learned - counted).clamp(0, d.learned);
+      await _dayStore.record(dayKey(today)).put(_db, d.toMap());
+    }
+    await forget(r, added);
   }
 
   /// Enregistre la révision d'un passage avec la note [grade].

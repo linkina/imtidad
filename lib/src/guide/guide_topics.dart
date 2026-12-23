@@ -373,6 +373,11 @@ enum GuideTopic {
         ], color: color),
       ),
       GuideStep(
+        l.guideTasmi7Title,
+        l.guideTasmi7Body(l.tasmi3AddedRemove),
+        ArtRows([(Icons.event_repeat, l.tasmi3Added(18))], color: color),
+      ),
+      GuideStep(
         l.guideTasmi6Title,
         l.guideTasmi6Body(l.lastRecView),
         ArtRows([

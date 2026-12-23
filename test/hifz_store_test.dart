@@ -88,6 +88,32 @@ void main() {
     expect(store.streak, 2);
   });
 
+  test('versets récités : en révision dès le lendemain, annulable', () async {
+    final (store, _) = await open(DateTime(2026, 12, 12, 9));
+    await store.completeSetup(r, text, const []);
+    // Hors de la portion du jour : pas de « nouveaux versets ».
+    final a = text.indexOf(64, 1);
+    expect(await store.addRecited(r, text, [a, a + 1]), [a, a + 1]);
+    expect(store.day(store.today)?.learned ?? 0, 0);
+    expect(store.cards(r)[a]!.due, DateTime(2026, 12, 13));
+    expect(store.plan(r, text).sabaq, isNotEmpty);
+    // Déjà en révision : rien de plus.
+    expect(await store.addRecited(r, text, [a, a + 1]), isEmpty);
+    // Coché ensuite comme appris (cercle, saisie) : compté une seule fois.
+    await store.markLearned(r, [a]);
+    await store.markLearned(r, [a]);
+    expect(store.day(store.today)!.learned, 1);
+    // La portion du jour récitée est apprise, et le retrait l'annule.
+    final portion = store.plan(r, text).sabaq;
+    final added = await store.addRecited(r, text, portion);
+    expect(store.day(store.today)!.learned, 1 + portion.length);
+    expect(store.plan(r, text).sabaq, isEmpty);
+    await store.removeRecited(r, added);
+    expect(store.day(store.today)!.learned, 1);
+    expect(store.plan(r, text).sabaq, portion);
+    expect(store.cards(r).keys, [a, a + 1]);
+  });
+
   test('versets ratés : gardés même « bien su », revus le lendemain', () async {
     final (store, setNow) = await open(DateTime(2026, 12, 12, 9));
     final a = text.indexOf(114, 1);
