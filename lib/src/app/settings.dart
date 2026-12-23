@@ -79,6 +79,15 @@ class AppSettings extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Colore, dans la lecture, les versets qui ont des versets similaires.
+  /// Activé par défaut.
+  bool get colorSimilar => _prefs.getBool('settings.colorSimilar') ?? true;
+
+  Future<void> setColorSimilar(bool value) async {
+    await _prefs.setBool('settings.colorSimilar', value);
+    notifyListeners();
+  }
+
   /// Écran toujours allumé tant que l'app est ouverte (lecture, écoute).
   /// Activé par défaut.
   bool get keepScreenOn => _prefs.getBool('settings.keepScreenOn') ?? true;

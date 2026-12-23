@@ -13,11 +13,13 @@ import '../challenges/challenges.dart';
 import '../quran/divisions.dart';
 import '../quran/kfgqpc_document.dart';
 import '../quran/quran_repository.dart';
+import '../quran/similar_verses.dart';
 import '../quran/text_tools.dart';
 import '../wird/wird_store.dart';
 import 'bookmarks.dart';
 import 'mushaf_reader_screen.dart';
 import 'reading_timer.dart';
+import 'similar_verses_view.dart';
 
 /// Ouvre le wird dans l'affichage choisi (page du mushaf ou verset par
 /// verset).
@@ -484,8 +486,33 @@ class _VerseCard extends StatelessWidget {
   final QuranText text;
   final int index;
 
+  Future<void> _showSimilar(BuildContext context) async {
+    final target = await showModalBottomSheet<int>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (context) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          children: [
+            SimilarVersesList(
+              riwaya: riwaya,
+              text: text,
+              index: index,
+              onOpen: (i) => Navigator.pop(context, i),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (target == null || !context.mounted) return;
+    await openSimilarVerse(context, riwaya, target);
+  }
+
   @override
   Widget build(BuildContext context) {
+    final similar = similarVerses(riwaya, index).length;
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final v = text.allVerses[index];
@@ -583,9 +610,16 @@ class _VerseCard extends StatelessWidget {
                       fontFamily: riwaya.fontFamily,
                       fontSize: 28 * appSettings.quranScale,
                       height: 2,
-                      color: theme.colorScheme.onSurface,
+                      color:
+                          similarColorOf(context, riwaya, index) ??
+                          theme.colorScheme.onSurface,
                     ),
                   ),
+                  if (similar > 0)
+                    TextButton(
+                      onPressed: () => _showSimilar(context),
+                      child: Text(l10n.similarTitle(similar)),
+                    ),
                   const SizedBox(height: 12),
                   // Le lecteur défile en RTL : on remet le sens de la langue.
                   Directionality(

@@ -1172,5 +1172,9 @@
   "contactWaiting": "Awaiting reply",
   "contactAnswer": "Reply from Imtidad",
   "contactReplyNotifTitle": "Imtidad replied to your message",
-  "contactReplyChannel": "Replies to my messages"
+  "contactReplyChannel": "Replies to my messages",
+  "similarTitle": "{count, plural, =1{1 similar passage} other{{count} similar passages}}",
+  "similarShowAll": "Show all ({count})",
+  "similarColor": "Color similar verses",
+  "aboutSimilar": "Similar verses: list by Waqar144 (Quran_Mutashabihat_Data, CC0), based on the work of Qari Idrees Al-Asim. It only holds verse numbers; for Warsh, they are mapped onto the official text. It is not exhaustive."
 }

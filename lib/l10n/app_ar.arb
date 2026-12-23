@@ -1172,5 +1172,9 @@
   "contactWaiting": "في انتظار الرد",
   "contactAnswer": "ردّ امتداد",
   "contactReplyNotifTitle": "ردّ امتداد على رسالتك",
-  "contactReplyChannel": "الردود على رسائلي"
+  "contactReplyChannel": "الردود على رسائلي",
+  "similarTitle": "{count, plural, =1{موضع متشابه واحد} =2{موضعان متشابهان} few{{count} مواضع متشابهة} many{{count} موضعًا متشابهًا} other{{count} موضع متشابه}}",
+  "similarShowAll": "عرض الكل ({count})",
+  "similarColor": "تلوين الآيات المتشابهة",
+  "aboutSimilar": "الآيات المتشابهة: قائمة Waqar144 (Quran_Mutashabihat_Data، CC0)، اعتمادًا على عمل القارئ إدريس العاصم. تحتوي على أرقام الآيات فقط، ونُقلت الأرقام في رواية ورش إلى النص الرسمي. القائمة ليست شاملة."
 }

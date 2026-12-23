@@ -35,6 +35,12 @@ class AboutScreen extends StatelessWidget {
           const SizedBox(height: 12),
           const SelectableText('https://tanzil.net'),
           const SizedBox(height: 16),
+          Text(l10n.aboutSimilar),
+          const SizedBox(height: 12),
+          const SelectableText(
+            'https://github.com/Waqar144/Quran_Mutashabihat_Data',
+          ),
+          const SizedBox(height: 16),
           Text(l10n.aboutAudio),
           const SizedBox(height: 16),
           Text(l10n.aboutTasmi3Ai),

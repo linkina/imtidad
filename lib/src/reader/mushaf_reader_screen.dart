@@ -16,12 +16,14 @@ import '../challenges/challenges.dart';
 import '../quran/divisions.dart';
 import '../quran/kfgqpc_document.dart';
 import '../quran/quran_repository.dart';
+import '../quran/similar_verses.dart';
 import '../wird/wird_store.dart';
 import 'bookmarks.dart';
 import 'bookmarks_screen.dart';
 import 'go_to_sheet.dart';
 import 'reading_timer.dart';
 import 'search_screen.dart';
+import 'similar_verses_view.dart';
 import 'verse_reader_screen.dart';
 import '../quran/sura_names.dart';
 
@@ -61,6 +63,27 @@ Future<void> openQuranReader(BuildContext context) async {
     MaterialPageRoute<void>(
       builder: (_) =>
           MushafReaderScreen(riwaya: appSettings.riwaya, mode: mode),
+    ),
+  );
+}
+
+/// Ouvre un verset similaire en lecture libre, par-dessus la lecture en
+/// cours : le retour ramène au verset de départ, sans rien compter.
+Future<void> openSimilarVerse(
+  BuildContext context,
+  Riwaya riwaya,
+  int index,
+) async {
+  // Sinon la nouvelle page suivrait la récitation en cours.
+  await RecitationPlayer.instance.stop();
+  if (!context.mounted) return;
+  await Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => MushafReaderScreen(
+        riwaya: riwaya,
+        mode: ReaderMode.free,
+        initialVerseIndex: index,
+      ),
     ),
   );
 }
@@ -305,15 +328,30 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
     final v = text.allVerses[index];
     final marked = bookmarkStore.contains(widget.riwaya, v.sura, v.number);
     final liked = likedStore.contains(widget.riwaya, v.sura, v.number);
+    int? similar;
     final action = await showModalBottomSheet<String>(
       context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
       builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
+        child: ListView(
+          shrinkWrap: true,
           children: [
             ListTile(
               title: Text(l10n.verseRef(suraName(v.sura), v.sura, v.number)),
             ),
+            if (hasSimilarVerses(widget.riwaya, index)) ...[
+              SimilarVersesList(
+                riwaya: widget.riwaya,
+                text: text,
+                index: index,
+                onOpen: (i) {
+                  similar = i;
+                  Navigator.pop(context, 'similar');
+                },
+              ),
+              const Divider(),
+            ],
             ListTile(
               leading: const Icon(Icons.headphones),
               title: Text(l10n.readerListenFromHere),
@@ -359,7 +397,9 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
       ),
     );
     if (!mounted) return;
-    if (action == 'listen') {
+    if (action == 'similar') {
+      await openSimilarVerse(context, widget.riwaya, similar!);
+    } else if (action == 'listen') {
       await _listen(text, divisions, index);
     } else if (action == 'learn') {
       await _learn(text, _restOfPage(text, index));
@@ -432,6 +472,13 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
                   ],
                   selected: {appSettings.themeMode},
                   onSelectionChanged: (s) => appSettings.setThemeMode(s.first),
+                ),
+                const SizedBox(height: 8),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(l10n.similarColor),
+                  value: appSettings.colorSimilar,
+                  onChanged: appSettings.setColorSimilar,
                 ),
               ],
             ),
@@ -769,17 +816,24 @@ class _MushafPage extends StatelessWidget {
             );
           }
           final marked = bookmarkStore.contains(riwaya, v.sura, v.number);
+          final color = similarColorOf(context, riwaya, index);
           spans.add(
             TextSpan(
               text: '${v.text}${v.endMarker} ',
               style: index == reciting
                   ? TextStyle(
+                      color: color,
                       backgroundColor: SectionColors.wird.withValues(
                         alpha: 0.22,
                       ),
                     )
                   : marked
-                  ? const TextStyle(backgroundColor: Color(0x55C9A227))
+                  ? TextStyle(
+                      color: color,
+                      backgroundColor: const Color(0x55C9A227),
+                    )
+                  : color != null
+                  ? TextStyle(color: color)
                   : null,
               recognizer: TapGestureRecognizer()
                 ..onTap = () => onVerseTap(index),
