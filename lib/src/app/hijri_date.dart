@@ -5,7 +5,7 @@ import '../siyam/siyam_store.dart' show hijriOf;
 
 /// Date hégirienne du jour : date officielle du pays quand elle est connue
 /// (niveau 2, voir official_hijri.dart), sinon calendrier Umm al-Qura
-/// calculé avec le décalage manuel choisi dans les réglages (niveaux 1 et 3).
+/// calculé (niveau 1), plus le décalage manuel des réglages (niveau 3).
 String hijriDateLabel(DateTime now, String languageCode, int adjustDays) {
   final HijriCalendar h = hijriOf(now, adjustDays);
   switch (languageCode) {

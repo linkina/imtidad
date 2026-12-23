@@ -1,6 +1,6 @@
 import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
 import { readFileSync } from 'fs';
-import { doc, setDoc, getDoc, updateDoc, deleteDoc, writeBatch, collection, query, where, getDocs, getCountFromServer, arrayUnion, arrayRemove, increment, runTransaction } from 'firebase/firestore';
+import { doc, setDoc, getDoc, updateDoc, deleteDoc, deleteField, writeBatch, collection, query, where, getDocs, getCountFromServer, arrayUnion, arrayRemove, increment, runTransaction } from 'firebase/firestore';
 
 const env = await initializeTestEnvironment({ projectId: 'demo-imtidad', firestore: { rules: readFileSync('../../firestore.rules', 'utf8'), host: '127.0.0.1', port: 8085 } });
 const db = (uid) => env.authenticatedContext(uid).firestore();
@@ -230,6 +230,9 @@ await t('supprimer sa sauvegarde', assertSucceeds(deleteDoc(doc(A, 'backups/a/pa
 await env.withSecurityRulesDisabled(async (c) => { await setDoc(doc(c.firestore(), 'config/hijri'), { format: 1, countries: {} }); });
 await t('lire les dates officielles', assertSucceeds(getDoc(doc(A, 'config/hijri'))));
 await t('modifier les dates officielles refusé', assertFails(setDoc(doc(A, 'config/hijri'), { format: 1, countries: { MA: { '1400-01': '2000-01-01' } } })));
+await t('admin fixe un début de mois', assertSucceeds(setDoc(doc(Z, 'config/hijri'), { format: 1, countries: { MA: { '1400-01': '2000-01-01' } } }, { merge: true })));
+await t('admin retire un début de mois', assertSucceeds(setDoc(doc(Z, 'config/hijri'), { format: 1, countries: { MA: { '1400-01': deleteField() } } }, { merge: true })));
+await t('champ inconnu refusé dans les dates', assertFails(setDoc(doc(Z, 'config/hijri'), { format: 1, countries: {}, extra: 1 })));
 console.log(`\n${ok} OK, ${ko} échecs`);
 await env.cleanup();
 process.exit(ko ? 1 : 0);

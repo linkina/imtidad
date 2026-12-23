@@ -11,9 +11,9 @@ import '../firebase/firebase_boot.dart';
 /// (Ramadan, Shawwal, Dhul-Hijja…) annoncé par chaque pays.
 ///
 /// Les dates sont tenues à la main dans le document Firestore `config/hijri`,
-/// d'après les annonces officielles. Rien n'est deviné ni calculé ici : sans
-/// date officielle pour le pays et le jour, l'app garde le calendrier calculé
-/// avec le décalage manuel des réglages (niveaux 1 et 3).
+/// d'après les annonces officielles (onglet « Date hégirienne » de l'écran
+/// Admin). Sans date officielle pour le pays, l'app garde le calendrier
+/// calculé. Le décalage manuel des réglages s'ajoute dans tous les cas.
 ///
 /// Format du document (voir docs/hijri-officiel.md) :
 ///
@@ -75,13 +75,33 @@ class OfficialHijri extends ChangeNotifier {
     }
     if (found == null) return null;
     final offset = d.difference(found.start).inDays;
-    if (offset >= maxMonthLength) return null;
+    if (offset >= maxMonthLength) return _continued(found, d);
     return HijriCalendar()
       ..hYear = found.hYear
       ..hMonth = found.hMonth
       ..hDay = offset + 1
       ..wkDay = day.weekday;
   }
+
+  /// Suite du calendrier quand le mois après [last] n'est pas encore
+  /// annoncé : un mois n'a jamais plus de 30 jours, le suivant commence donc
+  /// au plus tard le 31e. On garde le calendrier calculé, décalé pour
+  /// s'enchaîner sans sauter ni répéter un jour. null si le calcul est trop
+  /// loin de la date officielle (saisie erronée).
+  static HijriCalendar? _continued(OfficialMonth last, DateTime d) {
+    final start = last.start.add(const Duration(days: maxMonthLength));
+    final next = last.next;
+    for (final shift in const [0, -1, 1, -2, 2, -3, 3]) {
+      final h = _computed(start, shift);
+      if (h.hDay == 1 && h.hMonth == next.month && h.hYear == next.year) {
+        return _computed(d, shift)..wkDay = d.weekday;
+      }
+    }
+    return null;
+  }
+
+  static HijriCalendar _computed(DateTime d, int shift) =>
+      HijriCalendar.fromDate(DateTime(d.year, d.month, d.day + shift, 12));
 
   /// Charge les dates gardées sur le téléphone (sans réseau).
   void loadCache(SharedPreferences prefs) {
@@ -126,6 +146,25 @@ class OfficialHijri extends ChangeNotifier {
       debugPrint('Dates hégiriennes officielles indisponibles : $e');
       return null;
     }
+  }
+
+  /// Fixe pour tout le pays [country] le 1er jour d'un mois, ou le retire
+  /// ([remove]). Réservé à l'admin (règles Firestore).
+  static Future<void> save(
+    String country,
+    OfficialMonth month, {
+    bool remove = false,
+  }) async {
+    if (!await FirebaseBoot.ensure()) {
+      throw StateError('Firebase indisponible');
+    }
+    await FirebaseFirestore.instance.doc('config/hijri').set({
+      'format': format,
+      'countries': {
+        country: {month.key: remove ? FieldValue.delete() : month.startLabel},
+      },
+    }, SetOptions(merge: true));
+    await refreshOfficialHijri();
   }
 
   static final _monthKey = RegExp(r'^(\d{4})-(\d{2})$');
@@ -183,6 +222,11 @@ class OfficialMonth {
 
   /// Premier jour du mois (date grégorienne, à minuit UTC).
   final DateTime start;
+
+  /// Année et mois hégiriens qui suivent.
+  ({int year, int month}) get next => hMonth == 12
+      ? (year: hYear + 1, month: 1)
+      : (year: hYear, month: hMonth + 1);
 
   String get key => '$hYear-${hMonth.toString().padLeft(2, '0')}';
 
