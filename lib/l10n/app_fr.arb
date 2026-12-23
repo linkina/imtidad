@@ -3103,5 +3103,9 @@
   "eidTakbirSource": "Takbir d'Ibn Mas'oud · Irwa al-Ghalil 3/125, authentique",
   "eidDuaSource": "Vœu des Compagnons · Tamam al-Minna 354, authentique",
   "eidWish": "Imtidad te souhaite une belle fête, à toi et à tous ceux que tu aimes.",
-  "eidShare": "Envoyer mes vœux"
+  "eidShare": "Envoyer mes vœux",
+  "eidChannel": "Vœux de l'Aïd",
+  "guidePrayer7Title": "Reçois les vœux de l'Aïd",
+  "guidePrayer7Body": "Pour l'Aïd al-Fitr et l'Aïd al-Adha, une fenêtre s'ouvre avec un verset, le takbir et une doua. Touche « {a} » pour les partager avec tes proches.",
+  "@guidePrayer7Body": {"placeholders": {"a": {"type": "String"}}}
 }

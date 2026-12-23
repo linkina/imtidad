@@ -13,6 +13,12 @@ import '../quran/quran_repository.dart';
 import '../quran/sura_names.dart';
 import '../adhkar/adhkar_data.dart' show dhikrFontFamily;
 import '../adhkar/adhkar_store.dart' show adhkarDay;
+import '../app/official_hijri.dart';
+import '../app/share.dart';
+import '../prayer/prayer_settings.dart';
+import '../siyam/siyam_store.dart' show hijriOf;
+import 'eid_flyer.dart';
+import 'eid_watch.dart';
 import 'event_announce.dart';
 import 'event_texts.dart';
 import 'ramadan_flyer.dart';
@@ -47,6 +53,8 @@ Future<bool> maybeShowEvent(BuildContext context, {DateTime? now}) async {
   if (_showing) return true;
   final at = now ?? DateTime.now();
   final adj = appSettings.hijriAdjust;
+  if (await _maybeShowEid(context, at)) return true;
+  if (!context.mounted) return false;
   final event = eventToAnnounce(at, adj, appSettings.seenEvents);
   if (event == null) return _maybeShowCustom(context, at);
   _showing = true;
@@ -81,6 +89,73 @@ Future<bool> maybeShowEvent(BuildContext context, {DateTime? now}) async {
     }
     return true;
   } finally {
+    _showing = false;
+  }
+}
+
+/// Vœux de l'Aïd : une fois, dès le Maghrib de la veille quand l'admin a fixé
+/// la date du pays, sinon le jour de la fête.
+Future<bool> _maybeShowEid(BuildContext context, DateTime at) async {
+  final adj = appSettings.hijriAdjust;
+  var eid = eidOn(at, adj);
+  var day = DateTime(at.year, at.month, at.day);
+  if (eid == null) {
+    final country = hijriCountry(prayerSettings.city?.country);
+    final n = country == null
+        ? null
+        : eidNotice(officialHijri.monthsFor(country), prayerSettings, adj, at);
+    if (n == null || n.from.isAfter(at)) return false;
+    eid = n.eid;
+    day = n.day;
+  }
+  if (appSettings.seenEvents.contains(
+    eidSeenKey(eid, hijriOf(day, adj).hYear),
+  )) {
+    return false;
+  }
+  await showEid(context, eid, day: day);
+  return true;
+}
+
+bool _showingEid = false;
+
+/// Ouvre les vœux de [eid] et les note comme vus. [preview] : aperçu pour
+/// les testeurs, sans rien noter.
+Future<void> showEid(
+  BuildContext context,
+  Eid eid, {
+  DateTime? day,
+  bool preview = false,
+}) async {
+  if (_showingEid) return;
+  _showingEid = true;
+  _showing = true;
+  try {
+    final adj = appSettings.hijriAdjust;
+    final d = day ?? nextEidDay(eid, DateTime.now(), adj);
+    if (!preview) {
+      await appSettings.markEventsSeen([
+        eidSeenKey(eid, hijriOf(d, adj).hYear),
+        // Les dix jours s'achèvent : on ne les annonce plus après la fête.
+        if (eid == Eid.adha) eventSeenKey(AppEvent.dhulHijja, d, adj),
+      ]);
+    }
+    if (!context.mounted) return;
+    final riwaya = appSettings.riwaya;
+    await showDialog<void>(
+      context: context,
+      builder: (dialog) => EidDialog(
+        eid: eid,
+        today: d,
+        hijriAdjust: adj,
+        riwaya: riwaya,
+        quran: quranRepository.load(riwaya),
+        onShare: () =>
+            sendShare(context, eidShareText(AppLocalizations.of(context), eid)),
+      ),
+    );
+  } finally {
+    _showingEid = false;
     _showing = false;
   }
 }

@@ -552,6 +552,14 @@ enum GuideTopic {
         androidOnly: true,
       ),
       GuideStep(
+        l.guidePrayer7Title,
+        l.guidePrayer7Body(l.eidShare),
+        ArtRows([
+          (Icons.nightlight, l.eidFitrTitle),
+          (Icons.celebration, l.eidAdhaTitle),
+        ], color: color),
+      ),
+      GuideStep(
         l.guidePrayer6Title,
         l.guidePrayer6Body(l.notifCheckTitle),
         ArtRows([

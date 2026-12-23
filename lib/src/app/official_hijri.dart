@@ -236,6 +236,10 @@ class OfficialMonth {
       '${start.day.toString().padLeft(2, '0')}';
 }
 
+/// Pays dont on suit les annonces, d'après celui de la ville ([code]) :
+/// Laâyoune et Dakhla (code EH) suivent les annonces du Maroc.
+String? hijriCountry(String? code) => code == 'EH' ? 'MA' : code;
+
 /// Dates officielles en cours (vides tant que rien n'est chargé).
 final officialHijri = OfficialHijri();
 

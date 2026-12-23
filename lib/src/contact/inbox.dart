@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:workmanager/workmanager.dart';
 
 import '../../l10n/gen/app_localizations.dart';
+import '../events/eid_watch.dart';
 import '../firebase/firebase_config.dart';
 import '../firebase/review_sync.dart';
 import 'contact_screen.dart' show ContactMessages, millisOf;
@@ -330,9 +331,9 @@ void inboxCallbackDispatcher() {
   Workmanager().executeTask((task, _) async {
     WidgetsFlutterBinding.ensureInitialized();
     try {
-      await InboxWatch.check();
+      await (task == EidWatch.task ? EidWatch.check() : InboxWatch.check());
     } catch (e) {
-      debugPrint('Vérification des messages impossible : $e');
+      debugPrint('Vérification en arrière-plan impossible : $e');
     }
     return true;
   });

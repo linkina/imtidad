@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../adhkar/adhkar_data.dart' show dhikrFontFamily;
 import '../app/hijri_date.dart';
+import '../app/share.dart';
 import '../quran/kfgqpc_document.dart';
 import '../quran/quran_repository.dart';
 import '../quran/sura_names.dart';
@@ -33,6 +34,29 @@ Eid? eidOn(DateTime today, int hijriAdjust) {
   }
   return null;
 }
+
+/// Clé « déjà vu » des vœux de [e] pour l'année hégirienne [hYear].
+String eidSeenKey(Eid e, int hYear) =>
+    'eid${e == Eid.fitr ? 'Fitr' : 'Adha'}-$hYear';
+
+/// Jour de la fête [e] le plus proche : celui des trois derniers jours,
+/// sinon le prochain.
+DateTime nextEidDay(Eid e, DateTime now, int hijriAdjust) {
+  for (var i = -3; ; i++) {
+    final d = DateTime(now.year, now.month, now.day + i);
+    if (eidOn(d, hijriAdjust) == e) return d;
+    // Une année hégirienne a 355 jours au plus.
+    if (i > 400) throw StateError('Aïd introuvable');
+  }
+}
+
+/// Message à envoyer à ses proches.
+String eidShareText(AppLocalizations l10n, Eid e) => [
+  e == Eid.fitr ? l10n.eidFitrTitle : l10n.eidAdhaTitle,
+  eidTakbir,
+  eidDua,
+  '${l10n.appTitle} : $appShareUrl',
+].join('\n\n');
 
 /// Takbir d'Ibn Mas'oud, chaîne authentique selon al-Albani, Irwa al-Ghalil
 /// 3/125. Copié tel quel de https://dorar.net/hadith/sharh/216076

@@ -1393,5 +1393,8 @@
   "eidTakbirSource": "Takbir of Ibn Mas'ud · Irwa al-Ghalil 3/125, authentic",
   "eidDuaSource": "Greeting of the Companions · Tamam al-Minna 354, authentic",
   "eidWish": "Imtidad wishes you a joyful Eid, you and everyone you love.",
-  "eidShare": "Send my wishes"
+  "eidShare": "Send my wishes",
+  "eidChannel": "Eid greetings",
+  "guidePrayer7Title": "Receive Eid greetings",
+  "guidePrayer7Body": "For Eid al-Fitr and Eid al-Adha, a window opens with a verse, the takbir and a dua. Tap “{a}” to share them with your loved ones."
 }

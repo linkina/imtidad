@@ -33,6 +33,8 @@ import '../siyam/siyam_store.dart';
 import '../siyam/white_days.dart';
 import '../tabs/home_tab.dart';
 import '../widget/home_widget_sync.dart';
+import '../events/eid_flyer.dart';
+import '../events/eid_watch.dart';
 import '../events/event_dialog.dart';
 import '../adhkar/adhkar_tab.dart' show TasbihScreen, currentMoment;
 import '../siyam/siyam_tab.dart' show fastKindLabel;
@@ -269,6 +271,13 @@ class _MainShellState extends State<MainShell> {
       // Pas de rappel plutôt qu'un plantage.
       PrayerNotifications.lastError = '$e';
     }
+    try {
+      if (mounted) {
+        await EidWatch.apply(Localizations.localeOf(context).languageCode);
+      }
+    } catch (e) {
+      debugPrint('Vœux de l\'Aïd non programmés : $e');
+    }
     await _updateWidget();
   }
 
@@ -396,6 +405,11 @@ class _MainShellState extends State<MainShell> {
     switch (uri.host) {
       case 'home':
         _showTab(null);
+      case 'eid':
+        final e = Eid.values
+            .where((e) => e.name == uri.queryParameters['e'])
+            .firstOrNull;
+        if (e != null) await showEid(context, e);
       case 'hifz':
         _showTab(AppSection.hifz);
       case 'siyam':
