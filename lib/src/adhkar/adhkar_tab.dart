@@ -626,14 +626,19 @@ class _TasbihDhikrHeader extends StatelessWidget {
             _ => _verified(snap.data, item.dhikrKey)?.ar ?? '',
           };
           final scale = adhkarStore.textScale;
+          final myDhikr = TextButton.icon(
+            icon: const Icon(Icons.format_list_bulleted, size: 18),
+            label: Text(l10n.tasbihMyDhikr),
+            onPressed: () => _showTasbihList(context, snap.data),
+          );
+          // Tasbih libre : aucun texte, seulement l'accès à la liste.
+          if (item == null) return myDhikr;
           return Card(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 ListTile(
-                  title: item == null
-                      ? Text(l10n.tasbihFree)
-                      : item.addedByMe
+                  title: item.addedByMe
                       ? Text(
                           l10n.tasbihAddedByMe,
                           style: theme.textTheme.bodyMedium?.copyWith(
@@ -641,11 +646,7 @@ class _TasbihDhikrHeader extends StatelessWidget {
                           ),
                         )
                       : null,
-                  trailing: TextButton.icon(
-                    icon: const Icon(Icons.format_list_bulleted, size: 18),
-                    label: Text(l10n.tasbihMyDhikr),
-                    onPressed: () => _showTasbihList(context, snap.data),
-                  ),
+                  trailing: myDhikr,
                 ),
                 if (text.isNotEmpty)
                   // Un long texte défile, pour laisser la place au compteur.
@@ -654,7 +655,7 @@ class _TasbihDhikrHeader extends StatelessWidget {
                       maxHeight: MediaQuery.sizeOf(context).height * 0.22,
                     ),
                     child: SingleChildScrollView(
-                      key: ValueKey(item?.id),
+                      key: ValueKey(item.id),
                       padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                       child: SizedBox(
                         width: double.infinity,

@@ -24,3 +24,6 @@ Après une fusion sur `main`, elle est publiée sur Firebase Hosting,
   Pour un domaine personnalisé (app.imtidad.com), l'ajouter aussi dans
   Authentication → Settings → Authorized domains.
 - Notifications moins fiables, pas de widget, tasmi3 à tester.
+- `firebase.json` envoie `Cache-Control: no-cache` : le navigateur vérifie à
+  chaque ouverture s'il existe une version plus récente. Sans cela, Firebase
+  Hosting laisse le navigateur garder l'ancienne version pendant une heure.
