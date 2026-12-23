@@ -124,7 +124,8 @@ class _LearnScreenState extends State<LearnScreen> {
       context,
       PlaybackPlan(
         from: widget.indexes[_page],
-        to: widget.indexes.last,
+        // En révision, on n'écoute pas les versets entre deux passages.
+        to: consecutiveRuns(widget.indexes.sublist(_page)).first.last,
         verseRepeat: _repeat,
         rangeRepeat: _rangeRepeat,
         pause: Duration(seconds: _pauseSeconds),

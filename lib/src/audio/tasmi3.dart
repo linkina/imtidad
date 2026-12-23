@@ -71,7 +71,9 @@ class Tasmi3Tracker {
   Tasmi3Tracker(
     List<String> expectedWords, {
     Map<int, List<String>> allowedBefore = const {},
-  }) : _keys = [for (final w in expectedWords) searchKey(w)],
+    Set<int> passageStarts = const {},
+  }) : _starts = passageStarts,
+       _keys = [for (final w in expectedWords) searchKey(w)],
        _allowed = {
          for (final e in allowedBefore.entries)
            e.key: [
@@ -86,7 +88,8 @@ class Tasmi3Tracker {
        hints = {};
 
   Tasmi3Tracker._copy(Tasmi3Tracker o)
-    : _keys = o._keys,
+    : _starts = o._starts,
+      _keys = o._keys,
       _allowed = o._allowed,
       cursor = o.cursor,
       started = o.started,
@@ -98,6 +101,13 @@ class Tasmi3Tracker {
 
   final List<String> _keys;
   final Map<int, List<String>> _allowed;
+
+  /// Premiers mots d'un passage qui ne suit pas le précédent (révision) :
+  /// comme au tout début, ce qui est dit avant de le reconnaître est ignoré.
+  final Set<int> _starts;
+
+  /// On juge les mots entendus : un premier mot du passage a été reconnu.
+  bool get _judging => started && !_starts.contains(cursor);
 
   /// Mots en faute qu'on attend de nouveau : bien redits, ils ne comptent
   /// plus comme faux.
@@ -188,7 +198,7 @@ class Tasmi3Tracker {
       var jumped = false;
       for (var k = 1; k <= 2 && cursor + k < _keys.length; k++) {
         if (sameWord(_keys[cursor + k], h)) {
-          if (started) {
+          if (_judging) {
             for (var x = cursor; x < cursor + k; x++) {
               if (_keys[x].isNotEmpty) {
                 errors.add(x);
@@ -213,7 +223,7 @@ class Tasmi3Tracker {
       // Mot faux : l'erreur reste sur le mot attendu, qui n'est pas
       // dévoilé. Avant le premier mot reconnu, on ignore.
       // Pendant une correction, un essai raté ne fait pas une faute de plus.
-      if (started && retry.difference(revealed).isEmpty) errors.add(cursor);
+      if (_judging && retry.difference(revealed).isEmpty) errors.add(cursor);
       j++;
     }
     _skipEmpty();
