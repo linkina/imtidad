@@ -509,7 +509,9 @@ class TasbihScreen extends StatelessWidget {
                   ),
                 ),
                 Expanded(
-                  child: Center(
+                  // Rétrécit sans se déformer quand le dhikr prend de la place.
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
                     child: SizedBox(
                       width: 240,
                       height: 240,
@@ -564,15 +566,16 @@ class TasbihScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                Wrap(
+                  spacing: 12,
+                  runSpacing: 4,
+                  alignment: WrapAlignment.center,
                   children: [
                     OutlinedButton.icon(
                       icon: const Icon(Icons.undo),
                       label: Text(l10n.tasbihUndo),
                       onPressed: count > 0 ? adhkarStore.tasbihUndo : null,
                     ),
-                    const SizedBox(width: 12),
                     OutlinedButton.icon(
                       icon: const Icon(Icons.restart_alt),
                       label: Text(l10n.tasbihReset),
@@ -599,7 +602,11 @@ class TasbihScreen extends StatelessWidget {
   }
 }
 
-/// Dhikr en cours sur le tasbih, et accès à la liste personnelle.
+/// Dhikr en cours sur le tasbih, écrit en entier pour être lu en comptant,
+/// et accès à la liste personnelle.
+///
+/// Écoute lui-même [adhkarStore] : placé en `const`, il ne serait pas
+/// redessiné avec la page quand le dhikr choisi change.
 class _TasbihDhikrHeader extends StatelessWidget {
   const _TasbihDhikrHeader();
 
@@ -607,40 +614,73 @@ class _TasbihDhikrHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final item = adhkarStore.tasbihItem;
     return FutureBuilder<AdhkarData>(
       future: AdhkarData.load(),
-      builder: (context, snap) {
-        final title = switch (item) {
-          null => Text(l10n.tasbihFree),
-          TasbihItem(addedByMe: true) => Text(
-            item.label ?? '',
-            maxLines: 3,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.titleMedium,
-          ),
-          _ => Text(
-            _verified(snap.data, item.dhikrKey)?.ar ?? '',
-            maxLines: 3,
-            overflow: TextOverflow.ellipsis,
-            textDirection: TextDirection.rtl,
-            style: const TextStyle(fontFamily: dhikrFontFamily, fontSize: 18),
-          ),
-        };
-        return Card(
-          child: ListTile(
-            title: title,
-            subtitle: item != null && item.addedByMe
-                ? Text(l10n.tasbihAddedByMe)
-                : null,
-            trailing: TextButton.icon(
-              icon: const Icon(Icons.format_list_bulleted, size: 18),
-              label: Text(l10n.tasbihMyDhikr),
-              onPressed: () => _showTasbihList(context, snap.data),
+      builder: (context, snap) => ListenableBuilder(
+        listenable: adhkarStore,
+        builder: (context, _) {
+          final item = adhkarStore.tasbihItem;
+          final text = switch (item) {
+            null => '',
+            TasbihItem(addedByMe: true) => item.label ?? '',
+            _ => _verified(snap.data, item.dhikrKey)?.ar ?? '',
+          };
+          final scale = adhkarStore.textScale;
+          return Card(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ListTile(
+                  title: item == null
+                      ? Text(l10n.tasbihFree)
+                      : item.addedByMe
+                      ? Text(
+                          l10n.tasbihAddedByMe,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        )
+                      : null,
+                  trailing: TextButton.icon(
+                    icon: const Icon(Icons.format_list_bulleted, size: 18),
+                    label: Text(l10n.tasbihMyDhikr),
+                    onPressed: () => _showTasbihList(context, snap.data),
+                  ),
+                ),
+                if (text.isNotEmpty)
+                  // Un long texte défile, pour laisser la place au compteur.
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxHeight: MediaQuery.sizeOf(context).height * 0.22,
+                    ),
+                    child: SingleChildScrollView(
+                      key: ValueKey(item?.id),
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: Text(
+                          text,
+                          textAlign: TextAlign.center,
+                          textDirection: userTextDirection(text),
+                          style: isArabicText(text)
+                              ? TextStyle(
+                                  fontFamily: dhikrFontFamily,
+                                  fontSize: 24 * scale,
+                                  height: 1.8,
+                                  color: theme.colorScheme.onSurface,
+                                )
+                              : theme.textTheme.titleLarge?.copyWith(
+                                  fontSize: 20 * scale,
+                                ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 }

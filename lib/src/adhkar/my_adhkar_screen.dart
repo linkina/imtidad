@@ -8,10 +8,10 @@ import '../app/compact_ui.dart';
 import 'adhkar_store.dart';
 
 /// Écrit en arabe ? (pour le sens du texte saisi par l'utilisateur).
-bool _isArabic(String s) => RegExp(r'[؀-ۿ]').hasMatch(s);
+bool isArabicText(String s) => RegExp(r'[؀-ۿ]').hasMatch(s);
 
-TextDirection _dirOf(String s) =>
-    _isArabic(s) ? TextDirection.rtl : TextDirection.ltr;
+TextDirection userTextDirection(String s) =>
+    isArabicText(s) ? TextDirection.rtl : TextDirection.ltr;
 
 String myPlaceLabel(AppLocalizations l10n, MyDhikrPlace p) => switch (p) {
   MyDhikrPlace.free => l10n.myPlaceFree,
@@ -147,8 +147,8 @@ class _MyDhikrTile extends StatelessWidget {
         ),
         title: Text(
           label,
-          textDirection: _dirOf(label),
-          style: _isArabic(label)
+          textDirection: userTextDirection(label),
+          style: isArabicText(label)
               ? const TextStyle(fontFamily: dhikrFontFamily, fontSize: 18)
               : null,
         ),
@@ -162,7 +162,7 @@ class _MyDhikrTile extends StatelessWidget {
                   fadl,
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
-                  textDirection: _dirOf(fadl),
+                  textDirection: userTextDirection(fadl),
                   style: theme.textTheme.bodySmall,
                 ),
               ),
@@ -571,7 +571,7 @@ class MyDhikrBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final arabic = _isArabic(text);
+    final arabic = isArabicText(text);
     final scale = adhkarStore.textScale;
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
@@ -599,7 +599,7 @@ class MyDhikrBody extends StatelessWidget {
         Text(
           text,
           textAlign: TextAlign.center,
-          textDirection: _dirOf(text),
+          textDirection: userTextDirection(text),
           style: arabic
               ? TextStyle(
                   fontFamily: dhikrFontFamily,
@@ -633,7 +633,7 @@ class MyDhikrBody extends StatelessWidget {
                   const SizedBox(height: 8),
                   Text(
                     fadl,
-                    textDirection: _dirOf(fadl),
+                    textDirection: userTextDirection(fadl),
                     style: theme.textTheme.bodyMedium,
                   ),
                 ],
