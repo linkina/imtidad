@@ -11,9 +11,9 @@ enum FastKind { ramadan, qada, bid, mondayThursday, voluntary }
 /// Moment des rappels de jeûne.
 enum ReminderTime { eve, suhoor, both }
 
-/// Date hégirienne d'un jour : date officielle du pays si elle est connue
-/// (le décalage manuel ne s'applique pas alors), sinon calendrier calculé
-/// avec le décalage manuel des réglages.
+/// Date hégirienne d'un jour : date officielle du pays si elle est connue,
+/// sinon calendrier calculé. Le décalage manuel des réglages s'ajoute dans
+/// les deux cas.
 HijriCalendar hijriOf(DateTime day, int adjustDays) => realHijriOf(
   hijriTestShiftDays == 0
       ? day
@@ -22,11 +22,13 @@ HijriCalendar hijriOf(DateTime day, int adjustDays) => realHijriOf(
 );
 
 /// Comme [hijriOf], sans le jour de Ramadan simulé pour le test.
-HijriCalendar realHijriOf(DateTime day, int adjustDays) =>
-    officialHijri.lookup(day) ??
-    HijriCalendar.fromDate(
-      DateTime(day.year, day.month, day.day + adjustDays, 12),
-    );
+HijriCalendar realHijriOf(DateTime day, int adjustDays) {
+  final d = DateTime(day.year, day.month, day.day + adjustDays, 12);
+  final official = officialHijri.lookup(d);
+  return official == null
+      ? HijriCalendar.fromDate(d)
+      : (official..wkDay = day.weekday);
+}
 
 bool isMondayOrThursday(DateTime d) =>
     d.weekday == DateTime.monday || d.weekday == DateTime.thursday;

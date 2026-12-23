@@ -7,6 +7,7 @@ import '../app/hijri_date.dart';
 import '../firebase/review_sync.dart';
 import '../reports/reports.dart';
 import 'admin_challenges_tab.dart';
+import 'admin_hijri_tab.dart';
 import 'tester_code_dialog.dart';
 import '../quran/kfgqpc_document.dart';
 import '../quran/quran_repository.dart';
@@ -28,7 +29,7 @@ class _AdminScreenState extends State<AdminScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return DefaultTabController(
-      length: 4,
+      length: 5,
       child: Scaffold(
         appBar: AppBar(
           title: Text(l10n.adminTitle),
@@ -45,6 +46,7 @@ class _AdminScreenState extends State<AdminScreen> {
               Tab(text: l10n.riwayaWarsh),
               Tab(text: l10n.adminReports),
               Tab(text: l10n.adminChallenges),
+              Tab(text: l10n.adminHijri),
             ],
             isScrollable: true,
           ),
@@ -67,6 +69,7 @@ class _AdminScreenState extends State<AdminScreen> {
               ),
             const _ReportsTab(),
             const AdminChallengesTab(),
+            const AdminHijriTab(),
           ],
         ),
       ),
