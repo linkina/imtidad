@@ -47,7 +47,7 @@ enum GuideTopic {
 
   String title(AppLocalizations l) => switch (this) {
     start => l.guideStartTitle,
-    quran => l.tabQuran,
+    quran => l.fullQuran,
     wird => l.tabWird,
     hifz => l.tabHifz,
     tasmi3 => l.hifzTasmi3Card,
@@ -149,7 +149,7 @@ enum GuideTopic {
     quran => [
       GuideStep(
         l.guideQuran1Title,
-        l.guideQuran1Body(l.wirdContinue),
+        l.guideQuran1Body(l.fullQuran, l.readerModeWird, l.readerModeFree),
         ArtPage(color: color, arrows: true),
       ),
       GuideStep(

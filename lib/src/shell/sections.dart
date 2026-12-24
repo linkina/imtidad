@@ -16,7 +16,7 @@ import '../wird/wird_tab.dart';
 
 /// Nom de la section, comme sur son onglet.
 String sectionLabel(AppLocalizations l10n, AppSection s) => switch (s) {
-  AppSection.quran => l10n.tabQuran,
+  AppSection.quran => l10n.fullQuran,
   AppSection.wird => l10n.tabWird,
   AppSection.hifz => l10n.tabHifz,
   AppSection.adhkar => l10n.tabAdhkar,

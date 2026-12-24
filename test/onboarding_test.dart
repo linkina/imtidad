@@ -120,15 +120,42 @@ void main() {
       ),
       findsOneWidget,
     );
-    // Le Coran a son onglet, juste après l'Accueil.
+    // Le Mushaf a son onglet, juste après l'Accueil.
     expect(appSettings.sections.first, AppSection.quran);
     expect(
       find.descendant(
         of: find.byType(NavigationBar),
-        matching: find.text('Coran'),
+        matching: find.text('Mushaf'),
       ),
       findsOneWidget,
     );
+    // Une annonce du moment (mois sacrés…) peut s'ouvrir : on la ferme.
+    while (find.byType(Dialog).evaluate().isNotEmpty) {
+      await tester.tapAt(const Offset(5, 5));
+      await tester.pumpAndSettle();
+    }
+    // L'onglet Mushaf demande d'abord si la lecture compte dans le wird.
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Mushaf'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Comment veux-tu lire ?'), findsOneWidget);
+    expect(
+      find.text('Les pages lues comptent dans ton wird du jour'),
+      findsOneWidget,
+    );
+    expect(
+      find.text("Rien n'est compté, ton wird reste où il en est"),
+      findsOneWidget,
+    );
+    // Fermée sans choix : on reste sur l'Accueil.
+    await tester.tapAt(const Offset(5, 5));
+    await tester.pumpAndSettle();
+    expect(find.text('Comment veux-tu lire ?'), findsNothing);
+    expect(find.text('Imtidad'), findsOneWidget);
   });
 
   test('installation existante : toutes les sections', () {
