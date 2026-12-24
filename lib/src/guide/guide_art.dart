@@ -115,6 +115,52 @@ class ArtRows extends StatelessWidget {
   );
 }
 
+/// Liste d'interrupteurs, allumés ou éteints (dessin, rien ne se touche).
+class ArtSwitches extends StatelessWidget {
+  const ArtSwitches(this.rows, {super.key});
+
+  final List<(IconData, String, Color, bool)> rows;
+
+  @override
+  Widget build(BuildContext context) {
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final (i, (icon, label, color, on)) in rows.indexed) ...[
+          if (i > 0) const SizedBox(height: 6),
+          _Paper(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            child: Row(
+              children: [
+                Icon(icon, size: 18, color: on ? color : muted),
+                const SizedBox(width: 10),
+                Expanded(child: Text(label, style: _label(context))),
+                Container(
+                  width: 34,
+                  height: 20,
+                  padding: const EdgeInsets.all(3),
+                  alignment: on
+                      ? AlignmentDirectional.centerEnd
+                      : AlignmentDirectional.centerStart,
+                  decoration: BoxDecoration(
+                    color: on ? color : muted.withValues(alpha: 0.4),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const CircleAvatar(
+                    radius: 7,
+                    backgroundColor: Colors.white,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
 /// Choix côte à côte, dont un sélectionné.
 class ArtChips extends StatelessWidget {
   const ArtChips(
