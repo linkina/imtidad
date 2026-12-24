@@ -53,6 +53,13 @@ abstract final class StyleColors {
 Color tint(Color c, Brightness b) =>
     c.withValues(alpha: b == Brightness.dark ? 0.2 : 0.13);
 
+/// Fond des pop-up : ivoire en clair, ardoise en sombre.
+Color popupSurface(Brightness b) =>
+    b == Brightness.dark ? StyleColors.darkCard : const Color(0xFFFDFBF5);
+
+/// Voile derrière une pop-up.
+const _barrier = Color(0x9907131A);
+
 ThemeData _build(Brightness b) {
   final dark = b == Brightness.dark;
   final accent = dark ? StyleColors.accentDark : StyleColors.accentLight;
@@ -126,11 +133,19 @@ ThemeData _build(Brightness b) {
     bottomSheetTheme: BottomSheetThemeData(
       backgroundColor: card,
       surfaceTintColor: Colors.transparent,
+      modalBarrierColor: _barrier,
     ),
     dialogTheme: DialogThemeData(
-      backgroundColor: card,
+      backgroundColor: popupSurface(b),
+      surfaceTintColor: Colors.transparent,
+      barrierColor: _barrier,
+    ),
+    // Calendrier et horloge : fenêtres du système, au même fond.
+    datePickerTheme: DatePickerThemeData(
+      backgroundColor: popupSurface(b),
       surfaceTintColor: Colors.transparent,
     ),
+    timePickerTheme: TimePickerThemeData(backgroundColor: popupSurface(b)),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         backgroundColor: accent,

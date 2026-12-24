@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../l10n/gen/app_localizations.dart';
+import '../app/popup.dart';
 import '../quran/quran_repository.dart';
 import 'recitation.dart';
 
@@ -48,9 +49,10 @@ class ReciterTile extends StatelessWidget {
       onTap: reciters.length < 2
           ? null
           : () async {
-              final r = await showModalBottomSheet<Reciter>(
-                context: context,
-                isScrollControlled: true,
+              final r = await showPopupSheet<Reciter>(
+                context,
+                icon: Icons.record_voice_over_outlined,
+                title: l10n.audioReciter,
                 builder: (context) =>
                     _ReciterList(reciters: reciters, selected: selected),
               );
@@ -103,7 +105,7 @@ class _ReciterListState extends State<_ReciterList> {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
               child: TextField(
                 autofocus: false,
                 decoration: InputDecoration(

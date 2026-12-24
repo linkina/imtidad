@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
+import '../app/popup.dart';
 import '../firebase/review_sync.dart';
 import 'review_progress.dart';
 
@@ -59,7 +60,8 @@ Future<String?> _askCode(
   final controller = TextEditingController(text: initial);
   return showDialog<String>(
     context: context,
-    builder: (context) => AlertDialog(
+    builder: (context) => PopupDialog(
+      icon: Icons.key_outlined,
       title: Text(title),
       content: Column(
         mainAxisSize: MainAxisSize.min,

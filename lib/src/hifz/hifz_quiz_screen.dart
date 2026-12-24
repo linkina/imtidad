@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
+import '../app/popup.dart';
 import '../app/settings.dart';
 import '../app/theme.dart';
 import '../quran/kfgqpc_document.dart';
@@ -54,12 +55,9 @@ class _HifzQuizScreenState extends State<HifzQuizScreen> {
     if (!mounted) return;
     final again = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        icon: const Icon(
-          Icons.emoji_events,
-          color: ImtidadColors.gold,
-          size: 48,
-        ),
+      builder: (context) => PopupDialog(
+        icon: Icons.emoji_events,
+        color: SectionColors.hifz,
         title: Text(l10n.hifzQuiz),
         content: Text(
           l10n.hifzQuizScore(_ok, _quiz.length),

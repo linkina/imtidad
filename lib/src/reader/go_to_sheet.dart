@@ -2,6 +2,8 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
+import '../app/popup.dart';
+import '../app/theme.dart';
 import '../quran/divisions.dart';
 import '../quran/kfgqpc_document.dart';
 import '../quran/quran_repository.dart';
@@ -32,17 +34,19 @@ Future<(int, int)?> _showSheet(
   QuranText text,
   QuranDivisions? divisions, {
   bool passage = false,
-}) => showModalBottomSheet<(int, int)>(
-  context: context,
-  isScrollControlled: true,
-  builder: (context) => FractionallySizedBox(
-    heightFactor: 0.85,
-    child: _GoToSheet(
-      riwaya: riwaya,
-      text: text,
-      divisions: divisions,
-      passage: passage,
-    ),
+}) => showPopupSheet<(int, int)>(
+  context,
+  icon: Icons.menu_book_outlined,
+  color: passage ? SectionColors.hifz : null,
+  title: passage
+      ? AppLocalizations.of(context).hifzChooseOther
+      : AppLocalizations.of(context).goTo,
+  heightFactor: 0.9,
+  builder: (context) => _GoToSheet(
+    riwaya: riwaya,
+    text: text,
+    divisions: divisions,
+    passage: passage,
   ),
 );
 

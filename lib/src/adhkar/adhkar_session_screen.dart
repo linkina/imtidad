@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../reports/reports.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../app/popup.dart';
 import '../app/settings.dart';
 import '../app/share.dart';
 import '../app/theme.dart';
@@ -412,8 +413,11 @@ class AdhkarDisplayButton extends StatelessWidget {
     return IconButton(
       tooltip: l10n.adhkarDisplay,
       icon: const Icon(Icons.text_fields),
-      onPressed: () => showModalBottomSheet<void>(
-        context: context,
+      onPressed: () => showPopupSheet<void>(
+        context,
+        icon: Icons.text_fields,
+        color: SectionColors.adhkar,
+        title: l10n.adhkarDisplay,
         builder: (context) => ListenableBuilder(
           listenable: adhkarStore,
           builder: (context, _) => SafeArea(

@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
+import '../app/popup.dart';
 import '../app/theme.dart';
 import '../quran/kfgqpc_document.dart';
 import '../quran/quran_repository.dart';
@@ -29,8 +30,8 @@ Future<void> showListenSheet(
   if (available.isEmpty) {
     await showDialog<void>(
       context: context,
-      builder: (context) => AlertDialog(
-        icon: const Icon(Icons.headphones),
+      builder: (context) => PopupDialog(
+        icon: Icons.headphones,
         title: Text(l10n.audioTitle),
         content: Text(l10n.audioNoSource),
         actions: [
@@ -51,9 +52,10 @@ Future<void> showListenSheet(
       1;
   final preferred = await ReciterPrefs.load(riwaya, available);
   if (!context.mounted) return;
-  await showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
+  await showPopupSheet<void>(
+    context,
+    icon: Icons.headphones,
+    title: '${l10n.audioTitle} · ${title ?? suraName(v.sura)}',
     builder: (context) => _ListenSheet(
       text: text,
       reciters: available,
@@ -65,7 +67,6 @@ Future<void> showListenSheet(
       last: [suraEnd, for (final r in ranges) r.to].reduce(max),
       plan: PlaybackPlan(from: start, to: end ?? suraEnd),
       ranges: ranges,
-      title: title,
     ),
   );
 }
@@ -88,12 +89,10 @@ class _ListenSheet extends StatefulWidget {
     required this.last,
     required this.plan,
     this.ranges = const [],
-    this.title,
   });
 
   final QuranText text;
   final List<ListenRange> ranges;
-  final String? title;
   final List<Reciter> reciters;
   final Reciter reciter;
 
@@ -172,13 +171,6 @@ class _ListenSheetState extends State<_ListenSheet> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-              child: Text(
-                '${l10n.audioTitle} · ${widget.title ?? suraName(sura)}',
-                style: theme.textTheme.titleLarge,
-              ),
-            ),
             if (widget.ranges.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),

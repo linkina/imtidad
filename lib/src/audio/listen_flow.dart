@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
+import '../app/popup.dart';
 import '../quran/kfgqpc_document.dart';
 import '../quran/sura_names.dart';
 import 'audio_downloads.dart';
@@ -123,8 +124,8 @@ class _DownloadDialogState extends State<_DownloadDialog> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final names = widget.suras.map((s) => suraName(s.number)).join('، ');
-    return AlertDialog(
-      icon: const Icon(Icons.download),
+    return PopupDialog(
+      icon: Icons.download,
       title: Text(l10n.audioNeedDownloadTitle),
       content: Column(
         mainAxisSize: MainAxisSize.min,

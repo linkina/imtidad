@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
+import '../app/popup.dart';
 import '../app/theme.dart';
 import '../hifz/hifz_setup_screen.dart' show passageLabel, showPassageDialog;
 import '../quran/divisions.dart';
@@ -59,11 +60,13 @@ class _ManualEntryScreenState extends State<ManualEntryScreen> {
 
   Future<void> _add() async {
     final l10n = AppLocalizations.of(context);
-    final by = await showModalBottomSheet<_By>(
-      context: context,
+    final by = await showPopupSheet<_By>(
+      context,
+      icon: Icons.edit_note,
+      color: SectionColors.wird,
+      title: l10n.manualAddPassage,
       builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
+        child: PopupGroup(
           children: [
             for (final (b, icon, label) in [
               (_By.verses, Icons.format_list_numbered, l10n.manualByVerses),
@@ -71,9 +74,10 @@ class _ManualEntryScreenState extends State<ManualEntryScreen> {
               if (widget.divisions != null)
                 (_By.juz, Icons.auto_stories_outlined, l10n.manualByJuz),
             ])
-              ListTile(
-                leading: Icon(icon, color: SectionColors.wird),
-                title: Text(label),
+              PopupAction(
+                icon: icon,
+                color: SectionColors.wird,
+                label: label,
                 onTap: () => Navigator.pop(context, b),
               ),
           ],
@@ -162,7 +166,8 @@ class _ManualEntryScreenState extends State<ManualEntryScreen> {
     return showDialog<(int, int)>(
       context: context,
       builder: (context) => StatefulBuilder(
-        builder: (context, setState) => AlertDialog(
+        builder: (context, setState) => PopupDialog(
+          icon: Icons.menu_book_outlined,
           title: Text(title),
           content: Column(
             mainAxisSize: MainAxisSize.min,
@@ -207,22 +212,12 @@ class _ManualEntryScreenState extends State<ManualEntryScreen> {
     final indexes = _indexes;
     final dup = wirdStore.alreadyCounted(widget.riwaya, _date, indexes);
     if (dup > 0) {
-      final ok = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          icon: const Icon(Icons.info_outline),
-          content: Text(l10n.manualDuplicate(dup)),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: Text(l10n.cancel),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: Text(l10n.manualSaveAnyway),
-            ),
-          ],
-        ),
+      final ok = await showPopupConfirm(
+        context,
+        icon: Icons.info_outline,
+        color: SectionColors.wird,
+        text: l10n.manualDuplicate(dup),
+        action: l10n.manualSaveAnyway,
       );
       if (ok != true) return;
     }

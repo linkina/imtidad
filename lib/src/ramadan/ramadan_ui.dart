@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
+import '../app/popup.dart';
 import '../app/settings.dart';
 import '../app/theme.dart';
 import '../quran/kfgqpc_document.dart';
@@ -50,27 +51,24 @@ Future<void> showRamadanSetup(BuildContext context) async {
   final text = await quranRepository.load(riwaya);
   if (!context.mounted) return;
   var goal = changing ? ramadanWird.goal : 1;
-  final choice = await showModalBottomSheet<String>(
-    context: context,
-    isScrollControlled: true,
+  final choice = await showPopupSheet<String>(
+    context,
+    icon: Icons.nightlight_round,
+    color: ImtidadColors.deepGold,
+    title: changing
+        ? AppLocalizations.of(context).ramadanChangeGoal
+        : AppLocalizations.of(context).ramadanSetupTitle,
     builder: (context) {
       final l10n = AppLocalizations.of(context);
       final theme = Theme.of(context);
       return StatefulBuilder(
         builder: (context, setState) => SafeArea(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  changing ? l10n.ramadanChangeGoal : l10n.ramadanSetupTitle,
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    color: ImtidadColors.deepGold,
-                  ),
-                ),
-                const SizedBox(height: 8),
                 Text(l10n.ramadanSetupIntro),
                 const SizedBox(height: 16),
                 Center(

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
+import '../app/popup.dart';
 import '../app/theme.dart';
 import '../backup/backup_card.dart';
 import '../backup/cloud_backup.dart';
@@ -36,24 +37,12 @@ Future<bool> connectGoogle(BuildContext context) async {
       return false;
     case LinkOutcome.alreadyUsed:
       if (!context.mounted) return false;
-      final ok =
-          await showDialog<bool>(
-            context: context,
-            builder: (context) => AlertDialog(
-              content: Text(l10n.accountAlreadyUsed),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(context, false),
-                  child: Text(l10n.cancel),
-                ),
-                FilledButton(
-                  onPressed: () => Navigator.pop(context, true),
-                  child: Text(l10n.accountSwitch),
-                ),
-              ],
-            ),
-          ) ??
-          false;
+      final ok = await showPopupConfirm(
+        context,
+        icon: Icons.switch_account_outlined,
+        text: l10n.accountAlreadyUsed,
+        action: l10n.accountSwitch,
+      );
       if (!ok) {
         account.dropPending();
         return false;
@@ -257,24 +246,13 @@ class _AccountScreenState extends State<AccountScreen> {
 
   Future<void> _signOut(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
-    final ok =
-        await showDialog<bool>(
-          context: context,
-          builder: (context) => AlertDialog(
-            content: Text(l10n.accountSignOutConfirm),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context, false),
-                child: Text(l10n.cancel),
-              ),
-              FilledButton(
-                onPressed: () => Navigator.pop(context, true),
-                child: Text(l10n.accountSignOut),
-              ),
-            ],
-          ),
-        ) ??
-        false;
+    final ok = await showPopupConfirm(
+      context,
+      icon: Icons.logout_rounded,
+      danger: true,
+      text: l10n.accountSignOutConfirm,
+      action: l10n.accountSignOut,
+    );
     if (!ok) return;
     await cloudBackup?.forget();
     await account.signOut();
@@ -287,7 +265,9 @@ class _AccountScreenState extends State<AccountScreen> {
     final ok =
         await showDialog<bool>(
           context: context,
-          builder: (context) => AlertDialog(
+          builder: (context) => PopupDialog(
+            icon: Icons.delete_outline,
+            danger: true,
             title: Text(l10n.accountDeleteTitle),
             content: Text(
               google

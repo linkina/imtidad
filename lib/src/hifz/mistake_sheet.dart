@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
+import '../app/popup.dart';
 import '../app/settings.dart';
 import '../app/theme.dart';
 import '../audio/listen_sheet.dart';
@@ -82,11 +83,11 @@ Future<void> showMistakeSheet(
   Riwaya riwaya,
   QuranText text,
   int index,
-) => showModalBottomSheet<void>(
-  context: context,
-  isScrollControlled: true,
-  useSafeArea: true,
-  showDragHandle: true,
+) => showPopupSheet<void>(
+  context,
+  icon: Icons.menu_book_outlined,
+  color: SectionColors.hifz,
+  title: _reference(AppLocalizations.of(context), text, index),
   builder: (_) => _MistakeSheet(riwaya: riwaya, text: text, index: index),
 );
 
@@ -120,12 +121,6 @@ class _MistakeSheetState extends State<_MistakeSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              _reference(l10n, widget.text, widget.index),
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 8),
             SegmentedButton<MistakeRange>(
               showSelectedIcon: false,
               segments: [

@@ -3,6 +3,7 @@ import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
+import '../app/popup.dart';
 import '../app/settings.dart';
 import '../app/hijri_date.dart' show latinDigits;
 import '../app/share.dart';
@@ -298,30 +299,31 @@ Future<void> showInvite(BuildContext context, Group g, {String? intro}) {
   final text = l10n.groupsShareText(g.name, g.code);
   return showDialog<void>(
     context: context,
-    builder: (context) => AlertDialog(
+    builder: (context) => PopupDialog(
+      icon: Icons.group_add_outlined,
+      color: SectionColors.groups,
       title: Text(l10n.groupsCode),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (intro != null) ...[Text(intro), const SizedBox(height: 16)],
+          if (intro != null) ...[
+            Text(intro, textAlign: TextAlign.center),
+            const SizedBox(height: 16),
+          ],
           SelectableText(
             g.code,
             textDirection: TextDirection.ltr,
             style: Theme.of(context).textTheme.headlineMedium
                 ?.copyWith(fontWeight: FontWeight.bold, letterSpacing: 6),
           ),
-          const SizedBox(height: 16),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton.icon(
-              onPressed: () => sendShare(context, text),
-              icon: const Icon(Icons.send_outlined),
-              label: Text(l10n.shareWhatsApp),
-            ),
-          ),
         ],
       ),
       actions: [
+        FilledButton.icon(
+          onPressed: () => sendShare(context, text),
+          icon: const Icon(Icons.send_outlined),
+          label: Text(l10n.shareWhatsApp),
+        ),
         TextButton.icon(
           onPressed: () async {
             await Clipboard.setData(ClipboardData(text: text));
@@ -490,7 +492,9 @@ class _CreateDialogState extends State<_CreateDialog> {
     final name = cleanName(_name.text, max: maxGroupNameLength);
     final me = cleanName(_me.text);
     final pages = widget.pageCount;
-    return AlertDialog(
+    return PopupDialog(
+      icon: Icons.groups_outlined,
+      color: SectionColors.groups,
       title: Text(l10n.groupsCreate),
       content: SingleChildScrollView(
         child: Column(
@@ -629,7 +633,9 @@ class _JoinDialogState extends State<_JoinDialog> {
     final l10n = AppLocalizations.of(context);
     final code = normalizeCode(_code.text);
     final me = cleanName(_me.text);
-    return AlertDialog(
+    return PopupDialog(
+      icon: Icons.login,
+      color: SectionColors.groups,
       title: Text(l10n.groupsJoin),
       content: Column(
         mainAxisSize: MainAxisSize.min,

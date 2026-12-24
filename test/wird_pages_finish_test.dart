@@ -90,7 +90,8 @@ void main() {
     await t.tap(find.text("J'ai fini"));
     await settle(t);
     expect(find.text('Lecture enregistrée'), findsOneWidget);
-    expect(find.text('Versets lus : ${page1 + page2}'), findsOneWidget);
+    expect(find.text('${page1 + page2}'), findsOneWidget);
+    expect(find.text('versets'), findsOneWidget);
     expect(wirdStore.today.verses, page1 + page2);
     expect(wirdStore.position(Riwaya.hafs), page1 + page2);
 

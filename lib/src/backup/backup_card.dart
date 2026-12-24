@@ -2,6 +2,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
+import '../app/popup.dart';
 import '../account/account_service.dart';
 import '../app/hijri_date.dart' show latinDigits;
 import '../storage/local_stores.dart';
@@ -138,10 +139,11 @@ class _BackupCardState extends State<BackupCard> {
     final messenger = ScaffoldMessenger.of(context);
     final info = backup.info;
     if (info != null && !backup.isOwner(uid)) {
-      final ok = await _confirm(
+      final ok = await showPopupConfirm(
         context,
-        l10n.backupReplaceConfirm(_when(context, info.savedAt)),
-        l10n.backupNow,
+        icon: Icons.cloud_upload_outlined,
+        text: l10n.backupReplaceConfirm(_when(context, info.savedAt)),
+        action: l10n.backupNow,
       );
       if (!ok) return;
     }
@@ -189,27 +191,6 @@ class _Header extends StatelessWidget {
   }
 }
 
-Future<bool> _confirm(BuildContext context, String text, String action) async {
-  final l10n = AppLocalizations.of(context);
-  return await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          content: Text(text),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: Text(l10n.cancel),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: Text(action),
-            ),
-          ],
-        ),
-      ) ??
-      false;
-}
-
 /// Demande confirmation, restaure, puis reconstruit l'app avec les données
 /// restaurées.
 Future<void> confirmRestore(
@@ -221,10 +202,11 @@ Future<void> confirmRestore(
   final messenger = ScaffoldMessenger.of(context);
   final info = backup.info;
   if (info == null) return;
-  final ok = await _confirm(
+  final ok = await showPopupConfirm(
     context,
-    l10n.backupRestoreConfirm(_when(context, info.savedAt)),
-    l10n.backupRestore,
+    icon: Icons.cloud_download_outlined,
+    text: l10n.backupRestoreConfirm(_when(context, info.savedAt)),
+    action: l10n.backupRestore,
   );
   if (!ok) return;
   final outcome = await backup.restore(uid);
@@ -235,7 +217,8 @@ Future<void> confirmRestore(
   if (context.mounted) {
     await showDialog<void>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => PopupDialog(
+        icon: Icons.check_rounded,
         content: Text(l10n.backupRestoreDone),
         actions: [
           FilledButton(

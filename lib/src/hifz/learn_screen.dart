@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
+import '../app/popup.dart';
 import '../app/theme.dart';
 import '../audio/listen_sheet.dart' show SpeedSelector;
 import '../audio/recitation.dart';
@@ -181,11 +182,10 @@ class _LearnScreenState extends State<LearnScreen> {
   );
 
   void _showSimilar(int index) => _whilePaused(
-    () => showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      showDragHandle: true,
+    () => showPopupSheet<void>(
+      context,
+      icon: Icons.compare_arrows,
+      color: similarVerseColor(Brightness.light),
       builder: (context) => SafeArea(
         child: ListView(
           shrinkWrap: true,
@@ -268,8 +268,9 @@ class _LearnScreenState extends State<LearnScreen> {
       context: context,
       builder: (context) {
         final theme = Theme.of(context);
-        return AlertDialog(
-          icon: const Icon(Icons.psychology, color: SectionColors.hifz),
+        return PopupDialog(
+          icon: Icons.psychology,
+          color: SectionColors.hifz,
           title: Text(l10n.learnEndTitle),
           content: Column(
             mainAxisSize: MainAxisSize.min,
@@ -343,9 +344,11 @@ class _LearnScreenState extends State<LearnScreen> {
   Future<void> _settings() async {
     if (_player.active) await _player.stop();
     if (!mounted) return;
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
+    await showPopupSheet<void>(
+      context,
+      icon: Icons.tune,
+      color: SectionColors.hifz,
+      title: AppLocalizations.of(context).learnSettings,
       builder: (context) => StatefulBuilder(
         builder: (context, setSheet) {
           final l10n = AppLocalizations.of(context);
@@ -392,13 +395,6 @@ class _LearnScreenState extends State<LearnScreen> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Text(
-                      l10n.learnSettings,
-                      style: theme.textTheme.titleLarge,
-                    ),
-                  ),
                   if (_reciter != null)
                     ReciterTile(
                       reciters: _reciters,

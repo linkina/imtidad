@@ -713,22 +713,6 @@
   "finishCountsPage": "La page {page} sera comptée",
   "@finishCountsPage": {"placeholders": {"page": {"type": "int"}}},
   "sessionDone": "Lecture enregistrée",
-  "sessionVerses": "Versets lus : {count}",
-  "@sessionVerses": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "sessionTime": "Temps : {time}",
-  "@sessionTime": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
   "verseOf": "Verset {n} / {total}",
   "@verseOf": {
     "placeholders": {
@@ -1457,6 +1441,12 @@
   "kahfPopupLabel": "Vendredi",
   "kahfPopupTitle": "Sourate Al-Kahf",
   "kahfPopupBody": "C'est vendredi : prends un moment pour lire la sourate Al-Kahf.",
+  "verseQuickListen": "Écouter",
+  "verseQuickBookmark": "Marque-page",
+  "verseQuickLike": "J'aime",
+  "sessionStatVerses": "versets",
+  "sessionStatTime": "temps",
+  "sessionStatHasanat": "hasanat",
   "kahfPopupRead": "Lire la sourate",
   "kahfPopupRemind": "Me le rappeler chaque vendredi",
   "kahfPopupReminderOn": "Rappel activé : le vendredi à {time}",

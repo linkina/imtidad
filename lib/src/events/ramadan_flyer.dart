@@ -9,7 +9,7 @@ import '../siyam/siyam_store.dart' show hijriOf;
 import 'event_announce.dart';
 import 'event_dialog.dart';
 import 'event_texts.dart';
-import 'night_flyer.dart';
+import 'announcement_dialog.dart';
 import 'sacred_months.dart' show hijriMonthStart;
 
 /// Dates du Ramadan en cours à [today] : premier jour, début des dix
@@ -25,7 +25,7 @@ import 'sacred_months.dart' show hijriMonthStart;
   return (start: start, lastTen: day(20), end: end);
 }
 
-/// Annonce de Ramadan, façon flyer de nuit : lanternes et croissant,
+/// Annonce de Ramadan, dans le style commun des pop-up :
 /// « Ramadan moubarak », les dates clés du mois, le verset du jeûne lu dans
 /// le mushaf et le bouton vers le défi.
 class RamadanDialog extends StatelessWidget {
@@ -52,16 +52,16 @@ class RamadanDialog extends StatelessWidget {
     final month = hijriMonthName(9, lang);
     final dates = ramadanDates(today, hijriAdjust);
     final endDay = hijriOf(dates.end, hijriAdjust).hDay;
-    final style = NightFlyerStyle.indigo;
-    NightFlyerRow row(int hDay, String title, DateTime d, bool current) =>
-        NightFlyerRow(
+    AnnouncementRow row(int hDay, String title, DateTime d, bool current) =>
+        AnnouncementRow(
           badge: '$hDay',
           title: title,
           subtitle: '$hDay $month · ${greg(d)}',
           current: current,
         );
-    return NightFlyer(
-      style: style,
+    return AnnouncementDialog(
+      icon: Icons.nightlight_round,
+      color: const Color(0xFF3B2F6E),
       label: '$month ${h.hYear}',
       title: l10n.ramadanMubarak,
       rows: [
@@ -74,10 +74,9 @@ class RamadanDialog extends StatelessWidget {
         riwaya: riwaya,
         quran: quran,
         fontSize: 21,
-        accent: style.accent,
       ),
       body: eventBody(l10n, AppEvent.ramadan),
-      primary: NightFlyerAction(
+      primary: AnnouncementAction(
         l10n.eventOpenChallenge,
         () => Navigator.of(context).pop(true),
         icon: Icons.auto_awesome,

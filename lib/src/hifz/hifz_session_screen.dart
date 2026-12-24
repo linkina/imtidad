@@ -6,6 +6,7 @@ import '../audio/recitation_player.dart';
 import '../audio/tasmi3_screen.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../app/settings.dart';
+import '../app/popup.dart';
 import '../app/theme.dart';
 import '../quran/kfgqpc_document.dart';
 import '../quran/quran_repository.dart';
@@ -71,23 +72,22 @@ class _HifzSessionScreenState extends State<HifzSessionScreen> {
   Future<void> _finish() async {
     final l10n = AppLocalizations.of(context);
     if (widget.kind == HifzSessionKind.learn) {
-      final ok = await showModalBottomSheet<bool>(
-        context: context,
+      final ok = await showPopupSheet<bool>(
+        context,
+        icon: Icons.check_rounded,
+        color: SectionColors.hifz,
         builder: (context) => SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
+          child: PopupGroup(
             children: [
-              ListTile(
-                leading: const Icon(
-                  Icons.check_circle,
-                  color: SectionColors.hifz,
-                ),
-                title: Text(l10n.hifzLearned),
+              PopupAction(
+                icon: Icons.check_circle,
+                color: SectionColors.hifz,
+                label: l10n.hifzLearned,
                 onTap: () => Navigator.pop(context, true),
               ),
-              ListTile(
-                leading: const Icon(Icons.schedule),
-                title: Text(l10n.hifzNotYet),
+              PopupAction(
+                icon: Icons.schedule,
+                label: l10n.hifzNotYet,
                 onTap: () => Navigator.pop(context, false),
               ),
             ],
@@ -97,19 +97,14 @@ class _HifzSessionScreenState extends State<HifzSessionScreen> {
       if (ok == null) return;
       if (ok) await hifzStore.markLearned(widget.riwaya, widget.indexes);
     } else {
-      final grade = await showModalBottomSheet<HifzGrade>(
-        context: context,
+      final grade = await showPopupSheet<HifzGrade>(
+        context,
+        icon: Icons.psychology_outlined,
+        color: SectionColors.hifz,
+        title: l10n.hifzGradeTitle,
         builder: (context) => SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
+          child: PopupGroup(
             children: [
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Text(
-                  l10n.hifzGradeTitle,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-              ),
               for (final (g, icon, color, label) in [
                 (
                   HifzGrade.good,
@@ -130,9 +125,10 @@ class _HifzSessionScreenState extends State<HifzSessionScreen> {
                   l10n.hifzAgain,
                 ),
               ])
-                ListTile(
-                  leading: Icon(icon, color: color),
-                  title: Text(label),
+                PopupAction(
+                  icon: icon,
+                  color: color,
+                  label: label,
                   onTap: () => Navigator.pop(context, g),
                 ),
             ],

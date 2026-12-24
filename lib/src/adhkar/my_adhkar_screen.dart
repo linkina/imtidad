@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
+import '../app/popup.dart';
 import '../app/theme.dart';
 import 'adhkar_data.dart' show dhikrFontFamily;
 import '../app/compact_ui.dart';
@@ -237,10 +238,11 @@ Future<bool> showMyDhikrEditor(BuildContext context, {TasbihItem? item}) async {
   final times = TextEditingController(text: '${item?.times ?? 1}');
   final fadl = TextEditingController(text: item?.fadl ?? '');
   var place = item?.place ?? MyDhikrPlace.free;
-  final result = await showModalBottomSheet<String>(
-    context: context,
-    isScrollControlled: true,
-    showDragHandle: true,
+  final result = await showPopupSheet<String>(
+    context,
+    icon: Icons.edit_outlined,
+    color: SectionColors.adhkar,
+    title: item == null ? l10n.myAdhkarAdd : l10n.myAdhkarEdit,
     builder: (context) => StatefulBuilder(
       builder: (context, setSheet) => Padding(
         padding: EdgeInsets.fromLTRB(
@@ -254,11 +256,7 @@ Future<bool> showMyDhikrEditor(BuildContext context, {TasbihItem? item}) async {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                item == null ? l10n.myAdhkarAdd : l10n.myAdhkarEdit,
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 4),
               TextField(
                 controller: text,
                 autofocus: item == null,
@@ -349,21 +347,12 @@ Future<bool> showMyDhikrEditor(BuildContext context, {TasbihItem? item}) async {
   fadl.dispose();
   if (!context.mounted) return false;
   if (result == 'delete' && item != null) {
-    final sure = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        content: Text(l10n.myAdhkarDeleteConfirm),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(l10n.myAdhkarDelete),
-          ),
-        ],
-      ),
+    final sure = await showPopupConfirm(
+      context,
+      icon: Icons.delete_outline,
+      danger: true,
+      text: l10n.myAdhkarDeleteConfirm,
+      action: l10n.myAdhkarDelete,
     );
     if (sure != true) return false;
     await adhkarStore.removeTasbihItem(item.id);

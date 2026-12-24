@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
+import '../app/popup.dart';
 import '../firebase/firebase_boot.dart';
 
 /// Ce qu'on signale.
@@ -247,14 +248,9 @@ class _ReportDialogState extends State<_ReportDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return AlertDialog(
-      title: Row(
-        children: [
-          const Icon(Icons.flag_outlined),
-          const SizedBox(width: 8),
-          Expanded(child: Text(l10n.reportAction)),
-        ],
-      ),
+    return PopupDialog(
+      icon: Icons.flag_outlined,
+      title: Text(l10n.reportAction),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,

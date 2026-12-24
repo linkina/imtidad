@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
+import '../app/popup.dart';
 import '../adhkar/adhkar_data.dart';
 import '../adhkar/adhkar_store.dart';
 import '../app/device.dart';
@@ -238,21 +239,11 @@ class MonthTasbihCounterScreen extends StatelessWidget {
 
   Future<void> _reset(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        content: Text(l10n.sacredTasbihResetConfirm),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l10n.tasbihReset),
-          ),
-        ],
-      ),
+    final ok = await showPopupConfirm(
+      context,
+      icon: Icons.restart_alt,
+      text: l10n.sacredTasbihResetConfirm,
+      action: l10n.tasbihReset,
     );
     if (ok == true) {
       await dhikrChallengeStore.setMonthTasbih(period, formula.id, 0);

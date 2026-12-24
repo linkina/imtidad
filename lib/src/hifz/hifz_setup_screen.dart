@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
+import '../app/popup.dart';
 import '../app/theme.dart';
 import '../quran/kfgqpc_document.dart';
 import '../quran/quran_repository.dart';
@@ -171,7 +172,9 @@ Future<(int, int)?> showPassageDialog(
   return showDialog<(int, int)>(
     context: context,
     builder: (context) => StatefulBuilder(
-      builder: (context, setState) => AlertDialog(
+      builder: (context, setState) => PopupDialog(
+        icon: Icons.menu_book_outlined,
+        color: SectionColors.hifz,
         title: Text(title ?? l10n.hifzAddPassage),
         content: PassagePicker(
           riwaya: riwaya,

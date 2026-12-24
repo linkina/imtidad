@@ -11,6 +11,7 @@ import '../hifz/learn_screen.dart';
 import '../reports/reports.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../app/settings.dart';
+import '../app/popup.dart';
 import '../app/theme.dart';
 import '../challenges/challenges.dart';
 import '../quran/divisions.dart';
@@ -42,26 +43,42 @@ Future<ReaderMode?> chooseReaderMode(BuildContext context) async {
   final l10n = AppLocalizations.of(context);
   return showDialog<ReaderMode>(
     context: context,
-    builder: (context) => SimpleDialog(
+    builder: (context) => PopupDialog(
+      icon: Icons.auto_stories,
       title: Text(l10n.readerChooseMode),
-      children: [
-        SimpleDialogOption(
-          onPressed: () => Navigator.pop(context, ReaderMode.wird),
-          child: ListTile(
-            leading: const Icon(Icons.track_changes, color: SectionColors.wird),
-            title: Text(l10n.readerModeWird),
-            subtitle: Text(l10n.readerModeWirdSub),
-          ),
-        ),
-        SimpleDialogOption(
-          onPressed: () => Navigator.pop(context, ReaderMode.free),
-          child: ListTile(
-            leading: const Icon(Icons.auto_stories, color: SectionColors.coran),
-            title: Text(l10n.readerModeFree),
-            subtitle: Text(l10n.readerModeFreeSub),
-          ),
-        ),
-      ],
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 8,
+        children: [
+          for (final (mode, icon, color, title, sub) in [
+            (
+              ReaderMode.wird,
+              Icons.track_changes,
+              SectionColors.wird,
+              l10n.readerModeWird,
+              l10n.readerModeWirdSub,
+            ),
+            (
+              ReaderMode.free,
+              Icons.auto_stories,
+              SectionColors.coran,
+              l10n.readerModeFree,
+              l10n.readerModeFreeSub,
+            ),
+          ])
+            Card(
+              margin: EdgeInsets.zero,
+              clipBehavior: Clip.antiAlias,
+              child: PopupAction(
+                icon: icon,
+                color: color,
+                label: title,
+                subtitle: sub,
+                onTap: () => Navigator.pop(context, mode),
+              ),
+            ),
+        ],
+      ),
     ),
   );
 }
@@ -382,83 +399,106 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
       v.sura,
       v.number,
     );
-    final action = await showModalBottomSheet<String>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (context) => SafeArea(
-        child: ListView(
-          shrinkWrap: true,
-          children: [
-            ListTile(
-              title: Text(l10n.verseRef(suraName(v.sura), v.sura, v.number)),
-            ),
-            if (hasSimilarVerses(widget.riwaya, index)) ...[
-              SimilarVersesList(
-                riwaya: widget.riwaya,
-                text: text,
-                index: index,
-                onOpen: (i) {
-                  similar = i;
-                  Navigator.pop(context, 'similar');
-                },
+    final action = await showPopupSheet<String>(
+      context,
+      icon: Icons.menu_book_outlined,
+      title: l10n.verseRef(suraName(v.sura), v.sura, v.number),
+      builder: (context) {
+        void pick(String action) => Navigator.pop(context, action);
+        return SafeArea(
+          child: ListView(
+            shrinkWrap: true,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    PopupQuick(
+                      icon: Icons.headphones,
+                      color: SectionColors.coran,
+                      label: l10n.verseQuickListen,
+                      semantics: l10n.readerListenFromHere,
+                      onTap: () => pick('listen'),
+                    ),
+                    PopupQuick(
+                      icon: Icons.menu_book_outlined,
+                      color: SectionColors.wird,
+                      label: l10n.tafsirTitle,
+                      onTap: () => pick('tafsir'),
+                    ),
+                    PopupQuick(
+                      icon: marked ? Icons.bookmark : Icons.bookmark_border,
+                      color: SectionColors.bookmarks,
+                      label: l10n.verseQuickBookmark,
+                      semantics: marked
+                          ? l10n.bookmarkRemove
+                          : l10n.bookmarkAdd,
+                      onTap: () => pick('bookmark'),
+                    ),
+                    PopupQuick(
+                      icon: liked ? Icons.favorite : Icons.favorite_border,
+                      color: const Color(0xFFE5486D),
+                      label: l10n.verseQuickLike,
+                      semantics: liked ? l10n.unlike : l10n.like,
+                      onTap: () => pick('like'),
+                    ),
+                  ],
+                ),
               ),
-              const Divider(),
+              if (hasSimilarVerses(widget.riwaya, index)) ...[
+                SimilarVersesList(
+                  riwaya: widget.riwaya,
+                  text: text,
+                  index: index,
+                  onOpen: (i) {
+                    similar = i;
+                    pick('similar');
+                  },
+                ),
+                const SizedBox(height: 12),
+              ],
+              PopupGroup(
+                children: [
+                  if (_counted)
+                    PopupAction(
+                      icon: Icons.done_all,
+                      color: SectionColors.wird,
+                      label: l10n.readUpToHere,
+                      onTap: () => pick('read'),
+                    ),
+                  if (nuzul != null && nuzul.isNotEmpty)
+                    PopupAction(
+                      icon: Icons.history_edu,
+                      color: SectionColors.challenges,
+                      label: l10n.nuzulVerseTitle,
+                      onTap: () => pick('nuzul'),
+                    ),
+                  if (!_counted) ...[
+                    PopupAction(
+                      icon: Icons.psychology_outlined,
+                      color: SectionColors.hifz,
+                      label: l10n.readerLearnFromHere,
+                      onTap: () => pick('learn'),
+                    ),
+                    PopupAction(
+                      icon: Icons.mic_none,
+                      color: SectionColors.hifz,
+                      label: l10n.readerTasmi3FromHere,
+                      onTap: () => pick('tasmi3'),
+                    ),
+                  ],
+                  PopupAction(
+                    icon: Icons.flag_outlined,
+                    label: l10n.reportAction,
+                    onTap: () => pick('report'),
+                  ),
+                ],
+              ),
             ],
-            ListTile(
-              leading: const Icon(Icons.headphones),
-              title: Text(l10n.readerListenFromHere),
-              onTap: () => Navigator.pop(context, 'listen'),
-            ),
-            ListTile(
-              leading: const Icon(Icons.menu_book_outlined),
-              title: Text(l10n.tafsirTitle),
-              onTap: () => Navigator.pop(context, 'tafsir'),
-            ),
-            if (nuzul != null && nuzul.isNotEmpty)
-              ListTile(
-                leading: const Icon(Icons.history_edu),
-                title: Text(l10n.nuzulVerseTitle),
-                onTap: () => Navigator.pop(context, 'nuzul'),
-              ),
-            if (!_counted) ...[
-              ListTile(
-                leading: const Icon(Icons.psychology_outlined),
-                title: Text(l10n.readerLearnFromHere),
-                onTap: () => Navigator.pop(context, 'learn'),
-              ),
-              ListTile(
-                leading: const Icon(Icons.mic_none),
-                title: Text(l10n.readerTasmi3FromHere),
-                onTap: () => Navigator.pop(context, 'tasmi3'),
-              ),
-            ],
-            ListTile(
-              leading: Icon(
-                marked ? Icons.bookmark_remove : Icons.bookmark_add,
-              ),
-              title: Text(marked ? l10n.bookmarkRemove : l10n.bookmarkAdd),
-              onTap: () => Navigator.pop(context, 'bookmark'),
-            ),
-            ListTile(
-              leading: Icon(liked ? Icons.favorite : Icons.favorite_border),
-              title: Text(liked ? l10n.unlike : l10n.like),
-              onTap: () => Navigator.pop(context, 'like'),
-            ),
-            ListTile(
-              leading: const Icon(Icons.flag_outlined),
-              title: Text(l10n.reportAction),
-              onTap: () => Navigator.pop(context, 'report'),
-            ),
-            if (_counted)
-              ListTile(
-                leading: const Icon(Icons.done_all),
-                title: Text(l10n.readUpToHere),
-                onTap: () => Navigator.pop(context, 'read'),
-              ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
     if (!mounted) return;
     if (action == 'similar') {
@@ -511,8 +551,10 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
 
   Future<void> _displaySettings() async {
     final l10n = AppLocalizations.of(context);
-    await showModalBottomSheet<void>(
-      context: context,
+    await showPopupSheet<void>(
+      context,
+      icon: Icons.text_fields,
+      title: l10n.adhkarDisplay,
       builder: (context) => ListenableBuilder(
         listenable: appSettings,
         builder: (context, _) => SafeArea(

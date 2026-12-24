@@ -5,6 +5,7 @@ import 'load_error_view.dart';
 import '../quran/sura_names.dart';
 import '../reports/reports.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../app/popup.dart';
 import '../app/settings.dart';
 import '../audio/listen_sheet.dart';
 import '../audio/recitation_player.dart';
@@ -460,10 +461,10 @@ class _VerseCard extends StatelessWidget {
   final int index;
 
   Future<void> _showSimilar(BuildContext context) async {
-    final target = await showModalBottomSheet<int>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
+    final target = await showPopupSheet<int>(
+      context,
+      icon: Icons.compare_arrows,
+      color: similarVerseColor(Brightness.light),
       builder: (context) => SafeArea(
         child: ListView(
           shrinkWrap: true,
