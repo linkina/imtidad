@@ -723,6 +723,11 @@ enum GuideTopic {
         l.guideAccount4Body(l.more, l.shareApp),
         ArtRows([(Icons.share_outlined, l.shareApp)], color: color, tapped: 0),
       ),
+      GuideStep(
+        l.guideAccount5Title,
+        l.guideAccount5Body(l.more, l.rateApp),
+        ArtRows([(Icons.star_outline, l.rateApp)], color: color, tapped: 0),
+      ),
     ],
     contact => [
       GuideStep(

@@ -16,6 +16,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../adhkar/adhkar_data.dart';
 import '../adhkar/adhkar_session_screen.dart';
 import '../adhkar/adhkar_store.dart';
+import '../app/app_review.dart';
 import '../app/app_update.dart';
 import '../app/hijri_date.dart';
 import '../app/settings.dart';
@@ -27,6 +28,8 @@ import '../prayer/prayer_labels.dart';
 import '../prayer/prayer_notifications.dart';
 import '../prayer/prayer_settings.dart';
 import '../prayer/prayer_times.dart';
+import '../progress/progress.dart' show activeDays;
+import '../quran/quran_repository.dart' show Riwaya;
 import '../reader/verse_reader_screen.dart' show openWird;
 import '../reader/mushaf_reader_screen.dart'
     show ReaderMode, chooseReaderMode, formatRead, unitLabel;
@@ -92,11 +95,11 @@ class _MainShellState extends State<MainShell> {
     for (final l in _reminderSources) {
       l.addListener(_scheduleReminders);
     }
-    appSettings.addListener(_announceLater);
+    appSettings.addListener(_settingsChanged);
     appUpdate.addListener(_showUpdate);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _reschedule();
-      _announce();
+      _announce(opening: true);
       _applyTasbihTaps();
       appUpdate.check();
       _refreshInbox();
@@ -105,7 +108,7 @@ class _MainShellState extends State<MainShell> {
       // Retour dans l'app restée ouverte (jeudi → vendredi, par exemple) :
       // une fenêtre peut être due, mais jamais par-dessus une autre page.
       onShow: () {
-        if (_onTop) _announceLater();
+        if (_onTop) _announceLater(opening: true);
       },
       onResume: () {
         _applyTasbihTaps();
@@ -137,8 +140,9 @@ class _MainShellState extends State<MainShell> {
   /// l'ouverture ou quand le jour simulé du mode test change.
   /// Sinon, du 12 au 15 du mois hégirien, la fenêtre des jours blancs (une
   /// fois par jour) ; sinon, le vendredi, celle d'Al-Kahf : jamais deux
-  /// fenêtres à la suite.
-  Future<void> _announce() async {
+  /// fenêtres à la suite. Sans aucune fenêtre, et seulement à l'ouverture
+  /// ([opening]), la demande d'avis Google Play si c'est le bon moment.
+  Future<void> _announce({bool opening = false}) async {
     if (!mounted) return;
     if (await maybeShowEvent(context)) return;
     if (!mounted) return;
@@ -150,7 +154,21 @@ class _MainShellState extends State<MainShell> {
         )) {
       return;
     }
-    if (mounted) await maybeShowKahf(context, onTop: () => _onTop);
+    if (!mounted) return;
+    if (await maybeShowKahf(context, onTop: () => _onTop)) return;
+    if (!opening) return;
+    // Laisse le temps à la page d'une notification touchée de s'ouvrir.
+    await Future<void>.delayed(const Duration(milliseconds: 700));
+    if (!_onTop) return;
+    await appReview.maybeAsk(
+      khatmas: Riwaya.values.fold(0, (n, r) => n + wirdStore.khatmas(r)),
+      activeDays: activeDays(
+        wirdStore,
+        hifzStore,
+        adhkarStore,
+        siyamStore,
+      ).length,
+    );
   }
 
   /// L'écran principal est-il visible, sans page ni fenêtre par-dessus ?
@@ -188,13 +206,15 @@ class _MainShellState extends State<MainShell> {
     );
   }
 
-  void _announceLater() =>
-      WidgetsBinding.instance.addPostFrameCallback((_) => _announce());
+  void _settingsChanged() => _announceLater();
+
+  void _announceLater({bool opening = false}) => WidgetsBinding.instance
+      .addPostFrameCallback((_) => _announce(opening: opening));
 
   @override
   void dispose() {
     prayerSettings.removeListener(_reschedule);
-    appSettings.removeListener(_announceLater);
+    appSettings.removeListener(_settingsChanged);
     appUpdate.removeListener(_showUpdate);
     for (final l in _reminderSources) {
       l.removeListener(_scheduleReminders);

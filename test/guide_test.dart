@@ -120,4 +120,23 @@ void main() {
     expect(find.byType(SettingsScreen), findsOneWidget);
     expect(find.text("Partager l'app"), findsNothing);
   });
+
+  testWidgets("« Noter l'app » dans Plus ouvre la page Google Play", (
+    tester,
+  ) async {
+    phone(tester, const Size(400, 3000));
+    final calls = <MethodCall>[];
+    const channel = MethodChannel('plugins.flutter.io/url_launcher');
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(channel, (c) async {
+      calls.add(c);
+      return true;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    await tester.pumpWidget(app(const MoreScreen()));
+    await tester.tap(find.text("Noter l'app"));
+    await tester.pumpAndSettle();
+    final launch = calls.singleWhere((c) => c.method == 'launch');
+    expect('${launch.arguments}', contains(appShareUrl));
+  });
 }

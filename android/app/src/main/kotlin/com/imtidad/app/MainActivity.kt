@@ -23,6 +23,7 @@ class MainActivity : AudioServiceActivity() {
         super.configureFlutterEngine(flutterEngine)
         updates?.dispose()
         updates = InAppUpdates(this, flutterEngine.dartExecutor.binaryMessenger)
+        InAppReview(this, flutterEngine.dartExecutor.binaryMessenger)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "imtidad/adhan")
             .setMethodCallHandler { call, result ->
                 try {

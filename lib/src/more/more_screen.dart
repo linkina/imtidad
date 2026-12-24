@@ -10,6 +10,7 @@ import '../groups/groups_store.dart';
 import '../groups/quiz/question_editor.dart';
 import '../guide/guide_screen.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../app/app_review.dart';
 import '../app/settings.dart';
 import '../app/share.dart';
 import '../firebase/review_sync.dart';
@@ -26,7 +27,7 @@ import 'about_screen.dart';
 import 'sections_screen.dart';
 import 'settings_screen.dart';
 
-/// Menu « Plus » : guide d'utilisation, partager l'app, mon avancement, Coran complet, réglages, signaler une
+/// Menu « Plus » : guide d'utilisation, partager l'app, noter l'app, mon avancement, Coran complet, réglages, signaler une
 /// erreur, à propos et sources (et, pour l'admin, les messages reçus et
 /// l'administration).
 class MoreScreen extends StatelessWidget {
@@ -83,6 +84,12 @@ class MoreScreen extends StatelessWidget {
             title: Text(l10n.shareApp),
             subtitle: Text(l10n.shareAppHelp),
             onTap: () => sendShare(context, l10n.shareAppText(appShareUrl)),
+          ),
+          ListTile(
+            leading: const Icon(Icons.star_outline),
+            title: Text(l10n.rateApp),
+            subtitle: Text(l10n.rateAppHelp),
+            onTap: appReview.openStore,
           ),
           // Sections sans onglet en bas : elles s'ouvrent d'ici.
           ListenableBuilder(
