@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:adhan_dart/adhan_dart.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:imtidad/src/prayer/city.dart';
 import 'package:imtidad/src/prayer/prayer_settings.dart';
 import 'package:imtidad/src/prayer/prayer_times.dart';
@@ -123,6 +124,33 @@ void main() {
     for (final c in db.cities.where((c) => c.country == 'MA')) {
       expect(c.timezone, 'Africa/Casablanca');
     }
+  });
+
+  test('noms arabes : tout le Maroc, et la ville déjà enregistrée', () async {
+    final db = CityDatabase.parse(File(CityDatabase.asset).readAsStringSync());
+    for (final c in db.cities.where((c) => c.country == 'MA')) {
+      expect(
+        c.label('ar'),
+        matches(RegExp(r'^[\u0621-\u064a ]+$')),
+        reason: c.name,
+      );
+    }
+    // Position GPS enregistrée quand la liste n'avait pas le nom arabe.
+    SharedPreferences.setMockInitialValues({});
+    final settings = await PrayerSettings.open();
+    await settings.setCity(
+      const City(
+        name: 'Gueznaia',
+        country: 'MA',
+        latitude: 35.71,
+        longitude: -5.9,
+        timezone: 'Africa/Casablanca',
+      ),
+    );
+    await settings.fillArabicCityName(db);
+    expect(settings.city!.label('ar'), 'اكزناية');
+    expect(settings.city!.label('fr'), 'Gueznaia');
+    expect(settings.city!.latitude, 35.71);
   });
 
   test(

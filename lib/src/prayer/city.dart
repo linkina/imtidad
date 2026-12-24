@@ -27,6 +27,15 @@ class City {
   String label(String lang) =>
       lang == 'ar' && nameAr.isNotEmpty ? nameAr : name;
 
+  City withArabicName(String nameAr) => City(
+    name: name,
+    nameAr: nameAr,
+    country: country,
+    latitude: latitude,
+    longitude: longitude,
+    timezone: timezone,
+  );
+
   Map<String, Object> toJson() => {
     'name': name,
     'nameAr': nameAr,
@@ -98,6 +107,14 @@ class CityDatabase {
       if (starts.length >= limit) break;
     }
     return [...starts, ...contains].take(limit).toList();
+  }
+
+  /// Nom arabe d'une ville enregistrée, ou "" s'il n'est pas connu.
+  String arabicNameOf(City city) {
+    final same = CityDatabase([
+      ...cities.where((c) => c.name == city.name && c.country == city.country),
+    ]);
+    return same.nearest(city.latitude, city.longitude)?.nameAr ?? '';
   }
 
   /// Ville la plus proche d'une position (pour nommer une position GPS).
