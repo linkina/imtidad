@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../app/compact_ui.dart';
 import '../app/settings.dart';
+import '../app/soft_tones.dart';
 import '../app/theme.dart';
 import '../adhkar/adhkar_store.dart';
 import '../adhkar/adhkar_tab.dart';
@@ -19,6 +20,7 @@ import '../siyam/siyam_tab.dart';
 import '../wird/wird_store.dart';
 import '../wird/wird_tab.dart';
 import 'challenge_art.dart';
+import 'challenge_card.dart';
 import 'challenge_control.dart';
 import 'challenges.dart';
 import 'dhul_hijja.dart';
@@ -177,74 +179,16 @@ class CustomChallengeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     final lang = Localizations.localeOf(context).languageCode;
-    final colors = challengeColors(ChallengeId.sacredTasbih);
-    return SizedBox(
+    return ChallengeCard(
+      art: challengeArt(ChallengeId.sacredTasbih),
+      tone: challengeTone(ChallengeId.sacredTasbih),
+      title: CustomChallenge.pick(challenge.title, lang),
+      count: '${dhikrChallengeStore.monthTasbihTotal(challenge.period)}',
+      ratio: null,
+      action: l10n.challengeGo,
       width: width,
-      child: Material(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        clipBehavior: Clip.antiAlias,
-        child: Ink(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: colors,
-            ),
-          ),
-          child: InkWell(
-            onTap: () => openCustomChallenge(context, challenge),
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: CustomPaint(
-                    painter: ChallengeArtPainter(
-                      ChallengeArt.moon,
-                      rtl: Directionality.of(context) == TextDirection.rtl,
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.all(14),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        CustomChallenge.pick(challenge.title, lang),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          color: _ink,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const Spacer(),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              '${dhikrChallengeStore.monthTasbihTotal(challenge.period)}',
-                              style: const TextStyle(color: _ink),
-                            ),
-                          ),
-                          Text(
-                            l10n.challengeGo,
-                            style: const TextStyle(
-                              color: _ink,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
+      onTap: () => openCustomChallenge(context, challenge),
     );
   }
 }
@@ -442,8 +386,11 @@ class HomeChallenges extends StatelessWidget {
                   ? MediaQuery.sizeOf(context).width - 32
                   : 260.0;
               return SizedBox(
-                height: 150,
+                // Place de l'ombre sous les cartes.
+                height: ChallengeCard.heightOf(context) + 14,
                 child: ListView.separated(
+                  padding: const EdgeInsets.only(bottom: 14),
+                  clipBehavior: Clip.none,
                   scrollDirection: Axis.horizontal,
                   itemCount: count,
                   separatorBuilder: (_, _) => const SizedBox(width: 12),
@@ -463,9 +410,6 @@ class HomeChallenges extends StatelessWidget {
     );
   }
 }
-
-/// Texte blanc sur le fond foncé des cartes de défi.
-const _ink = Colors.white;
 
 /// Garde l'ordre, avec les défis terminés à la fin.
 List<ChallengeId> doneLast(
@@ -492,113 +436,28 @@ class _ChallengeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     return _WithText(
       builder: (context, text) {
         final progress = challengeProgressNow(id, now, text);
-        final done = progress?.done ?? false;
-        final colors = challengeColors(id);
-        return SizedBox(
+        return ChallengeCard(
+          art: challengeArt(id),
+          tone: challengeTone(id),
+          title: challengeName(l10n, id),
+          when: challengeWhen(l10n, id),
+          count: progress == null ? '' : progressLabel(l10n, id, progress),
+          // Tasbih ouvert : pas de nombre à atteindre, donc pas de barre.
+          ratio: id.monthTasbih ? null : progress?.ratio ?? 0,
+          done: progress?.done ?? false,
+          action: id.sura != null || id.ramadan
+              ? l10n.challengeRead
+              : l10n.challengeGo,
+          icon: id.monthTasbih || id.firstTen
+              ? null
+              : id.fasting || id.qadr
+              ? Icons.nightlight_outlined
+              : Icons.menu_book,
           width: width,
-          child: Material(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-              side: done
-                  ? const BorderSide(color: challengeDoneGreen, width: 2)
-                  : BorderSide.none,
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: Ink(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: done
-                      ? [
-                          Color.lerp(colors[0], challengeDoneGreen, 0.22)!,
-                          Color.lerp(colors[1], challengeDoneGreen, 0.12)!,
-                        ]
-                      : colors,
-                ),
-              ),
-              child: InkWell(
-                onTap: () => openChallenge(context, id),
-                child: Stack(
-                  children: [
-                    Positioned.fill(
-                      child: CustomPaint(
-                        painter: ChallengeArtPainter(
-                          challengeArt(id),
-                          rtl: Directionality.of(context) == TextDirection.rtl,
-                        ),
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.all(14),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            challengeName(l10n, id),
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              color: _ink,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          Text(
-                            challengeWhen(l10n, id),
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: _ink.withValues(alpha: 0.75),
-                            ),
-                          ),
-                          const Spacer(),
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(4),
-                            child: LinearProgressIndicator(
-                              minHeight: 6,
-                              value: progress?.ratio ?? 0,
-                              color: done ? challengeDoneGreen : Colors.white,
-                              backgroundColor: Colors.white30,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  progress == null
-                                      ? ''
-                                      : progress.done
-                                      ? l10n.challengeComplete
-                                      : progressLabel(l10n, id, progress),
-                                  style: const TextStyle(color: _ink),
-                                ),
-                              ),
-                              if (done)
-                                const Icon(
-                                  Icons.check_circle,
-                                  color: challengeDoneGreen,
-                                )
-                              else
-                                Text(
-                                  id.sura != null || id.ramadan
-                                      ? l10n.challengeRead
-                                      : l10n.challengeGo,
-                                  style: const TextStyle(
-                                    color: _ink,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
+          onTap: () => openChallenge(context, id),
         );
       },
     );
