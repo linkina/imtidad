@@ -10,7 +10,6 @@ import '../hifz/hifz_tab.dart' show openHifzMode;
 import '../more/sections_screen.dart';
 import '../prayer/prayer_settings_screen.dart';
 import '../quran/quran_repository.dart';
-import '../reader/mushaf_reader_screen.dart' show openQuranReader;
 import '../shell/sections.dart';
 import 'guide_art.dart';
 
@@ -81,7 +80,7 @@ enum GuideTopic {
       case start:
         await push(const SectionsScreen());
       case quran:
-        await openQuranReader(context);
+        await openSectionPage(context, AppSection.quran);
       case wird:
         await openSectionPage(context, AppSection.wird);
       case hifz:

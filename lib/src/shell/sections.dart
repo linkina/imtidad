@@ -62,9 +62,17 @@ Widget sectionBody(AppSection s) => switch (s) {
 /// Ouvre une section en page (quand elle n'a pas d'onglet).
 Future<void> openSectionPage(BuildContext context, AppSection s) {
   final l10n = AppLocalizations.of(context);
-  // Mushaf : même choix que le raccourci de l'Accueil (wird ou lecture
-  // libre), et le Coran a déjà sa propre barre.
-  if (s == AppSection.quran) return openQuranReader(context);
+  // Le Coran a déjà sa propre barre (sourate, recherche, marque-pages).
+  if (s == AppSection.quran) {
+    return Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => MushafReaderScreen(
+          riwaya: appSettings.riwaya,
+          mode: ReaderMode.free,
+        ),
+      ),
+    );
+  }
   return Navigator.of(context).push(
     MaterialPageRoute<void>(
       builder: (_) => Scaffold(

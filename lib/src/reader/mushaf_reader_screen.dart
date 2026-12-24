@@ -37,9 +37,8 @@ enum ReaderMode { wird, free, challenge }
 
 /// Demande comment lire : « Continuer mon wird » (les pages lues comptent)
 /// ou « Lecture libre » (rien n'est compté). Null si la fenêtre est fermée
-/// sans choix. Sans section Wird, c'est directement la lecture libre.
+/// sans choix.
 Future<ReaderMode?> chooseReaderMode(BuildContext context) async {
-  if (!appSettings.shows(AppSection.wird)) return ReaderMode.free;
   final l10n = AppLocalizations.of(context);
   return showDialog<ReaderMode>(
     context: context,
