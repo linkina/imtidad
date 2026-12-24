@@ -7,6 +7,7 @@ import '../adhkar/adhkar_store.dart';
 import '../app/device.dart';
 import '../app/settings.dart';
 import '../app/theme.dart';
+import '../challenges/kahf_popup.dart';
 import '../groups/groups_store.dart';
 import '../hifz/hifz_store.dart';
 import '../prayer/prayer_labels.dart';
@@ -141,6 +142,26 @@ class NotificationsScreen extends StatelessWidget {
               onChanged: (v) => appSettings.setReminderPrefs(kahf: v),
               onTime: (m) => appSettings.setReminderPrefs(kahfMinutes: m),
             ),
+            SwitchListTile(
+              value: appSettings.kahfPopup,
+              title: Text(l10n.kahfPopupSetting),
+              subtitle: Text(l10n.kahfPopupSettingSub),
+              onChanged: appSettings.setKahfPopup,
+            ),
+            // Aperçu réservé aux testeurs, pour voir la fenêtre hors du
+            // vendredi.
+            if (reviewProgress.isTester)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: OutlinedButton.icon(
+                    icon: const Icon(Icons.auto_stories),
+                    label: Text(l10n.kahfPopupPreview),
+                    onPressed: () => showKahfDialog(context),
+                  ),
+                ),
+              ),
             _TimedSwitch(
               title: l10n.mulkReminder,
               value: appSettings.remindMulk,

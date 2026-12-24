@@ -510,7 +510,10 @@ class NightFlyer extends StatelessWidget {
                       if (secondary != null) ...[
                         const SizedBox(height: 6),
                         TextButton(
-                          style: TextButton.styleFrom(foregroundColor: gold),
+                          style: TextButton.styleFrom(
+                            foregroundColor: gold,
+                            disabledForegroundColor: gold,
+                          ),
                           onPressed: secondary.onPressed,
                           child: Text(secondary.label),
                         ),

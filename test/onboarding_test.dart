@@ -20,7 +20,8 @@ import 'package:imtidad/src/wird/wird_store.dart';
 
 void main() {
   setUp(() async {
-    SharedPreferences.setMockInitialValues({});
+    // Pas de fenêtre d'Al-Kahf quand les tests tournent un vendredi.
+    SharedPreferences.setMockInitialValues({'settings.kahfPopup': false});
     appSettings = await AppSettings.open();
     prayerSettings = await PrayerSettings.open();
     final db = await newDatabaseFactoryMemory().openDatabase('o.db');

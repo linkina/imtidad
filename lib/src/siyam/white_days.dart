@@ -62,13 +62,14 @@ enum WhiteDaysAction { fasted, openSiyam }
 bool _showing = false;
 
 /// Montre la fenêtre des jours blancs à la première ouverture du jour, du
-/// 12 au 15 du mois hégirien. [openSiyam] ouvre l'onglet Siyam.
-Future<void> maybeShowWhiteDays(
+/// 12 au 15 du mois hégirien. [openSiyam] ouvre l'onglet Siyam. Renvoie
+/// true si elle a été montrée (ou l'est déjà).
+Future<bool> maybeShowWhiteDays(
   BuildContext context, {
   required VoidCallback openSiyam,
   DateTime? now,
 }) async {
-  if (_showing) return;
+  if (_showing) return true;
   final at = now ?? DateTime.now();
   final key = whiteDaysPopupKey(
     at,
@@ -78,12 +79,13 @@ Future<void> maybeShowWhiteDays(
         challengeControl.allows(ChallengeControl.whiteDaysId, at),
     shownDay: appSettings.whiteDaysShownDay,
   );
-  if (key == null) return;
+  if (key == null) return false;
   _showing = true;
   try {
     await appSettings.markWhiteDaysShown(key);
-    if (!context.mounted) return;
+    if (!context.mounted) return true;
     await showWhiteDaysDialog(context, openSiyam: openSiyam, now: at);
+    return true;
   } finally {
     _showing = false;
   }

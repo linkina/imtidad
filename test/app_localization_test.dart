@@ -26,7 +26,11 @@ TextDirection _direction(WidgetTester tester) =>
 
 void main() {
   setUp(() async {
-    SharedPreferences.setMockInitialValues({'settings.onboarded': true});
+    SharedPreferences.setMockInitialValues({
+      'settings.onboarded': true,
+      // Pas de fenêtre d'Al-Kahf quand les tests tournent un vendredi.
+      'settings.kahfPopup': false,
+    });
     appSettings = await AppSettings.open();
     prayerSettings = await PrayerSettings.open();
     final db = await newDatabaseFactoryMemory().openDatabase('test.db');
