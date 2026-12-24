@@ -27,7 +27,8 @@ import '../prayer/prayer_notifications.dart';
 import '../prayer/prayer_settings.dart';
 import '../prayer/prayer_times.dart';
 import '../reader/verse_reader_screen.dart' show openWird;
-import '../reader/mushaf_reader_screen.dart' show formatRead, unitLabel;
+import '../reader/mushaf_reader_screen.dart'
+    show ReaderMode, chooseReaderMode, formatRead, unitLabel;
 import '../reminders/reminders.dart';
 import '../siyam/siyam_store.dart';
 import '../siyam/white_days.dart';
@@ -56,6 +57,20 @@ class _MainShellState extends State<MainShell> {
 
   /// Le Coran n'est chargé qu'à la première ouverture de son onglet.
   bool _quranOpened = false;
+
+  /// Onglet Mushaf : comme le raccourci de l'Accueil, on demande d'abord
+  /// si la lecture compte dans le wird. « Continuer mon wird » ouvre le
+  /// wird par-dessus l'onglet affiché ; « Lecture libre » montre l'onglet ;
+  /// fenêtre fermée sans choix : on reste où l'on était.
+  Future<void> _openMushaf() async {
+    final mode = await chooseReaderMode(context);
+    if (mode == null || !mounted) return;
+    if (mode == ReaderMode.wird) {
+      await openWird(context);
+    } else {
+      _select(AppSection.quran);
+    }
+  }
 
   /// Change d'onglet. En quittant le Coran, l'écoute de la page s'arrête
   /// (sa barre de lecture n'est visible que dans le Coran).
@@ -515,6 +530,8 @@ class _MainShellState extends State<MainShell> {
                 // d'onglet.
                 if (i == sections.length + 1) {
                   _openMore(context);
+                } else if (i > 0 && sections[i - 1] == AppSection.quran) {
+                  _openMushaf();
                 } else {
                   _select(i == 0 ? null : sections[i - 1]);
                 }

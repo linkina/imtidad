@@ -3,8 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../app/settings.dart';
 import 'mushaf_reader_screen.dart';
 
-/// Onglet Coran : la lecture libre par pages, ouverte là où on s'était
-/// arrêté, avec Aller à, la recherche et les marque-pages. Elle suit la
+/// Onglet Mushaf, montré après le choix « Lecture libre » : la lecture
+/// libre par pages (rien n'est compté), ouverte là où on s'était arrêté, avec Aller à, la recherche et les marque-pages. Elle suit la
 /// riwaya choisie en haut des autres onglets.
 class QuranTab extends StatelessWidget {
   const QuranTab({super.key});

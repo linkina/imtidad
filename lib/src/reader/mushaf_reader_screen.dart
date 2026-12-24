@@ -35,11 +35,13 @@ import '../tafsir/tafsir_sheet.dart';
 /// challenge : lecture comptée pour un défi, sans déplacer le wird.
 enum ReaderMode { wird, free, challenge }
 
-/// Demande le mode (continuer mon wird ou lecture libre), puis ouvre le
-/// Coran complet dans la riwaya choisie en haut de l'écran.
-Future<void> openQuranReader(BuildContext context) async {
+/// Demande comment lire : « Continuer mon wird » (les pages lues comptent)
+/// ou « Lecture libre » (rien n'est compté). Null si la fenêtre est fermée
+/// sans choix. Sans section Wird, c'est directement la lecture libre.
+Future<ReaderMode?> chooseReaderMode(BuildContext context) async {
+  if (!appSettings.shows(AppSection.wird)) return ReaderMode.free;
   final l10n = AppLocalizations.of(context);
-  final mode = await showDialog<ReaderMode>(
+  return showDialog<ReaderMode>(
     context: context,
     builder: (context) => SimpleDialog(
       title: Text(l10n.readerChooseMode),
@@ -47,20 +49,28 @@ Future<void> openQuranReader(BuildContext context) async {
         SimpleDialogOption(
           onPressed: () => Navigator.pop(context, ReaderMode.wird),
           child: ListTile(
-            leading: const Icon(Icons.track_changes),
+            leading: const Icon(Icons.track_changes, color: SectionColors.wird),
             title: Text(l10n.readerModeWird),
+            subtitle: Text(l10n.readerModeWirdSub),
           ),
         ),
         SimpleDialogOption(
           onPressed: () => Navigator.pop(context, ReaderMode.free),
           child: ListTile(
-            leading: const Icon(Icons.auto_stories),
+            leading: const Icon(Icons.auto_stories, color: SectionColors.coran),
             title: Text(l10n.readerModeFree),
+            subtitle: Text(l10n.readerModeFreeSub),
           ),
         ),
       ],
     ),
   );
+}
+
+/// Demande le mode, puis ouvre le wird ou le Coran complet en lecture
+/// libre, dans la riwaya choisie en haut de l'écran.
+Future<void> openQuranReader(BuildContext context) async {
+  final mode = await chooseReaderMode(context);
   if (mode == null || !context.mounted) return;
   if (mode == ReaderMode.wird) return openWird(context);
   await Navigator.of(context).push(

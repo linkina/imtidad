@@ -83,7 +83,7 @@ void main() {
     expect(find.byType(SectionsScreen), findsOneWidget);
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Suite\u00a0: Coran'));
+    await tester.tap(find.text('Suite\u00a0: Mushaf'));
     await tester.pumpAndSettle();
     expect(find.text('Tourne les pages'), findsOneWidget);
     // La fiche suivante remplace la précédente : retour direct au sommaire.

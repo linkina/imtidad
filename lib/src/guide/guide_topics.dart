@@ -10,6 +10,7 @@ import '../hifz/hifz_tab.dart' show openHifzMode;
 import '../more/sections_screen.dart';
 import '../prayer/prayer_settings_screen.dart';
 import '../quran/quran_repository.dart';
+import '../reader/mushaf_reader_screen.dart' show openQuranReader;
 import '../shell/sections.dart';
 import 'guide_art.dart';
 
@@ -47,7 +48,7 @@ enum GuideTopic {
 
   String title(AppLocalizations l) => switch (this) {
     start => l.guideStartTitle,
-    quran => l.tabQuran,
+    quran => l.fullQuran,
     wird => l.tabWird,
     hifz => l.tabHifz,
     tasmi3 => l.hifzTasmi3Card,
@@ -80,7 +81,7 @@ enum GuideTopic {
       case start:
         await push(const SectionsScreen());
       case quran:
-        await openSectionPage(context, AppSection.quran);
+        await openQuranReader(context);
       case wird:
         await openSectionPage(context, AppSection.wird);
       case hifz:
@@ -149,7 +150,7 @@ enum GuideTopic {
     quran => [
       GuideStep(
         l.guideQuran1Title,
-        l.guideQuran1Body(l.wirdContinue),
+        l.guideQuran1Body(l.fullQuran, l.readerModeWird, l.readerModeFree),
         ArtPage(color: color, arrows: true),
       ),
       GuideStep(

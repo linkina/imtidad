@@ -16,7 +16,7 @@ import '../wird/wird_tab.dart';
 
 /// Nom de la section, comme sur son onglet.
 String sectionLabel(AppLocalizations l10n, AppSection s) => switch (s) {
-  AppSection.quran => l10n.tabQuran,
+  AppSection.quran => l10n.fullQuran,
   AppSection.wird => l10n.tabWird,
   AppSection.hifz => l10n.tabHifz,
   AppSection.adhkar => l10n.tabAdhkar,
@@ -62,17 +62,9 @@ Widget sectionBody(AppSection s) => switch (s) {
 /// Ouvre une section en page (quand elle n'a pas d'onglet).
 Future<void> openSectionPage(BuildContext context, AppSection s) {
   final l10n = AppLocalizations.of(context);
-  // Le Coran a déjà sa propre barre (sourate, recherche, marque-pages).
-  if (s == AppSection.quran) {
-    return Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => MushafReaderScreen(
-          riwaya: appSettings.riwaya,
-          mode: ReaderMode.free,
-        ),
-      ),
-    );
-  }
+  // Mushaf : même choix que le raccourci de l'Accueil (wird ou lecture
+  // libre), et le Coran a déjà sa propre barre.
+  if (s == AppSection.quran) return openQuranReader(context);
   return Navigator.of(context).push(
     MaterialPageRoute<void>(
       builder: (_) => Scaffold(
