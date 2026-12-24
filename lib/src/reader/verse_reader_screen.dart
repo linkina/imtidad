@@ -582,24 +582,51 @@ class _VerseCard extends StatelessWidget {
                         ),
                       ),
                   ],
-                  Text(
-                    '${v.text}${v.endMarker}',
-                    textAlign: TextAlign.center,
-                    textDirection: TextDirection.rtl,
-                    style: TextStyle(
-                      fontFamily: riwaya.fontFamily,
-                      fontSize: 28 * appSettings.quranScale,
-                      height: 2,
-                      color:
-                          similarColorOf(context, riwaya, index) ??
-                          theme.colorScheme.onSurface,
+                  // Verset en bleu : l'appui ouvre les versets similaires, comme
+                  // dans la lecture par pages.
+                  GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: similar > 0 ? () => _showSimilar(context) : null,
+                    child: Text(
+                      '${v.text}${v.endMarker}',
+                      textAlign: TextAlign.center,
+                      textDirection: TextDirection.rtl,
+                      style: TextStyle(
+                        fontFamily: riwaya.fontFamily,
+                        fontSize: 28 * appSettings.quranScale,
+                        height: 2,
+                        color:
+                            similarColorOf(context, riwaya, index) ??
+                            theme.colorScheme.onSurface,
+                      ),
                     ),
                   ),
-                  if (similar > 0)
-                    TextButton(
-                      onPressed: () => _showSimilar(context),
-                      child: Text(l10n.similarTitle(similar)),
+                  if (similar > 0) ...[
+                    const SizedBox(height: 12),
+                    // Même bleu que le verset : le bouton explique la couleur.
+                    Directionality(
+                      textDirection:
+                          Localizations.localeOf(context).languageCode == 'ar'
+                          ? TextDirection.rtl
+                          : TextDirection.ltr,
+                      child: FilledButton.icon(
+                        onPressed: () => _showSimilar(context),
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size.fromHeight(48),
+                          backgroundColor: tint(
+                            similarVerseColor(theme.brightness),
+                            theme.brightness,
+                          ),
+                          foregroundColor: similarVerseColor(theme.brightness),
+                          textStyle: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        icon: const Icon(Icons.compare_arrows),
+                        label: Text(l10n.similarTitle(similar)),
+                      ),
                     ),
+                  ],
                   const SizedBox(height: 12),
                   // Le lecteur défile en RTL : on remet le sens de la langue.
                   Directionality(
