@@ -2,11 +2,11 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../app/soft_tones.dart';
 import 'event_flyer_art.dart';
+import 'event_tones.dart';
 
-/// Couleurs d'une annonce : ivoire, or et la teinte de l'événement (la même
-/// que sa carte défi) ; version foncée pour le mode sombre.
+/// Couleurs d'une annonce : blanc, or et la teinte de l'événement ;
+/// version foncée pour le mode sombre.
 class EventFlyerColors {
   const EventFlyerColors._({
     required this.top,
@@ -55,70 +55,68 @@ class EventFlyerColors {
   /// Ciel de l'arche, de haut en bas.
   final List<Color> arch;
 
-  factory EventFlyerColors._light(SoftTone t) {
+  factory EventFlyerColors._light(EventTone t) {
     Color mix(Color a, Color b, double k) => Color.lerp(a, b, k)!;
     return EventFlyerColors._(
       top: t.background,
-      surface: const Color(0xFFFCF9F6),
+      surface: mix(t.background, Colors.white, 0.86),
       border: Colors.white,
-      title: t.title,
-      text: mix(t.title, const Color(0xFF5A6166), 0.6),
+      title: const Color(0xFF0F3D44),
+      text: const Color(0xFF35525A),
       accent: t.button.first,
-      gold: const Color(0xFFD9B36A),
-      pill: const Color(0xFFF1E3CF),
-      pillInk: const Color(0xFF6B4A1E),
-      panel: mix(t.background, Colors.white, 0.45),
-      panelEdge: mix(t.background, t.art, 0.07),
-      panelInk: mix(t.title, Colors.black, 0.4),
+      gold: const Color(0xFFE0AE5C),
+      pill: const Color(0xFFFCEBD2),
+      pillInk: const Color(0xFF5E3D14),
+      panel: mix(t.background, Colors.white, 0.5),
+      panelEdge: mix(t.background, t.art, 0.05),
+      panelInk: const Color(0xFF14292D),
       wave: t.art,
-      close: mix(t.background, t.art, 0.14),
+      close: Colors.white.withValues(alpha: 0.85),
       button: t.button,
-      arch: _sky(t),
+      arch: [t.art, mix(t.art, Colors.white, 0.3), const Color(0xFFFFF0DA)],
     );
   }
 
-  factory EventFlyerColors._dark(SoftTone t) {
+  factory EventFlyerColors._dark(EventTone t) {
     Color mix(Color a, Color b, double k) => Color.lerp(a, b, k)!;
+    const night = Color(0xFF0D171E);
+    final top = mix(t.art, night, 0.62);
+    final surface = mix(t.art, night, 0.84);
+    final accent = mix(t.art, Colors.white, 0.35);
     return EventFlyerColors._(
-      top: t.darkBackground,
-      surface: t.darkSurface,
-      border: mix(t.darkBackground, t.darkAccent, 0.25),
+      top: top,
+      surface: surface,
+      border: mix(top, accent, 0.25),
       title: const Color(0xFFF5F8F7),
-      text: mix(t.darkAccent, Colors.white, 0.65),
-      accent: t.darkAccent,
+      text: mix(accent, Colors.white, 0.65),
+      accent: accent,
       gold: const Color(0xFFDDBB78),
-      pill: const Color(0xFF3F3828),
-      pillInk: const Color(0xFFF0D9A8),
-      panel: mix(t.darkSurface, t.darkBackground, 0.85),
-      panelEdge: mix(t.darkSurface, t.darkBackground, 0.55),
+      pill: const Color(0xFF453B28),
+      pillInk: const Color(0xFFF5DFB4),
+      panel: mix(surface, top, 0.85),
+      panelEdge: mix(surface, top, 0.55),
       panelInk: const Color(0xFFF7F8F7),
-      wave: mix(t.darkBackground, t.darkAccent, 0.5),
-      close: mix(t.darkBackground, t.darkAccent, 0.18),
+      wave: mix(top, accent, 0.45),
+      close: mix(top, accent, 0.18),
       button: t.button,
-      arch: _sky(t),
+      arch: [t.art, mix(t.art, Colors.white, 0.3), const Color(0xFFFFF0DA)],
     );
   }
-
-  static List<Color> _sky(SoftTone t) => [
-    t.art,
-    Color.lerp(t.art, Colors.white, 0.35)!,
-    const Color(0xFFF3E3C3),
-  ];
 
   static final _lights = {
-    for (final t in SoftTone.values) t: EventFlyerColors._light(t),
+    for (final t in EventTone.values) t: EventFlyerColors._light(t),
   };
   static final _darks = {
-    for (final t in SoftTone.values) t: EventFlyerColors._dark(t),
+    for (final t in EventTone.values) t: EventFlyerColors._dark(t),
   };
 
-  static EventFlyerColors forTone(SoftTone tone, Brightness b) =>
+  static EventFlyerColors forTone(EventTone tone, Brightness b) =>
       (b == Brightness.dark ? _darks : _lights)[tone]!;
 
   /// Couleurs de l'annonce qui contient [context].
   static EventFlyerColors of(BuildContext context) => forTone(
     context.dependOnInheritedWidgetOfExactType<_ToneScope>()?.tone ??
-        SoftTone.teal,
+        EventTone.teal,
     Theme.of(context).brightness,
   );
 }
@@ -127,14 +125,14 @@ class EventFlyerColors {
 class _ToneScope extends InheritedWidget {
   const _ToneScope({required this.tone, required super.child});
 
-  final SoftTone tone;
+  final EventTone tone;
 
   @override
   bool updateShouldNotify(_ToneScope old) => old.tone != tone;
 }
 
 /// Ligne de dates d'une annonce : pastille (texte ou icône), titre,
-/// sous-titre, mise en valeur dorée pour le jour ou le mois en cours.
+/// sous-titre, mise en valeur pour le jour ou le mois en cours.
 class EventFlyerRow {
   const EventFlyerRow({
     required this.title,
@@ -170,8 +168,9 @@ class EventFlyer extends StatelessWidget {
   const EventFlyer({
     super.key,
     required this.scene,
-    this.tone = SoftTone.teal,
+    this.tone = EventTone.teal,
     this.label,
+    this.labelIcon = Icons.calendar_today_outlined,
     required this.title,
     this.rows = const [],
     this.frame,
@@ -186,9 +185,10 @@ class EventFlyer extends StatelessWidget {
   /// Dessin de l'arche.
   final EventScene scene;
 
-  /// Teinte de l'événement, celle de sa carte défi.
-  final SoftTone tone;
+  /// Teinte de l'événement.
+  final EventTone tone;
   final String? label;
+  final IconData labelIcon;
   final String title;
   final List<EventFlyerRow> rows;
   final Widget? frame;
@@ -292,7 +292,11 @@ class EventFlyer extends StatelessWidget {
                     child: IconButton(
                       tooltip: MaterialLocalizations.of(context)
                           .closeButtonTooltip,
-                      style: IconButton.styleFrom(backgroundColor: c.close),
+                      style: IconButton.styleFrom(
+                        backgroundColor: c.close,
+                        elevation: 3,
+                        shadowColor: Colors.black38,
+                      ),
                       icon: Icon(Icons.close, color: c.title, size: 22),
                       onPressed: () => Navigator.of(context).pop(),
                     ),
@@ -317,7 +321,10 @@ class EventFlyer extends StatelessWidget {
   }
 
   List<Widget> _content(EventFlyerColors c) => [
-    if (label != null) ...[_Label(label!, c), const SizedBox(height: 10)],
+    if (label != null) ...[
+      FlyerPill(label!, icon: labelIcon, fontSize: 14),
+      const SizedBox(height: 10),
+    ],
     Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -387,51 +394,12 @@ class EventFlyer extends StatelessWidget {
   }
 }
 
-/// Petit titre dans sa pastille, entre deux filets dorés.
-class _Label extends StatelessWidget {
-  const _Label(this.text, this.c);
-
-  final String text;
-  final EventFlyerColors c;
-
-  @override
-  Widget build(BuildContext context) {
-    Widget line(bool flip) => Expanded(
-      child: Align(
-        alignment: flip
-            ? AlignmentDirectional.centerStart
-            : AlignmentDirectional.centerEnd,
-        child: CustomPaint(
-          size: const Size(44, 6),
-          painter: FlyerLinePainter(
-            c.gold,
-            flip: flip != (Directionality.of(context) == TextDirection.rtl),
-          ),
-        ),
-      ),
-    );
-    return LayoutBuilder(
-      builder: (context, box) => Row(
-        children: [
-          line(false),
-          const SizedBox(width: 8),
-          ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: box.maxWidth - 60),
-            child: FlyerPill(text, fontSize: 14),
-          ),
-          const SizedBox(width: 8),
-          line(true),
-        ],
-      ),
-    );
-  }
-}
-
 /// Pastille beige : petit titre, ou source d'un texte.
 class FlyerPill extends StatelessWidget {
-  const FlyerPill(this.text, {super.key, this.fontSize = 13});
+  const FlyerPill(this.text, {super.key, this.icon, this.fontSize = 13});
 
   final String text;
+  final IconData? icon;
   final double fontSize;
 
   @override
@@ -444,15 +412,26 @@ class FlyerPill extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
-        child: Text(
-          text,
-          textAlign: TextAlign.center,
-          textWidthBasis: TextWidthBasis.longestLine,
-          style: TextStyle(
-            color: c.pillInk,
-            fontSize: fontSize,
-            fontWeight: FontWeight.w600,
-          ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (icon != null) ...[
+              Icon(icon, size: fontSize + 4, color: c.pillInk),
+              const SizedBox(width: 8),
+            ],
+            Flexible(
+              child: Text(
+                text,
+                textAlign: TextAlign.center,
+                textWidthBasis: TextWidthBasis.longestLine,
+                style: TextStyle(
+                  color: c.pillInk,
+                  fontSize: fontSize,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -606,7 +585,7 @@ class _Row extends StatelessWidget {
         color: current ? c.panel : c.panel.withValues(alpha: 0.45),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: current ? c.gold : c.panelEdge,
+          color: current ? c.accent.withValues(alpha: 0.6) : c.panelEdge,
           width: current ? 1.4 : 1,
         ),
       ),

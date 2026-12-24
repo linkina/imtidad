@@ -11,9 +11,9 @@ import '../quran/sura_names.dart';
 import '../siyam/siyam_store.dart' show hijriOf;
 import 'event_dialog.dart' show EventTextFrame;
 import 'event_texts.dart' show EventVerse;
-import '../app/soft_tones.dart';
 import 'event_flyer.dart';
 import 'event_flyer_art.dart';
+import 'event_tones.dart';
 
 /// Les deux fêtes : 1 Chawwal et 10 Dhou al-Hijja.
 enum Eid {
@@ -138,36 +138,28 @@ class EidDialog extends StatelessWidget {
           fontSize: size,
           framed: false,
         );
-    final line = Divider(
-      height: 1,
-      indent: 60,
-      endIndent: 60,
-      color: EventFlyerColors.of(context).gold.withValues(alpha: 0.45),
-    );
     return EventFlyer(
-      scene: fitr ? EventScene.festive : EventScene.kaaba,
-      tone: fitr ? SoftTone.lilac : SoftTone.sand,
+      scene: fitr ? EventScene.mosque : EventScene.kaaba,
+      tone: fitr ? EventTone.aqua : EventTone.rose,
       label: '${h.hDay} ${hijriMonthName(eid.month, lang)} ${h.hYear} · $greg',
       title: fitr ? l10n.eidFitrTitle : l10n.eidAdhaTitle,
-      frame: FlyerPanel(
-        child: Column(
-          children: [
-            FutureBuilder<QuranText>(
-              future: quran,
-              builder: (context, snap) => snap.data == null
-                  ? const SizedBox.shrink()
-                  : text(
+      frame: Column(
+        children: [
+          FutureBuilder<QuranText>(
+            future: quran,
+            builder: (context, snap) => snap.data == null
+                ? const SizedBox.shrink()
+                : FlyerPanel(
+                    child: text(
                       eidVerseText(eid, riwaya, snap.data!),
                       '$name · $num',
                       font: riwaya.fontFamily,
                     ),
-            ),
-            line,
-            text(eidTakbir, l10n.eidTakbirSource),
-            line,
-            text(eidDua, l10n.eidDuaSource, size: 24),
-          ],
-        ),
+                  ),
+          ),
+          text(eidTakbir, l10n.eidTakbirSource),
+          text(eidDua, l10n.eidDuaSource, size: 24),
+        ],
       ),
       body: l10n.eidWish,
       bodyIcon: Icons.favorite_border,

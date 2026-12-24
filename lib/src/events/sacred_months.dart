@@ -9,9 +9,9 @@ import '../siyam/siyam_store.dart' show hijriOf;
 import 'event_announce.dart';
 import 'event_dialog.dart';
 import 'event_texts.dart';
-import '../app/soft_tones.dart';
 import 'event_flyer.dart';
 import 'event_flyer_art.dart';
+import 'event_tones.dart';
 
 /// Un mois hégirien et ses dates grégoriennes (premier et dernier jour).
 typedef HijriMonthSpan = ({int month, int year, DateTime start, DateTime end});
@@ -60,7 +60,7 @@ List<HijriMonthSpan> sacredPeriodMonths(DateTime today, int hijriAdjust) {
   return spans;
 }
 
-/// Annonce des mois sacrés, croissant et étoile dans l'arche, les mois de
+/// Annonce des mois sacrés, palmier et croissant dans l'arche, les mois de
 /// la période avec leurs dates, At-Tawba 36 lu dans le mushaf et le
 /// bouton vers le défi du tasbih.
 class SacredMonthsDialog extends StatelessWidget {
@@ -85,8 +85,9 @@ class SacredMonthsDialog extends StatelessWidget {
     final h = hijriOf(today, hijriAdjust);
     final months = sacredPeriodMonths(today, hijriAdjust);
     return EventFlyer(
-      scene: EventScene.crescentStar,
-      tone: SoftTone.sand,
+      scene: EventScene.palms,
+      tone: EventTone.green,
+      labelIcon: Icons.nightlight_outlined,
       label: l10n.challengeSacredTasbih,
       title: eventTitle(l10n, AppEvent.sacredMonths),
       rows: [

@@ -10,9 +10,9 @@ import '../app/settings.dart';
 import '../challenges/challenge_control.dart';
 import '../events/event_dialog.dart';
 import '../events/event_texts.dart' show EventVerse;
-import '../app/soft_tones.dart';
 import '../events/event_flyer.dart';
 import '../events/event_flyer_art.dart';
+import '../events/event_tones.dart';
 import '../quran/kfgqpc_document.dart';
 import '../quran/quran_repository.dart';
 import 'siyam_store.dart';
@@ -136,7 +136,7 @@ Future<void> showWhiteDaysDialog(
   }
 }
 
-/// Fenêtre des jours blancs, pleine lune dans l'arche,
+/// Fenêtre des jours blancs, livre ouvert et lanterne dans l'arche,
 /// les trois dates (hégirienne et grégorienne), le hadith, le verset lu
 /// dans le mushaf et les boutons.
 class WhiteDaysDialog extends StatelessWidget {
@@ -175,8 +175,8 @@ class WhiteDaysDialog extends StatelessWidget {
     final isWhiteDay = day >= 13;
     final fastedToday = isWhiteDay && fasted[day - 13];
     return EventFlyer(
-      scene: EventScene.fullMoon,
-      tone: SoftTone.blue,
+      scene: EventScene.book,
+      tone: EventTone.lilac,
       label: '${l10n.whiteDaysLabel} · $month ${hijri.hYear}',
       title: title,
       rows: [
@@ -196,6 +196,7 @@ class WhiteDaysDialog extends StatelessWidget {
         fontFamily: dhikrFontFamily,
         source: l10n.whiteDaysHadithSource,
         fontSize: 22,
+        framed: false,
       ),
       body: isWhiteDay ? l10n.whiteDaysBodyDay : l10n.whiteDaysBodyEve,
       primary: isWhiteDay && canRecord

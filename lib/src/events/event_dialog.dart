@@ -13,7 +13,6 @@ import '../adhkar/adhkar_data.dart' show dhikrFontFamily;
 import '../adhkar/adhkar_store.dart' show adhkarDay;
 import '../app/official_hijri.dart';
 import '../app/share.dart';
-import '../app/soft_tones.dart';
 import '../prayer/prayer_settings.dart';
 import '../siyam/siyam_store.dart' show hijriOf;
 import 'eid_flyer.dart';
@@ -21,6 +20,7 @@ import 'eid_watch.dart';
 import 'event_announce.dart';
 import 'event_flyer.dart';
 import 'event_flyer_art.dart';
+import 'event_tones.dart';
 import 'event_texts.dart';
 import 'ramadan_flyer.dart';
 import 'sacred_months.dart';
@@ -225,16 +225,19 @@ class EventDialog extends StatelessWidget {
         ? CustomChallenge.pick(custom!.body, lang)
         : eventBody(l10n, event);
     final hadith = event == null ? null : eventHadith(event);
+    final (scene, tone) = switch (event) {
+      AppEvent.lastTen => (EventScene.nightLanterns, EventTone.violet),
+      AppEvent.arafa => (EventScene.mountain, EventTone.sky),
+      AppEvent.dhulHijja => (EventScene.kaaba, EventTone.sand),
+      AppEvent.shawwal => (EventScene.hangingStars, EventTone.lilac),
+      AppEvent.ashura => (EventScene.sea, EventTone.aqua),
+      AppEvent.ramadan => (EventScene.lanterns, EventTone.sand),
+      AppEvent.sacredMonths => (EventScene.palms, EventTone.green),
+      null => (EventScene.hangingStars, EventTone.teal),
+    };
     return EventFlyer(
-      scene: switch (event) {
-        AppEvent.lastTen => EventScene.starryNight,
-        AppEvent.dhulHijja => EventScene.kaaba,
-        AppEvent.arafa => EventScene.mountain,
-        AppEvent.ashura || AppEvent.sacredMonths => EventScene.crescentStar,
-        AppEvent.ramadan => EventScene.lanterns,
-        AppEvent.shawwal || null => EventScene.mosque,
-      },
-      tone: challengeTone(id),
+      scene: scene,
+      tone: tone,
       label: when == title ? null : when,
       title: title,
       frame: verse != null
