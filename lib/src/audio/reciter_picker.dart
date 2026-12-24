@@ -51,7 +51,6 @@ class ReciterTile extends StatelessWidget {
           : () async {
               final r = await showPopupSheet<Reciter>(
                 context,
-                icon: Icons.record_voice_over_outlined,
                 title: l10n.audioReciter,
                 builder: (context) =>
                     _ReciterList(reciters: reciters, selected: selected),

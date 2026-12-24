@@ -111,7 +111,6 @@ void main() {
         (context) => TextButton(
           onPressed: () async => choice = await showPopupSheet<String>(
             context,
-            icon: Icons.menu_book,
             title: 'Titre',
             builder: (context) => PopupGroup(
               children: [

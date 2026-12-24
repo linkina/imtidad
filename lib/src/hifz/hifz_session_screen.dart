@@ -74,8 +74,6 @@ class _HifzSessionScreenState extends State<HifzSessionScreen> {
     if (widget.kind == HifzSessionKind.learn) {
       final ok = await showPopupSheet<bool>(
         context,
-        icon: Icons.check_rounded,
-        color: SectionColors.hifz,
         builder: (context) => SafeArea(
           child: PopupGroup(
             children: [
@@ -99,8 +97,6 @@ class _HifzSessionScreenState extends State<HifzSessionScreen> {
     } else {
       final grade = await showPopupSheet<HifzGrade>(
         context,
-        icon: Icons.psychology_outlined,
-        color: SectionColors.hifz,
         title: l10n.hifzGradeTitle,
         builder: (context) => SafeArea(
           child: PopupGroup(

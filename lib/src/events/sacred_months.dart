@@ -9,7 +9,7 @@ import '../siyam/siyam_store.dart' show hijriOf;
 import 'event_announce.dart';
 import 'event_dialog.dart';
 import 'event_texts.dart';
-import 'announcement_dialog.dart';
+import 'night_flyer.dart';
 
 /// Un mois hégirien et ses dates grégoriennes (premier et dernier jour).
 typedef HijriMonthSpan = ({int month, int year, DateTime start, DateTime end});
@@ -58,7 +58,7 @@ List<HijriMonthSpan> sacredPeriodMonths(DateTime today, int hijriAdjust) {
   return spans;
 }
 
-/// Annonce des mois sacrés, dans le style commun des pop-up : les mois de
+/// Annonce des mois sacrés, façon flyer de nuit : croissant, les mois de
 /// la période avec leurs dates, At-Tawba 36 lu dans le mushaf et le
 /// bouton vers le défi du tasbih.
 class SacredMonthsDialog extends StatelessWidget {
@@ -82,14 +82,13 @@ class SacredMonthsDialog extends StatelessWidget {
     String greg(DateTime d) => latinDigits(DateFormat.MMMd(lang).format(d));
     final h = hijriOf(today, hijriAdjust);
     final months = sacredPeriodMonths(today, hijriAdjust);
-    return AnnouncementDialog(
-      icon: Icons.star_rounded,
-      color: const Color(0xFF1F5E55),
+    return NightFlyer(
+      style: NightFlyerStyle.emerald,
       label: l10n.challengeSacredTasbih,
       title: eventTitle(l10n, AppEvent.sacredMonths),
       rows: [
         for (final m in months)
-          AnnouncementRow(
+          NightFlyerRow(
             icon: Icons.star_rounded,
             title: '${hijriMonthName(m.month, lang)} ${m.year}',
             subtitle: '${greg(m.start)} – ${greg(m.end)}',
@@ -101,9 +100,10 @@ class SacredMonthsDialog extends StatelessWidget {
         riwaya: riwaya,
         quran: quran,
         fontSize: 21,
+        accent: NightFlyerStyle.emerald.accent,
       ),
       body: eventBody(l10n, AppEvent.sacredMonths),
-      primary: AnnouncementAction(
+      primary: NightFlyerAction(
         l10n.eventOpenChallenge,
         () => Navigator.of(context).pop(true),
         icon: Icons.auto_awesome,

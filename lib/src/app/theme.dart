@@ -53,9 +53,9 @@ abstract final class StyleColors {
 Color tint(Color c, Brightness b) =>
     c.withValues(alpha: b == Brightness.dark ? 0.2 : 0.13);
 
-/// Fond des pop-up : ivoire en clair, ardoise en sombre.
+/// Fond des pop-up : blanc en clair, ardoise en sombre.
 Color popupSurface(Brightness b) =>
-    b == Brightness.dark ? StyleColors.darkCard : const Color(0xFFFDFBF5);
+    b == Brightness.dark ? StyleColors.darkCard : StyleColors.lightCard;
 
 /// Voile derrière une pop-up.
 const _barrier = Color(0x9907131A);

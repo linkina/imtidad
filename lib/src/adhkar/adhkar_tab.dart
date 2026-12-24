@@ -361,8 +361,6 @@ class TasbihScreen extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     showPopupSheet<void>(
       context,
-      icon: Icons.tune,
-      color: SectionColors.adhkar,
       title: l10n.tasbihOptions,
       builder: (context) => ListenableBuilder(
         listenable: adhkarStore,
@@ -404,8 +402,6 @@ class TasbihScreen extends StatelessWidget {
     final history = adhkarStore.tasbihHistory;
     showPopupSheet<void>(
       context,
-      icon: Icons.history,
-      color: SectionColors.adhkar,
       title: l10n.tasbihHistory,
       builder: (context) => SafeArea(
         child: ConstrainedBox(
@@ -687,8 +683,6 @@ Future<void> _showTasbihList(BuildContext context, AdhkarData? data) {
   final l10n = AppLocalizations.of(context);
   return showPopupSheet<void>(
     context,
-    icon: Icons.touch_app_outlined,
-    color: SectionColors.adhkar,
     title: l10n.tasbihMyDhikr,
     builder: (sheet) => ListenableBuilder(
       listenable: adhkarStore,
@@ -784,8 +778,6 @@ Future<bool> _pickVerified(BuildContext context, AdhkarData data) async {
   final ar = Localizations.localeOf(context).languageCode == 'ar';
   final dhikr = await showPopupSheet<Dhikr>(
     context,
-    icon: Icons.verified_outlined,
-    color: SectionColors.adhkar,
     title: l10n.tasbihAddVerified,
     builder: (sheet) => SafeArea(
       child: ConstrainedBox(

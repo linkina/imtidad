@@ -184,8 +184,6 @@ class _LearnScreenState extends State<LearnScreen> {
   void _showSimilar(int index) => _whilePaused(
     () => showPopupSheet<void>(
       context,
-      icon: Icons.compare_arrows,
-      color: similarVerseColor(Brightness.light),
       builder: (context) => SafeArea(
         child: ListView(
           shrinkWrap: true,
@@ -346,8 +344,6 @@ class _LearnScreenState extends State<LearnScreen> {
     if (!mounted) return;
     await showPopupSheet<void>(
       context,
-      icon: Icons.tune,
-      color: SectionColors.hifz,
       title: AppLocalizations.of(context).learnSettings,
       builder: (context) => StatefulBuilder(
         builder: (context, setSheet) {

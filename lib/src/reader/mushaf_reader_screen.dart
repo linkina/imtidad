@@ -401,7 +401,6 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
     );
     final action = await showPopupSheet<String>(
       context,
-      icon: Icons.menu_book_outlined,
       title: l10n.verseRef(suraName(v.sura), v.sura, v.number),
       builder: (context) {
         void pick(String action) => Navigator.pop(context, action);
@@ -553,7 +552,6 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
     final l10n = AppLocalizations.of(context);
     await showPopupSheet<void>(
       context,
-      icon: Icons.text_fields,
       title: l10n.adhkarDisplay,
       builder: (context) => ListenableBuilder(
         listenable: appSettings,

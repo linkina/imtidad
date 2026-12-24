@@ -463,8 +463,6 @@ class _VerseCard extends StatelessWidget {
   Future<void> _showSimilar(BuildContext context) async {
     final target = await showPopupSheet<int>(
       context,
-      icon: Icons.compare_arrows,
-      color: similarVerseColor(Brightness.light),
       builder: (context) => SafeArea(
         child: ListView(
           shrinkWrap: true,

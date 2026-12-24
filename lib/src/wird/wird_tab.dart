@@ -641,8 +641,6 @@ Future<void> chooseWirdStart(BuildContext context, Riwaya riwaya) async {
 Future<void> showStreakPauseSheet(BuildContext context) {
   return showPopupSheet<void>(
     context,
-    icon: Icons.local_fire_department_outlined,
-    color: SectionColors.streak,
     title: AppLocalizations.of(context).wirdPauseTitle,
     builder: (context) => ListenableBuilder(
       listenable: wirdStore,

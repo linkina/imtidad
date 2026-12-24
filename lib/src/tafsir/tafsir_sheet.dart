@@ -22,7 +22,6 @@ Future<void> showTafsirSheet(
   bool hideVerse = false,
 }) => _showTall(
   context,
-  Icons.menu_book_outlined,
   AppLocalizations.of(context).tafsirTitle,
   (controller) => TafsirView(
     riwaya: riwaya,
@@ -41,7 +40,6 @@ Future<void> showNuzulSheet(
   int? verse,
 }) => _showTall(
   context,
-  Icons.history_edu,
   '${AppLocalizations.of(context).nuzulTitle} · ${suraName(sura)}',
   (controller) => NuzulView(
     riwaya: riwaya,
@@ -53,7 +51,6 @@ Future<void> showNuzulSheet(
 
 Future<void> _showTall(
   BuildContext context,
-  IconData icon,
   String title,
   Widget Function(ScrollController controller) builder,
 ) => showModalBottomSheet<void>(
@@ -68,12 +65,8 @@ Future<void> _showTall(
     expand: false,
     initialChildSize: 0.8,
     maxChildSize: 1,
-    builder: (context, controller) => PopupFrame(
-      icon: icon,
-      title: Text(title),
-      sheet: true,
-      body: builder(controller),
-    ),
+    builder: (context, controller) =>
+        PopupFrame(title: Text(title), sheet: true, body: builder(controller)),
   ),
 );
 

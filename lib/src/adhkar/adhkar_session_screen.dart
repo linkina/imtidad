@@ -415,8 +415,6 @@ class AdhkarDisplayButton extends StatelessWidget {
       icon: const Icon(Icons.text_fields),
       onPressed: () => showPopupSheet<void>(
         context,
-        icon: Icons.text_fields,
-        color: SectionColors.adhkar,
         title: l10n.adhkarDisplay,
         builder: (context) => ListenableBuilder(
           listenable: adhkarStore,

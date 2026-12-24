@@ -66,8 +66,6 @@ Future<void> openHifzMode(
   ];
   final choice = await showPopupSheet<List<int>>(
     context,
-    icon: tasmi3 ? Icons.mic_none : Icons.psychology_outlined,
-    color: SectionColors.hifz,
     title: tasmi3 ? l10n.hifzChooseTitleTasmi3 : l10n.hifzChooseTitleLearn,
     builder: (context) {
       return SafeArea(

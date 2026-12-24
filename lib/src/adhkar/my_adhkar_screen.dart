@@ -240,8 +240,6 @@ Future<bool> showMyDhikrEditor(BuildContext context, {TasbihItem? item}) async {
   var place = item?.place ?? MyDhikrPlace.free;
   final result = await showPopupSheet<String>(
     context,
-    icon: Icons.edit_outlined,
-    color: SectionColors.adhkar,
     title: item == null ? l10n.myAdhkarAdd : l10n.myAdhkarEdit,
     builder: (context) => StatefulBuilder(
       builder: (context, setSheet) => Padding(

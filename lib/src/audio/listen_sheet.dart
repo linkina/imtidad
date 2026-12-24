@@ -54,7 +54,6 @@ Future<void> showListenSheet(
   if (!context.mounted) return;
   await showPopupSheet<void>(
     context,
-    icon: Icons.headphones,
     title: '${l10n.audioTitle} · ${title ?? suraName(v.sura)}',
     builder: (context) => _ListenSheet(
       text: text,

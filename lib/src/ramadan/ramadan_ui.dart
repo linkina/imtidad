@@ -53,8 +53,6 @@ Future<void> showRamadanSetup(BuildContext context) async {
   var goal = changing ? ramadanWird.goal : 1;
   final choice = await showPopupSheet<String>(
     context,
-    icon: Icons.nightlight_round,
-    color: ImtidadColors.deepGold,
     title: changing
         ? AppLocalizations.of(context).ramadanChangeGoal
         : AppLocalizations.of(context).ramadanSetupTitle,

@@ -85,8 +85,6 @@ Future<void> showMistakeSheet(
   int index,
 ) => showPopupSheet<void>(
   context,
-  icon: Icons.menu_book_outlined,
-  color: SectionColors.hifz,
   title: _reference(AppLocalizations.of(context), text, index),
   builder: (_) => _MistakeSheet(riwaya: riwaya, text: text, index: index),
 );

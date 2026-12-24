@@ -10,7 +10,7 @@ import '../app/settings.dart';
 import '../challenges/challenge_control.dart';
 import '../events/event_dialog.dart';
 import '../events/event_texts.dart' show EventVerse;
-import '../events/announcement_dialog.dart';
+import '../events/night_flyer.dart';
 import '../quran/kfgqpc_document.dart';
 import '../quran/quran_repository.dart';
 import 'siyam_store.dart';
@@ -134,7 +134,8 @@ Future<void> showWhiteDaysDialog(
   }
 }
 
-/// Fenêtre des jours blancs, dans le style commun des pop-up : les trois dates (hégirienne et grégorienne), le hadith, le verset lu
+/// Fenêtre des jours blancs, façon flyer de nuit : pleine lune en fond,
+/// les trois dates (hégirienne et grégorienne), le hadith, le verset lu
 /// dans le mushaf et les boutons.
 class WhiteDaysDialog extends StatelessWidget {
   const WhiteDaysDialog({
@@ -171,14 +172,12 @@ class WhiteDaysDialog extends StatelessWidget {
     final dates = whiteDaysDates(today, day);
     final isWhiteDay = day >= 13;
     final fastedToday = isWhiteDay && fasted[day - 13];
-    return AnnouncementDialog(
-      icon: Icons.nightlight_round,
-      color: const Color(0xFF243B73),
+    return NightFlyer(
       label: '${l10n.whiteDaysLabel} · $month ${hijri.hYear}',
       title: title,
       rows: [
         for (var i = 0; i < 3; i++)
-          AnnouncementRow(
+          NightFlyerRow(
             badge: '${13 + i}',
             title: DateFormat.EEEE(lang).format(dates[i]),
             subtitle:
@@ -196,15 +195,15 @@ class WhiteDaysDialog extends StatelessWidget {
       ),
       body: isWhiteDay ? l10n.whiteDaysBodyDay : l10n.whiteDaysBodyEve,
       primary: isWhiteDay && canRecord
-          ? AnnouncementAction(
+          ? NightFlyerAction(
               fastedToday ? l10n.whiteDaysFastedDone : l10n.whiteDaysFasted,
               fastedToday
                   ? null
                   : () => Navigator.of(context).pop(WhiteDaysAction.fasted),
-              icon: fastedToday ? Icons.check_circle : Icons.check,
+              icon: fastedToday ? Icons.check_circle : Icons.nightlight_round,
             )
           : null,
-      secondary: AnnouncementAction(
+      secondary: NightFlyerAction(
         l10n.whiteDaysOpenSiyam,
         () => Navigator.of(context).pop(WhiteDaysAction.openSiyam),
       ),

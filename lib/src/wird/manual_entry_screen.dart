@@ -62,8 +62,6 @@ class _ManualEntryScreenState extends State<ManualEntryScreen> {
     final l10n = AppLocalizations.of(context);
     final by = await showPopupSheet<_By>(
       context,
-      icon: Icons.edit_note,
-      color: SectionColors.wird,
       title: l10n.manualAddPassage,
       builder: (context) => SafeArea(
         child: PopupGroup(

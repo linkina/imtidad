@@ -2,9 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
 import '../app/settings.dart';
+import '../app/theme.dart';
 import '../events/event_dialog.dart' show EventVerseFrame;
 import '../events/event_texts.dart' show EventVerse;
-import '../events/announcement_dialog.dart';
+import '../events/night_flyer.dart';
 import '../prayer/prayer_notifications.dart';
 import '../quran/kfgqpc_document.dart';
 import '../quran/quran_repository.dart';
@@ -105,7 +106,7 @@ Future<void> showKahfDialog(BuildContext context) async {
   }
 }
 
-/// Fenêtre du vendredi : le premier verset lu dans le
+/// Fenêtre du vendredi : la grotte en fond, le premier verset lu dans le
 /// mushaf, « Lire la sourate » et le rappel de chaque vendredi.
 class KahfDialog extends StatelessWidget {
   const KahfDialog({
@@ -127,14 +128,26 @@ class KahfDialog extends StatelessWidget {
   final int reminderMinutes;
   final VoidCallback? onRemind;
 
+  static final _style = NightFlyerStyle(
+    gradient: const LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      colors: [Color(0xFF3A6E7A), Color(0xFF26505A), Color(0xFF0E262C)],
+    ),
+    accent: ImtidadColors.lightGold,
+    button: ImtidadColors.deepGold,
+    badgeInk: const Color(0xFF26505A),
+    art: (_) => const _CavePainter(),
+  );
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     String two(int n) => n.toString().padLeft(2, '0');
     final time = '${two(reminderMinutes ~/ 60)}:${two(reminderMinutes % 60)}';
-    return AnnouncementDialog(
-      icon: Icons.auto_stories,
-      color: challengeColors(ChallengeId.kahf).last,
+    return NightFlyer(
+      style: _style,
+      artHeight: 88,
       label: l10n.kahfPopupLabel,
       title: l10n.kahfPopupTitle,
       frame: EventVerseFrame(
@@ -143,7 +156,7 @@ class KahfDialog extends StatelessWidget {
         quran: quran,
       ),
       body: l10n.kahfPopupBody,
-      primary: AnnouncementAction(
+      primary: NightFlyerAction(
         l10n.kahfPopupRead,
         () => Navigator.of(context).pop(true),
         icon: Icons.auto_stories,
@@ -151,8 +164,28 @@ class KahfDialog extends StatelessWidget {
       secondary: !canRemind
           ? null
           : reminderOn
-          ? AnnouncementAction(l10n.kahfPopupReminderOn(time), null)
-          : AnnouncementAction(l10n.kahfPopupRemind, onRemind),
+          ? NightFlyerAction(l10n.kahfPopupReminderOn(time), null)
+          : NightFlyerAction(l10n.kahfPopupRemind, onRemind),
     );
   }
+}
+
+/// La grotte du défi, en petit et centrée au-dessus du titre.
+class _CavePainter extends CustomPainter {
+  const _CavePainter();
+
+  static const _side = 128.0;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.translate((size.width - _side) / 2, 14);
+    // Le dessin occupe un carré de 90 % de la hauteur donnée.
+    const ChallengeArtPainter(ChallengeArt.cave)
+        .paint(canvas, const Size(_side, _side / 0.9));
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_CavePainter old) => false;
 }

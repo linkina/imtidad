@@ -54,8 +54,6 @@ class _SiyamTabState extends State<SiyamTab> {
     final current = siyamStore.kindOn(day);
     final choice = await showPopupSheet<String>(
       context,
-      icon: Icons.nightlight_round,
-      color: SectionColors.siyam,
       title: latinDigits(
         DateFormat.yMMMMEEEEd(Localizations.localeOf(context).languageCode)
             .format(day),

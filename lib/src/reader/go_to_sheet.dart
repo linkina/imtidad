@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
 import '../app/popup.dart';
-import '../app/theme.dart';
 import '../quran/divisions.dart';
 import '../quran/kfgqpc_document.dart';
 import '../quran/quran_repository.dart';
@@ -36,8 +35,6 @@ Future<(int, int)?> _showSheet(
   bool passage = false,
 }) => showPopupSheet<(int, int)>(
   context,
-  icon: Icons.menu_book_outlined,
-  color: passage ? SectionColors.hifz : null,
   title: passage
       ? AppLocalizations.of(context).hifzChooseOther
       : AppLocalizations.of(context).goTo,
