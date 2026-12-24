@@ -76,7 +76,10 @@ void main() {
     await tester.pumpWidget(app(const MoreScreen()));
     await tester.tap(find.text("Guide d'utilisation"));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Bien démarrer'));
+    // Les sections et les widgets ont leur propre tuile, dès le sommaire.
+    expect(find.text('Widgets'), findsOneWidget);
+    expect(find.text('Nous contacter'), findsOneWidget);
+    await tester.tap(find.text('Mes sections'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Essayer'));
     await tester.pumpAndSettle();

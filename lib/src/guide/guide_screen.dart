@@ -34,12 +34,11 @@ class GuideScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Expanded(child: _TopicTile(topics[i])),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: i + 1 < topics.length
-                        ? _TopicTile(topics[i + 1])
-                        : const SizedBox.shrink(),
-                  ),
+                  // Seule sur sa ligne, la dernière tuile prend la largeur.
+                  if (i + 1 < topics.length) ...[
+                    const SizedBox(width: 10),
+                    Expanded(child: _TopicTile(topics[i + 1])),
+                  ],
                 ],
               ),
             ),

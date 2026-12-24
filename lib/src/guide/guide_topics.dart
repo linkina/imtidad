@@ -5,12 +5,15 @@ import '../account/account_screen.dart';
 import '../app/settings.dart';
 import '../app/theme.dart';
 import '../audio/tasmi3_screen.dart';
+import '../contact/contact_screen.dart';
 import '../groups/groups_screen.dart' show openGroups;
 import '../hifz/hifz_tab.dart' show openHifzMode;
 import '../more/sections_screen.dart';
+import '../more/settings_screen.dart';
 import '../prayer/prayer_settings_screen.dart';
 import '../quran/quran_repository.dart';
 import '../shell/sections.dart';
+import '../widget/widgets_screen.dart';
 import 'guide_art.dart';
 
 /// Une étape d'une fiche : un titre, une ou deux phrases, un dessin.
@@ -30,6 +33,7 @@ class GuideStep {
 /// écarter.
 enum GuideTopic {
   start(Icons.flag, SectionColors.streak),
+  sections(Icons.tune, SectionColors.wird),
   quran(Icons.auto_stories, SectionColors.coran),
   wird(Icons.menu_book, SectionColors.wird),
   hifz(Icons.psychology, SectionColors.hifz),
@@ -38,7 +42,9 @@ enum GuideTopic {
   siyam(Icons.nightlight, SectionColors.siyam),
   circles(Icons.groups, SectionColors.groups),
   prayers(Icons.notifications, SectionColors.qibla),
-  account(Icons.settings, Color(0xFF64748B));
+  widgets(Icons.widgets, SectionColors.prayers),
+  account(Icons.settings, Color(0xFF64748B)),
+  contact(Icons.mail, SectionColors.coran);
 
   const GuideTopic(this.icon, this.color);
 
@@ -47,6 +53,7 @@ enum GuideTopic {
 
   String title(AppLocalizations l) => switch (this) {
     start => l.guideStartTitle,
+    sections => l.mySections,
     quran => l.fullQuran,
     wird => l.tabWird,
     hifz => l.tabHifz,
@@ -55,11 +62,14 @@ enum GuideTopic {
     siyam => l.guideSiyamTitle,
     circles => l.groupsTitle,
     prayers => l.guidePrayerTitle,
+    widgets => l.widgetsTitle,
     account => l.guideAccountTitle,
+    contact => l.contactTitle,
   };
 
   String subtitle(AppLocalizations l) => switch (this) {
     start => l.guideStartSub,
+    sections => l.guideSectionsSub,
     quran => l.guideQuranSub,
     wird => l.guideWirdSub,
     hifz => l.guideHifzSub,
@@ -68,7 +78,9 @@ enum GuideTopic {
     siyam => l.guideSiyamSub,
     circles => l.guideCirclesSub,
     prayers => l.guidePrayerSub,
+    widgets => l.guideWidgetsSub,
     account => l.guideAccountSub,
+    contact => l.guideContactSub,
   };
 
   /// Ouvre la vraie page dont parle la fiche (bouton « Essayer »).
@@ -78,6 +90,8 @@ enum GuideTopic {
             .push(MaterialPageRoute<void>(builder: (_) => page));
     switch (this) {
       case start:
+        await push(const SettingsScreen());
+      case sections:
         await push(const SectionsScreen());
       case quran:
         await openSectionPage(context, AppSection.quran);
@@ -99,8 +113,12 @@ enum GuideTopic {
         await openGroups(context);
       case prayers:
         await push(const PrayerSettingsScreen());
+      case widgets:
+        await push(const WidgetsScreen());
       case account:
         await push(const AccountScreen());
+      case contact:
+        await push(const ContactScreen());
     }
   }
 
@@ -110,20 +128,6 @@ enum GuideTopic {
         l.guideStart1Title,
         l.guideStart1Body(l.more, l.settings),
         ArtChips([l.riwayaHafs, l.riwayaWarsh], color: color),
-      ),
-      GuideStep(
-        l.guideStart2Title,
-        l.guideStart2Body(l.more, l.settings, l.mySections),
-        ArtNavBar([
-          (Icons.home, l.tabHome, SectionColors.wird),
-          for (final s in AppSection.values)
-            (
-              sectionIcon(s, selected: true),
-              sectionLabel(l, s),
-              sectionColor(s),
-            ),
-          (Icons.menu, l.more, SectionColors.wird),
-        ], selected: 2),
       ),
       GuideStep(
         l.guideStart3Title,
@@ -144,6 +148,56 @@ enum GuideTopic {
           label: l.levelTitle(3, l.levelName('3')),
           value: 0.6,
         ),
+      ),
+    ],
+    sections => [
+      GuideStep(
+        l.guideSections1Title,
+        l.guideSections1Body,
+        ArtNavBar([
+          (Icons.home, l.tabHome, SectionColors.wird),
+          for (final s in AppSection.values)
+            (
+              sectionIcon(s, selected: true),
+              sectionLabel(l, s),
+              sectionColor(s),
+            ),
+          (Icons.menu, l.more, SectionColors.wird),
+        ], selected: 2),
+      ),
+      GuideStep(
+        l.guideSections2Title,
+        l.guideSections2Body(l.more, l.settings, l.mySections),
+        ArtSwitches([
+          for (final s in AppSection.values)
+            (
+              sectionIcon(s, selected: true),
+              sectionLabel(l, s),
+              sectionColor(s),
+              s != AppSection.siyam,
+            ),
+        ]),
+      ),
+      GuideStep(
+        l.guideSections3Title,
+        l.guideSections3Body(l.more, l.otherSections),
+        ArtRows(
+          [
+            (
+              sectionIcon(AppSection.siyam, selected: true),
+              sectionLabel(l, AppSection.siyam),
+            ),
+          ],
+          color: sectionColor(AppSection.siyam),
+          tapped: 0,
+        ),
+      ),
+      GuideStep(
+        l.guideSections4Title,
+        l.guideSections4Body(l.more, l.notificationsTitle),
+        ArtSwitches([
+          (Icons.nightlight, l.siyamReminders, SectionColors.siyam, true),
+        ]),
       ),
     ],
     quran => [
@@ -541,17 +595,6 @@ enum GuideTopic {
         ArtCompass(label: l.qiblaAligned),
       ),
       GuideStep(
-        l.guidePrayer5Title,
-        l.guidePrayer5Body(l.more, l.settings, l.widgetsTitle),
-        ArtTiles([
-          (Icons.mosque_outlined, l.widgetSmallName, SectionColors.prayers),
-          (Icons.wb_sunny_outlined, l.widgetAdhkarName, SectionColors.adhkar),
-          (Icons.touch_app_outlined, l.widgetTasbihName, SectionColors.adhkar),
-          (Icons.checklist, l.widgetGoalsName, SectionColors.wird),
-        ]),
-        androidOnly: true,
-      ),
-      GuideStep(
         l.guidePrayer7Title,
         l.guidePrayer7Body(l.eidShare),
         ArtRows([
@@ -568,6 +611,71 @@ enum GuideTopic {
           (Icons.error, l.notifCheckBattery),
         ], color: color),
         androidOnly: true,
+      ),
+    ],
+    widgets => [
+      GuideStep(
+        l.guideWidgets1Title,
+        l.guideWidgets1Body(l.more, l.settings, l.widgetsTitle, l.widgetAdd),
+        ArtRows(
+          [(Icons.add_to_home_screen, l.widgetAdd)],
+          color: color,
+          tapped: 0,
+        ),
+        androidOnly: true,
+      ),
+      GuideStep(
+        l.guideWidgets2Title,
+        l.widgetAddManual,
+        ArtTiles([
+          (Icons.widgets_outlined, l.widgetsTitle, color),
+          (Icons.menu_book, l.appTitle, SectionColors.wird),
+        ]),
+        androidOnly: true,
+      ),
+      GuideStep(
+        l.guideWidgets3Title,
+        l.guideWidgets3Body,
+        ArtColumn([
+          ArtTiles([
+            (Icons.mosque_outlined, l.widgetSmallName, SectionColors.prayers),
+            (Icons.menu_book, l.widgetMediumName, SectionColors.wird),
+            (Icons.today, l.widgetLargeName, SectionColors.streak),
+          ]),
+          ArtTiles([
+            (Icons.wb_sunny_outlined, l.widgetAdhkarName, SectionColors.adhkar),
+            (
+              Icons.touch_app_outlined,
+              l.widgetTasbihName,
+              SectionColors.adhkar,
+            ),
+            (Icons.checklist, l.widgetGoalsName, SectionColors.wird),
+          ]),
+        ]),
+      ),
+      GuideStep(
+        l.guideWidgets4Title,
+        l.guideWidgets4Body(l.widgetTasbihName, l.widgetGoalsName),
+        ArtRows([
+          (Icons.check_box, l.wirdTodayTitle),
+          (Icons.check_box, l.adhkarMorning),
+          (Icons.check_box_outline_blank, l.adhkarEvening),
+        ], color: color),
+        androidOnly: true,
+      ),
+      GuideStep(
+        l.guideWidgets5Title,
+        l.guideWidgets5Body(l.widgetLargeName),
+        ArtSwitches([
+          (Icons.calendar_month, l.widgetShowHijri, color, true),
+          (Icons.mosque_outlined, l.widgetShowToday, color, true),
+          (
+            Icons.local_fire_department,
+            l.widgetShowStreak,
+            SectionColors.streak,
+            false,
+          ),
+        ]),
       ),
     ],
     account => [
@@ -590,17 +698,53 @@ enum GuideTopic {
         ),
       ),
       GuideStep(
-        l.guideAccount3Title,
-        l.guideAccount3Body(l.contactTitle),
-        ArtRows([
-          (Icons.mail_outline, l.contactTitle),
-          (Icons.flag_outlined, l.reportAction),
-        ], color: color),
-      ),
-      GuideStep(
         l.guideAccount4Title,
         l.guideAccount4Body(l.settings, l.shareApp),
         ArtRows([(Icons.share_outlined, l.shareApp)], color: color, tapped: 0),
+      ),
+    ],
+    contact => [
+      GuideStep(
+        l.guideContact1Title,
+        l.guideContact1Body,
+        ArtTiles([
+          (Icons.lightbulb_outline, l.contactTopicSuggestion, color),
+          (Icons.spellcheck, l.contactTopicContent, color),
+          (Icons.bug_report_outlined, l.contactTopicBug, color),
+        ]),
+      ),
+      GuideStep(
+        l.guideContact2Title,
+        l.guideContact2Body(l.more, l.contactTitle, l.contactSend),
+        ArtRows(
+          [
+            (Icons.lightbulb_outline, l.contactTopicSuggestion),
+            (Icons.edit_outlined, l.contactMessage),
+            (Icons.send, l.contactSend),
+          ],
+          color: color,
+          tapped: 2,
+        ),
+      ),
+      GuideStep(
+        l.guideContact3Title,
+        l.guideContact3Body(l.reportAction),
+        ArtColumn([
+          ArtPage(color: color, verse: true),
+          ArtRows(
+            [(Icons.flag_outlined, l.reportAction)],
+            color: color,
+            tapped: 0,
+          ),
+        ]),
+      ),
+      GuideStep(
+        l.guideContact4Title,
+        l.guideContact4Body(l.contactTitle, l.contactMine),
+        ArtRows([
+          (Icons.mail_outline, l.contactMine),
+          (Icons.reply, l.contactAnswer),
+        ], color: color),
       ),
     ],
   };
