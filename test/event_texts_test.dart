@@ -113,10 +113,10 @@ void main() {
     await tester.pumpAndSettle();
     final shown = tester
         .widgetList<Text>(find.byType(Text))
-        .map((t) => bare(t.data ?? ''));
+        .map((t) => bare(t.data ?? t.textSpan?.toPlainText() ?? ''));
     expect(shown.where((t) => t.contains('صيام')), hasLength(1));
     expect(
-      find.text('${suraName(2).replaceAll('\u200E', '')} · 183'),
+      find.text('${suraName(2).replaceAll('\u200E', '')} · الآية 183'),
       findsOneWidget,
     );
     final out = Platform.environment['FLYER_SHOT'];

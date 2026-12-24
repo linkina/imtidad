@@ -140,7 +140,7 @@ void main() {
       expect(find.text(whiteDaysHadith), findsOneWidget);
       final shown = tester
           .widgetList<Text>(find.byType(Text))
-          .map((t) => bare(t.data ?? ''));
+          .map((t) => bare(t.data ?? t.textSpan?.toPlainText() ?? ''));
       expect(shown.where((t) => t.contains('الذكرى')), hasLength(1));
       expect(find.byIcon(Icons.nightlight_round), findsOneWidget);
       final out = Platform.environment['WHITE_DAYS_SHOT'];

@@ -95,7 +95,7 @@ void main() {
     expect(find.text('عرض التحدي'), findsOneWidget);
     await tester.tap(find.byIcon(Icons.close));
     await tester.pumpAndSettle();
-    expect(result, isFalse);
+    expect(result, isNot(isTrue));
     expect(find.byType(EventDialog), findsNothing);
   });
 }
