@@ -23,6 +23,8 @@ Les dates sont des string `AAAA-MM-JJ` (date grégorienne). Les deux dates sont 
 
 ## Défis de l'app (`builtin`)
 
+La fenêtre d'Al-Kahf du vendredi suit le défi `kahf` : le couper coupe aussi la fenêtre.
+
 Une entrée par défi, dont le nom est l'identifiant du défi :
 
 | Identifiant | Défi |

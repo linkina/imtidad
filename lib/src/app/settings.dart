@@ -244,6 +244,25 @@ class AppSettings extends ChangeNotifier {
   Future<void> markWhiteDaysShown(String day) =>
       _prefs.setString(_whiteDaysShownKey, day);
 
+  // ---- Fenêtre d'Al-Kahf ----
+
+  static const _kahfPopupKey = 'settings.kahfPopup';
+  static const _kahfShownKey = 'settings.kahfPopupShown';
+
+  /// Fenêtre « sourate Al-Kahf » du vendredi, activée par défaut.
+  bool get kahfPopup => _prefs.getBool(_kahfPopupKey) ?? true;
+
+  Future<void> setKahfPopup(bool value) async {
+    await _prefs.setBool(_kahfPopupKey, value);
+    notifyListeners();
+  }
+
+  /// Dernier vendredi (aaaa-mm-jj) où la fenêtre d'Al-Kahf a été montrée.
+  String? get kahfPopupShownDay => _prefs.getString(_kahfShownKey);
+
+  Future<void> markKahfPopupShown(String day) =>
+      _prefs.setString(_kahfShownKey, day);
+
   // ---- Widgets d'écran d'accueil ----
 
   /// Options du grand widget, et objectifs de l'app sur le widget des

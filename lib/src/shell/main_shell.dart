@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../challenges/challenges.dart' show ChallengeId;
 import '../challenges/challenge_control.dart';
+import '../challenges/kahf_popup.dart';
 import '../contact/contact_screen.dart';
 import '../contact/inbox.dart';
 import '../contact/inbox_screen.dart';
@@ -101,6 +102,11 @@ class _MainShellState extends State<MainShell> {
       _refreshInbox();
     });
     _lifecycle = AppLifecycleListener(
+      // Retour dans l'app restée ouverte (jeudi → vendredi, par exemple) :
+      // une fenêtre peut être due, mais jamais par-dessus une autre page.
+      onShow: () {
+        if (_onTop) _announceLater();
+      },
       onResume: () {
         _applyTasbihTaps();
         // Téléchargement fini pendant que l'app était en arrière-plan.
@@ -130,19 +136,25 @@ class _MainShellState extends State<MainShell> {
   /// Fenêtre d'annonce d'un grand événement (une fois par an), à
   /// l'ouverture ou quand le jour simulé du mode test change.
   /// Sinon, du 12 au 15 du mois hégirien, la fenêtre des jours blancs (une
-  /// fois par jour) : jamais deux fenêtres à la suite.
+  /// fois par jour) ; sinon, le vendredi, celle d'Al-Kahf : jamais deux
+  /// fenêtres à la suite.
   Future<void> _announce() async {
     if (!mounted) return;
     if (await maybeShowEvent(context)) return;
-    if (mounted) {
-      // Pas de fenêtre des jours blancs pour qui n'a pas choisi Siyam.
-      if (!appSettings.shows(AppSection.siyam)) return;
-      await maybeShowWhiteDays(
-        context,
-        openSiyam: () => _showTab(AppSection.siyam),
-      );
+    if (!mounted) return;
+    // Pas de fenêtre des jours blancs pour qui n'a pas choisi Siyam.
+    if (appSettings.shows(AppSection.siyam) &&
+        await maybeShowWhiteDays(
+          context,
+          openSiyam: () => _showTab(AppSection.siyam),
+        )) {
+      return;
     }
+    if (mounted) await maybeShowKahf(context, onTop: () => _onTop);
   }
+
+  /// L'écran principal est-il visible, sans page ni fenêtre par-dessus ?
+  bool get _onTop => mounted && (ModalRoute.of(context)?.isCurrent ?? true);
 
   AppUpdateState? _updateShown;
 
