@@ -9,6 +9,9 @@ import '../audio/recitation_player.dart';
 import '../audio/reciter_picker.dart';
 import '../quran/kfgqpc_document.dart';
 import '../quran/quran_repository.dart';
+import '../quran/similar_verses.dart';
+import '../reader/similar_verses_view.dart';
+import '../tafsir/tafsir_sheet.dart';
 import 'hifz_session_screen.dart';
 import 'hifz_setup_screen.dart' show passageLabel;
 import 'hifz_store.dart';
@@ -23,7 +26,11 @@ class LearnScreen extends StatefulWidget {
     required this.text,
     required this.indexes,
     this.onLearned,
+    this.player,
   });
+
+  /// Lecteur de l'app, sauf dans les tests.
+  final RecitationPlayer? player;
 
   /// Appelé quand l'utilisatrice confirme en partant avoir appris les
   /// versets (hifz du cercle).
@@ -41,7 +48,7 @@ class LearnScreen extends StatefulWidget {
 
 class _LearnScreenState extends State<LearnScreen> {
   final _controller = PageController();
-  final _player = RecitationPlayer.instance;
+  late final _player = widget.player ?? RecitationPlayer.instance;
   late final List<Reciter> _reciters = recitersFor(widget.riwaya);
   late Reciter? _reciter = _reciters.firstOrNull;
 
@@ -61,6 +68,10 @@ class _LearnScreenState extends State<LearnScreen> {
   /// Le changement de page vient du lecteur (pas d'un geste).
   bool _followingPlayer = false;
   bool _asked = false;
+
+  /// Une fenêtre (tafsir, passages similaires) est ouverte : l'écoute attend.
+  bool _holding = false;
+  bool _resumeAfter = false;
 
   @override
   void initState() {
@@ -84,6 +95,7 @@ class _LearnScreenState extends State<LearnScreen> {
 
   void _onPlayer() {
     if (!mounted) return;
+    if (_holding) _hold();
     final v = _player.currentVerse;
     if (v != null) {
       final p = widget.indexes.indexOf(v);
@@ -133,6 +145,96 @@ class _LearnScreenState extends State<LearnScreen> {
       ),
       reciter,
       widget.text,
+    );
+  }
+
+  void _hold() {
+    if (!_player.active || !_player.playing) return;
+    _resumeAfter = true;
+    _player.pause();
+  }
+
+  /// Ouvre une fenêtre : l'écoute et les répétitions s'arrêtent, puis
+  /// reprennent au même endroit à la fermeture. Une écoute déjà en pause
+  /// le reste.
+  Future<void> _whilePaused(Future<void> Function() open) async {
+    if (_holding) return;
+    _holding = true;
+    _resumeAfter = false;
+    _hold();
+    try {
+      await open();
+    } finally {
+      _holding = false;
+      if (mounted && _resumeAfter) _player.resume();
+    }
+  }
+
+  void _showTafsir(int index) => _whilePaused(
+    () => showTafsirSheet(
+      context,
+      riwaya: widget.riwaya,
+      text: widget.text,
+      index: index,
+      hideVerse: _hide != HideLevel.none,
+    ),
+  );
+
+  void _showSimilar(int index) => _whilePaused(
+    () => showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.only(bottom: 12),
+          children: [
+            // Sans lien vers la lecture : la séance reste ouverte.
+            SimilarVersesList(
+              riwaya: widget.riwaya,
+              text: widget.text,
+              index: index,
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+
+  /// Boutons sous le verset. Ils ne montrent rien du texte masqué.
+  Widget _verseButtons(int index) {
+    final l10n = AppLocalizations.of(context);
+    final similar = similarVerses(widget.riwaya, index).length;
+    // Les versets défilent en RTL : on remet le sens de la langue.
+    return Directionality(
+      textDirection: Localizations.localeOf(context).languageCode == 'ar'
+          ? TextDirection.rtl
+          : TextDirection.ltr,
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        alignment: WrapAlignment.center,
+        children: [
+          OutlinedButton.icon(
+            onPressed: () => _showTafsir(index),
+            icon: const Icon(Icons.menu_book_outlined),
+            label: Text(l10n.tafsirTitle),
+          ),
+          if (similar > 0)
+            OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                foregroundColor: similarVerseColor(
+                  Theme.of(context).brightness,
+                ),
+              ),
+              onPressed: () => _showSimilar(index),
+              icon: const Icon(Icons.compare_arrows),
+              label: Text(l10n.similarTitle(similar)),
+            ),
+        ],
+      ),
     );
   }
 
@@ -454,6 +556,7 @@ class _LearnScreenState extends State<LearnScreen> {
                       revealed: _revealed[i] ?? const {},
                       onReveal: (w) =>
                           setState(() => (_revealed[i] ??= {}).add(w)),
+                      footer: _verseButtons(i),
                     );
                   },
                 ),

@@ -264,7 +264,7 @@ enum GuideTopic {
       ),
       GuideStep(
         l.guideHifz3Title,
-        l.guideHifz3Body(l.hifzLearn),
+        l.guideHifz3Body(l.hifzLearn, l.tafsirTitle),
         ArtWords(
           const [
             ArtWord.plain,

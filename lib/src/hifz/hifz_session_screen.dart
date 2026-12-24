@@ -336,6 +336,7 @@ class HifzVerseCard extends StatelessWidget {
     required this.hide,
     required this.revealed,
     required this.onReveal,
+    this.footer,
   });
 
   final Riwaya riwaya;
@@ -344,6 +345,9 @@ class HifzVerseCard extends StatelessWidget {
   final HideLevel hide;
   final Set<int> revealed;
   final void Function(int word) onReveal;
+
+  /// Boutons sous le verset.
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context) {
@@ -391,6 +395,10 @@ class HifzVerseCard extends StatelessWidget {
                 revealed: revealed,
                 onReveal: onReveal,
               ),
+              if (footer case final footer?) ...[
+                const SizedBox(height: 16),
+                footer,
+              ],
             ],
           ),
         ),

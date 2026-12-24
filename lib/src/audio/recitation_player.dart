@@ -14,6 +14,10 @@ import 'sura_timings.dart';
 class RecitationPlayer extends ChangeNotifier {
   RecitationPlayer._();
 
+  /// Pour les tests : un lecteur sans son.
+  @visibleForTesting
+  RecitationPlayer.forTest();
+
   static final instance = RecitationPlayer._();
 
   AudioPlayer? _player;
@@ -286,6 +290,21 @@ class RecitationPlayer extends ChangeNotifier {
     final p = _player;
     if (p == null) return;
     p.playing ? await p.pause() : await p.play();
+    notifyListeners();
+  }
+
+  /// Met en pause sans perdre la place dans le verset ni les répétitions.
+  Future<void> pause() async {
+    await _player?.pause();
+    notifyListeners();
+  }
+
+  /// Reprend là où [pause] s'est arrêté. Sans écoute en cours, ne fait rien.
+  void resume() {
+    final p = _player;
+    if (p == null || !active || p.playing) return;
+    // play() ne se termine qu'à la fin de l'écoute.
+    unawaited(p.play().catchError(_fail));
     notifyListeners();
   }
 

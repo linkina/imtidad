@@ -24,15 +24,16 @@ class SimilarVersesList extends StatefulWidget {
     required this.riwaya,
     required this.text,
     required this.index,
-    required this.onOpen,
+    this.onOpen,
   });
 
   final Riwaya riwaya;
   final QuranText text;
   final int index;
 
-  /// Ouvre la lecture au verset touché.
-  final ValueChanged<int> onOpen;
+  /// Ouvre la lecture au verset touché. Null : les passages se lisent ici
+  /// seulement.
+  final ValueChanged<int>? onOpen;
 
   @override
   State<SimilarVersesList> createState() => _SimilarVersesListState();
@@ -85,11 +86,12 @@ class _SimilarVersesListState extends State<SimilarVersesList> {
   Widget _card(BuildContext context, AppLocalizations l10n, SimilarLink link) {
     final theme = Theme.of(context);
     final v = widget.text.allVerses[link.other.first];
+    final onOpen = widget.onOpen;
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => widget.onOpen(link.other.first),
+        onTap: onOpen == null ? null : () => onOpen(link.other.first),
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: Column(
@@ -103,11 +105,12 @@ class _SimilarVersesListState extends State<SimilarVersesList> {
                       style: theme.textTheme.bodySmall,
                     ),
                   ),
-                  Icon(
-                    Icons.open_in_new,
-                    size: 16,
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
+                  if (onOpen != null)
+                    Icon(
+                      Icons.open_in_new,
+                      size: 16,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
                 ],
               ),
               const SizedBox(height: 6),
