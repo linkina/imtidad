@@ -3,9 +3,10 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import 'event_flyer_art.dart';
+import 'event_tones.dart';
 
-/// Couleurs des annonces d'événements : ivoire, bleu-vert et or, d'après le
-/// modèle fourni par Sarah ; version foncée pour le mode sombre.
+/// Couleurs d'une annonce : blanc, or et la teinte de l'événement ;
+/// version foncée pour le mode sombre.
 class EventFlyerColors {
   const EventFlyerColors._({
     required this.top,
@@ -22,6 +23,8 @@ class EventFlyerColors {
     required this.panelInk,
     required this.wave,
     required this.close,
+    required this.button,
+    required this.arch,
   });
 
   /// Haut du fond, qui fond vers [surface].
@@ -31,7 +34,7 @@ class EventFlyerColors {
   final Color title;
   final Color text;
 
-  /// Bleu-vert des icônes et de l'interrupteur.
+  /// Couleur des icônes et de l'interrupteur.
   final Color accent;
   final Color gold;
 
@@ -46,48 +49,90 @@ class EventFlyerColors {
   final Color wave;
   final Color close;
 
-  static const button = [Color(0xFF22797B), Color(0xFF124E55)];
+  /// Dégradé du bouton principal.
+  final List<Color> button;
 
-  static const light = EventFlyerColors._(
-    top: Color(0xFFE3F0F1),
-    surface: Color(0xFFFAF7F4),
-    border: Colors.white,
-    title: Color(0xFF0F4A50),
-    text: Color(0xFF3B5357),
-    accent: Color(0xFF1F7476),
-    gold: Color(0xFFD9B36A),
-    pill: Color(0xFFF1E6D6),
-    pillInk: Color(0xFF6B4A1E),
-    panel: Color(0xFFEDF4F0),
-    panelEdge: Color(0xFFD7E9E6),
-    panelInk: Color(0xFF17302F),
-    wave: Color(0xFF6DB4B3),
-    close: Color(0xFFDCE6E4),
+  /// Ciel de l'arche, de haut en bas.
+  final List<Color> arch;
+
+  factory EventFlyerColors._light(EventTone t) {
+    Color mix(Color a, Color b, double k) => Color.lerp(a, b, k)!;
+    return EventFlyerColors._(
+      top: t.background,
+      surface: mix(t.background, Colors.white, 0.86),
+      border: Colors.white,
+      title: const Color(0xFF0F3D44),
+      text: const Color(0xFF35525A),
+      accent: t.button.first,
+      gold: const Color(0xFFE0AE5C),
+      pill: const Color(0xFFFCEBD2),
+      pillInk: const Color(0xFF5E3D14),
+      panel: mix(t.background, Colors.white, 0.5),
+      panelEdge: mix(t.background, t.art, 0.05),
+      panelInk: const Color(0xFF14292D),
+      wave: t.art,
+      close: Colors.white.withValues(alpha: 0.85),
+      button: t.button,
+      arch: [t.art, mix(t.art, Colors.white, 0.3), const Color(0xFFFFF0DA)],
+    );
+  }
+
+  factory EventFlyerColors._dark(EventTone t) {
+    Color mix(Color a, Color b, double k) => Color.lerp(a, b, k)!;
+    const night = Color(0xFF0D171E);
+    final top = mix(t.art, night, 0.62);
+    final surface = mix(t.art, night, 0.84);
+    final accent = mix(t.art, Colors.white, 0.35);
+    return EventFlyerColors._(
+      top: top,
+      surface: surface,
+      border: mix(top, accent, 0.25),
+      title: const Color(0xFFF5F8F7),
+      text: mix(accent, Colors.white, 0.65),
+      accent: accent,
+      gold: const Color(0xFFDDBB78),
+      pill: const Color(0xFF453B28),
+      pillInk: const Color(0xFFF5DFB4),
+      panel: mix(surface, top, 0.85),
+      panelEdge: mix(surface, top, 0.55),
+      panelInk: const Color(0xFFF7F8F7),
+      wave: mix(top, accent, 0.45),
+      close: mix(top, accent, 0.18),
+      button: t.button,
+      arch: [t.art, mix(t.art, Colors.white, 0.3), const Color(0xFFFFF0DA)],
+    );
+  }
+
+  static final _lights = {
+    for (final t in EventTone.values) t: EventFlyerColors._light(t),
+  };
+  static final _darks = {
+    for (final t in EventTone.values) t: EventFlyerColors._dark(t),
+  };
+
+  static EventFlyerColors forTone(EventTone tone, Brightness b) =>
+      (b == Brightness.dark ? _darks : _lights)[tone]!;
+
+  /// Couleurs de l'annonce qui contient [context].
+  static EventFlyerColors of(BuildContext context) => forTone(
+    context.dependOnInheritedWidgetOfExactType<_ToneScope>()?.tone ??
+        EventTone.teal,
+    Theme.of(context).brightness,
   );
+}
 
-  static const dark = EventFlyerColors._(
-    top: Color(0xFF1B4A50),
-    surface: Color(0xFF10282E),
-    border: Color(0xFF2F5C61),
-    title: Color(0xFFF2F8F6),
-    text: Color(0xFFC6D6D6),
-    accent: Color(0xFF63BDB8),
-    gold: Color(0xFFDDBB78),
-    pill: Color(0xFF3B3A2C),
-    pillInk: Color(0xFFF0D9A8),
-    panel: Color(0xFF1D444A),
-    panelEdge: Color(0xFF183A40),
-    panelInk: Color(0xFFF4F8F6),
-    wave: Color(0xFF3C8A8B),
-    close: Color(0xFF2B5258),
-  );
+/// Transmet la teinte de l'annonce à son contenu.
+class _ToneScope extends InheritedWidget {
+  const _ToneScope({required this.tone, required super.child});
 
-  static EventFlyerColors of(BuildContext context) =>
-      Theme.of(context).brightness == Brightness.dark ? dark : light;
+  final EventTone tone;
+
+  @override
+  bool updateShouldNotify(_ToneScope old) => old.tone != tone;
 }
 
 /// Ligne de dates d'une annonce : pastille (texte ou icône), titre,
-/// sous-titre, mise en valeur dorée pour le jour ou le mois en cours.
+/// sous-titre, mise en valeur pour le jour ou le mois en cours.
 class EventFlyerRow {
   const EventFlyerRow({
     required this.title,
@@ -123,7 +168,9 @@ class EventFlyer extends StatelessWidget {
   const EventFlyer({
     super.key,
     required this.scene,
+    this.tone = EventTone.teal,
     this.label,
+    this.labelIcon = Icons.calendar_today_outlined,
     required this.title,
     this.rows = const [],
     this.frame,
@@ -137,7 +184,11 @@ class EventFlyer extends StatelessWidget {
 
   /// Dessin de l'arche.
   final EventScene scene;
+
+  /// Teinte de l'événement.
+  final EventTone tone;
   final String? label;
+  final IconData labelIcon;
   final String title;
   final List<EventFlyerRow> rows;
   final Widget? frame;
@@ -154,7 +205,7 @@ class EventFlyer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = EventFlyerColors.of(context);
+    final c = EventFlyerColors.forTone(tone, Theme.of(context).brightness);
     final radius = BorderRadius.circular(30);
     final content = Column(
       children: [
@@ -173,88 +224,95 @@ class EventFlyer extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(18, 2, 18, 44),
       child: Column(mainAxisSize: MainAxisSize.min, children: _buttons(c)),
     );
-    return Dialog(
-      backgroundColor: Colors.transparent,
-      elevation: 0,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 24),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 440),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: radius,
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              stops: const [0, 0.34],
-              colors: [c.top, c.surface],
-            ),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x40000000),
-                blurRadius: 36,
-                offset: Offset(0, 14),
+    return _ToneScope(
+      tone: tone,
+      child: Dialog(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 24),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 440),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: radius,
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                stops: const [0, 0.34],
+                colors: [c.top, c.surface],
               ),
-            ],
-          ),
-          child: ClipRRect(
-            borderRadius: radius,
-            child: Stack(
-              children: [
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  height: 74,
-                  child: CustomPaint(painter: FlyerWavesPainter(c)),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x40000000),
+                  blurRadius: 36,
+                  offset: Offset(0, 14),
                 ),
-                if (MediaQuery.sizeOf(context).height < 480)
-                  // Écran très bas (paysage) : tout défile.
-                  SingleChildScrollView(
-                    child: Column(children: [content, buttons]),
-                  )
-                else
-                  // Les boutons restent visibles sous un long contenu.
-                  Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Flexible(
-                        // Le texte coupé s'estompe avant les boutons.
-                        child: ShaderMask(
-                          blendMode: BlendMode.dstIn,
-                          shaderCallback: (box) => LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: const [Colors.white, Color(0x00FFFFFF)],
-                            stops: [1 - 18 / math.max(box.height, 36), 1],
-                          ).createShader(box),
-                          child: SingleChildScrollView(child: content),
+              ],
+            ),
+            child: ClipRRect(
+              borderRadius: radius,
+              child: Stack(
+                children: [
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    height: 74,
+                    child: CustomPaint(painter: FlyerWavesPainter(c)),
+                  ),
+                  if (MediaQuery.sizeOf(context).height < 480)
+                    // Écran très bas (paysage) : tout défile.
+                    SingleChildScrollView(
+                      child: Column(children: [content, buttons]),
+                    )
+                  else
+                    // Les boutons restent visibles sous un long contenu.
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Flexible(
+                          // Le texte coupé s'estompe avant les boutons.
+                          child: ShaderMask(
+                            blendMode: BlendMode.dstIn,
+                            shaderCallback: (box) => LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: const [Colors.white, Color(0x00FFFFFF)],
+                              stops: [1 - 18 / math.max(box.height, 36), 1],
+                            ).createShader(box),
+                            child: SingleChildScrollView(child: content),
+                          ),
                         ),
+                        buttons,
+                      ],
+                    ),
+                  PositionedDirectional(
+                    top: 12,
+                    end: 12,
+                    child: IconButton(
+                      tooltip: MaterialLocalizations.of(context)
+                          .closeButtonTooltip,
+                      style: IconButton.styleFrom(
+                        backgroundColor: c.close,
+                        elevation: 3,
+                        shadowColor: Colors.black38,
                       ),
-                      buttons,
-                    ],
+                      icon: Icon(Icons.close, color: c.title, size: 22),
+                      onPressed: () => Navigator.of(context).pop(),
+                    ),
                   ),
-                PositionedDirectional(
-                  top: 12,
-                  end: 12,
-                  child: IconButton(
-                    tooltip: MaterialLocalizations.of(context)
-                        .closeButtonTooltip,
-                    style: IconButton.styleFrom(backgroundColor: c.close),
-                    icon: Icon(Icons.close, color: c.title, size: 22),
-                    onPressed: () => Navigator.of(context).pop(),
-                  ),
-                ),
-                Positioned.fill(
-                  child: IgnorePointer(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        borderRadius: radius,
-                        border: Border.all(color: c.border, width: 1.5),
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          borderRadius: radius,
+                          border: Border.all(color: c.border, width: 1.5),
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -263,7 +321,10 @@ class EventFlyer extends StatelessWidget {
   }
 
   List<Widget> _content(EventFlyerColors c) => [
-    if (label != null) ...[_Label(label!, c), const SizedBox(height: 10)],
+    if (label != null) ...[
+      FlyerPill(label!, icon: labelIcon, fontSize: 14),
+      const SizedBox(height: 10),
+    ],
     Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -333,51 +394,12 @@ class EventFlyer extends StatelessWidget {
   }
 }
 
-/// Petit titre dans sa pastille, entre deux filets dorés.
-class _Label extends StatelessWidget {
-  const _Label(this.text, this.c);
-
-  final String text;
-  final EventFlyerColors c;
-
-  @override
-  Widget build(BuildContext context) {
-    Widget line(bool flip) => Expanded(
-      child: Align(
-        alignment: flip
-            ? AlignmentDirectional.centerStart
-            : AlignmentDirectional.centerEnd,
-        child: CustomPaint(
-          size: const Size(44, 6),
-          painter: FlyerLinePainter(
-            c.gold,
-            flip: flip != (Directionality.of(context) == TextDirection.rtl),
-          ),
-        ),
-      ),
-    );
-    return LayoutBuilder(
-      builder: (context, box) => Row(
-        children: [
-          line(false),
-          const SizedBox(width: 8),
-          ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: box.maxWidth - 60),
-            child: FlyerPill(text, fontSize: 14),
-          ),
-          const SizedBox(width: 8),
-          line(true),
-        ],
-      ),
-    );
-  }
-}
-
 /// Pastille beige : petit titre, ou source d'un texte.
 class FlyerPill extends StatelessWidget {
-  const FlyerPill(this.text, {super.key, this.fontSize = 13});
+  const FlyerPill(this.text, {super.key, this.icon, this.fontSize = 13});
 
   final String text;
+  final IconData? icon;
   final double fontSize;
 
   @override
@@ -390,22 +412,33 @@ class FlyerPill extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
-        child: Text(
-          text,
-          textAlign: TextAlign.center,
-          textWidthBasis: TextWidthBasis.longestLine,
-          style: TextStyle(
-            color: c.pillInk,
-            fontSize: fontSize,
-            fontWeight: FontWeight.w600,
-          ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (icon != null) ...[
+              Icon(icon, size: fontSize + 4, color: c.pillInk),
+              const SizedBox(width: 8),
+            ],
+            Flexible(
+              child: Text(
+                text,
+                textAlign: TextAlign.center,
+                textWidthBasis: TextWidthBasis.longestLine,
+                style: TextStyle(
+                  color: c.pillInk,
+                  fontSize: fontSize,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
 }
 
-/// Cadre bleu-vert pâle des versets et hadiths.
+/// Cadre pâle des versets et hadiths.
 class FlyerPanel extends StatelessWidget {
   const FlyerPanel({super.key, required this.child});
 
@@ -457,7 +490,7 @@ class FlyerSwitch extends StatelessWidget {
               value: value,
               onChanged: onChanged,
               activeThumbColor: Colors.white,
-              activeTrackColor: EventFlyerColors.button.first,
+              activeTrackColor: c.button.first,
             ),
             const SizedBox(width: 12),
             Icon(Icons.notifications_none, color: c.accent, size: 24),
@@ -485,7 +518,7 @@ class FlyerSwitch extends StatelessWidget {
   }
 }
 
-/// Bouton principal arrondi, en dégradé bleu-vert.
+/// Bouton principal arrondi, en dégradé.
 class _PrimaryButton extends StatelessWidget {
   const _PrimaryButton(this.action, this.c);
 
@@ -500,18 +533,18 @@ class _PrimaryButton extends StatelessWidget {
         borderRadius: BorderRadius.circular(28),
         color: enabled ? null : c.panelEdge,
         gradient: enabled
-            ? const LinearGradient(
+            ? LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: EventFlyerColors.button,
+                colors: c.button,
               )
             : null,
         boxShadow: [
           if (enabled)
-            const BoxShadow(
-              color: Color(0x33124E55),
+            BoxShadow(
+              color: c.button.last.withValues(alpha: 0.2),
               blurRadius: 14,
-              offset: Offset(0, 6),
+              offset: const Offset(0, 6),
             ),
         ],
       ),
@@ -552,7 +585,7 @@ class _Row extends StatelessWidget {
         color: current ? c.panel : c.panel.withValues(alpha: 0.45),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: current ? c.gold : c.panelEdge,
+          color: current ? c.accent.withValues(alpha: 0.6) : c.panelEdge,
           width: current ? 1.4 : 1,
         ),
       ),
@@ -564,7 +597,7 @@ class _Row extends StatelessWidget {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: current ? EventFlyerColors.button.first : c.panelEdge,
+              color: current ? c.button.first : c.panelEdge,
             ),
             child: row.icon != null
                 ? Icon(row.icon, color: ink, size: 20)

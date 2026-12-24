@@ -11,6 +11,7 @@ import 'event_dialog.dart';
 import 'event_texts.dart';
 import 'event_flyer.dart';
 import 'event_flyer_art.dart';
+import 'event_tones.dart';
 import 'sacred_months.dart' show hijriMonthStart;
 
 /// Dates du Ramadan en cours à [today] : premier jour, début des dix
@@ -62,6 +63,8 @@ class RamadanDialog extends StatelessWidget {
         );
     return EventFlyer(
       scene: EventScene.lanterns,
+      tone: EventTone.sand,
+      labelIcon: Icons.nightlight_outlined,
       label: '$month ${h.hYear}',
       title: l10n.ramadanMubarak,
       rows: [

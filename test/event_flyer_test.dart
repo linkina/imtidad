@@ -16,7 +16,7 @@ void main() {
             textScaler: TextScaler.linear(scale),
           ),
           child: EventFlyer(
-            scene: EventScene.festive,
+            scene: EventScene.hangingStars,
             label: 'Un petit titre assez long pour passer sur deux lignes',
             title: 'Un grand titre assez long lui aussi',
             frame: const FlyerPanel(child: SizedBox(height: 600)),
