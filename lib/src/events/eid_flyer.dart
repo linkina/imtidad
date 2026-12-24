@@ -11,6 +11,7 @@ import '../quran/sura_names.dart';
 import '../siyam/siyam_store.dart' show hijriOf;
 import 'event_dialog.dart' show EventTextFrame;
 import 'event_texts.dart' show EventVerse;
+import '../app/soft_tones.dart';
 import 'event_flyer.dart';
 import 'event_flyer_art.dart';
 
@@ -145,6 +146,7 @@ class EidDialog extends StatelessWidget {
     );
     return EventFlyer(
       scene: fitr ? EventScene.festive : EventScene.kaaba,
+      tone: fitr ? SoftTone.lilac : SoftTone.sand,
       label: '${h.hDay} ${hijriMonthName(eid.month, lang)} ${h.hYear} · $greg',
       title: fitr ? l10n.eidFitrTitle : l10n.eidAdhaTitle,
       frame: FlyerPanel(

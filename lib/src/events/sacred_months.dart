@@ -9,6 +9,7 @@ import '../siyam/siyam_store.dart' show hijriOf;
 import 'event_announce.dart';
 import 'event_dialog.dart';
 import 'event_texts.dart';
+import '../app/soft_tones.dart';
 import 'event_flyer.dart';
 import 'event_flyer_art.dart';
 
@@ -85,6 +86,7 @@ class SacredMonthsDialog extends StatelessWidget {
     final months = sacredPeriodMonths(today, hijriAdjust);
     return EventFlyer(
       scene: EventScene.crescentStar,
+      tone: SoftTone.sand,
       label: l10n.challengeSacredTasbih,
       title: eventTitle(l10n, AppEvent.sacredMonths),
       rows: [

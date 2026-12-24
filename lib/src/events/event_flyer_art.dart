@@ -34,7 +34,7 @@ enum EventScene {
 const _cream = Color(0xFFFFF8EA);
 const _gold = Color(0xFFE8C37C);
 
-/// Arche en haut de l'annonce : ciel bleu-vert, dessin clair, brume en bas
+/// Arche en haut de l'annonce : ciel de la teinte, dessin clair, brume en bas
 /// et vagues de part et d'autre.
 class FlyerArchPainter extends CustomPainter {
   const FlyerArchPainter(this.scene, this.colors);
@@ -92,11 +92,11 @@ class FlyerArchPainter extends CustomPainter {
     canvas.drawRect(
       box,
       Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment(0.5, -1),
-          end: Alignment(-0.5, 1),
-          colors: [Color(0xFF4FA3A4), Color(0xFF86C3BF), Color(0xFFF3E3C3)],
-          stops: [0, 0.6, 1],
+        ..shader = LinearGradient(
+          begin: const Alignment(0.5, -1),
+          end: const Alignment(-0.5, 1),
+          colors: colors.arch,
+          stops: const [0, 0.6, 1],
         ).createShader(box),
     );
     _scene(canvas);
@@ -190,7 +190,7 @@ class FlyerArchPainter extends CustomPainter {
         _minaret(canvas, 21, 48);
         _minaret(canvas, _w - 21, 48);
         const k = Rect.fromLTRB(cx - 22, 60, cx + 22, 108);
-        canvas.drawRect(k, Paint()..color = const Color(0xFF17393D));
+        canvas.drawRect(k, Paint()..color = const Color(0xFF2B2622));
         final band = Paint()..color = _gold;
         canvas.drawRect(const Rect.fromLTRB(cx - 22, 70, cx + 22, 74.5), band);
         canvas.drawRect(const Rect.fromLTRB(cx + 5, 86, cx + 14, 104), band);

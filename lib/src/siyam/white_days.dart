@@ -10,6 +10,7 @@ import '../app/settings.dart';
 import '../challenges/challenge_control.dart';
 import '../events/event_dialog.dart';
 import '../events/event_texts.dart' show EventVerse;
+import '../app/soft_tones.dart';
 import '../events/event_flyer.dart';
 import '../events/event_flyer_art.dart';
 import '../quran/kfgqpc_document.dart';
@@ -175,6 +176,7 @@ class WhiteDaysDialog extends StatelessWidget {
     final fastedToday = isWhiteDay && fasted[day - 13];
     return EventFlyer(
       scene: EventScene.fullMoon,
+      tone: SoftTone.blue,
       label: '${l10n.whiteDaysLabel} · $month ${hijri.hYear}',
       title: title,
       rows: [

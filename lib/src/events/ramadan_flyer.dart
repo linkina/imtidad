@@ -9,6 +9,7 @@ import '../siyam/siyam_store.dart' show hijriOf;
 import 'event_announce.dart';
 import 'event_dialog.dart';
 import 'event_texts.dart';
+import '../app/soft_tones.dart';
 import 'event_flyer.dart';
 import 'event_flyer_art.dart';
 import 'sacred_months.dart' show hijriMonthStart;
@@ -62,6 +63,7 @@ class RamadanDialog extends StatelessWidget {
         );
     return EventFlyer(
       scene: EventScene.lanterns,
+      tone: SoftTone.lilac,
       label: '$month ${h.hYear}',
       title: l10n.ramadanMubarak,
       rows: [

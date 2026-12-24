@@ -13,6 +13,7 @@ import '../adhkar/adhkar_data.dart' show dhikrFontFamily;
 import '../adhkar/adhkar_store.dart' show adhkarDay;
 import '../app/official_hijri.dart';
 import '../app/share.dart';
+import '../app/soft_tones.dart';
 import '../prayer/prayer_settings.dart';
 import '../siyam/siyam_store.dart' show hijriOf;
 import 'eid_flyer.dart';
@@ -233,6 +234,7 @@ class EventDialog extends StatelessWidget {
         AppEvent.ramadan => EventScene.lanterns,
         AppEvent.shawwal || null => EventScene.mosque,
       },
+      tone: challengeTone(id),
       label: when == title ? null : when,
       title: title,
       frame: verse != null
