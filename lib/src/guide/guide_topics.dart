@@ -720,7 +720,7 @@ enum GuideTopic {
       ),
       GuideStep(
         l.guideAccount4Title,
-        l.guideAccount4Body(l.settings, l.shareApp),
+        l.guideAccount4Body(l.more, l.shareApp),
         ArtRows([(Icons.share_outlined, l.shareApp)], color: color, tapped: 0),
       ),
     ],
