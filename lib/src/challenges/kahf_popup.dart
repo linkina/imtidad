@@ -2,16 +2,15 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
 import '../app/settings.dart';
-import '../app/theme.dart';
 import '../events/event_dialog.dart' show EventVerseFrame;
 import '../events/event_texts.dart' show EventVerse;
-import '../events/night_flyer.dart';
+import '../events/event_flyer.dart';
+import '../events/event_flyer_art.dart';
 import '../prayer/prayer_notifications.dart';
 import '../quran/kfgqpc_document.dart';
 import '../quran/quran_repository.dart';
 import '../siyam/siyam_store.dart';
 import '../wird/wird_store.dart';
-import 'challenge_art.dart';
 import 'challenge_control.dart';
 import 'challenges.dart';
 import 'challenges_screen.dart' show openChallenge;
@@ -96,9 +95,9 @@ Future<void> showKahfDialog(BuildContext context) async {
         canRemind: PrayerNotifications.supported,
         reminderOn: appSettings.remindKahf,
         reminderMinutes: appSettings.kahfMinutes,
-        onRemind: () async {
-          await appSettings.setReminderPrefs(kahf: true);
-          await PrayerNotifications.requestPermissions();
+        onRemind: (on) async {
+          await appSettings.setReminderPrefs(kahf: on);
+          if (on) await PrayerNotifications.requestPermissions();
         },
       ),
     ),
@@ -108,7 +107,7 @@ Future<void> showKahfDialog(BuildContext context) async {
   }
 }
 
-/// Fenêtre du vendredi : la grotte en fond, le premier verset lu dans le
+/// Fenêtre du vendredi : mosquée et croissant dans l'arche, le premier verset lu dans le
 /// mushaf, « Lire la sourate » et le rappel de chaque vendredi.
 class KahfDialog extends StatelessWidget {
   const KahfDialog({
@@ -128,28 +127,15 @@ class KahfDialog extends StatelessWidget {
   final bool canRemind;
   final bool reminderOn;
   final int reminderMinutes;
-  final VoidCallback? onRemind;
-
-  static final _style = NightFlyerStyle(
-    gradient: const LinearGradient(
-      begin: Alignment.topCenter,
-      end: Alignment.bottomCenter,
-      colors: [Color(0xFF3A6E7A), Color(0xFF26505A), Color(0xFF0E262C)],
-    ),
-    accent: ImtidadColors.lightGold,
-    button: ImtidadColors.deepGold,
-    badgeInk: const Color(0xFF26505A),
-    art: (_) => const _CavePainter(),
-  );
+  final ValueChanged<bool>? onRemind;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     String two(int n) => n.toString().padLeft(2, '0');
     final time = '${two(reminderMinutes ~/ 60)}:${two(reminderMinutes % 60)}';
-    return NightFlyer(
-      style: _style,
-      artHeight: 88,
+    return EventFlyer(
+      scene: EventScene.mosque,
       label: l10n.kahfPopupLabel,
       title: l10n.kahfPopupTitle,
       frame: EventVerseFrame(
@@ -158,36 +144,19 @@ class KahfDialog extends StatelessWidget {
         quran: quran,
       ),
       body: l10n.kahfPopupBody,
-      primary: NightFlyerAction(
+      primary: EventFlyerAction(
         l10n.kahfPopupRead,
         () => Navigator.of(context).pop(true),
         icon: Icons.auto_stories,
       ),
-      secondary: !canRemind
+      reminder: !canRemind
           ? null
-          : reminderOn
-          ? NightFlyerAction(l10n.kahfPopupReminderOn(time), null)
-          : NightFlyerAction(l10n.kahfPopupRemind, onRemind),
+          : FlyerSwitch(
+              label: l10n.kahfPopupRemind,
+              detail: reminderOn ? l10n.kahfPopupReminderOn(time) : null,
+              value: reminderOn,
+              onChanged: onRemind,
+            ),
     );
   }
-}
-
-/// La grotte du défi, en petit et centrée au-dessus du titre.
-class _CavePainter extends CustomPainter {
-  const _CavePainter();
-
-  static const _side = 128.0;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.save();
-    canvas.translate((size.width - _side) / 2, 14);
-    // Le dessin occupe un carré de 90 % de la hauteur donnée.
-    const ChallengeArtPainter(ChallengeArt.cave)
-        .paint(canvas, const Size(_side, _side / 0.9));
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(_CavePainter old) => false;
 }

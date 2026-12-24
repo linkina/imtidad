@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
+import '../app/popup.dart';
 import '../app/theme.dart';
 import '../quran/divisions.dart';
 import '../quran/kfgqpc_document.dart';
@@ -200,21 +201,12 @@ class _KnownPickerScreenState extends State<KnownPickerScreen> {
     final added = _selected.difference(_initial);
     final removed = _initial.difference(_selected);
     if (removed.isNotEmpty) {
-      final ok = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          content: Text(l10n.knownRemoveConfirm(removed.length)),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: Text(l10n.cancel),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: Text(l10n.ok),
-            ),
-          ],
-        ),
+      final ok = await showPopupConfirm(
+        context,
+        icon: Icons.remove_done,
+        danger: true,
+        text: l10n.knownRemoveConfirm(removed.length),
+        action: l10n.ok,
       );
       if (ok != true) return;
       await hifzStore.forget(widget.riwaya, removed);

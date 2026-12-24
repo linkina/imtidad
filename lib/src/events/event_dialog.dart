@@ -2,8 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
 import '../app/settings.dart';
-import '../app/theme.dart';
-import '../challenges/challenge_art.dart';
 import '../challenges/challenge_control.dart';
 import '../challenges/challenges.dart' show ChallengeId;
 import '../challenges/challenges_screen.dart'
@@ -20,6 +18,8 @@ import '../siyam/siyam_store.dart' show hijriOf;
 import 'eid_flyer.dart';
 import 'eid_watch.dart';
 import 'event_announce.dart';
+import 'event_flyer.dart';
+import 'event_flyer_art.dart';
 import 'event_texts.dart';
 import 'ramadan_flyer.dart';
 import 'sacred_months.dart';
@@ -189,9 +189,9 @@ Future<bool> _maybeShowCustom(BuildContext context, DateTime at) async {
   }
 }
 
-/// Fenêtre d'annonce façon flyer, sur toute la largeur : illustration du
-/// défi en fond, titre, verset lu dans le mushaf de l'app avec sa
-/// référence, court texte, bouton vers le défi et croix pour fermer.
+/// Annonce d'un événement ou d'un défi de la console : dessin, titre, verset
+/// lu dans le mushaf de l'app avec sa référence (ou hadith), court texte et
+/// bouton vers le défi.
 class EventDialog extends StatelessWidget {
   const EventDialog({
     super.key,
@@ -209,16 +209,12 @@ class EventDialog extends StatelessWidget {
   /// Texte du mushaf, pour le verset du flyer.
   final Future<QuranText>? quran;
 
-  static const _ink = Colors.white;
-  static const _gold = ImtidadColors.lightGold;
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final lang = Localizations.localeOf(context).languageCode;
     final event = this.event;
     final id = event?.challenge ?? ChallengeId.sacredTasbih;
-    final colors = challengeColors(id);
     final verse = event == null ? null : eventVerse(event, riwaya);
     final title = event == null
         ? CustomChallenge.pick(custom!.title, lang)
@@ -228,126 +224,37 @@ class EventDialog extends StatelessWidget {
         ? CustomChallenge.pick(custom!.body, lang)
         : eventBody(l10n, event);
     final hadith = event == null ? null : eventHadith(event);
-    return Dialog(
-      backgroundColor: Colors.transparent,
-      insetPadding: const EdgeInsets.symmetric(vertical: 24),
-      child: SizedBox(
-        width: double.infinity,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(28),
-            border: Border.all(color: _gold.withValues(alpha: 0.6), width: 1.5),
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [colors.first, colors.last, Colors.black87],
-            ),
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(27),
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: CustomPaint(
-                    painter: ChallengeArtPainter(
-                      event == null ? ChallengeArt.moon : challengeArt(id),
-                      rtl: Directionality.of(context) == TextDirection.rtl,
-                    ),
-                  ),
-                ),
-                SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
-                  child: Column(
-                    children: [
-                      Align(
-                        alignment: AlignmentDirectional.centerEnd,
-                        child: IconButton(
-                          tooltip: MaterialLocalizations.of(context)
-                              .closeButtonTooltip,
-                          icon: const Icon(Icons.close, color: _ink),
-                          onPressed: () => Navigator.of(context).pop(false),
-                        ),
-                      ),
-                      if (when != title) ...[
-                        Text(
-                          when,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            color: _gold,
-                            fontSize: 13,
-                            letterSpacing: 1.5,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                      ],
-                      Text(
-                        title,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: _ink,
-                          fontSize: 28,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      if (verse != null) ...[
-                        const SizedBox(height: 20),
-                        EventVerseFrame(
-                          verse: verse,
-                          riwaya: riwaya,
-                          quran: quran,
-                        ),
-                      ] else if (hadith != null) ...[
-                        const SizedBox(height: 20),
-                        EventTextFrame(
-                          text: hadith,
-                          fontFamily: dhikrFontFamily,
-                          source: l10n.eventHadithMuslim,
-                        ),
-                      ],
-                      if (body.isNotEmpty) const SizedBox(height: 20),
-                      Text(
-                        body,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: _ink.withValues(alpha: 0.88),
-                          fontSize: 16,
-                          height: 1.4,
-                        ),
-                      ),
-                      const SizedBox(height: 24),
-                      SizedBox(
-                        width: double.infinity,
-                        height: 52,
-                        child: FilledButton(
-                          style: FilledButton.styleFrom(
-                            backgroundColor: ImtidadColors.deepGold,
-                            foregroundColor: Colors.white,
-                            textStyle: const TextStyle(
-                              fontSize: 17,
-                              fontWeight: FontWeight.w600,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                          ),
-                          onPressed: () => Navigator.of(context).pop(true),
-                          child: Text(l10n.eventOpenChallenge),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
+    return EventFlyer(
+      scene: switch (event) {
+        AppEvent.lastTen => EventScene.starryNight,
+        AppEvent.dhulHijja => EventScene.kaaba,
+        AppEvent.arafa => EventScene.mountain,
+        AppEvent.ashura || AppEvent.sacredMonths => EventScene.crescentStar,
+        AppEvent.ramadan => EventScene.lanterns,
+        AppEvent.shawwal || null => EventScene.mosque,
+      },
+      label: when == title ? null : when,
+      title: title,
+      frame: verse != null
+          ? EventVerseFrame(verse: verse, riwaya: riwaya, quran: quran)
+          : hadith != null
+          ? EventTextFrame(
+              text: hadith,
+              fontFamily: dhikrFontFamily,
+              source: l10n.eventHadithMuslim,
+            )
+          : null,
+      body: body,
+      primary: EventFlyerAction(
+        l10n.eventOpenChallenge,
+        () => Navigator.of(context).pop(true),
+        icon: Icons.auto_awesome,
       ),
     );
   }
 }
 
-/// Cadre doré du verset, lu dans le mushaf de la riwaya choisie, avec sa
+/// Cadre du verset, lu dans le mushaf de la riwaya choisie, avec sa
 /// référence.
 class EventVerseFrame extends StatelessWidget {
   const EventVerseFrame({
@@ -357,7 +264,6 @@ class EventVerseFrame extends StatelessWidget {
     required this.quran,
     this.compact = false,
     this.fontSize,
-    this.accent,
   });
 
   final EventVerse verse;
@@ -369,9 +275,6 @@ class EventVerseFrame extends StatelessWidget {
 
   /// Taille du texte, si autre que celle par défaut.
   final double? fontSize;
-
-  /// Couleur du cadre et de la référence (or par défaut).
-  final Color? accent;
 
   @override
   Widget build(BuildContext context) {
@@ -385,9 +288,12 @@ class EventVerseFrame extends StatelessWidget {
             if (v.number >= verse.from && v.number <= verse.to) v,
         ];
         if (verses.isEmpty) return const SizedBox.shrink();
-        final ref = verse.from == verse.to
-            ? '${verse.from}'
-            : '${verse.from}-${verse.to}';
+        final arabic = Localizations.localeOf(context).languageCode == 'ar';
+        final ref = verse.from != verse.to
+            ? '${verse.from}-${verse.to}'
+            : arabic
+            ? AppLocalizations.of(context).wirdVerseN(verse.from)
+            : '${verse.from}';
         return EventTextFrame(
           text: [for (final v in verses) '${v.text}${v.endMarker}'].join(' '),
           fontFamily: riwaya.fontFamily,
@@ -396,14 +302,13 @@ class EventVerseFrame extends StatelessWidget {
           source: '${suraName(verse.sura).replaceAll('\u200E', '')} · $ref',
           fontSize: fontSize ?? (compact ? 20 : 26),
           framed: !compact,
-          accent: accent,
         );
       },
     );
   }
 }
 
-/// Cadre doré d'un texte (verset ou hadith) avec sa source dessous.
+/// Cadre d'un texte (verset ou hadith) avec sa source dessous.
 class EventTextFrame extends StatelessWidget {
   const EventTextFrame({
     super.key,
@@ -412,7 +317,6 @@ class EventTextFrame extends StatelessWidget {
     required this.source,
     this.fontSize = 26,
     this.framed = true,
-    this.accent,
   });
 
   final String text;
@@ -420,48 +324,50 @@ class EventTextFrame extends StatelessWidget {
   final String source;
   final double fontSize;
 
-  /// Cadre doré autour du texte.
+  /// Cadre autour du texte.
   final bool framed;
-
-  /// Couleur du cadre et de la source (or par défaut).
-  final Color? accent;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(18, 18, 18, 14),
-      decoration: framed
-          ? BoxDecoration(
-              color: Colors.black.withValues(alpha: 0.22),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: accent ?? EventDialog._gold,
-                width: 1.2,
-              ),
-            )
-          : null,
+    final c = EventFlyerColors.of(context);
+    // Le numéro de verset du mushaf en or ; le texte reste tel quel.
+    final spans = <InlineSpan>[];
+    text.splitMapJoin(
+      RegExp('[\u0660-\u0669]+'),
+      onMatch: (m) {
+        spans.add(
+          TextSpan(
+            text: m[0],
+            style: TextStyle(color: c.pillInk),
+          ),
+        );
+        return '';
+      },
+      onNonMatch: (t) {
+        spans.add(TextSpan(text: t));
+        return '';
+      },
+    );
+    final content = Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
       child: Column(
         children: [
-          Text(
-            text,
+          Text.rich(
+            TextSpan(children: spans),
             textAlign: TextAlign.center,
             textDirection: TextDirection.rtl,
             style: TextStyle(
               fontFamily: fontFamily,
               fontSize: fontSize,
               height: 1.8,
-              color: EventDialog._ink,
+              color: c.panelInk,
             ),
           ),
           const SizedBox(height: 8),
-          Text(
-            source,
-            textAlign: TextAlign.center,
-            style: TextStyle(color: accent ?? EventDialog._gold, fontSize: 14),
-          ),
+          FlyerPill(source),
         ],
       ),
     );
+    return framed ? FlyerPanel(child: content) : content;
   }
 }

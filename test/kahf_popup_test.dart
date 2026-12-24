@@ -168,7 +168,7 @@ void main() {
               quran: quran,
               canRemind: true,
               reminderOn: on,
-              onRemind: () => setState(() => on = true),
+              onRemind: (v) => setState(() => on = v),
             ),
           ),
           shot: shot,
@@ -178,7 +178,7 @@ void main() {
       final l10n = AppLocalizations.of(tester.element(find.byType(KahfDialog)));
       final shown = tester
           .widgetList<Text>(find.byType(Text))
-          .map((t) => bare(t.data ?? ''));
+          .map((t) => bare(t.data ?? t.textSpan?.toPlainText() ?? ''));
       expect(shown.where((t) => t.contains('عوجا')), hasLength(1));
       final out = Platform.environment['KAHF_SHOT'];
       if (out != null) {

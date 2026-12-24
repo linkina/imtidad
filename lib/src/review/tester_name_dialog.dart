@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
+import '../app/popup.dart';
 import 'review_progress.dart';
 
 /// Demande le prénom du testeur s'il n'est pas encore connu.
@@ -11,7 +12,8 @@ Future<bool> ensureTesterName(BuildContext context) async {
   final controller = TextEditingController();
   final name = await showDialog<String>(
     context: context,
-    builder: (context) => AlertDialog(
+    builder: (context) => PopupDialog(
+      icon: Icons.person_outline,
       title: Text(l10n.testerNameTitle),
       content: TextField(
         controller: controller,

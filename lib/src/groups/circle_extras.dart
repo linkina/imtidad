@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
+import '../app/popup.dart';
 import '../app/theme.dart';
 import '../audio/tasmi3_screen.dart';
 import '../hifz/hifz_store.dart';
@@ -57,7 +58,9 @@ Future<(int, int)?> pickSuraVerse(
         final count = text.suras[s - 1].verses.length;
         v = v.clamp(1, count);
         final shown = text.allVerses[text.indexOf(s, v)];
-        return AlertDialog(
+        return PopupDialog(
+          icon: Icons.menu_book_outlined,
+          color: SectionColors.groups,
           title: Text(title),
           content: SingleChildScrollView(
             child: Column(
@@ -854,7 +857,9 @@ class _HifzPlanDialogState extends State<_HifzPlanDialog> {
       hifzPerDay: _perDay,
       hifzStart: start,
     );
-    return AlertDialog(
+    return PopupDialog(
+      icon: Icons.psychology_outlined,
+      color: SectionColors.groups,
       title: Text(l10n.circleHifzPlanTitle),
       content: SingleChildScrollView(
         child: Column(

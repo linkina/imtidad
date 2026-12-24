@@ -10,7 +10,8 @@ import '../app/settings.dart';
 import '../challenges/challenge_control.dart';
 import '../events/event_dialog.dart';
 import '../events/event_texts.dart' show EventVerse;
-import '../events/night_flyer.dart';
+import '../events/event_flyer.dart';
+import '../events/event_flyer_art.dart';
 import '../quran/kfgqpc_document.dart';
 import '../quran/quran_repository.dart';
 import 'siyam_store.dart';
@@ -134,7 +135,7 @@ Future<void> showWhiteDaysDialog(
   }
 }
 
-/// Fenêtre des jours blancs, façon flyer de nuit : pleine lune en fond,
+/// Fenêtre des jours blancs, pleine lune dans l'arche,
 /// les trois dates (hégirienne et grégorienne), le hadith, le verset lu
 /// dans le mushaf et les boutons.
 class WhiteDaysDialog extends StatelessWidget {
@@ -172,12 +173,13 @@ class WhiteDaysDialog extends StatelessWidget {
     final dates = whiteDaysDates(today, day);
     final isWhiteDay = day >= 13;
     final fastedToday = isWhiteDay && fasted[day - 13];
-    return NightFlyer(
+    return EventFlyer(
+      scene: EventScene.fullMoon,
       label: '${l10n.whiteDaysLabel} · $month ${hijri.hYear}',
       title: title,
       rows: [
         for (var i = 0; i < 3; i++)
-          NightFlyerRow(
+          EventFlyerRow(
             badge: '${13 + i}',
             title: DateFormat.EEEE(lang).format(dates[i]),
             subtitle:
@@ -195,7 +197,7 @@ class WhiteDaysDialog extends StatelessWidget {
       ),
       body: isWhiteDay ? l10n.whiteDaysBodyDay : l10n.whiteDaysBodyEve,
       primary: isWhiteDay && canRecord
-          ? NightFlyerAction(
+          ? EventFlyerAction(
               fastedToday ? l10n.whiteDaysFastedDone : l10n.whiteDaysFasted,
               fastedToday
                   ? null
@@ -203,7 +205,7 @@ class WhiteDaysDialog extends StatelessWidget {
               icon: fastedToday ? Icons.check_circle : Icons.nightlight_round,
             )
           : null,
-      secondary: NightFlyerAction(
+      secondary: EventFlyerAction(
         l10n.whiteDaysOpenSiyam,
         () => Navigator.of(context).pop(WhiteDaysAction.openSiyam),
       ),

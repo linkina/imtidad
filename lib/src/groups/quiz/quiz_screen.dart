@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/gen/app_localizations.dart';
+import '../../app/popup.dart';
 import '../../app/theme.dart';
 import '../../quran/divisions.dart';
 import '../../quran/kfgqpc_document.dart';
@@ -197,7 +198,9 @@ class QuizCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final ok = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => PopupDialog(
+        icon: Icons.quiz_outlined,
+        color: SectionColors.groups,
         title: Text(l10n.quizTitle),
         content: Text(l10n.quizRules),
         actions: [
@@ -276,7 +279,9 @@ Future<void> showQuizSettings(
   final ok = await showDialog<bool>(
     context: context,
     builder: (context) => StatefulBuilder(
-      builder: (context, setState) => AlertDialog(
+      builder: (context, setState) => PopupDialog(
+        icon: Icons.tune,
+        color: SectionColors.groups,
         title: Text(l10n.quizSettings),
         content: SingleChildScrollView(
           child: Column(

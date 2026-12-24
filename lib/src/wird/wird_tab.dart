@@ -2,6 +2,7 @@ import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
+import '../app/popup.dart';
 import '../challenges/challenges.dart';
 import '../challenges/challenges_screen.dart';
 import '../app/compact_ui.dart';
@@ -287,7 +288,8 @@ class WirdTab extends StatelessWidget {
               ),
             ],
           ];
-          return AlertDialog(
+          return PopupDialog(
+            icon: Icons.track_changes,
             title: Text(l10n.wirdGoalTitle),
             content: SingleChildScrollView(
               child: Column(
@@ -637,15 +639,13 @@ Future<void> chooseWirdStart(BuildContext context, Riwaya riwaya) async {
 
 /// Mettre la série en pause : aujourd'hui ou un des derniers jours manqués.
 Future<void> showStreakPauseSheet(BuildContext context) {
-  return showModalBottomSheet<void>(
-    context: context,
-    showDragHandle: true,
-    isScrollControlled: true,
+  return showPopupSheet<void>(
+    context,
+    title: AppLocalizations.of(context).wirdPauseTitle,
     builder: (context) => ListenableBuilder(
       listenable: wirdStore,
       builder: (context, _) {
         final l10n = AppLocalizations.of(context);
-        final theme = Theme.of(context);
         final lang = Localizations.localeOf(context).languageCode;
         final now = DateTime.now();
         final today = DateTime(now.year, now.month, now.day);
@@ -664,14 +664,7 @@ Future<void> showStreakPauseSheet(BuildContext context) {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  l10n.wirdPauseTitle,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(l10n.wirdPauseHelp),
+                Text(l10n.wirdPauseHelp, textAlign: TextAlign.center),
                 const SizedBox(height: 8),
                 if (days.isEmpty)
                   Padding(

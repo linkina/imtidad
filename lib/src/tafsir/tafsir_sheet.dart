@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
+import '../app/popup.dart';
 import '../app/hijri_date.dart' show latinDigits;
 import '../app/settings.dart';
 import '../app/theme.dart';
@@ -21,6 +22,7 @@ Future<void> showTafsirSheet(
   bool hideVerse = false,
 }) => _showTall(
   context,
+  AppLocalizations.of(context).tafsirTitle,
   (controller) => TafsirView(
     riwaya: riwaya,
     text: text,
@@ -38,6 +40,7 @@ Future<void> showNuzulSheet(
   int? verse,
 }) => _showTall(
   context,
+  '${AppLocalizations.of(context).nuzulTitle} · ${suraName(sura)}',
   (controller) => NuzulView(
     riwaya: riwaya,
     sura: sura,
@@ -48,17 +51,22 @@ Future<void> showNuzulSheet(
 
 Future<void> _showTall(
   BuildContext context,
+  String title,
   Widget Function(ScrollController controller) builder,
 ) => showModalBottomSheet<void>(
   context: context,
   isScrollControlled: true,
   useSafeArea: true,
-  showDragHandle: true,
+  showDragHandle: false,
+  backgroundColor: Colors.transparent,
+  elevation: 0,
+  // La feuille s'étire avec le défilement : le cadre est à l'intérieur.
   builder: (context) => DraggableScrollableSheet(
     expand: false,
-    initialChildSize: 0.75,
+    initialChildSize: 0.8,
     maxChildSize: 1,
-    builder: (context, controller) => builder(controller),
+    builder: (context, controller) =>
+        PopupFrame(title: Text(title), sheet: true, body: builder(controller)),
   ),
 );
 
@@ -274,12 +282,6 @@ class NuzulView extends StatelessWidget {
       controller: controller,
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
       children: [
-        Text(
-          '${l10n.nuzulTitle} · ${suraName(sura)}',
-          textAlign: TextAlign.center,
-          style: theme.textTheme.titleMedium,
-        ),
-        const SizedBox(height: 4),
         Text(
           l10n.nuzulIntro,
           textAlign: TextAlign.center,

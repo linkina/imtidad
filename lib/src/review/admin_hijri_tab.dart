@@ -3,6 +3,7 @@ import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
+import '../app/popup.dart';
 import '../app/hijri_date.dart';
 import '../app/official_hijri.dart';
 
@@ -133,7 +134,8 @@ class _AdminHijriTabState extends State<AdminHijriTab> {
     final country = _country;
     final ok = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => PopupDialog(
+        icon: Icons.calendar_month_outlined,
         title: Text(title),
         content: Text(body),
         actions: [

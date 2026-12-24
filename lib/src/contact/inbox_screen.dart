@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../l10n/gen/app_localizations.dart';
+import '../app/popup.dart';
 import '../app/hijri_date.dart';
 import 'contact_screen.dart';
 import 'inbox.dart';
@@ -249,7 +250,8 @@ class _ReplyDialogState extends State<_ReplyDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return AlertDialog(
+    return PopupDialog(
+      icon: Icons.reply,
       title: Text(l10n.inboxReplyInApp),
       content: TextField(
         controller: _text,

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app/hijri_date.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../app/popup.dart';
 import '../app/settings.dart';
 import '../app/theme.dart';
 import '../challenges/challenges.dart';
@@ -51,38 +52,33 @@ class _SiyamTabState extends State<SiyamTab> {
     }
     final suggested = suggestedKind(day, _adjust);
     final current = siyamStore.kindOn(day);
-    final choice = await showModalBottomSheet<String>(
-      context: context,
+    final choice = await showPopupSheet<String>(
+      context,
+      title: latinDigits(
+        DateFormat.yMMMMEEEEd(Localizations.localeOf(context).languageCode)
+            .format(day),
+      ),
       builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
+        child: PopupGroup(
           children: [
-            ListTile(
-              title: Text(
-                latinDigits(
-                  DateFormat.yMMMMEEEEd(
-                    Localizations.localeOf(context).languageCode,
-                  ).format(day),
-                ),
-              ),
-              subtitle: Text(fastKindLabel(l10n, suggested)),
-            ),
             if (current != suggested)
-              ListTile(
-                leading: const Icon(Icons.check_circle_outline),
-                title: Text(l10n.siyamMarkAs(fastKindLabel(l10n, suggested))),
+              PopupAction(
+                icon: Icons.check_circle_outline,
+                color: SectionColors.siyam,
+                label: l10n.siyamMarkAs(fastKindLabel(l10n, suggested)),
                 onTap: () => Navigator.pop(context, 'suggested'),
               ),
             if (suggested != FastKind.ramadan && current != FastKind.qada)
-              ListTile(
-                leading: const Icon(Icons.replay),
-                title: Text(l10n.siyamMarkQada),
+              PopupAction(
+                icon: Icons.replay,
+                color: SectionColors.siyam,
+                label: l10n.siyamMarkQada,
                 onTap: () => Navigator.pop(context, 'qada'),
               ),
             if (current != null)
-              ListTile(
-                leading: const Icon(Icons.remove_circle_outline),
-                title: Text(l10n.siyamUnmark),
+              PopupAction(
+                icon: Icons.remove_circle_outline,
+                label: l10n.siyamUnmark,
                 onTap: () => Navigator.pop(context, 'remove'),
               ),
           ],

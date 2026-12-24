@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
+import '../app/popup.dart';
 import '../app/theme.dart';
 import '../quran/text_tools.dart';
 import '../wird/wird_store.dart';
@@ -29,19 +30,47 @@ Future<void> showSessionDone(
   builder: (context) {
     final l10n = AppLocalizations.of(context);
     final lang = Localizations.localeOf(context).languageCode;
-    return AlertDialog(
-      icon: const Icon(Icons.check_circle, color: ImtidadColors.gold, size: 48),
+    return PopupDialog(
+      icon: Icons.check_rounded,
       title: Text(title),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(l10n.sessionVerses(verses)),
-          Text(l10n.sessionTime(formatSession(time))),
-          Text(l10n.sessionHasanat(compactCount(hasanat, lang))),
+          Row(
+            spacing: 8,
+            children: [
+              _Stat(
+                Icons.menu_book_outlined,
+                SectionColors.wird,
+                '$verses',
+                l10n.sessionStatVerses,
+              ),
+              _Stat(
+                Icons.schedule,
+                SectionColors.coran,
+                formatSession(time),
+                l10n.sessionStatTime,
+              ),
+              _Stat(
+                Icons.auto_awesome,
+                ImtidadColors.gold,
+                compactCount(hasanat, lang),
+                l10n.sessionStatHasanat,
+              ),
+            ],
+          ),
+          const SizedBox(height: 18),
+          Text(
+            goalLine,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
           const SizedBox(height: 8),
-          Text(goalLine),
-          const SizedBox(height: 8),
-          LinearProgressIndicator(value: goalRatio),
+          LinearProgressIndicator(
+            value: goalRatio,
+            minHeight: 8,
+            borderRadius: BorderRadius.circular(8),
+          ),
         ],
       ),
       actions: [
@@ -53,3 +82,44 @@ Future<void> showSessionDone(
     );
   },
 );
+
+/// Chiffre du bilan dans une vignette teintée.
+class _Stat extends StatelessWidget {
+  const _Stat(this.icon, this.color, this.value, this.label);
+
+  final IconData icon;
+  final Color color;
+  final String value;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Expanded(
+    child: Container(
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        children: [
+          Icon(icon, color: color, size: 20),
+          const SizedBox(height: 6),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              value,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+            ),
+          ),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 12,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}

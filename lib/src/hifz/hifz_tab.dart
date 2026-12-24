@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app/hijri_date.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../app/popup.dart';
 import '../app/settings.dart';
 import '../app/theme.dart';
 import '../challenges/challenges.dart';
@@ -63,27 +64,16 @@ Future<void> openHifzMode(
       for (final p in [...plan.sabqi, ...plan.manzil].take(4))
         (l10n.hifzTodayReview, p),
   ];
-  final choice = await showModalBottomSheet<List<int>>(
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
+  final choice = await showPopupSheet<List<int>>(
+    context,
+    title: tasmi3 ? l10n.hifzChooseTitleTasmi3 : l10n.hifzChooseTitleLearn,
     builder: (context) {
-      final theme = Theme.of(context);
       return SafeArea(
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Text(
-                  tasmi3
-                      ? l10n.hifzChooseTitleTasmi3
-                      : l10n.hifzChooseTitleLearn,
-                  style: theme.textTheme.titleLarge,
-                ),
-              ),
               // Le choix libre passe en premier : il reste visible quel que
               // soit le nombre de révisions du jour.
               ListTile(

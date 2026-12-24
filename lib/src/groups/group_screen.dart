@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
+import '../app/popup.dart';
 import '../app/theme.dart';
 import '../quran/divisions.dart';
 import '../quran/kfgqpc_document.dart';
@@ -122,27 +123,6 @@ Future<T?> _run<T>(BuildContext context, Future<T> Function() action) async {
   }
 }
 
-Future<bool> _confirm(BuildContext context, String text, String action) async {
-  final l10n = AppLocalizations.of(context);
-  return await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          content: Text(text),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: Text(l10n.cancel),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: Text(action),
-            ),
-          ],
-        ),
-      ) ??
-      false;
-}
-
 Future<String?> _askName(
   BuildContext context,
   String title,
@@ -153,7 +133,9 @@ Future<String?> _askName(
   final c = TextEditingController(text: initial);
   return showDialog<String>(
     context: context,
-    builder: (context) => AlertDialog(
+    builder: (context) => PopupDialog(
+      icon: Icons.edit_outlined,
+      color: SectionColors.groups,
       title: Text(title),
       content: TextField(controller: c, maxLength: max, autofocus: true),
       actions: [
@@ -209,10 +191,12 @@ class _Menu extends StatelessWidget {
           case 'quiz':
             await showQuizSettings(context, backend, group);
           case 'leave':
-            if (await _confirm(
+            if (await showPopupConfirm(
                   context,
-                  l10n.groupsLeaveConfirm,
-                  l10n.groupsLeave,
+                  icon: Icons.logout_rounded,
+                  danger: true,
+                  text: l10n.groupsLeaveConfirm,
+                  action: l10n.groupsLeave,
                 ) &&
                 context.mounted) {
               // En cas d'échec, on reste sur le cercle : on en est encore
@@ -226,10 +210,12 @@ class _Menu extends StatelessWidget {
               if (context.mounted) Navigator.pop(context);
             }
           case 'delete':
-            if (await _confirm(
+            if (await showPopupConfirm(
                   context,
-                  l10n.groupsDeleteConfirm,
-                  l10n.groupsDelete,
+                  icon: Icons.delete_outline,
+                  danger: true,
+                  text: l10n.groupsDeleteConfirm,
+                  action: l10n.groupsDelete,
                 ) &&
                 context.mounted) {
               await _run(context, () => backend.delete(group));
@@ -654,10 +640,12 @@ List<Widget> _membersSection(
                         tooltip: l10n.groupsRemoveMember,
                         icon: const Icon(Icons.person_remove_outlined),
                         onPressed: () async {
-                          if (await _confirm(
+                          if (await showPopupConfirm(
                                 context,
-                                l10n.groupsRemoveConfirm(m.name),
-                                l10n.groupsRemoveMember,
+                                icon: Icons.person_remove_outlined,
+                                danger: true,
+                                text: l10n.groupsRemoveConfirm(m.name),
+                                action: l10n.groupsRemoveMember,
                               ) &&
                               context.mounted) {
                             await _run(

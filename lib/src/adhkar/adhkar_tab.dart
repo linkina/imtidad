@@ -5,6 +5,7 @@ import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
+import '../app/popup.dart';
 import '../app/hijri_date.dart' show latinDigits;
 import '../app/settings.dart';
 import '../app/theme.dart';
@@ -308,21 +309,12 @@ class TasbihScreen extends StatelessWidget {
   Future<void> _reset(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
     if (adhkarStore.tasbihConfirmReset && adhkarStore.tasbihCount > 0) {
-      final ok = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: Text(l10n.tasbihResetConfirm),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: Text(l10n.cancel),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: Text(l10n.tasbihReset),
-            ),
-          ],
-        ),
+      final ok = await showPopupConfirm(
+        context,
+        icon: Icons.restart_alt,
+        color: SectionColors.adhkar,
+        text: l10n.tasbihResetConfirm,
+        action: l10n.tasbihReset,
       );
       if (ok != true) return;
     }
@@ -334,7 +326,9 @@ class TasbihScreen extends StatelessWidget {
     final controller = TextEditingController();
     final goal = await showDialog<int>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => PopupDialog(
+        icon: Icons.flag_outlined,
+        color: SectionColors.adhkar,
         title: Text(l10n.tasbihGoalOther),
         content: TextField(
           controller: controller,
@@ -365,8 +359,9 @@ class TasbihScreen extends StatelessWidget {
 
   void _options(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    showModalBottomSheet<void>(
-      context: context,
+    showPopupSheet<void>(
+      context,
+      title: l10n.tasbihOptions,
       builder: (context) => ListenableBuilder(
         listenable: adhkarStore,
         builder: (context, _) => SafeArea(
@@ -405,9 +400,9 @@ class TasbihScreen extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final lang = Localizations.localeOf(context).languageCode;
     final history = adhkarStore.tasbihHistory;
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
+    showPopupSheet<void>(
+      context,
+      title: l10n.tasbihHistory,
       builder: (context) => SafeArea(
         child: ConstrainedBox(
           constraints: BoxConstraints(
@@ -416,12 +411,6 @@ class TasbihScreen extends StatelessWidget {
           child: ListView(
             shrinkWrap: true,
             children: [
-              ListTile(
-                title: Text(
-                  l10n.tasbihHistory,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-              ),
               if (history.isEmpty)
                 ListTile(title: Text(l10n.tasbihHistoryEmpty))
               else
@@ -692,9 +681,9 @@ Dhikr? _verified(AdhkarData? data, String? key) =>
 /// Liste personnelle : tasbih libre, dhikr choisis, ajouts.
 Future<void> _showTasbihList(BuildContext context, AdhkarData? data) {
   final l10n = AppLocalizations.of(context);
-  return showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
+  return showPopupSheet<void>(
+    context,
+    title: l10n.tasbihMyDhikr,
     builder: (sheet) => ListenableBuilder(
       listenable: adhkarStore,
       builder: (sheet, _) {
@@ -707,12 +696,6 @@ Future<void> _showTasbihList(BuildContext context, AdhkarData? data) {
             child: ListView(
               shrinkWrap: true,
               children: [
-                ListTile(
-                  title: Text(
-                    l10n.tasbihMyDhikr,
-                    style: Theme.of(sheet).textTheme.titleMedium,
-                  ),
-                ),
                 ListTile(
                   leading: Icon(
                     current == null
@@ -793,9 +776,9 @@ Future<void> _showTasbihList(BuildContext context, AdhkarData? data) {
 Future<bool> _pickVerified(BuildContext context, AdhkarData data) async {
   final l10n = AppLocalizations.of(context);
   final ar = Localizations.localeOf(context).languageCode == 'ar';
-  final dhikr = await showModalBottomSheet<Dhikr>(
-    context: context,
-    isScrollControlled: true,
+  final dhikr = await showPopupSheet<Dhikr>(
+    context,
+    title: l10n.tasbihAddVerified,
     builder: (sheet) => SafeArea(
       child: ConstrainedBox(
         constraints: BoxConstraints(
@@ -804,12 +787,6 @@ Future<bool> _pickVerified(BuildContext context, AdhkarData data) async {
         child: ListView(
           shrinkWrap: true,
           children: [
-            ListTile(
-              title: Text(
-                l10n.tasbihAddVerified,
-                style: Theme.of(sheet).textTheme.titleMedium,
-              ),
-            ),
             for (final d in data.items)
               if (d.quran == null)
                 ListTile(
@@ -843,7 +820,9 @@ Future<bool> _addOwn(BuildContext context) async {
   final goal = TextEditingController(text: '33');
   final ok = await showDialog<bool>(
     context: context,
-    builder: (context) => AlertDialog(
+    builder: (context) => PopupDialog(
+      icon: Icons.edit_outlined,
+      color: SectionColors.adhkar,
       title: Text(l10n.tasbihAddOwn),
       content: Column(
         mainAxisSize: MainAxisSize.min,

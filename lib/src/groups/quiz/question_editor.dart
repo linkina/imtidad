@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/gen/app_localizations.dart';
+import '../../app/popup.dart';
 import '../../app/theme.dart';
 import '../group_backend.dart';
 import '../group_models.dart';
@@ -373,21 +374,12 @@ class _QuestionTile extends StatelessWidget {
               icon: const Icon(Icons.delete_outline),
               tooltip: l10n.quizDelete,
               onPressed: () async {
-                final ok = await showDialog<bool>(
-                  context: context,
-                  builder: (context) => AlertDialog(
-                    content: Text(l10n.quizDeleteQuestion),
-                    actions: [
-                      TextButton(
-                        onPressed: () => Navigator.pop(context, false),
-                        child: Text(l10n.cancel),
-                      ),
-                      FilledButton(
-                        onPressed: () => Navigator.pop(context, true),
-                        child: Text(l10n.quizDelete),
-                      ),
-                    ],
-                  ),
+                final ok = await showPopupConfirm(
+                  context,
+                  icon: Icons.delete_outline,
+                  danger: true,
+                  text: l10n.quizDeleteQuestion,
+                  action: l10n.quizDelete,
                 );
                 if (ok == true) onDelete!();
               },
@@ -445,7 +437,8 @@ class _QuestionBankScreenState extends State<QuestionBankScreen> {
     context: context,
     builder: (context) {
       final l10n = AppLocalizations.of(context);
-      return AlertDialog(
+      return PopupDialog(
+        icon: Icons.quiz_outlined,
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
