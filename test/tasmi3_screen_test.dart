@@ -425,4 +425,84 @@ void main() {
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 20));
   });
+
+  // Le message de faute ne doit pas déplacer le texte, ni quand il paraît,
+  // ni quand le bon mot s'affiche. Au début, puis page déjà défilée.
+  for (final (locale, count) in [('fr', 10), ('ar', 10), ('fr', 160)]) {
+    testWidgets('une faute ne fait pas sauter le texte ($locale, $count)', (
+      t,
+    ) async {
+      late QuranText text;
+      const r = Riwaya.warsh;
+      await t.runAsync(() async {
+        SharedPreferences.setMockInitialValues({});
+        appSettings = await AppSettings.open();
+        await openLocalStores(
+          await newDatabaseFactoryMemory().openDatabase('saut$locale$count.db'),
+        );
+        text = await QuranRepository().load(r);
+      });
+      t.view.physicalSize = const Size(1080, 2400);
+      t.view.devicePixelRatio = 2.625;
+      addTearDown(t.view.reset);
+      final first = text.indexOf(2, 1);
+      final sura = text.suras[1].verses;
+      final words = [for (final v in sura.take(20)) ...v.text.split(' ')];
+      final speech = _FakeSpeech(t);
+      await t.pumpWidget(
+        MaterialApp(
+          locale: Locale(locale),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Tasmi3Screen(
+            riwaya: r,
+            text: text,
+            indexes: [for (var i = 0; i < sura.length; i++) first + i],
+          ),
+        ),
+      );
+      await t.pump();
+      await t.tap(find.byIcon(Icons.mic));
+      await t.pump(const Duration(milliseconds: 500));
+      // Les deux derniers mots d'une phrase en cours ne sont pas jugés.
+      await speech.hear(words.sublist(0, count + 2));
+      await t.pump(const Duration(seconds: 1));
+      await t.pump(const Duration(seconds: 1));
+
+      final basmala = find.text(text.suras[1].headers[1]);
+      double top() => t.getTopLeft(basmala).dy;
+      final before = top();
+      if (count > 100) expect(before, lessThan(0)); // page défilée
+      // La consigne est peut-être plus haut que l'écran, ou plus construite.
+      final status = find.descendant(
+        of: find.byType(ListView, skipOffstage: false),
+        matching: find.byType(IndexedStack, skipOffstage: false),
+        skipOffstage: false,
+      );
+      void expectFault(bool shown) {
+        if (count > 100 && status.evaluate().isEmpty) return;
+        expect(t.widget<IndexedStack>(status).index, shown ? 1 : 0);
+      }
+
+      expectFault(false);
+
+      // Un mot manque.
+      await speech.hear([
+        ...words.sublist(0, count),
+        ...words.sublist(count + 1, count + 6),
+      ]);
+      expectFault(true);
+      expect(top(), before);
+      await t.pump(const Duration(seconds: 1));
+      expect(top(), before);
+      // Le bon mot s'affiche après l'attente.
+      for (var i = 0; i < 60; i++) {
+        await t.pump(const Duration(milliseconds: 100));
+        expect(top(), before);
+      }
+      expectFault(false);
+      await t.pumpWidget(const SizedBox());
+      await t.pump(const Duration(seconds: 20));
+    });
+  }
 }

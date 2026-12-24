@@ -1238,7 +1238,6 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
         _liveText(theme),
       ];
     }
-    final errorNow = _errors.contains(_view.cursor) && !_view.done;
     return [
       if (_aiPossible) ...[_aiCard(l10n, theme), const SizedBox(height: 12)],
       Text(
@@ -1271,44 +1270,7 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
         ),
       ),
       const SizedBox(height: 6),
-      Text(
-        _aiPreparing
-            ? l10n.tasmi3AiPreparing
-            : _listening
-            ? l10n.tasmi3Listening
-            : l10n.tasmi3TapToRecord,
-        textAlign: TextAlign.center,
-      ),
-      if (_fault != null)
-        Padding(
-          padding: const EdgeInsets.only(top: 8),
-          child: Text(
-            l10n.tasmi3FaultPause(Tasmi3Screen.faultPause.inSeconds),
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: theme.colorScheme.error,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        )
-      else if (errorNow)
-        Padding(
-          padding: const EdgeInsets.only(top: 8),
-          child: Text(
-            l10n.tasmi3ErrorHere,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: theme.colorScheme.error,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ),
-      if (_speechError != null)
-        Text(
-          l10n.tasmi3SpeechError(_speechError!),
-          textAlign: TextAlign.center,
-          style: TextStyle(color: theme.colorScheme.error),
-        ),
+      _liveStatus(l10n, theme),
       const SizedBox(height: 12),
       Card(
         child: Padding(
@@ -1360,6 +1322,53 @@ class _Tasmi3ScreenState extends State<Tasmi3Screen> {
         ),
       ),
     ];
+  }
+
+  /// Ce que fait l'app (« J'écoute… ») ou, pendant une faute, la consigne.
+  /// La place du plus long des deux est toujours réservée : sinon le texte
+  /// récité saute quand la consigne paraît, puis quand le mot s'affiche.
+  Widget _liveStatus(AppLocalizations l10n, ThemeData theme) {
+    final errorNow = _errors.contains(_view.cursor) && !_view.done;
+    final errorStyle = TextStyle(
+      color: theme.colorScheme.error,
+      fontWeight: FontWeight.w600,
+    );
+    return IndexedStack(
+      alignment: Alignment.topCenter,
+      index: _fault == null ? 0 : 1,
+      children: [
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              _aiPreparing
+                  ? l10n.tasmi3AiPreparing
+                  : _listening
+                  ? l10n.tasmi3Listening
+                  : l10n.tasmi3TapToRecord,
+              textAlign: TextAlign.center,
+            ),
+            if (_fault == null && errorNow)
+              Text(
+                l10n.tasmi3ErrorHere,
+                textAlign: TextAlign.center,
+                style: errorStyle,
+              ),
+            if (_speechError != null)
+              Text(
+                l10n.tasmi3SpeechError(_speechError!),
+                textAlign: TextAlign.center,
+                style: TextStyle(color: theme.colorScheme.error),
+              ),
+          ],
+        ),
+        Text(
+          l10n.tasmi3FaultPause(Tasmi3Screen.faultPause.inSeconds),
+          textAlign: TextAlign.center,
+          style: errorStyle,
+        ),
+      ],
+    );
   }
 
   /// Carte du tasmi3 IA : proposition de téléchargement ou avancement.
