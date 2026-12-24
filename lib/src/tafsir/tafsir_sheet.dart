@@ -11,17 +11,21 @@ import '../reader/load_error_view.dart';
 import 'tafsir_repository.dart';
 
 /// Tafsir du verset [index], avec passage au verset précédent ou suivant.
+/// Avec [hideVerse], le verset reste caché jusqu'à ce qu'on le demande (il
+/// est en train d'être appris).
 Future<void> showTafsirSheet(
   BuildContext context, {
   required Riwaya riwaya,
   required QuranText text,
   required int index,
+  bool hideVerse = false,
 }) => _showTall(
   context,
   (controller) => TafsirView(
     riwaya: riwaya,
     text: text,
     index: index,
+    hideVerse: hideVerse,
     controller: controller,
   ),
 );
@@ -69,12 +73,14 @@ class TafsirView extends StatefulWidget {
     required this.riwaya,
     required this.text,
     required this.index,
+    this.hideVerse = false,
     this.controller,
   });
 
   final Riwaya riwaya;
   final QuranText text;
   final int index;
+  final bool hideVerse;
   final ScrollController? controller;
 
   @override
@@ -83,9 +89,13 @@ class TafsirView extends StatefulWidget {
 
 class _TafsirViewState extends State<TafsirView> {
   late int _index = widget.index;
+  late bool _hidden = widget.hideVerse;
 
   void _go(int index) {
-    setState(() => _index = index);
+    setState(() {
+      _index = index;
+      _hidden = widget.hideVerse;
+    });
     final c = widget.controller;
     if (c != null && c.hasClients) c.jumpTo(0);
   }
@@ -132,16 +142,25 @@ class _TafsirViewState extends State<TafsirView> {
               ],
             ),
             const SizedBox(height: 8),
-            Text(
-              '${v.text}${v.endMarker}',
-              textAlign: TextAlign.center,
-              textDirection: TextDirection.rtl,
-              style: TextStyle(
-                fontFamily: widget.riwaya.fontFamily,
-                fontSize: 22 * appSettings.quranScale,
-                height: 1.9,
+            if (_hidden)
+              Center(
+                child: TextButton.icon(
+                  onPressed: () => setState(() => _hidden = false),
+                  icon: const Icon(Icons.visibility_outlined),
+                  label: Text(l10n.tafsirShowVerse),
+                ),
+              )
+            else
+              Text(
+                '${v.text}${v.endMarker}',
+                textAlign: TextAlign.center,
+                textDirection: TextDirection.rtl,
+                style: TextStyle(
+                  fontFamily: widget.riwaya.fontFamily,
+                  fontSize: 22 * appSettings.quranScale,
+                  height: 1.9,
+                ),
               ),
-            ),
             const SizedBox(height: 16),
             Wrap(
               spacing: 8,
