@@ -1,12 +1,15 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:imtidad/l10n/gen/app_localizations.dart';
 import 'package:imtidad/src/app/settings.dart';
+import 'package:imtidad/src/app/share.dart';
 import 'package:imtidad/src/app/theme.dart';
 import 'package:imtidad/src/guide/guide_art.dart';
 import 'package:imtidad/src/guide/guide_screen.dart';
 import 'package:imtidad/src/guide/guide_topics.dart';
 import 'package:imtidad/src/more/more_screen.dart';
 import 'package:imtidad/src/more/sections_screen.dart';
+import 'package:imtidad/src/more/settings_screen.dart';
 import 'package:imtidad/src/review/review_progress.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -93,5 +96,28 @@ void main() {
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
     expect(find.byType(GuideScreen), findsOneWidget);
+  });
+
+  testWidgets("« Partager l'app » est dans Plus, pas dans Réglages", (
+    tester,
+  ) async {
+    phone(tester, const Size(400, 3000));
+    final calls = <MethodCall>[];
+    const channel = MethodChannel('imtidad/device');
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(channel, (c) async {
+      calls.add(c);
+      return true;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    await tester.pumpWidget(app(const MoreScreen()));
+    await tester.tap(find.text("Partager l'app"));
+    await tester.pumpAndSettle();
+    final share = calls.singleWhere((c) => c.method == 'share');
+    expect('${share.arguments}', contains(appShareUrl));
+    await tester.tap(find.text('Réglages'));
+    await tester.pumpAndSettle();
+    expect(find.byType(SettingsScreen), findsOneWidget);
+    expect(find.text("Partager l'app"), findsNothing);
   });
 }
