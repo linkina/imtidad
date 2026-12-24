@@ -229,7 +229,7 @@ enum GuideTopic {
       ),
       GuideStep(
         l.guideQuran4Title,
-        l.guideQuran4Body,
+        l.guideQuran4Body(l.more, l.likedVerses),
         ArtColumn([
           ArtPage(color: color, verse: true),
           ArtRows([
@@ -550,6 +550,27 @@ enum GuideTopic {
         ),
       ),
       GuideStep(l.guideCircles4Title, l.guideCircles4Body, const ArtPodium()),
+      GuideStep(
+        l.guideCircles6Title,
+        l.guideCircles6Body,
+        ArtRows([(Icons.format_quote, l.circleWeekVerse)], color: color),
+      ),
+      GuideStep(
+        l.guideCircles7Title,
+        l.guideCircles7Body(l.circleRecap),
+        ArtColumn([
+          ArtTiles([
+            (Icons.auto_stories, l.circleBadgeKhatma(1), SectionColors.wird),
+            (Icons.calendar_month, l.circleBadgeWeek(1), color),
+            (Icons.quiz, l.circleBadgeQuiz(10), ImtidadColors.gold),
+          ]),
+          ArtRows(
+            [(Icons.summarize_outlined, l.circleRecap)],
+            color: color,
+            tapped: 0,
+          ),
+        ]),
+      ),
       GuideStep(
         l.guideCircles5Title,
         l.guideCircles5Body,

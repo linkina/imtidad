@@ -44,7 +44,7 @@ void main() {
     for (final scale in [1.0, 1.6]) {
       testWidgets('toutes les fiches tiennent sur un petit téléphone '
           '($lang, texte ×$scale)', (tester) async {
-        phone(tester, const Size(320, 6000));
+        phone(tester, const Size(320, 8000));
         await tester.pumpWidget(
           app(const GuideScreen(), lang: lang, textScale: scale),
         );
