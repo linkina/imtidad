@@ -93,4 +93,6 @@ dependencies {
     implementation("androidx.core:core-ktx:1.17.0")
     // Alerte de mise à jour dans l'app (Play In-App Updates, Google).
     implementation("com.google.android.play:app-update:2.1.0")
+    // Demande d'avis dans l'app (Play In-App Review, Google).
+    implementation("com.google.android.play:review:2.0.2")
 }

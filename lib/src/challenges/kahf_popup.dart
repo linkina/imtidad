@@ -38,13 +38,13 @@ bool _showing = false;
 /// la sourate est déjà lue (depuis jeudi soir, comme pour le défi).
 /// [onTop] : l'écran principal est-il encore visible ? Une notification ou
 /// un widget touché peut ouvrir sa page pendant l'ouverture ; la fenêtre
-/// attend alors la prochaine fois.
-Future<void> maybeShowKahf(
+/// attend alors la prochaine fois. Renvoie true si elle est affichée.
+Future<bool> maybeShowKahf(
   BuildContext context, {
   required bool Function() onTop,
   DateTime? now,
 }) async {
-  if (_showing) return;
+  if (_showing) return true;
   final at = now ?? DateTime.now();
   final key = kahfPopupKey(
     at,
@@ -53,7 +53,7 @@ Future<void> maybeShowKahf(
         challengeControl.allows(ChallengeId.kahf.name, at),
     shownDay: appSettings.kahfPopupShownDay,
   );
-  if (key == null) return;
+  if (key == null) return false;
   _showing = true;
   try {
     final riwaya = appSettings.riwaya;
@@ -65,16 +65,18 @@ Future<void> maybeShowKahf(
       text,
       challengeDays(ChallengeId.kahf, at)!,
     );
-    if (progress.done) return;
+    if (progress.done) return false;
     // Laisse le temps à la page d'une notification touchée de s'ouvrir.
     await Future<void>.delayed(const Duration(milliseconds: 700));
-    if (!context.mounted || !onTop()) return;
+    if (!context.mounted || !onTop()) return false;
     await appSettings.markKahfPopupShown(key);
-    if (!context.mounted) return;
+    if (!context.mounted) return false;
     await showKahfDialog(context);
+    return true;
   } catch (e) {
     // Mushaf illisible : pas de fenêtre plutôt qu'une erreur à l'ouverture.
     debugPrint("Fenêtre d'Al-Kahf : $e");
+    return false;
   } finally {
     _showing = false;
   }
