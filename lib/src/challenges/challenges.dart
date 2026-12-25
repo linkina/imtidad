@@ -87,11 +87,17 @@ enum ChallengeId {
       monthTasbih;
 }
 
-/// Heure à partir de laquelle commence « le soir » (jeudi soir pour
-/// Al-Kahf, chaque soir pour Al-Mulk). La lecture d'après minuit et avant
-/// [morningHour] compte encore pour la soirée.
+/// Heure à partir de laquelle commence le jeudi soir (Al-Kahf, salawat).
 const eveningHour = 16;
+
+/// Avant cette heure, la nuit de la veille continue (Laylat al-Qadr).
 const morningHour = 4;
+
+/// Al-Mulk se lit avant de dormir : le défi paraît chaque soir à partir de
+/// [mulkHour] et disparaît à [mulkEndHour]. La lecture d'après minuit compte
+/// encore pour la soirée.
+const mulkHour = 20;
+const mulkEndHour = 2;
 
 /// Jours dont les lectures comptent pour [id] à l'instant [now], ou null
 /// si le défi n'est pas en cours (il n'apparaît pas sur l'Accueil).
@@ -108,8 +114,8 @@ List<DateTime>? challengeDays(ChallengeId id, DateTime now) {
       if (now.weekday == DateTime.friday) return [yesterday, today];
       return null;
     case ChallengeId.mulk:
-      if (now.hour >= eveningHour) return [today];
-      if (now.hour < morningHour) return [yesterday, today];
+      if (now.hour >= mulkHour) return [today];
+      if (now.hour < mulkEndHour) return [yesterday, today];
       return null;
     case ChallengeId.kursi:
       return [today];
