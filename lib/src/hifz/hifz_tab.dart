@@ -795,8 +795,6 @@ class _RhythmCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final m = hifzStore.reminderMinutes;
-    final time = TimeOfDay(hour: m ~/ 60, minute: m % 60);
     return Card(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
@@ -839,34 +837,6 @@ class _RhythmCard extends StatelessWidget {
               selected: {hifzStore.order},
               onSelectionChanged: (s) => hifzStore.setRhythm(order: s.first),
             ),
-            const SizedBox(height: 4),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              value: hifzStore.reminder,
-              activeThumbColor: SectionColors.hifz,
-              title: Text(l10n.hifzReminder),
-              subtitle: Text(l10n.hifzReminderAt(time.format(context))),
-              onChanged: (v) => hifzStore.setReminder(on: v),
-            ),
-            if (hifzStore.reminder)
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: TextButton.icon(
-                  icon: const Icon(Icons.schedule),
-                  label: Text(l10n.hifzReminderChange),
-                  onPressed: () async {
-                    final t = await showTimePicker(
-                      context: context,
-                      initialTime: time,
-                    );
-                    if (t != null) {
-                      await hifzStore.setReminder(
-                        minutes: t.hour * 60 + t.minute,
-                      );
-                    }
-                  },
-                ),
-              ),
           ],
         ),
       ),
