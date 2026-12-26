@@ -9,6 +9,7 @@ import '../adhkar/adhkar_store.dart';
 import '../adhkar/adhkar_tab.dart';
 import '../hifz/hifz_store.dart';
 import '../hifz/hifz_tab.dart';
+import '../prayer/prayer_settings.dart';
 import '../quran/kfgqpc_document.dart';
 import '../quran/quran_repository.dart';
 import '../ramadan/ramadan_ui.dart';
@@ -249,7 +250,11 @@ ChallengeProgress? challengeProgressNow(
     }
     return ramadanKhatmaProgress(wirdStore, appSettings.riwaya, text, days);
   }
-  final days = challengeDays(id, now);
+  final days = challengeDays(
+    id,
+    now,
+    mulkFrom: mulkOpening(prayerSettings, now),
+  );
   if (days == null || text == null || id.sura == null) return null;
   return challengeProgress(id, wirdStore, appSettings.riwaya, text, days);
 }
@@ -342,6 +347,7 @@ class HomeChallenges extends StatelessWidget {
       hijriAdjust: appSettings.hijriAdjust,
       withHifz: hifzStore.isSetUp(appSettings.riwaya),
       withAdhkar: adhkarStore.started,
+      mulkFrom: mulkOpening(prayerSettings, now),
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -551,7 +557,12 @@ class ChallengesScreen extends StatelessWidget {
     DateTime now,
     QuranText? text,
   ) {
-    final open = challengeOpen(id, now, appSettings.hijriAdjust);
+    final open = challengeOpen(
+      id,
+      now,
+      appSettings.hijriAdjust,
+      mulkFrom: mulkOpening(prayerSettings, now),
+    );
     final p = challengeProgressNow(id, now, text);
     String status;
     Widget? trailing;
