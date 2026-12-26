@@ -140,7 +140,16 @@ class AppSettings extends ChangeNotifier {
   bool get remindKahf => _prefs.getBool('remind.kahf') ?? false;
   int get kahfMinutes => _prefs.getInt('remind.kahfMinutes') ?? 10 * 60;
   bool get remindMulk => _prefs.getBool('remind.mulk') ?? false;
-  int get mulkMinutes => _prefs.getInt('remind.mulkMinutes') ?? 22 * 60;
+
+  /// Heure fixe choisie pour le rappel d'Al-Mulk, ou null : le rappel suit
+  /// alors l'Isha de la ville.
+  int? get mulkMinutes => _prefs.getInt('remind.mulkMinutes');
+
+  /// Le rappel d'Al-Mulk suit de nouveau l'Isha.
+  Future<void> followIshaForMulk() async {
+    await _prefs.remove('remind.mulkMinutes');
+    notifyListeners();
+  }
 
   Future<void> setReminderPrefs({
     bool? calm,

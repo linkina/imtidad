@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:timezone/timezone.dart' as tz;
 
 import '../events/eid_flyer.dart';
 import '../events/event_dialog.dart' show showEid;
@@ -13,10 +14,12 @@ import '../hifz/hifz_store.dart';
 import '../prayer/prayer_labels.dart';
 import '../prayer/prayer_notifications.dart';
 import '../prayer/prayer_settings.dart';
+import '../prayer/prayer_times.dart';
 import '../review/review_progress.dart';
 import '../siyam/siyam_store.dart';
 import '../siyam/white_days.dart';
 import '../wird/wird_store.dart';
+import 'reminders.dart';
 import 'sounds.dart';
 
 /// Toutes les notifications au même endroit : prières, wird, série,
@@ -164,11 +167,32 @@ class NotificationsScreen extends StatelessWidget {
               ),
             _TimedSwitch(
               title: l10n.mulkReminder,
+              subtitle:
+                  appSettings.mulkMinutes == null && prayerSettings.city != null
+                  ? l10n.mulkReminderAfterIsha(mulkMinutesAfterIsha)
+                  : null,
               value: appSettings.remindMulk,
-              minutes: appSettings.mulkMinutes,
+              minutes: _mulkMinutesToday(),
               onChanged: (v) => appSettings.setReminderPrefs(mulk: v),
               onTime: (m) => appSettings.setReminderPrefs(mulkMinutes: m),
             ),
+            // Heure fixe choisie : retour possible à l'Isha.
+            if (appSettings.remindMulk &&
+                appSettings.mulkMinutes != null &&
+                prayerSettings.city != null)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: OutlinedButton.icon(
+                    icon: const Icon(Icons.nightlight_round),
+                    label: Text(
+                      l10n.mulkReminderFollowIsha(mulkMinutesAfterIsha),
+                    ),
+                    onPressed: appSettings.followIshaForMulk,
+                  ),
+                ),
+              ),
             if (appSettings.shows(AppSection.adhkar)) ...[
               section(l10n.tabAdhkar, SectionColors.adhkar),
               const ReminderSoundTile(section: 'adhkar'),
@@ -293,6 +317,19 @@ class NotificationsScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Heure du rappel d'Al-Mulk ce soir, en minutes.
+int _mulkMinutesToday() {
+  final city = prayerSettings.city;
+  final now = DateTime.now();
+  final t = mulkReminderTime(
+    appSettings,
+    prayerSettings,
+    city == null ? tz.local : tz.getLocation(city.timezone),
+    city == null ? now : todayIn(city, now),
+  );
+  return t.hour * 60 + t.minute;
 }
 
 /// Interrupteur avec l'heure du rappel, modifiable d'un toucher.

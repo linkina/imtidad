@@ -236,7 +236,7 @@ Toutes les notifications sont programmées sur le téléphone, arrivent sans int
 | Adhkar du matin | Après le Fajr |
 | Adhkar du soir | Après le Asr |
 | Sourate Al-Kahf | Vendredi |
-| Sourate Al-Mulk | Avant l'heure de coucher choisie |
+| Sourate Al-Mulk | 30 min après l'Isha (21 h sans ville), ou à l'heure choisie |
 | Jeûne lundi/jeudi, ayyam al-bid | Veille au soir et/ou avant le Fajr |
 | Révision du hifz | Heure choisie par l'utilisateur |
 | Série en danger | Le soir, si l'objectif du jour n'est pas atteint |
