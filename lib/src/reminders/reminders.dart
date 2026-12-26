@@ -279,6 +279,52 @@ List<(tz.TZDateTime, AdhkarMoment)> adhkarReminderTimes(
   return out;
 }
 
+/// Heure du rappel d'Al-Mulk quand aucune ville n'est choisie (21 h).
+const mulkDefaultMinutes = 21 * 60;
+
+/// Rappel d'Al-Mulk du soir de [day] : à l'heure fixe choisie, sinon
+/// [mulkMinutesAfterIsha] après l'Isha de la ville, ou à
+/// [mulkDefaultMinutes] sans ville.
+tz.TZDateTime mulkReminderTime(
+  AppSettings app,
+  PrayerSettings prayers,
+  tz.Location location,
+  DateTime day,
+) {
+  final city = prayers.city;
+  final fixed = app.mulkMinutes;
+  if (fixed == null && city != null) {
+    return computeWithSettings(
+      city,
+      day,
+      prayers,
+    )[PrayerName.isha].add(const Duration(minutes: mulkMinutesAfterIsha));
+  }
+  final m = fixed ?? mulkDefaultMinutes;
+  return tz.TZDateTime(location, day.year, day.month, day.day, m ~/ 60, m % 60);
+}
+
+/// Rappels d'Al-Mulk des prochains jours. On part de la veille : l'été, au
+/// nord, Isha + 30 minutes peut tomber après minuit.
+List<tz.TZDateTime> mulkReminderTimes(
+  AppSettings app,
+  PrayerSettings prayers,
+  tz.Location location,
+  DateTime now, {
+  int days = reminderDays,
+}) {
+  final n = tz.TZDateTime.from(now, location);
+  return [
+    for (var d = -1; d <= days; d++)
+      mulkReminderTime(
+        app,
+        prayers,
+        location,
+        DateTime(n.year, n.month, n.day + d),
+      ),
+  ].where((t) => t.isAfter(n)).toList();
+}
+
 /// Heure du rappel avant l'échéance d'une part ([PendingItem.remindBefore]),
 /// ou null si elle est passée.
 tz.TZDateTime? groupDeadlineReminder(
@@ -435,7 +481,7 @@ List<PlannedReminder> planReminders({
       ))
         PlannedReminder(ReminderKind.kahf, t, texts.kahfTitle, texts.kahfBody),
     if (app.remindMulk)
-      for (final t in dailyTimes(location, app.mulkMinutes, now))
+      for (final t in mulkReminderTimes(app, prayers, location, now))
         PlannedReminder(ReminderKind.mulk, t, texts.mulkTitle, texts.mulkBody),
     if (texts.eventTitle != null && texts.eventBody != null)
       for (final (t, e) in eventReminderTimes(app, location, now))

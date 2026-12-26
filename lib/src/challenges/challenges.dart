@@ -2,6 +2,8 @@ import '../adhkar/adhkar_store.dart';
 import 'challenge_control.dart';
 import 'dhikr_challenges.dart';
 import '../hifz/hifz_store.dart';
+import '../prayer/prayer_settings.dart';
+import '../prayer/prayer_times.dart';
 import '../quran/kfgqpc_document.dart';
 import '../quran/quran_repository.dart';
 import '../siyam/siyam_store.dart';
@@ -93,15 +95,41 @@ const eveningHour = 16;
 /// Avant cette heure, la nuit de la veille continue (Laylat al-Qadr).
 const morningHour = 4;
 
-/// Al-Mulk se lit avant de dormir : le défi paraît chaque soir à partir de
-/// [mulkHour] et disparaît à [mulkEndHour]. La lecture d'après minuit compte
-/// encore pour la soirée.
+/// Al-Mulk se lit avant de dormir : le défi paraît chaque soir
+/// [mulkMinutesAfterIsha] après l'Isha, en même temps que son rappel (à
+/// [mulkHour] sans ville), et disparaît à [mulkEndHour]. La lecture d'après
+/// minuit compte encore pour la soirée.
+const mulkMinutesAfterIsha = 30;
 const mulkHour = 20;
 const mulkEndHour = 2;
 
+/// L'été, au nord, l'Isha est très tardive : le défi paraît au plus tard à
+/// cette heure.
+const mulkLatestHour = 23;
+
+/// Heure d'ouverture du défi Al-Mulk ce jour-là, en minutes.
+int mulkOpening(PrayerSettings prayers, DateTime now) {
+  final city = prayers.city;
+  if (city == null) return mulkHour * 60;
+  final isha = computeWithSettings(
+    city,
+    DateTime(now.year, now.month, now.day),
+    prayers,
+  )[PrayerName.isha];
+  final m = isha.hour * 60 + isha.minute + mulkMinutesAfterIsha;
+  const latest = mulkLatestHour * 60;
+  // Isha après minuit : au plus tard aussi.
+  return isha.day != now.day || m > latest ? latest : m;
+}
+
 /// Jours dont les lectures comptent pour [id] à l'instant [now], ou null
 /// si le défi n'est pas en cours (il n'apparaît pas sur l'Accueil).
-List<DateTime>? challengeDays(ChallengeId id, DateTime now) {
+/// [mulkFrom] : ouverture d'Al-Mulk en minutes (voir [mulkOpening]).
+List<DateTime>? challengeDays(
+  ChallengeId id,
+  DateTime now, {
+  int mulkFrom = mulkHour * 60,
+}) {
   final today = DateTime(now.year, now.month, now.day);
   final yesterday = today.subtract(const Duration(days: 1));
   switch (id) {
@@ -114,7 +142,7 @@ List<DateTime>? challengeDays(ChallengeId id, DateTime now) {
       if (now.weekday == DateTime.friday) return [yesterday, today];
       return null;
     case ChallengeId.mulk:
-      if (now.hour >= mulkHour) return [today];
+      if (now.hour * 60 + now.minute >= mulkFrom) return [today];
       if (now.hour < mulkEndHour) return [yesterday, today];
       return null;
     case ChallengeId.kursi:
@@ -188,12 +216,22 @@ ChallengeProgress ramadanKhatmaProgress(
 
 /// Le défi [id] est-il en cours à [now] ? La console Firebase peut aussi
 /// le couper ou le limiter à des dates (voir [ChallengeControl]).
-bool challengeOpen(ChallengeId id, DateTime now, int hijriAdjust) =>
+bool challengeOpen(
+  ChallengeId id,
+  DateTime now,
+  int hijriAdjust, {
+  int mulkFrom = mulkHour * 60,
+}) =>
     challengeControl.allows(id.name, now) &&
-    _calendarOpen(id, now, hijriAdjust);
+    _calendarOpen(id, now, hijriAdjust, mulkFrom);
 
-bool _calendarOpen(ChallengeId id, DateTime now, int hijriAdjust) =>
-    challengeDays(id, now) != null ||
+bool _calendarOpen(
+  ChallengeId id,
+  DateTime now,
+  int hijriAdjust,
+  int mulkFrom,
+) =>
+    challengeDays(id, now, mulkFrom: mulkFrom) != null ||
     (id.fasting && fastingChallengeOpen(id, now, hijriAdjust)) ||
     (id.ramadan && ramadanDays(now, hijriAdjust) != null) ||
     (id.qadr && qadrNight(now, hijriAdjust) != null) ||
@@ -320,12 +358,13 @@ List<ChallengeId> currentChallenges(
   int hijriAdjust = 0,
   bool withHifz = false,
   bool withAdhkar = false,
+  int mulkFrom = mulkHour * 60,
 }) => [
   for (final id in ChallengeId.values)
     // Ayat al-Kursi revient chaque jour : sur l'Accueil seulement pour
     // ceux qui suivent leurs adhkar.
     if (challengeControl.allows(id.name, now) &&
-        ((challengeDays(id, now) != null &&
+        ((challengeDays(id, now, mulkFrom: mulkFrom) != null &&
                 (id != ChallengeId.kursi || withAdhkar)) ||
             (id.fasting && fastingChallengeOpen(id, now, hijriAdjust)) ||
             (id.ramadan && ramadanDays(now, hijriAdjust) != null) ||
