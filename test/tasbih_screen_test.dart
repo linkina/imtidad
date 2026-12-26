@@ -17,8 +17,12 @@ void main() {
     data = await AdhkarData.load();
   });
 
-  Future<void> open(WidgetTester tester, String name) async {
-    tester.view.physicalSize = const Size(411, 800);
+  Future<void> open(
+    WidgetTester tester,
+    String name, {
+    Size size = const Size(411, 800),
+  }) async {
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.runAsync(() async {
@@ -110,4 +114,21 @@ void main() {
     expect(ring.width, closeTo(ring.height, 0.1));
     expect(tester.takeException(), isNull);
   });
+
+  for (final size in const [Size(411, 850), Size(411, 640), Size(1200, 500)]) {
+    testWidgets('le rond ne recouvre jamais un long texte ($size)', (
+      tester,
+    ) async {
+      await open(tester, 's4-$size.db', size: size);
+      await choose(tester, long);
+      expect(tester.takeException(), isNull);
+      final card = tester.getRect(
+        find.ancestor(of: find.text(long), matching: find.byType(Card)),
+      );
+      final ring = tester.getRect(find.byType(CircularProgressIndicator));
+      expect(ring.top, greaterThan(card.bottom));
+      expect(ring.height, inInclusiveRange(130, 180));
+      expect(card.height, greaterThan(100), reason: 'le texte reste lisible');
+    });
+  }
 }
