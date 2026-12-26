@@ -14,10 +14,13 @@ import 'package:imtidad/src/wird/wird_tab.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sembast/sembast_memory.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:timezone/data/latest_all.dart' as tzdata;
 
 /// Les rappels se règlent seulement dans l'écran Notifications, jamais dans
 /// les pages des sections.
 void main() {
+  setUpAll(tzdata.initializeTimeZones);
+
   late AppLocalizations l10n;
 
   Future<void> show(WidgetTester t, Widget page) async {
