@@ -1,13 +1,18 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
-/// Fonctions du téléphone Android (vibreur, batterie, réglages), par le
-/// canal défini dans MainActivity.kt. Sans effet ailleurs.
+/// Fonctions du téléphone (vibreur, écran, batterie, réglages), par le canal
+/// défini dans MainActivity.kt (Android) et AppDelegate.swift (iPhone).
+/// Vibreur et batterie : Android seulement. Sans effet sur le web.
 abstract final class Device {
   static const _channel = MethodChannel('imtidad/device');
 
   static bool get _android =>
       !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+
+  /// Android ou iPhone : le canal existe.
+  static bool get _native =>
+      _android || (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS);
 
   /// Fait vibrer le téléphone : [pattern] = pause, vibration, pause… (ms).
   /// Utilise le vibreur, qui marche même si le « retour tactile » du
@@ -47,14 +52,14 @@ abstract final class Device {
 
   /// Garde l'écran allumé tant que l'app est ouverte (au premier plan).
   static Future<void> keepScreenOn(bool on) async {
-    if (!_android) return;
+    if (!_native) return;
     try {
       await _channel.invokeMethod<void>('keepScreenOn', {'on': on});
     } catch (_) {}
   }
 
   static Future<void> openAppSettings() async {
-    if (!_android) return;
+    if (!_native) return;
     try {
       await _channel.invokeMethod<void>('openAppSettings');
     } catch (_) {}

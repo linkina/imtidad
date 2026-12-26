@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
 import '../app/compact_ui.dart';
+import '../widget/home_widget_sync.dart';
 import 'guide_art.dart';
 import 'guide_topics.dart';
 
@@ -14,7 +15,10 @@ class GuideScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    const topics = GuideTopic.values;
+    final topics = [
+      for (final t in GuideTopic.values)
+        if (t != GuideTopic.widgets || !HomeWidgetSync.hidden) t,
+    ];
     return Scaffold(
       appBar: AppBar(title: Text(l10n.guideTitle)),
       body: ListView(

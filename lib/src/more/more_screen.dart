@@ -62,11 +62,11 @@ class MoreScreen extends StatelessWidget {
             listenable: account..start(),
             builder: (context, _) => ListTile(
               leading: Icon(
-                account.isGoogle ? Icons.verified_user : Icons.account_circle,
+                account.isLinked ? Icons.verified_user : Icons.account_circle,
               ),
               title: Text(l10n.accountTitle),
               subtitle: Text(
-                account.isGoogle
+                account.isLinked
                     ? (account.email ?? l10n.accountLinkedTitle)
                     : l10n.accountGuest,
               ),
@@ -85,12 +85,13 @@ class MoreScreen extends StatelessWidget {
             subtitle: Text(l10n.shareAppHelp),
             onTap: () => sendShare(context, l10n.shareAppText(appShareUrl)),
           ),
-          ListTile(
-            leading: const Icon(Icons.star_outline),
-            title: Text(l10n.rateApp),
-            subtitle: Text(l10n.rateAppHelp),
-            onTap: appReview.openStore,
-          ),
+          if (appStoreUrl != null)
+            ListTile(
+              leading: const Icon(Icons.star_outline),
+              title: Text(l10n.rateApp),
+              subtitle: Text(l10n.rateAppHelp),
+              onTap: appReview.openStore,
+            ),
           // Sections sans onglet en bas : elles s'ouvrent d'ici.
           ListenableBuilder(
             listenable: appSettings,

@@ -23,5 +23,14 @@ const FirebaseOptions imtidadWebFirebaseOptions = FirebaseOptions(
   storageBucket: 'imtidad-e7f1e.firebasestorage.app',
 );
 
-FirebaseOptions get currentFirebaseOptions =>
-    kIsWeb ? imtidadWebFirebaseOptions : imtidadFirebaseOptions;
+/// App iPhone, à enregistrer dans le même projet (console Firebase → Add
+/// app → iOS, com.imtidad.app). Null en attendant : l'app marche alors sans
+/// compte ni cercles. Les options Android feraient planter l'app sur iPhone.
+const FirebaseOptions? imtidadIosFirebaseOptions = null;
+
+/// Configuration de cette plateforme, ou null si elle n'existe pas encore.
+FirebaseOptions? get currentFirebaseOptions => kIsWeb
+    ? imtidadWebFirebaseOptions
+    : defaultTargetPlatform == TargetPlatform.iOS
+    ? imtidadIosFirebaseOptions
+    : imtidadFirebaseOptions;

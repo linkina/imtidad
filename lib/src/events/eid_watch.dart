@@ -229,8 +229,10 @@ abstract final class EidWatch {
         ) !=
         null;
     if (!known() && now.hour >= eidWatchHour) {
+      final options = currentFirebaseOptions;
+      if (options == null) return;
       if (Firebase.apps.isEmpty) {
-        await Firebase.initializeApp(options: currentFirebaseOptions);
+        await Firebase.initializeApp(options: options);
       }
       // Pas de connexion anonyme ici : on garde le compte du téléphone.
       final user = await FirebaseAuth.instance.authStateChanges().first;

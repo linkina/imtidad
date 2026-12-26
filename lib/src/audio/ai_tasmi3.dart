@@ -39,8 +39,9 @@ class AiTasmi3Model extends ChangeNotifier {
 
   static final instance = AiTasmi3Model._();
 
-  /// Le moteur natif n'existe que sur Android (pas de web, iOS plus tard).
-  static bool get supported => !kIsWeb && Platform.isAndroid;
+  /// Le moteur natif existe sur Android et iPhone (pas sur le web).
+  static bool get supported =>
+      !kIsWeb && (Platform.isAndroid || Platform.isIOS);
 
   /// Nom attendu par SherpaEngine (préfixe v2_zipformer_).
   static const modelFile = AiFile(

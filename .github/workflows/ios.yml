@@ -1,0 +1,81 @@
+# iPhone, sans Mac : tout se fait sur un Mac de GitHub.
+# - à chaque pull request qui touche à l'iPhone : compilation (sans
+#   signature) et lancement dans le simulateur, avec une capture ;
+# - à la demande (onglet Actions, « iOS », « Run workflow ») : envoi à
+#   TestFlight. Voir docs/store/guide-app-store.md pour les secrets.
+name: iOS
+
+on:
+  pull_request:
+    paths:
+      - "ios/**"
+      - "pubspec.yaml"
+      - "pubspec.lock"
+      - "third_party/recite_quran/**"
+      - ".github/workflows/ios.yml"
+  workflow_dispatch:
+    inputs:
+      testflight:
+        description: "Envoyer à TestFlight"
+        type: boolean
+        default: true
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: "3.50.2"
+
+jobs:
+  simulator:
+    name: Simulateur iPhone
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter build ios --simulator --debug
+      - name: Lancer l'app
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; print([d['udid'] for v in json.load(sys.stdin)['devices'].values() for d in v if d['name'].startswith('iPhone')][-1])")
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl install "$UDID" build/ios/iphonesimulator/Runner.app
+          mkdir -p captures
+          xcrun simctl launch "$UDID" com.imtidad.app -AppleLanguages "(fr)" -AppleLocale fr_FR
+          sleep 45
+          xcrun simctl io "$UDID" screenshot captures/ouverture.png
+          # L'app tourne encore : elle n'a pas planté au lancement.
+          xcrun simctl spawn "$UDID" launchctl list | grep com.imtidad.app
+          sips -Z 900 -s format jpeg -s formatOptions 60 captures/ouverture.png --out /tmp/o.jpg
+          echo "TMPSHOT $(base64 -i /tmp/o.jpg)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: imtidad-ios-captures-${{ github.run_number }}
+          path: captures
+          if-no-files-found: ignore
+
+  device:
+    name: Compilation iPhone
+    if: github.event_name == 'pull_request' || !inputs.testflight
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter build ios --release --no-codesign

@@ -227,8 +227,10 @@ abstract final class InboxWatch {
 
   /// Exécuté en arrière-plan.
   static Future<void> check() async {
+    final options = currentFirebaseOptions;
+    if (options == null) return;
     if (Firebase.apps.isEmpty) {
-      await Firebase.initializeApp(options: currentFirebaseOptions);
+      await Firebase.initializeApp(options: options);
     }
     // Pas de connexion anonyme ici : on garde le compte du téléphone.
     final user = await FirebaseAuth.instance.authStateChanges().first;

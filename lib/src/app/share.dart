@@ -3,12 +3,16 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
+import '../legal/legal_links.dart';
 
 /// Partage d'un texte : d'abord WhatsApp (ou WhatsApp Business), sinon le
-/// menu de partage d'Android. Sans Android (web, tests), le texte est copié.
+/// menu de partage du téléphone (toujours lui sur iPhone). Ailleurs (web,
+/// tests), le texte est copié.
 /// Renvoie false quand il a seulement été copié.
 Future<bool> shareText(String text) async {
-  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+  if (!kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS)) {
     try {
       await const MethodChannel('imtidad/device').invokeMethod<bool>('share', {
         'text': text,
@@ -16,7 +20,7 @@ Future<bool> shareText(String text) async {
       });
       return true;
     } on MissingPluginException {
-      // Tests : pas de côté Android.
+      // Tests : pas de côté natif.
     } on PlatformException {
       // Repli : copie.
     }
@@ -25,9 +29,26 @@ Future<bool> shareText(String text) async {
   return false;
 }
 
-/// Adresse de l'app à partager. À confirmer par Sarah avant la sortie.
-const appShareUrl =
+const _playStoreUrl =
     'https://play.google.com/store/apps/details?id=com.imtidad.app';
+
+/// Numéro de l'app sur l'App Store (« Apple ID » dans App Store Connect).
+/// Vide tant que la fiche n'existe pas.
+const appStoreId = '';
+
+bool get _iPhone => !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
+
+/// Page de l'app dans le magasin de ce téléphone, ou null si elle n'existe
+/// pas encore.
+String? get appStoreUrl => !_iPhone
+    ? _playStoreUrl
+    : appStoreId.isEmpty
+    ? null
+    : 'https://apps.apple.com/app/id$appStoreId';
+
+/// Adresse de l'app à partager : le magasin, sinon le site. Apple refuse
+/// les liens vers Google Play dans une app iPhone.
+String get appShareUrl => appStoreUrl ?? siteUrl;
 
 /// Partage depuis un écran : quand le texte n'a pu être que copié, un
 /// message le dit.

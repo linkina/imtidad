@@ -3,30 +3,32 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../legal/legal_links.dart';
-import 'share.dart' show appShareUrl;
+import 'share.dart' show appStoreUrl;
 
-/// Demande d'avis sur Google Play (Play In-App Review de Google), par le
-/// canal défini dans InAppReview.kt : après une khatma terminée, et après
+/// Demande d'avis dans l'app (Play In-App Review de Google, StoreKit
+/// d'Apple), par le canal défini dans InAppReview.kt et AppDelegate.swift : après une khatma terminée, et après
 /// [daysNeeded] jours actifs au total (choix de Sarah).
 ///
-/// Google ne dit pas si la personne a donné un avis. On évite donc
+/// Ni Google ni Apple ne disent si la personne a donné un avis. On évite donc
 /// d'insister : [cooldown] entre deux demandes, et plus aucune après un
 /// appui sur « Noter l'app ». Google interdit de poser une question avant
 /// sa fenêtre, ou de l'ouvrir depuis un bouton.
 class AppReview {
   AppReview({
     MethodChannel? channel,
-    bool? android,
+    bool? supported,
     Future<bool> Function(String url)? open,
   }) : _channel = channel ?? const MethodChannel('imtidad/review'),
        _open = open ?? openLink,
-       _android =
-           android ??
-           (!kIsWeb && defaultTargetPlatform == TargetPlatform.android);
+       _supported =
+           supported ??
+           (!kIsWeb &&
+               (defaultTargetPlatform == TargetPlatform.android ||
+                   defaultTargetPlatform == TargetPlatform.iOS));
 
   final MethodChannel _channel;
   final Future<bool> Function(String url) _open;
-  final bool _android;
+  final bool _supported;
 
   /// Jours actifs (« Mon avancement ») avant la demande.
   static const daysNeeded = 30;
@@ -48,7 +50,7 @@ class AppReview {
     required int activeDays,
     DateTime? now,
   }) async {
-    if (!_android || _asking) return;
+    if (!_supported || _asking) return;
     _asking = true;
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -82,9 +84,10 @@ class AppReview {
     }
   }
 
-  /// « Noter l'app » : ouvre la page Google Play, et on ne demande plus.
+  /// « Noter l'app » : ouvre la page du magasin, et on ne demande plus.
   Future<void> openStore() async {
-    if (!await _open(appShareUrl)) return;
+    final url = appStoreUrl;
+    if (url == null || !await _open(url)) return;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_ratedKey, true);
   }

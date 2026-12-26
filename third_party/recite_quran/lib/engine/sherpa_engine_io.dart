@@ -297,13 +297,11 @@ class SherpaEngine {
 
             // Hardware acceleration back end, one per platform:
             //   Android → XNNPACK  (optimized CPU kernels)
-            //   iOS     → CoreML   (Apple Neural Engine / GPU)
+            //   iOS     → plain CPU (Imtidad : CoreML pas vérifié avec ce modèle)
             //   other   → plain CPU
             String accelName = '';
             if (Platform.isAndroid) {
               accelName = 'xnnpack';
-            } else if (Platform.isIOS) {
-              accelName = 'coreml';
             }
 
             // Hardware acceleration back end verification:

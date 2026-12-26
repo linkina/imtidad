@@ -8,6 +8,7 @@ import '../challenges/laylat_qadr.dart';
 import '../ramadan/ramadan_test_mode.dart';
 import '../ramadan/ramadan_wird.dart';
 import '../review/review_progress.dart';
+import '../widget/home_widget_sync.dart';
 import '../widget/widgets_screen.dart';
 import 'sections_screen.dart';
 
@@ -42,16 +43,20 @@ class SettingsScreen extends StatelessWidget {
                 ),
               ),
             ),
-            ListTile(
-              leading: const Icon(Icons.widgets_outlined),
-              title: Text(l10n.widgetsTitle),
-              subtitle: Text(l10n.widgetsHelp),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const WidgetsScreen()),
+            if (!HomeWidgetSync.hidden) ...[
+              ListTile(
+                leading: const Icon(Icons.widgets_outlined),
+                title: Text(l10n.widgetsTitle),
+                subtitle: Text(l10n.widgetsHelp),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const WidgetsScreen(),
+                  ),
+                ),
               ),
-            ),
-            const Divider(),
+              const Divider(),
+            ],
             ListTile(
               title: Text(
                 l10n.language,

@@ -714,7 +714,7 @@ class _AccountStep extends StatelessWidget {
         ),
         const SizedBox(height: 20),
         if (account.available)
-          GoogleButton(
+          AccountButtons(
             onDone: onGuest,
             style: OutlinedButton.styleFrom(minimumSize: const Size(0, 50)),
           )

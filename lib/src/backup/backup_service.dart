@@ -46,4 +46,4 @@ Future<CloudBackup?> ensureCloudBackup(Database db) async {
 
 /// Identifiant du compte s'il est relié à Google, sinon null.
 String? googleUid() =>
-    account.isGoogle ? FirebaseAuth.instance.currentUser?.uid : null;
+    account.isLinked ? FirebaseAuth.instance.currentUser?.uid : null;
