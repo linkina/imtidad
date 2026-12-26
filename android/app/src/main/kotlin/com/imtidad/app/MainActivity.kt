@@ -71,6 +71,7 @@ class MainActivity : AudioServiceActivity() {
                             val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
                             result.success(!pm.isIgnoringBatteryOptimizations(packageName))
                         }
+                        "manufacturer" -> result.success(Build.MANUFACTURER)
                         "openAppSettings" -> {
                             startActivity(
                                 Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)

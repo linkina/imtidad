@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:imtidad/l10n/gen/app_localizations.dart';
+import 'package:imtidad/src/app/device.dart';
 import 'package:imtidad/src/prayer/prayer_notifications.dart';
 import 'package:imtidad/src/reminders/notification_health.dart';
 import 'package:material_ui/material_ui.dart';
@@ -79,6 +80,13 @@ void main() {
       await tester.tap(find.byType(NotificationHealthBanner).last);
       expect((opened, closed), (1, 1));
     }
+  });
+
+  test('réglage « Lancement » : Honor et Huawei seulement', () {
+    expect(Device.isAppLaunchBrand('HONOR'), true);
+    expect(Device.isAppLaunchBrand('HUAWEI'), true);
+    expect(Device.isAppLaunchBrand('samsung'), false);
+    expect(Device.isAppLaunchBrand(null), false);
   });
 
   group('notification envoyée à Android', () {
