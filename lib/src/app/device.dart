@@ -50,6 +50,22 @@ abstract final class Device {
     }
   }
 
+  /// Honor et Huawei ont leur propre réglage (« Lancement d'applications »)
+  /// qui retient les alarmes, en plus de celui d'Android.
+  static Future<bool> hasAppLaunchSetting() async {
+    if (!_android) return false;
+    try {
+      return isAppLaunchBrand(
+        await _channel.invokeMethod<String>('manufacturer'),
+      );
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static bool isAppLaunchBrand(String? manufacturer) =>
+      const {'honor', 'huawei'}.contains(manufacturer?.trim().toLowerCase());
+
   /// Garde l'écran allumé tant que l'app est ouverte (au premier plan).
   static Future<void> keepScreenOn(bool on) async {
     if (!_native) return;

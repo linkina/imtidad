@@ -392,6 +392,7 @@ class _NotificationCheckState extends State<_NotificationCheck>
     with WidgetsBindingObserver {
   NotificationStatus? _status;
   bool? _battery;
+  bool _appLaunch = false;
 
   @override
   void initState() {
@@ -415,10 +416,12 @@ class _NotificationCheckState extends State<_NotificationCheck>
   Future<void> _refresh() async {
     final s = await PrayerNotifications.status();
     final b = await Device.batteryOptimized();
+    final appLaunch = await Device.hasAppLaunchSetting();
     if (!mounted) return;
     setState(() {
       _status = s;
       _battery = b;
+      _appLaunch = appLaunch;
     });
   }
 
@@ -486,6 +489,14 @@ class _NotificationCheckState extends State<_NotificationCheck>
                 await Device.openBatterySettings();
               },
             ),
+            // Android ne permet pas de lire ce réglage : on l'explique.
+            if (_appLaunch)
+              ListTile(
+                dense: true,
+                leading: const Icon(Icons.info_outline),
+                title: Text(l10n.notifAppLaunchTitle),
+                subtitle: Text(l10n.notifAppLaunchBody),
+              ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
               child: Text(

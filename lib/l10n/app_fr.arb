@@ -2270,11 +2270,16 @@
       }
     }
   },
+  "notifHealthLate": "Des notifications sont arrivées en retard",
+  "notifHealthInexact": "L'heure des notifications est approximative",
+  "notifHealthFix": "Touche ici pour voir le réglage du téléphone à corriger.",
   "notifTestNow": "Tester maintenant",
   "notifTestLater": "Tester dans 1 min",
   "notifTestLaterDone": "Notification de test prévue dans 1 minute. Tu peux fermer l'app.",
   "notifTestTitle": "Imtidad : test",
   "notifTestBody": "Les notifications fonctionnent.",
+  "notifAppLaunchTitle": "Sur Honor et Huawei, un réglage de plus",
+  "notifAppLaunchBody": "Dans les Paramètres du téléphone, cherche « Lancement ». Pour Imtidad, désactive la gestion automatique, puis active tout, surtout « Exécution en arrière-plan ».",
   "notifCheckHelp": "Si le test dans 1 minute n'arrive pas, corrige la batterie : choisis « Sans restriction » ou « Ne pas optimiser » pour Imtidad.",
   "soundAdhanVoice": "Adhan",
   "soundFajrVoice": "Adhan du Fajr",

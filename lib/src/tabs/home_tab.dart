@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../challenges/challenges_screen.dart';
 import '../quran/text_tools.dart';
+import '../reminders/notification_health.dart';
 import '../adhkar/adhkar_data.dart';
 import '../adhkar/adhkar_session_screen.dart';
 import '../adhkar/adhkar_store.dart';
@@ -150,6 +151,7 @@ class _HomeTabState extends State<HomeTab> {
                 ),
               ),
             ),
+            const NotificationHealthCard(),
             // Ce qui concerne une section masquée n'est pas affiché.
             if (appSettings.shows(AppSection.hifz)) const LastRecitationCard(),
             if (appSettings.shows(AppSection.wird)) ...[
