@@ -2265,6 +2265,9 @@
       }
     }
   },
+  "notifHealthLate": "Des notifications sont arrivées en retard",
+  "notifHealthInexact": "L'heure des notifications est approximative",
+  "notifHealthFix": "Touche ici pour voir le réglage du téléphone à corriger.",
   "notifTestNow": "Tester maintenant",
   "notifTestLater": "Tester dans 1 min",
   "notifTestLaterDone": "Notification de test prévue dans 1 minute. Tu peux fermer l'app.",

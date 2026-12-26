@@ -1,4 +1,3 @@
-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 import '../groups/group_models.dart';
@@ -515,37 +514,23 @@ abstract final class Reminders {
       return;
     }
     await PrayerNotifications.init();
-    final plugin = PrayerNotifications.plugin;
-    for (var i = 0; i < _max; i++) {
-      await plugin.cancel(id: _first + i);
-    }
-    final exact =
-        await PrayerNotifications.android?.canScheduleExactNotifications() ??
-        false;
-    for (var i = 0; i < plan.length && i < _max; i++) {
-      final r = plan[i];
-      await plugin.zonedSchedule(
-        id: _first + i,
-        scheduledDate: r.time,
-        notificationDetails: NotificationDetails(
-          android: () {
-            final sound = prayerSettings.reminderSound(_channel(r.kind));
-            return soundDetails(
-              channel: _channel(r.kind),
-              channelName: _channelName(r.kind),
-              raw: sound.raw,
-              silent: sound == ReminderSound.silent,
-            );
-          }(),
-        ),
-        androidScheduleMode: exact && r.kind == ReminderKind.fasting
-            ? AndroidScheduleMode.exactAllowWhileIdle
-            : AndroidScheduleMode.inexactAllowWhileIdle,
-        title: r.title,
-        body: r.body,
-        payload: r.payload,
-      );
-    }
+    await PrayerNotifications.replaceAlarms(_first, _first + _max - 1, [
+      for (final (i, r) in plan.take(_max).indexed)
+        () {
+          final sound = prayerSettings.reminderSound(_channel(r.kind));
+          return PrayerNotifications.noticeEntry(
+            id: _first + i,
+            at: r.time,
+            channel: _channel(r.kind),
+            channelName: _channelName(r.kind),
+            raw: sound.raw,
+            silent: sound == ReminderSound.silent,
+            title: r.title,
+            body: r.body,
+            payload: r.payload,
+          );
+        }(),
+    ]);
     // Seulement après réussite : sinon on réessaie au prochain changement.
     _last = plan;
   }
