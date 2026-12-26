@@ -688,6 +688,8 @@
   "mulkReminder": "Surah Al-Mulk before sleeping",
   "mulkReminderTitle": "Before sleeping: Al-Mulk",
   "mulkReminderBody": "Read Surah Al-Mulk before sleeping.",
+  "mulkReminderAfterIsha": "{minutes} min after Isha",
+  "mulkReminderFollowIsha": "Follow Isha ({minutes} min after)",
   "adhkarMorning": "Morning adhkar",
   "adhkarEvening": "Evening adhkar",
   "adhkarFavorite": "Favorite",

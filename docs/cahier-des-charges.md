@@ -170,7 +170,7 @@ Les défis apparaissent seulement au bon moment (jour de la semaine, date hégir
 | Onglet | Défi | Quand il apparaît |
 | --- | --- | --- |
 | Wird | Lire sourate Al-Kahf | Le vendredi (fenêtre jeudi soir → vendredi soir à valider) |
-| Wird | Sourate Al-Mulk avant de dormir | Chaque soir |
+| Wird | Sourate Al-Mulk avant de dormir | De 30 min après l'Isha (20 h sans ville) à 2 h du matin |
 | Wird | Khatma pendant Ramadan | Ramadan |
 | Hifz | Mémoriser 5 nouveaux versets | Chaque semaine |
 | Hifz | Réciter 2 pages sans faute | Chaque jour |
@@ -236,7 +236,7 @@ Toutes les notifications sont programmées sur le téléphone, arrivent sans int
 | Adhkar du matin | Après le Fajr |
 | Adhkar du soir | Après le Asr |
 | Sourate Al-Kahf | Vendredi |
-| Sourate Al-Mulk | Avant l'heure de coucher choisie |
+| Sourate Al-Mulk | 30 min après l'Isha (21 h sans ville), ou à l'heure choisie |
 | Jeûne lundi/jeudi, ayyam al-bid | Veille au soir et/ou avant le Fajr |
 | Révision du hifz | Heure choisie par l'utilisateur |
 | Série en danger | Le soir, si l'objectif du jour n'est pas atteint |

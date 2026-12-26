@@ -686,6 +686,8 @@
   "mulkReminder": "سورة الملك قبل النوم",
   "mulkReminderTitle": "قبل النوم: سورة الملك",
   "mulkReminderBody": "اقرأ سورة الملك قبل النوم.",
+  "mulkReminderAfterIsha": "بعد العشاء بـ {minutes} دقيقة",
+  "mulkReminderFollowIsha": "اتباع وقت العشاء (بعده بـ {minutes} دقيقة)",
   "adhkarMorning": "أذكار الصباح",
   "adhkarEvening": "أذكار المساء",
   "adhkarFavorite": "المفضلة",
