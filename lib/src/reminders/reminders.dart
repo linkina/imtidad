@@ -279,9 +279,6 @@ List<(tz.TZDateTime, AdhkarMoment)> adhkarReminderTimes(
   return out;
 }
 
-/// Minutes après l'Isha pour le rappel d'Al-Mulk.
-const mulkMinutesAfterIsha = 30;
-
 /// Heure du rappel d'Al-Mulk quand aucune ville n'est choisie (21 h).
 const mulkDefaultMinutes = 21 * 60;
 

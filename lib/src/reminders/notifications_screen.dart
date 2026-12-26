@@ -8,6 +8,7 @@ import '../adhkar/adhkar_store.dart';
 import '../app/device.dart';
 import '../app/settings.dart';
 import '../app/theme.dart';
+import '../challenges/challenges.dart' show mulkMinutesAfterIsha;
 import '../challenges/kahf_popup.dart';
 import '../groups/groups_store.dart';
 import '../hifz/hifz_store.dart';

@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:imtidad/src/adhkar/adhkar_store.dart';
 import 'package:imtidad/src/app/settings.dart';
+import 'package:imtidad/src/challenges/challenges.dart';
 import 'package:imtidad/src/hifz/hifz_store.dart';
 import 'package:imtidad/src/prayer/city.dart';
 import 'package:imtidad/src/prayer/prayer_settings.dart';
@@ -137,4 +138,42 @@ void main() {
       expect(mulkReminderTimes(app, prayers, london, before).first, eve);
     },
   );
+
+  test('carte Al-Mulk : ouverte avec le rappel, au plus tard à 23 h', () async {
+    SharedPreferences.setMockInitialValues({});
+    final app = await AppSettings.open();
+    final prayers = await PrayerSettings.open();
+    final day = DateTime(2026, 12, 26);
+    expect(mulkOpening(prayers, day), 20 * 60);
+
+    await prayers.setCity(casablanca);
+    final from = mulkOpening(prayers, day);
+    final reminder = mulkReminderTime(
+      app,
+      prayers,
+      tz.getLocation('Africa/Casablanca'),
+      day,
+    );
+    expect(from, reminder.hour * 60 + reminder.minute);
+    bool shown(DateTime t) => currentChallenges(
+      t,
+      mulkFrom: mulkOpening(prayers, t),
+    ).contains(ChallengeId.mulk);
+    final open = day.add(Duration(minutes: from));
+    expect(shown(open.subtract(const Duration(minutes: 1))), isFalse);
+    expect(shown(open), isTrue);
+    expect(shown(DateTime(2026, 12, 27, 1, 59)), isTrue);
+    expect(shown(DateTime(2026, 12, 27, 2)), isFalse);
+
+    await prayers.setCity(
+      const City(
+        name: 'Glasgow',
+        country: 'GB',
+        latitude: 55.86,
+        longitude: -4.25,
+        timezone: 'Europe/London',
+      ),
+    );
+    expect(mulkOpening(prayers, DateTime(2026, 6, 20)), 23 * 60);
+  });
 }
