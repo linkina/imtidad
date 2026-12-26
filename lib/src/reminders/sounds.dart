@@ -1,9 +1,12 @@
+import 'dart:io';
+
 import 'package:just_audio_background/just_audio_background.dart'
     show MediaItem;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:just_audio/just_audio.dart';
 
 import '../audio/recitation_player.dart';
+import '../prayer/prayer_notifications.dart';
 
 /// Son d'une notification de prière.
 /// [adhanShort] : l'adhan s'arrête après le premier « Allāhu akbar, Allāhu
@@ -95,6 +98,12 @@ String voiceNameOr(String raw) => switch (raw) {
   _ => voiceName(raw),
 };
 
+/// Adresse d'un son livré avec l'app : res/raw sur Android, à côté de
+/// l'exécutable (Runner.app) sur iPhone.
+Uri soundUri(String raw) => PrayerNotifications.isIphone
+    ? File('${File(Platform.resolvedExecutable).parent.path}/$raw.caf').uri
+    : Uri.parse('android.resource://com.imtidad.app/raw/$raw');
+
 /// Écoute d'un son (aperçu dans les réglages), par le lecteur unique.
 abstract final class SoundPreview {
   static String? playing;
@@ -105,7 +114,7 @@ abstract final class SoundPreview {
     playing = raw;
     await player.setAudioSource(
       AudioSource.uri(
-        Uri.parse('android.resource://com.imtidad.app/raw/$raw'),
+        soundUri(raw),
         tag: MediaItem(id: 'sound:$raw', title: voiceNameOr(raw)),
       ),
     );

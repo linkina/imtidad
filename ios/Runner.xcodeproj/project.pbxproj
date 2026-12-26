@@ -8,15 +8,21 @@
 
 /* Begin PBXBuildFile section */
 		1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */ = {isa = PBXBuildFile; fileRef = 1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */; };
+		1C5427DB7AB8EC0105AA1045 /* adhan_alafasy_dubai_court.caf in Resources */ = {isa = PBXBuildFile; fileRef = 6E87E4134AB0108F5907CE26 /* adhan_alafasy_dubai_court.caf */; };
+		23E20B24B9DEAA477044CB30 /* rappel_bip.caf in Resources */ = {isa = PBXBuildFile; fileRef = 1AC115EB3A5438C397C8D1B7 /* rappel_bip.caf */; };
 		331C808B294A63AB00263BE5 /* RunnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 331C807B294A618700263BE5 /* RunnerTests.swift */; };
 		3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */; };
 		74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FAE1ED2DC5600515810 /* AppDelegate.swift */; };
 		7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */; };
+		788504C2A46CFD0CB3CDD35E /* rappel_goutte.caf in Resources */ = {isa = PBXBuildFile; fileRef = 665C0379E52A9A26FA3B1631 /* rappel_goutte.caf */; };
 		78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */; };
+		7B5160F2B8E40DAC104AC40D /* rappel_cloche.caf in Resources */ = {isa = PBXBuildFile; fileRef = 645602DDA8091DEF408188E8 /* rappel_cloche.caf */; };
 		97C146FC1CF9000F007C117D /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
+		A3BE219926B51F8FCCB6997A /* adhan_zahrani_court.caf in Resources */ = {isa = PBXBuildFile; fileRef = F83BBDFCAF887AA96E0CC45D /* adhan_zahrani_court.caf */; };
 		D39DFD69870978A23FEE32C8 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = FD26E51DB2EE89C97D54597B /* InfoPlist.strings */; };
+		FA20538EDB2F2F19048D365B /* fajr_zahrani_court.caf in Resources */ = {isa = PBXBuildFile; fileRef = E6C500F77EA56D0E3CCCBC01 /* fajr_zahrani_court.caf */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -45,10 +51,14 @@
 /* Begin PBXFileReference section */
 		1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GeneratedPluginRegistrant.h; sourceTree = "<group>"; };
 		1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = GeneratedPluginRegistrant.m; sourceTree = "<group>"; };
+		1AC115EB3A5438C397C8D1B7 /* rappel_bip.caf */ = {isa = PBXFileReference; includeInIndex = 1; path = rappel_bip.caf; sourceTree = "<group>"; };
 		2DD932806F30AFC20573C60A /* en */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		331C807B294A618700263BE5 /* RunnerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunnerTests.swift; sourceTree = "<group>"; };
 		331C8081294A63A400263BE5 /* RunnerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RunnerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = AppFrameworkInfo.plist; path = Flutter/AppFrameworkInfo.plist; sourceTree = "<group>"; };
+		645602DDA8091DEF408188E8 /* rappel_cloche.caf */ = {isa = PBXFileReference; includeInIndex = 1; path = rappel_cloche.caf; sourceTree = "<group>"; };
+		665C0379E52A9A26FA3B1631 /* rappel_goutte.caf */ = {isa = PBXFileReference; includeInIndex = 1; path = rappel_goutte.caf; sourceTree = "<group>"; };
+		6E87E4134AB0108F5907CE26 /* adhan_alafasy_dubai_court.caf */ = {isa = PBXFileReference; includeInIndex = 1; path = adhan_alafasy_dubai_court.caf; sourceTree = "<group>"; };
 		74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Runner-Bridging-Header.h"; sourceTree = "<group>"; };
 		74858FAE1ED2DC5600515810 /* AppDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
@@ -63,7 +73,9 @@
 		97C147021CF9000F007C117D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		A4EC75C7941D7462ADD12078 /* ar */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = ar; path = ar.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		E69FEA37EC3938EC65A2D87C /* fr */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		E6C500F77EA56D0E3CCCBC01 /* fajr_zahrani_court.caf */ = {isa = PBXFileReference; includeInIndex = 1; path = fajr_zahrani_court.caf; sourceTree = "<group>"; };
 		F56CB94D83AB982A4F91DEA6 /* Runner.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = Runner.entitlements; sourceTree = "<group>"; };
+		F83BBDFCAF887AA96E0CC45D /* adhan_zahrani_court.caf */ = {isa = PBXFileReference; includeInIndex = 1; path = adhan_zahrani_court.caf; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -131,8 +143,23 @@
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
 				FD26E51DB2EE89C97D54597B /* InfoPlist.strings */,
 				F56CB94D83AB982A4F91DEA6 /* Runner.entitlements */,
+				DC732E4EE6E1210C919CD571 /* Sounds */,
 			);
 			path = Runner;
+			sourceTree = "<group>";
+		};
+		DC732E4EE6E1210C919CD571 /* Sounds */ = {
+			isa = PBXGroup;
+			children = (
+				6E87E4134AB0108F5907CE26 /* adhan_alafasy_dubai_court.caf */,
+				F83BBDFCAF887AA96E0CC45D /* adhan_zahrani_court.caf */,
+				E6C500F77EA56D0E3CCCBC01 /* fajr_zahrani_court.caf */,
+				1AC115EB3A5438C397C8D1B7 /* rappel_bip.caf */,
+				645602DDA8091DEF408188E8 /* rappel_cloche.caf */,
+				665C0379E52A9A26FA3B1631 /* rappel_goutte.caf */,
+			);
+			name = Sounds;
+			path = Sounds;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -239,6 +266,12 @@
 				97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */,
 				97C146FC1CF9000F007C117D /* Main.storyboard in Resources */,
 				D39DFD69870978A23FEE32C8 /* InfoPlist.strings in Resources */,
+				1C5427DB7AB8EC0105AA1045 /* adhan_alafasy_dubai_court.caf in Resources */,
+				A3BE219926B51F8FCCB6997A /* adhan_zahrani_court.caf in Resources */,
+				FA20538EDB2F2F19048D365B /* fajr_zahrani_court.caf in Resources */,
+				23E20B24B9DEAA477044CB30 /* rappel_bip.caf in Resources */,
+				7B5160F2B8E40DAC104AC40D /* rappel_cloche.caf in Resources */,
+				788504C2A46CFD0CB3CDD35E /* rappel_goutte.caf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -385,7 +418,7 @@
 				SDKROOT = iphoneos;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SUPPORTED_PLATFORMS = iphoneos;
-				TARGETED_DEVICE_FAMILY = "1";
+				TARGETED_DEVICE_FAMILY = 1;
 				VALIDATE_PRODUCT = YES;
 			};
 			name = Profile;
@@ -514,7 +547,7 @@
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
-				TARGETED_DEVICE_FAMILY = "1";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
 		};
@@ -568,7 +601,7 @@
 				SUPPORTED_PLATFORMS = iphoneos;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
-				TARGETED_DEVICE_FAMILY = "1";
+				TARGETED_DEVICE_FAMILY = 1;
 				VALIDATE_PRODUCT = YES;
 			};
 			name = Release;

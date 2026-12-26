@@ -112,7 +112,9 @@ class NotificationsScreen extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
               child: Text(
-                l10n.soundAdhanHelp,
+                PrayerNotifications.isIphone
+                    ? l10n.soundAdhanHelpIphone
+                    : l10n.soundAdhanHelp,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
@@ -477,18 +479,20 @@ class _NotificationCheckState extends State<_NotificationCheck>
                 await _refresh();
               },
             ),
-            row(s?.exact, l10n.notifCheckExact, l10n.notifCheckFix, () async {
-              await PrayerNotifications.requestPermissions();
-              await _refresh();
-            }),
-            row(
-              _battery == null ? null : !_battery!,
-              l10n.notifCheckBattery,
-              l10n.notifCheckFix,
-              () async {
-                await Device.openBatterySettings();
-              },
-            ),
+            if (!PrayerNotifications.isIphone) ...[
+              row(s?.exact, l10n.notifCheckExact, l10n.notifCheckFix, () async {
+                await PrayerNotifications.requestPermissions();
+                await _refresh();
+              }),
+              row(
+                _battery == null ? null : !_battery!,
+                l10n.notifCheckBattery,
+                l10n.notifCheckFix,
+                () async {
+                  await Device.openBatterySettings();
+                },
+              ),
+            ],
             // Android ne permet pas de lire ce réglage : on l'explique.
             if (_appLaunch)
               ListTile(
@@ -555,7 +559,9 @@ class _NotificationCheckState extends State<_NotificationCheck>
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
               child: Text(
-                l10n.notifCheckHelp,
+                PrayerNotifications.isIphone
+                    ? l10n.notifCheckHelpIphone
+                    : l10n.notifCheckHelp,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
@@ -665,7 +671,7 @@ class _PrayerTile extends StatelessWidget {
               value: prayerSettings.sound(prayer),
               underline: const SizedBox.shrink(),
               items: [
-                for (final s in PrayerSound.values)
+                for (final s in PrayerSettings.prayerSounds)
                   DropdownMenuItem(
                     value: s,
                     child: Text(switch (s) {

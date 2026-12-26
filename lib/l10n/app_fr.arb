@@ -2293,6 +2293,8 @@
   "soundReminders": "Son des rappels",
   "soundListen": "Écouter",
   "soundStop": "Arrêter",
+  "soundAdhanHelpIphone": "Sur iPhone, un son de notification dure 30 secondes au maximum : l'adhan est donc court. Adhans : AlAdhan (Islamic Network).",
+  "notifCheckHelpIphone": "iPhone garde les 60 prochaines notifications : ouvre l'app au moins une fois par semaine pour programmer les suivantes.",
   "soundAdhanHelp": "Pour couper l'adhan, appuie sur un bouton du téléphone (volume ou marche/arrêt), même écran verrouillé, ou sur « Arrêter » dans la notification. L'adhan court s'arrête après le premier « Allāhu akbar, Allāhu akbar ». Adhans : AlAdhan (Islamic Network).",
   "tasmi3AiTitle": "Tasmi3 IA (hors ligne)",
   "tasmi3AiPitch": "Plus précis que la reconnaissance du téléphone, et rien ne sort du téléphone. Téléchargement unique de {size} Mo, seulement si tu le veux (Wi-Fi conseillé).",

@@ -115,6 +115,9 @@ abstract final class EidWatch {
   }
 
   static Future<void> _arm(SharedPreferences prefs, int adjust) async {
+    // iPhone : pas de vérification régulière en arrière-plan ; les vœux
+    // partent si l'app a été ouverte après l'annonce de la date.
+    if (PrayerNotifications.isIphone) return;
     final now = DateTime.now();
     final p = eidWatchPeriod(now, adjust);
     final armed = p.start.toIso8601String();
@@ -173,6 +176,7 @@ abstract final class EidWatch {
         priority: Priority.high,
         styleInformation: BigTextStyleInformation(l10n.eidWish),
       ),
+      iOS: const DarwinNotificationDetails(),
     );
     if (at.isAfter(now)) {
       final exact =

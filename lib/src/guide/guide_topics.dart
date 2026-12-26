@@ -4,6 +4,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../account/account_screen.dart';
 import '../app/settings.dart';
 import '../app/theme.dart';
+import '../prayer/prayer_notifications.dart';
 import '../audio/tasmi3_screen.dart';
 import '../contact/contact_screen.dart';
 import '../groups/groups_screen.dart' show openGroups;
@@ -593,7 +594,7 @@ enum GuideTopic {
         l.guidePrayer2Title,
         l.guidePrayer2Body(l.more, l.notificationsTitle),
         ArtChips([
-          l.soundAdhan,
+          if (!PrayerNotifications.isIphone) l.soundAdhan,
           l.soundAdhanShort,
           l.soundBip,
           l.soundSilent,
@@ -623,16 +624,17 @@ enum GuideTopic {
           (Icons.celebration, l.eidAdhaTitle),
         ], color: color),
       ),
-      GuideStep(
-        l.guidePrayer6Title,
-        l.guidePrayer6Body(l.notifCheckTitle),
-        ArtRows([
-          (Icons.check_circle, l.notifCheckAllowed),
-          (Icons.check_circle, l.notifCheckExact),
-          (Icons.error, l.notifCheckBattery),
-        ], color: color),
-        androidOnly: true,
-      ),
+      if (!PrayerNotifications.isIphone)
+        GuideStep(
+          l.guidePrayer6Title,
+          l.guidePrayer6Body(l.notifCheckTitle),
+          ArtRows([
+            (Icons.check_circle, l.notifCheckAllowed),
+            (Icons.check_circle, l.notifCheckExact),
+            (Icons.error, l.notifCheckBattery),
+          ], color: color),
+          androidOnly: true,
+        ),
     ],
     widgets => [
       GuideStep(

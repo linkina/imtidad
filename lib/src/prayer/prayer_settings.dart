@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../reminders/sounds.dart';
 import 'city.dart';
+import 'prayer_notifications.dart';
 
 /// Les cinq prières (et le lever du soleil, affiché sans notification).
 enum PrayerName { fajr, sunrise, dhuhr, asr, maghrib, isha }
@@ -164,10 +165,20 @@ class PrayerSettings extends ChangeNotifier {
   }
 
   /// Son de la notification d'une prière (adhan par défaut).
-  PrayerSound sound(PrayerName p) => PrayerSound.values.firstWhere(
-    (x) => x.name == _prefs.getString('prayer.sound.${p.name}'),
-    orElse: () => PrayerSound.adhan,
-  );
+  PrayerSound sound(PrayerName p) {
+    final s = PrayerSound.values.firstWhere(
+      (x) => x.name == _prefs.getString('prayer.sound.${p.name}'),
+      orElse: () => PrayerSound.adhan,
+    );
+    return prayerSounds.contains(s) ? s : PrayerSound.adhanShort;
+  }
+
+  /// Sons proposés. iOS coupe les sons de notification à 30 secondes :
+  /// pas d'adhan complet sur iPhone.
+  static List<PrayerSound> get prayerSounds => [
+    for (final s in PrayerSound.values)
+      if (s != PrayerSound.adhan || !PrayerNotifications.isIphone) s,
+  ];
 
   Future<void> setSound(PrayerName p, PrayerSound sound) async {
     await _prefs.setString('prayer.sound.${p.name}', sound.name);

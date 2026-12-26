@@ -1102,6 +1102,8 @@
   "soundReminders": "Reminder sound",
   "soundListen": "Listen",
   "soundStop": "Stop",
+  "soundAdhanHelpIphone": "On iPhone, a notification sound lasts 30 seconds at most, so the adhan is short. Adhans: AlAdhan (Islamic Network).",
+  "notifCheckHelpIphone": "iPhone keeps the next 60 notifications: open the app at least once a week to schedule the following ones.",
   "soundAdhanHelp": "To stop the adhan, press a phone button (volume or power), even when locked, or tap “Stop” in the notification. The short adhan stops after the first “Allāhu akbar, Allāhu akbar”. Adhans: AlAdhan (Islamic Network).",
   "tasmi3AiTitle": "AI tasmi3 (offline)",
   "tasmi3AiPitch": "More accurate than the phone's speech recognition, and nothing leaves your phone. One-time download of {size} MB, only if you want it (Wi-Fi recommended).",
