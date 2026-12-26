@@ -78,7 +78,11 @@ void main() {
     ) async {
       final d = (await t.runAsync(() => QuranDivisions.load(riwaya, text)))!;
       expect(
-        await choose(t, riwaya, (_) => t.tap(find.byType(ListTile).at(1))),
+        await choose(t, riwaya, (l) async {
+          await t.tap(find.byType(ListTile).at(1));
+          await t.pumpAndSettle();
+          await t.tap(find.text(l.startLabel));
+        }),
         (text.indexOf(2, 1), text.indexOf(3, 1) - 1),
       );
       expect(
@@ -116,15 +120,78 @@ void main() {
         text.firstIndexOnPage(604),
         text.firstIndexOnPage(604) + text.versesOnPage(604).length - 1,
       ));
-      expect(
-        await choose(t, riwaya, (l) async {
-          await tab(t, l.passageVerses);
-          await t.tap(find.text(l.ok));
-        }),
-        (text.indexOf(114, 1), text.allVerses.length - 1),
-      );
     });
   }
+
+  /// Choisit [label] dans le menu déroulant numéro [menu].
+  Future<void> select(WidgetTester t, int menu, String label) async {
+    await t.tap(find.byType(DropdownButton<int>).at(menu));
+    await t.pumpAndSettle();
+    await t.tap(find.text(label).last);
+    await t.pumpAndSettle();
+  }
+
+  testWidgets('sourate et versets au même endroit', (t) async {
+    const r = Riwaya.warsh;
+    final text = texts[r]!;
+    Future<void> open(int row) async {
+      await t.tap(find.byType(ListTile).at(row));
+      await t.pumpAndSettle();
+    }
+
+    // Du verset 3 au verset 283 d'Al-Baqara (menus ouverts sur la valeur).
+    expect(
+      await choose(t, r, (l) async {
+        await open(1);
+        await select(t, 0, l.verseNumber(3));
+        await select(t, 2, l.verseNumber(283));
+        await t.tap(find.text(l.startLabel));
+      }),
+      (text.indexOf(2, 3), text.indexOf(2, 283)),
+    );
+    // Un début après la fin choisie : jusqu'à la fin de la sourate.
+    expect(
+      await choose(t, r, (l) async {
+        await open(0);
+        await select(t, 2, l.verseNumber(2));
+        await select(t, 0, l.verseNumber(4));
+        await t.tap(find.text(l.startLabel));
+      }),
+      (text.indexOf(1, 4), text.indexOf(2, 1) - 1),
+    );
+    // Jusqu'à une sourate suivante.
+    expect(
+      await choose(t, r, (l) async {
+        await open(0);
+        await select(t, 1, '2. ${text.suras[1].headers.first}');
+        await select(t, 2, l.verseNumber(4));
+        await t.tap(find.text(l.startLabel));
+      }),
+      (0, text.indexOf(2, 4)),
+    );
+    // La dernière sourate, tout en bas, s'ouvre entièrement à l'écran.
+    expect(
+      await choose(t, r, (l) async {
+        final list = find.byType(Scrollable).last;
+        await t.scrollUntilVisible(
+          find.text(text.suras[113].headers.first),
+          2000,
+          scrollable: list,
+        );
+        await t.pumpAndSettle();
+        await t.tap(find.text(text.suras[113].headers.first));
+        await t.pumpAndSettle();
+        expect(find.text(l.startLabel).hitTestable(), findsOneWidget);
+        await t.tap(find.text(l.startLabel));
+      }),
+      (text.indexOf(114, 1), text.allVerses.length - 1),
+    );
+    // Coran, « Aller à » : inchangé, un appui suffit.
+    expect(
+      await choose(t, r, (_) => open(1), passage: false),
+      text.indexOf(2, 1),
+    );
+  });
 
   for (final lang in ['fr', 'ar', 'en']) {
     testWidgets('Warsh : par thumn ; Hafs : par quart ($lang)', (t) async {

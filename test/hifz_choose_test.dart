@@ -72,7 +72,7 @@ void main() {
         () => Future<void>.delayed(const Duration(milliseconds: 50)),
       );
       await t.pumpAndSettle();
-      expect(find.widgetWithText(Tab, l10n.goToSura), findsOneWidget);
+      expect(find.widgetWithText(Tab, l10n.passageVerses), findsOneWidget);
     });
   }
 }
