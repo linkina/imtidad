@@ -459,11 +459,12 @@ class TasbihScreen extends StatelessWidget {
           final count = adhkarStore.tasbihCount;
           final reached = goal > 0 && count >= goal;
           final custom = goal > 0 && !goals.contains(goal);
-          return Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
+          return _TasbihLayout(
+            top: Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                const _TasbihDhikrHeader(),
+                // Prend toute la place libre ; un texte plus long défile.
+                const Flexible(child: _TasbihDhikrHeader()),
                 const SizedBox(height: 12),
                 Wrap(
                   spacing: 8,
@@ -497,64 +498,58 @@ class TasbihScreen extends StatelessWidget {
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
-                Expanded(
-                  // Rétrécit sans se déformer quand le dhikr prend de la place.
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: SizedBox(
-                      width: 240,
-                      height: 240,
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          CircularProgressIndicator(
-                            value: goal == 0 ? 0 : (count / goal).clamp(0, 1),
-                            strokeWidth: 10,
-                            color: SectionColors.adhkar,
-                            backgroundColor: SectionColors.adhkar.withValues(
-                              alpha: 0.18,
+              ],
+            ),
+            counter: Stack(
+              fit: StackFit.expand,
+              children: [
+                CircularProgressIndicator(
+                  value: goal == 0 ? 0 : (count / goal).clamp(0, 1),
+                  strokeWidth: 8,
+                  color: SectionColors.adhkar,
+                  backgroundColor: SectionColors.adhkar.withValues(alpha: 0.18),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Material(
+                    shape: const CircleBorder(),
+                    color: SectionColors.adhkar.withValues(
+                      alpha: reached ? 1 : 0.16,
+                    ),
+                    child: InkWell(
+                      customBorder: const CircleBorder(),
+                      onTap: () async {
+                        final tap = await adhkarStore.tasbihTap();
+                        if (!adhkarStore.tasbihVibrate) return;
+                        switch (tap) {
+                          case TasbihTap.goal:
+                            await Device.alert();
+                          case TasbihTap.mark33:
+                            await Device.strong();
+                          case TasbihTap.normal:
+                            await Device.tap();
+                        }
+                      },
+                      child: Center(
+                        child: FittedBox(
+                          child: Text(
+                            goal == 0 ? '$count' : '$count / $goal',
+                            textDirection: TextDirection.ltr,
+                            style: theme.textTheme.displaySmall?.copyWith(
+                              fontWeight: FontWeight.bold,
+                              color: reached ? Colors.white : null,
                             ),
                           ),
-                          Padding(
-                            padding: const EdgeInsets.all(16),
-                            child: Material(
-                              shape: const CircleBorder(),
-                              color: SectionColors.adhkar.withValues(
-                                alpha: reached ? 1 : 0.16,
-                              ),
-                              child: InkWell(
-                                customBorder: const CircleBorder(),
-                                onTap: () async {
-                                  final tap = await adhkarStore.tasbihTap();
-                                  if (!adhkarStore.tasbihVibrate) return;
-                                  switch (tap) {
-                                    case TasbihTap.goal:
-                                      await Device.alert();
-                                    case TasbihTap.mark33:
-                                      await Device.strong();
-                                    case TasbihTap.normal:
-                                      await Device.tap();
-                                  }
-                                },
-                                child: Center(
-                                  child: Text(
-                                    goal == 0 ? '$count' : '$count / $goal',
-                                    textDirection: TextDirection.ltr,
-                                    style: theme.textTheme.displaySmall
-                                        ?.copyWith(
-                                          fontWeight: FontWeight.bold,
-                                          color: reached ? Colors.white : null,
-                                        ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
                     ),
                   ),
                 ),
+              ],
+            ),
+            bottom: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
                 Wrap(
                   spacing: 12,
                   runSpacing: 4,
@@ -589,6 +584,54 @@ class TasbihScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Écran du tasbih : le dhikr en haut, le rond au milieu, les boutons en bas.
+///
+/// Le rond a une taille fixe et sa propre place : le texte prend tout le
+/// reste et ne passe jamais dessous. Si l'écran est trop bas pour tout
+/// montrer, la page défile.
+class _TasbihLayout extends StatelessWidget {
+  const _TasbihLayout({
+    required this.top,
+    required this.counter,
+    required this.bottom,
+  });
+
+  final Widget top;
+  final Widget counter;
+  final Widget bottom;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
+      // Avec un dhikr, on garde toujours quelques lignes de texte visibles.
+      final base = adhkarStore.tasbihItem == null ? 500.0 : 640.0;
+      final minHeight = base * textScale.clamp(1, 2);
+      final height = box.maxHeight < minHeight ? minHeight : box.maxHeight;
+      final diameter = (height * 0.24).clamp(130.0, 180.0);
+      return SingleChildScrollView(
+        child: SizedBox(
+          height: height,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Flexible(child: top),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  child: SizedBox.square(dimension: diameter, child: counter),
+                ),
+                bottom,
+              ],
+            ),
+          ),
+        ),
+      );
+    },
+  );
 }
 
 /// Dhikr en cours sur le tasbih, écrit en entier pour être lu en comptant,
@@ -638,11 +681,7 @@ class _TasbihDhikrHeader extends StatelessWidget {
                   trailing: myDhikr,
                 ),
                 if (text.isNotEmpty)
-                  // Un long texte défile, pour laisser la place au compteur.
-                  ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxHeight: MediaQuery.sizeOf(context).height * 0.22,
-                    ),
+                  Flexible(
                     child: SingleChildScrollView(
                       key: ValueKey(item.id),
                       padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
