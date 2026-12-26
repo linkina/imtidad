@@ -159,16 +159,19 @@ String passageLabel(AppLocalizations l10n, QuranText text, List<int> p) {
       : l10n.hifzPassage(suraName(a.sura), a.sura, a.number, b.number);
 }
 
-/// Choix d'un passage (du verset… au verset…), en index globaux.
+/// Choix d'un passage (du verset… au verset…), en index globaux. Avec
+/// [within], seulement les versets de ce morceau de sourate.
 Future<(int, int)?> showPassageDialog(
   BuildContext context,
   Riwaya riwaya,
   QuranText text, {
   String? title,
   (int, int)? initial,
+  (int, int)? within,
 }) {
   final l10n = AppLocalizations.of(context);
-  var passage = initial ?? (text.indexOf(114, 1), text.allVerses.length - 1);
+  var passage =
+      within ?? initial ?? (text.indexOf(114, 1), text.allVerses.length - 1);
   return showDialog<(int, int)>(
     context: context,
     builder: (context) => StatefulBuilder(
@@ -176,12 +179,20 @@ Future<(int, int)?> showPassageDialog(
         icon: Icons.menu_book_outlined,
         color: SectionColors.hifz,
         title: Text(title ?? l10n.hifzAddPassage),
-        content: PassagePicker(
-          riwaya: riwaya,
-          text: text,
-          passage: passage,
-          onChanged: (p) => setState(() => passage = p),
-        ),
+        content: within == null
+            ? PassagePicker(
+                riwaya: riwaya,
+                text: text,
+                passage: passage,
+                onChanged: (p) => setState(() => passage = p),
+              )
+            : VerseRangePicker(
+                text: text,
+                first: within.$1,
+                last: within.$2,
+                passage: passage,
+                onChanged: (p) => setState(() => passage = p),
+              ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),

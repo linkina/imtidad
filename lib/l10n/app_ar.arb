@@ -84,6 +84,8 @@
   "goToQuarter": "الربع",
   "thumnLabel": "الثمن {n}",
   "quarterLabel": "الربع {n}",
+  "passageFrom": "من",
+  "passageTo": "إلى",
   "passageVerses": "السورة والآيات",
   "hifzPassageSpan": "من {from} {a} إلى {to} {b}",
   "hifzChooseHintThumn": "حسب السورة والآيات أو الجزء أو الحزب أو الثمن أو الصفحة",

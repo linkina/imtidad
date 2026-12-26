@@ -230,6 +230,8 @@
       }
     }
   },
+  "passageFrom": "De",
+  "passageTo": "À",
   "passageVerses": "Sourate et versets",
   "hifzPassageSpan": "{from}, v. {a} → {to}, v. {b}",
   "@hifzPassageSpan": {
