@@ -17,9 +17,9 @@ Future<int?> showGoToSheet(
   QuranDivisions? divisions,
 }) async => (await _showSheet(context, riwaya, text, divisions))?.$1;
 
-/// Choisir un passage entier : sourate, juz', hizb, thumn, page, ou du
-/// verset… au verset…. Renvoie les index globaux du premier et du dernier
-/// verset.
+/// Choisir un passage : une sourate, entière ou du verset… au verset…, un
+/// juz', un hizb, un thumn ou une page. Renvoie les index globaux du premier
+/// et du dernier verset.
 Future<(int, int)?> showPassageSheet(
   BuildContext context, {
   required Riwaya riwaya,
@@ -67,7 +67,9 @@ class _GoToSheet extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final d = divisions;
     final tabs = <(String, Widget)>[
-      (l10n.goToSura, _suraList(context)),
+      passage
+          ? (l10n.passageVerses, _SuraPassages(riwaya: riwaya, text: text))
+          : (l10n.goToSura, _suraList(context)),
       if (d != null)
         (l10n.goToJuz, _divisionList(context, d.juzStarts, l10n.juzLabel)),
       if (d != null)
@@ -84,12 +86,7 @@ class _GoToSheet extends StatelessWidget {
                 _hizbPartList(context, d.quarterStarts, l10n.quarterLabel),
               ),
       (l10n.goToPage, _PageForm(text: text)),
-      (
-        passage ? l10n.passageVerses : l10n.goToVerse,
-        passage
-            ? _PassageForm(riwaya: riwaya, text: text)
-            : _VerseForm(riwaya: riwaya, text: text),
-      ),
+      if (!passage) (l10n.goToVerse, _VerseForm(riwaya: riwaya, text: text)),
     ];
     return DefaultTabController(
       length: tabs.length,
@@ -113,31 +110,20 @@ class _GoToSheet extends StatelessWidget {
     );
   }
 
-  Widget _suraList(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return ListView.builder(
-      itemCount: text.suras.length,
-      itemBuilder: (context, i) {
-        final s = text.suras[i];
-        return ListTile(
-          leading: CircleAvatar(child: Text('${s.number}')),
-          title: Text(
-            s.headers.isNotEmpty ? s.headers.first : '${s.number}',
-            style: TextStyle(fontFamily: riwaya.fontFamily, fontSize: 20),
-            textDirection: TextDirection.rtl,
-          ),
-          subtitle: Text(
-            '${l10n.versesCount(s.verses.length)} · '
-            '${l10n.pageLabel(s.verses.first.page)}',
-          ),
-          onTap: () {
-            final first = text.indexOf(s.number, 1);
-            Navigator.pop(context, (first, first + s.verses.length - 1));
-          },
-        );
-      },
-    );
-  }
+  Widget _suraList(BuildContext context) => ListView.builder(
+    itemCount: text.suras.length,
+    itemBuilder: (context, i) {
+      final s = text.suras[i];
+      return _SuraTile(
+        riwaya: riwaya,
+        sura: s,
+        onTap: () {
+          final first = text.indexOf(s.number, 1);
+          Navigator.pop(context, (first, first));
+        },
+      );
+    },
+  );
 
   Widget _divisionList(
     BuildContext context,
@@ -429,39 +415,163 @@ class PassagePicker extends StatelessWidget {
   }
 }
 
-class _PassageForm extends StatefulWidget {
-  const _PassageForm({required this.riwaya, required this.text});
+class _SuraTile extends StatelessWidget {
+  const _SuraTile({
+    required this.riwaya,
+    required this.sura,
+    required this.onTap,
+    this.trailing,
+  });
+
+  final Riwaya riwaya;
+  final Sura sura;
+  final VoidCallback onTap;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return ListTile(
+      leading: CircleAvatar(child: Text('${sura.number}')),
+      title: Text(
+        sura.headers.isNotEmpty ? sura.headers.first : '${sura.number}',
+        style: TextStyle(fontFamily: riwaya.fontFamily, fontSize: 20),
+        textDirection: TextDirection.rtl,
+      ),
+      subtitle: Text(
+        '${l10n.versesCount(sura.verses.length)} · '
+        '${l10n.pageLabel(sura.verses.first.page)}',
+      ),
+      trailing: trailing,
+      onTap: onTap,
+    );
+  }
+}
+
+/// La sourate et ses versets au même endroit : toucher une sourate l'ouvre
+/// et propose toute la sourate, à raccourcir (ou à prolonger dans une
+/// sourate suivante) avant de commencer.
+class _SuraPassages extends StatefulWidget {
+  const _SuraPassages({required this.riwaya, required this.text});
 
   final Riwaya riwaya;
   final QuranText text;
 
   @override
-  State<_PassageForm> createState() => _PassageFormState();
+  State<_SuraPassages> createState() => _SuraPassagesState();
 }
 
-class _PassageFormState extends State<_PassageForm> {
-  late (int, int) _passage = (
-    widget.text.indexOf(114, 1),
-    widget.text.allVerses.length - 1,
-  );
+class _SuraPassagesState extends State<_SuraPassages>
+    with AutomaticKeepAliveClientMixin {
+  final _openKey = GlobalKey();
+
+  /// Sourate ouverte et versets choisis (index globaux).
+  int? _open;
+  (int, int) _passage = (0, 0);
 
   @override
-  Widget build(BuildContext context) => SingleChildScrollView(
-    padding: const EdgeInsets.all(16),
-    child: Column(
-      children: [
-        PassagePicker(
-          riwaya: widget.riwaya,
-          text: widget.text,
-          passage: _passage,
-          onChanged: (p) => setState(() => _passage = p),
-        ),
-        const SizedBox(height: 16),
-        FilledButton(
-          onPressed: () => Navigator.pop(context, _passage),
-          child: Text(AppLocalizations.of(context).ok),
-        ),
-      ],
-    ),
-  );
+  bool get wantKeepAlive => true;
+
+  void _toggle(Sura s) {
+    if (_open == s.number) {
+      setState(() => _open = null);
+      return;
+    }
+    final first = widget.text.indexOf(s.number, 1);
+    setState(() {
+      _open = s.number;
+      _passage = (first, first + s.verses.length - 1);
+    });
+    // Une sourate du bas de l'écran s'ouvrirait hors de vue.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final opened = _openKey.currentContext;
+      if (opened == null) return;
+      Scrollable.ensureVisible(
+        opened,
+        duration: const Duration(milliseconds: 200),
+        alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return ListView.builder(
+      itemCount: widget.text.suras.length,
+      itemBuilder: (context, i) {
+        final s = widget.text.suras[i];
+        final open = _open == s.number;
+        return Column(
+          key: open ? _openKey : null,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _SuraTile(
+              riwaya: widget.riwaya,
+              sura: s,
+              trailing: Icon(open ? Icons.expand_less : Icons.expand_more),
+              onTap: () => _toggle(s),
+            ),
+            if (open) _verses(context, s),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _verses(BuildContext context, Sura s) {
+    final l10n = AppLocalizations.of(context);
+    final text = widget.text;
+    final first = text.indexOf(s.number, 1);
+    final from = text.allVerses[_passage.$1], to = text.allVerses[_passage.$2];
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.hifzFromVerse),
+          DropdownButton<int>(
+            isExpanded: true,
+            value: _passage.$1,
+            items: [
+              for (var k = 0; k < s.verses.length; k++)
+                DropdownMenuItem(
+                  value: first + k,
+                  child: Text(l10n.verseNumber(s.verses[k].number)),
+                ),
+            ],
+            onChanged: (a) {
+              if (a == null) return;
+              setState(
+                () => _passage = (
+                  a,
+                  // Une fin devenue impossible passe à la fin de la sourate.
+                  _passage.$2 < a ? first + s.verses.length - 1 : _passage.$2,
+                ),
+              );
+            },
+          ),
+          const SizedBox(height: 8),
+          Text(l10n.hifzToVerse),
+          VersePicker(
+            riwaya: widget.riwaya,
+            text: text,
+            sura: to.sura,
+            verse: to.number,
+            min: (from.sura, from.number),
+            onChanged: (sura, v) =>
+                setState(() => _passage = (_passage.$1, text.indexOf(sura, v))),
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+              onPressed: () => Navigator.pop(context, _passage),
+              child: Text(l10n.startLabel),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
