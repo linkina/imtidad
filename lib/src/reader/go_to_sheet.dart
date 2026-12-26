@@ -47,6 +47,24 @@ Future<(int, int)?> _showSheet(
   ),
 );
 
+/// Choisir une sourate et ses versets seulement, pour noter ce qui est
+/// mémorisé ou révisé : rien n'est validé d'un seul appui.
+Future<(int, int)?> showSuraVersesSheet(
+  BuildContext context, {
+  required Riwaya riwaya,
+  required QuranText text,
+  required String title,
+}) => showPopupSheet<(int, int)>(
+  context,
+  title: title,
+  heightFactor: 0.9,
+  builder: (context) => _SuraPassages(
+    riwaya: riwaya,
+    text: text,
+    action: AppLocalizations.of(context).ok,
+  ),
+);
+
 class _GoToSheet extends StatelessWidget {
   const _GoToSheet({
     required this.riwaya,
@@ -68,7 +86,14 @@ class _GoToSheet extends StatelessWidget {
     final d = divisions;
     final tabs = <(String, Widget)>[
       passage
-          ? (l10n.passageVerses, _SuraPassages(riwaya: riwaya, text: text))
+          ? (
+              l10n.passageVerses,
+              _SuraPassages(
+                riwaya: riwaya,
+                text: text,
+                action: l10n.startLabel,
+              ),
+            )
           : (l10n.goToSura, _suraList(context)),
       if (d != null)
         (l10n.goToJuz, _divisionList(context, d.juzStarts, l10n.juzLabel)),
@@ -448,14 +473,77 @@ class _SuraTile extends StatelessWidget {
   }
 }
 
+/// « De la aya… à la aya… », sur une seule ligne, dans les versets [first] à
+/// [last] (index globaux) d'une même sourate.
+class VerseRangePicker extends StatelessWidget {
+  const VerseRangePicker({
+    super.key,
+    required this.text,
+    required this.first,
+    required this.last,
+    required this.passage,
+    required this.onChanged,
+  });
+
+  final QuranText text;
+  final int first;
+  final int last;
+  final (int, int) passage;
+  final ValueChanged<(int, int)> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    Widget menu(int value, int from, ValueChanged<int> choose) => Expanded(
+      child: DropdownButton<int>(
+        isExpanded: true,
+        value: value,
+        items: [
+          for (var i = from; i <= last; i++)
+            DropdownMenuItem(
+              value: i,
+              child: Text(
+                l10n.verseNumber(text.allVerses[i].number),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+        ],
+        onChanged: (i) => i == null ? null : choose(i),
+      ),
+    );
+    return Row(
+      children: [
+        Text(l10n.passageFrom),
+        const SizedBox(width: 8),
+        menu(
+          passage.$1,
+          first,
+          // Une fin devenue impossible passe au dernier verset.
+          (a) => onChanged((a, passage.$2 < a ? last : passage.$2)),
+        ),
+        const SizedBox(width: 16),
+        Text(l10n.passageTo),
+        const SizedBox(width: 8),
+        menu(passage.$2, passage.$1, (b) => onChanged((passage.$1, b))),
+      ],
+    );
+  }
+}
+
 /// La sourate et ses versets au même endroit : toucher une sourate l'ouvre
-/// et propose toute la sourate, à raccourcir (ou à prolonger dans une
-/// sourate suivante) avant de commencer.
+/// et propose toute la sourate, à raccourcir avant de commencer.
 class _SuraPassages extends StatefulWidget {
-  const _SuraPassages({required this.riwaya, required this.text});
+  const _SuraPassages({
+    required this.riwaya,
+    required this.text,
+    required this.action,
+  });
 
   final Riwaya riwaya;
   final QuranText text;
+
+  /// Libellé du bouton qui valide le passage.
+  final String action;
 
   @override
   State<_SuraPassages> createState() => _SuraPassagesState();
@@ -520,54 +608,26 @@ class _SuraPassagesState extends State<_SuraPassages>
   }
 
   Widget _verses(BuildContext context, Sura s) {
-    final l10n = AppLocalizations.of(context);
     final text = widget.text;
     final first = text.indexOf(s.number, 1);
-    final from = text.allVerses[_passage.$1], to = text.allVerses[_passage.$2];
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(l10n.hifzFromVerse),
-          DropdownButton<int>(
-            isExpanded: true,
-            value: _passage.$1,
-            items: [
-              for (var k = 0; k < s.verses.length; k++)
-                DropdownMenuItem(
-                  value: first + k,
-                  child: Text(l10n.verseNumber(s.verses[k].number)),
-                ),
-            ],
-            onChanged: (a) {
-              if (a == null) return;
-              setState(
-                () => _passage = (
-                  a,
-                  // Une fin devenue impossible passe à la fin de la sourate.
-                  _passage.$2 < a ? first + s.verses.length - 1 : _passage.$2,
-                ),
-              );
-            },
-          ),
-          const SizedBox(height: 8),
-          Text(l10n.hifzToVerse),
-          VersePicker(
-            riwaya: widget.riwaya,
+          VerseRangePicker(
             text: text,
-            sura: to.sura,
-            verse: to.number,
-            min: (from.sura, from.number),
-            onChanged: (sura, v) =>
-                setState(() => _passage = (_passage.$1, text.indexOf(sura, v))),
+            first: first,
+            last: first + s.verses.length - 1,
+            passage: _passage,
+            onChanged: (p) => setState(() => _passage = p),
           ),
           const SizedBox(height: 12),
           SizedBox(
             width: double.infinity,
             child: FilledButton(
               onPressed: () => Navigator.pop(context, _passage),
-              child: Text(l10n.startLabel),
+              child: Text(widget.action),
             ),
           ),
         ],

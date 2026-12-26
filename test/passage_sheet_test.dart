@@ -143,8 +143,14 @@ void main() {
     expect(
       await choose(t, r, (l) async {
         await open(1);
+        // « De » et « À » sur la même ligne, sans redemander la sourate.
+        expect(find.byType(DropdownButton<int>), findsNWidgets(2));
+        expect(
+          t.getCenter(find.text(l.passageFrom)).dy,
+          t.getCenter(find.text(l.passageTo)).dy,
+        );
         await select(t, 0, l.verseNumber(3));
-        await select(t, 2, l.verseNumber(283));
+        await select(t, 1, l.verseNumber(283));
         await t.tap(find.text(l.startLabel));
       }),
       (text.indexOf(2, 3), text.indexOf(2, 283)),
@@ -153,21 +159,11 @@ void main() {
     expect(
       await choose(t, r, (l) async {
         await open(0);
-        await select(t, 2, l.verseNumber(2));
+        await select(t, 1, l.verseNumber(2));
         await select(t, 0, l.verseNumber(4));
         await t.tap(find.text(l.startLabel));
       }),
       (text.indexOf(1, 4), text.indexOf(2, 1) - 1),
-    );
-    // Jusqu'à une sourate suivante.
-    expect(
-      await choose(t, r, (l) async {
-        await open(0);
-        await select(t, 1, '2. ${text.suras[1].headers.first}');
-        await select(t, 2, l.verseNumber(4));
-        await t.tap(find.text(l.startLabel));
-      }),
-      (0, text.indexOf(2, 4)),
     );
     // La dernière sourate, tout en bas, s'ouvre entièrement à l'écran.
     expect(

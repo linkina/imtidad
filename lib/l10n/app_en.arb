@@ -84,6 +84,8 @@
   "goToQuarter": "Rub'",
   "thumnLabel": "Thumn {n}",
   "quarterLabel": "Rub' {n}",
+  "passageFrom": "From",
+  "passageTo": "To",
   "passageVerses": "Surah and verses",
   "hifzPassageSpan": "{from}, v. {a} → {to}, v. {b}",
   "hifzChooseHintThumn": "By surah and verses, juz', hizb, thumn or page",
