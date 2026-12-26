@@ -37,6 +37,7 @@ class MainActivity : AudioServiceActivity() {
                             result.success(null)
                         }
                         "count" -> result.success(AdhanAlarms.count(applicationContext))
+                        "lastLate" -> result.success(AdhanAlarms.lastLate(applicationContext))
                         else -> result.notImplemented()
                     }
                 } catch (e: Exception) {
