@@ -29,6 +29,13 @@ void main() {
       ChallengeId.mulk,
       ChallengeId.salawat,
     ]);
+    // Al-Mulk : de 20 h à 2 h du matin seulement.
+    expect(current(DateTime(2026, 12, 12, 1, 59)), [ChallengeId.mulk]);
+    expect(current(DateTime(2026, 12, 12, 2)), isEmpty);
+    expect(current(DateTime(2026, 12, 10, 19, 59)), [
+      ChallengeId.kahf,
+      ChallengeId.salawat,
+    ]);
     expect(current(friday), [ChallengeId.kahf, ChallengeId.salawat]);
     expect(current(saturday), isEmpty);
     expect(current(DateTime(2026, 12, 12, 1)), [ChallengeId.mulk]);
