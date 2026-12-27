@@ -132,6 +132,10 @@ void main() {
         customToAnnounce(DateTime(2027, 3, 12), app.seenEvents),
         isNotNull,
       );
+      // Événements éteints dans Notifications : aucune notification.
+      await app.setReminderPrefs(events: false);
+      expect(customReminderTimes(app, casa, before), isEmpty);
+      await app.setReminderPrefs(events: true);
       await app.markEventsSeen([customSeenKey(c)]);
       expect(customReminderTimes(app, casa, before), isEmpty);
       expect(customToAnnounce(DateTime(2027, 3, 12), app.seenEvents), isNull);

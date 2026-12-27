@@ -91,7 +91,8 @@ class MoreScreen extends StatelessWidget {
             subtitle: Text(l10n.rateAppHelp),
             onTap: appReview.openStore,
           ),
-          // Sections sans onglet en bas : elles s'ouvrent d'ici.
+          // Sections sans onglet en bas : elles s'ouvrent d'ici (le Mushaf
+          // n'est dans Plus que s'il n'a pas son onglet).
           ListenableBuilder(
             listenable: appSettings,
             builder: (context, _) {
@@ -117,7 +118,11 @@ class MoreScreen extends StatelessWidget {
                         color: sectionColor(s),
                       ),
                       title: Text(sectionLabel(l10n, s)),
-                      onTap: () => openSectionPage(context, s),
+                      // Mushaf masqué en bas : même fenêtre que l'onglet
+                      // (wird ou lecture libre).
+                      onTap: () => s == AppSection.quran
+                          ? openQuranReader(context)
+                          : openSectionPage(context, s),
                     ),
                   ListTile(
                     leading: const Icon(Icons.tune),
@@ -138,11 +143,6 @@ class MoreScreen extends StatelessWidget {
             leading: const Icon(Icons.groups),
             title: Text(l10n.groupsTitle),
             onTap: () => openGroups(context),
-          ),
-          ListTile(
-            leading: const Icon(Icons.auto_stories),
-            title: Text(l10n.fullQuran),
-            onTap: () => openQuranReader(context),
           ),
           ListTile(
             leading: const Icon(Icons.favorite_border),

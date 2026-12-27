@@ -735,10 +735,10 @@ class _ManualCard extends StatelessWidget {
 
   Future<void> _manual(BuildContext context, bool learned) async {
     final l10n = AppLocalizations.of(context);
-    final p = await showPassageDialog(
+    final p = await showSuraVersesSheet(
       context,
-      riwaya,
-      text,
+      riwaya: riwaya,
+      text: text,
       title: learned ? l10n.hifzManualLearned : l10n.hifzManualReviewed,
     );
     if (p == null) return;

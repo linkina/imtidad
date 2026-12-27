@@ -67,7 +67,8 @@ class KnownPicker extends StatelessWidget {
       context,
       riwaya,
       text,
-      initial: (p.first, p.last),
+      title: suraName(p.sura),
+      within: (p.first, p.last),
     );
     if (r == null) return;
     final next = {...selected};

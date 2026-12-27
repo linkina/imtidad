@@ -58,9 +58,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     super.initState();
     appSettings.addListener(_refresh);
     // Nouvelle installation : aucune notification tant que la personne
-    // n'en choisit pas (les prières et les cercles étaient actifs par
-    // défaut). Une seule fois, pour ne pas effacer son choix si elle
-    // revient à la configuration.
+    // n'en choisit pas (les prières, les cercles et les événements sont
+    // actifs par défaut). Une seule fois, pour ne pas effacer son choix si
+    // elle revient à la configuration.
     if (!widget.replay && !appSettings.quietDefaultsApplied) {
       _quietDefaults();
     }
@@ -71,6 +71,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       if (p != PrayerName.sunrise) await prayerSettings.setNotifies(p, false);
     }
     await groupsStore.setRemind(false);
+    await appSettings.setReminderPrefs(events: false);
     await appSettings.markQuietDefaultsApplied();
   }
 
@@ -960,6 +961,12 @@ class _NotificationsStep extends StatelessWidget {
             l10n.groupsRemindTitle,
             groupsStore.remind,
             groupsStore.setRemind,
+          ),
+          header(l10n.notificationsEvents, ImtidadColors.lightGold),
+          toggle(
+            l10n.notificationsEventsRemind,
+            appSettings.remindEvents,
+            (v) => appSettings.setReminderPrefs(events: v),
           ),
           const SizedBox(height: 8),
           Text(
