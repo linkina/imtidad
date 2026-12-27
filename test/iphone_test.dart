@@ -23,11 +23,18 @@ void main() {
   });
 
   test('iPhone : jamais la configuration Firebase d\'Android', () {
-    expect(currentFirebaseOptions?.appId ?? '', isNot(contains(':android:')));
+    expect(currentFirebaseOptions.appId, contains(':ios:'));
+    // Retour de la connexion Google : même identifiant, à l'envers.
+    final id = currentFirebaseOptions.iosClientId!;
+    expect(
+      File('ios/Runner/Info.plist').readAsStringSync(),
+      contains(id.split('.').reversed.join('.')),
+    );
   });
 
   test('iPhone : Google n\'est jamais proposé sans Apple', () {
-    if (account.available) expect(account.appleAvailable, isTrue);
+    expect(account.available, isTrue);
+    expect(account.appleAvailable, isTrue);
   });
 
   test('iPhone : pas de widgets pour l\'instant', () {

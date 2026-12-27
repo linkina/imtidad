@@ -12,11 +12,9 @@ abstract final class FirebaseBoot {
   static Future<bool> ensure() => _ready ??= _start();
 
   static Future<bool> _start() async {
-    final options = currentFirebaseOptions;
-    if (options == null) return false;
     try {
       if (Firebase.apps.isEmpty) {
-        await Firebase.initializeApp(options: options);
+        await Firebase.initializeApp(options: currentFirebaseOptions);
       }
       final auth = FirebaseAuth.instance;
       if (auth.currentUser == null) await auth.signInAnonymously();

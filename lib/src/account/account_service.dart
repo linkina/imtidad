@@ -78,11 +78,11 @@ class AccountService extends ChangeNotifier {
       kIsWeb ||
       (defaultTargetPlatform == TargetPlatform.android &&
           googleWebClientId.isNotEmpty) ||
-      (_iPhone && currentFirebaseOptions?.iosClientId != null);
+      _iPhone;
 
   /// « Se connecter avec Apple » : sur iPhone seulement (Apple le demande
   /// aux apps qui proposent Google).
-  bool get appleAvailable => _iPhone && currentFirebaseOptions != null;
+  bool get appleAvailable => _iPhone;
 
   static bool get _iPhone =>
       !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
@@ -275,7 +275,7 @@ class AccountService extends ChangeNotifier {
     final google = GoogleSignIn.instance;
     if (!_googleReady) {
       await google.initialize(
-        clientId: _iPhone ? currentFirebaseOptions?.iosClientId : null,
+        clientId: _iPhone ? currentFirebaseOptions.iosClientId : null,
         serverClientId: googleWebClientId,
       );
       _googleReady = true;
