@@ -177,6 +177,7 @@ List<(tz.TZDateTime, AppEvent)> eventReminderTimes(
   DateTime now, {
   int days = reminderDays,
 }) {
+  if (!app.remindEvents) return const [];
   final n = tz.TZDateTime.from(now, location);
   final seen = app.seenEvents;
   return [
@@ -212,6 +213,7 @@ List<(tz.TZDateTime, CustomChallenge)> customReminderTimes(
   ChallengeControl? control,
   int days = reminderDays,
 }) {
+  if (!app.remindEvents) return const [];
   final n = tz.TZDateTime.from(now, location);
   final seen = app.seenEvents;
   final c = control ?? challengeControl;

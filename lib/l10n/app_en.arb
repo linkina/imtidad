@@ -667,6 +667,8 @@
   "notificationsCalm": "Quiet mode",
   "notificationsCalmSub": "Limits reminders each day (prayers don't count)",
   "notificationsCalmMax": "At most {count} reminders a day",
+  "notificationsEvents": "Events",
+  "notificationsEventsRemind": "Sacred months, special challenges and Eid greetings",
   "notificationsStreakSub": "Only if you haven't read anything today",
   "kahfReminder": "Surah Al-Kahf on Friday",
   "kahfReminderTitle": "Friday: Surah Al-Kahf",
