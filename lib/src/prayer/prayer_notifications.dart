@@ -6,10 +6,11 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 import '../reminders/sounds.dart';
+import 'iphone_alarms.dart';
 import 'prayer_settings.dart';
 import 'prayer_times.dart';
 
-/// Notifications de prière programmées sur le téléphone (Android).
+/// Notifications de prière programmées sur le téléphone (Android, iPhone).
 /// Rien sur le web.
 class PrayerNotifications {
   PrayerNotifications._();
@@ -29,13 +30,26 @@ class PrayerNotifications {
   static int lastScheduled = 0;
 
   static bool get supported =>
-      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+      isIphone || (!kIsWeb && defaultTargetPlatform == TargetPlatform.android);
+
+  /// iPhone : pas d'adhan joué par l'app, ni de réglages de batterie ou
+  /// d'alarmes exactes (iOS livre toujours à l'heure).
+  static bool get isIphone =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
+
+  static final _iphone = IphoneAlarms(_plugin);
 
   static Future<void> init() async {
     if (!supported || _ready) return;
     await _plugin.initialize(
       settings: const InitializationSettings(
         android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+        // L'autorisation est demandée plus tard, quand on active un rappel.
+        iOS: DarwinInitializationSettings(
+          requestAlertPermission: false,
+          requestSoundPermission: false,
+          requestBadgePermission: false,
+        ),
       ),
       onDidReceiveNotificationResponse: (r) {
         // « Arrêter » coupe seulement l'adhan, sans ouvrir l'app.
@@ -87,6 +101,7 @@ class PrayerNotifications {
     int to,
     List<Map<String, Object>> entries,
   ) async {
+    if (isIphone) return _iphone.replace(from, to, entries);
     await _alarms.invokeMethod<void>('replace', {
       'from': from,
       'to': to,
@@ -101,6 +116,7 @@ class PrayerNotifications {
   /// Heure prévue de la dernière notification que le téléphone a livrée en
   /// retard, ou null.
   static Future<DateTime?> lastLate() async {
+    if (isIphone) return null;
     final ms = await _alarms.invokeMethod<int>('lastLate') ?? 0;
     return ms == 0 ? null : DateTime.fromMillisecondsSinceEpoch(ms);
   }
@@ -192,8 +208,23 @@ class PrayerNotifications {
   static Future<void> requestPermissions() async {
     if (!supported) return;
     await init();
-    await _android?.requestNotificationsPermission();
+    await _requestNotifications();
     await _android?.requestExactAlarmsPermission();
+  }
+
+  static IOSFlutterLocalNotificationsPlugin? get _ios => _plugin
+      .resolvePlatformSpecificImplementation<
+        IOSFlutterLocalNotificationsPlugin
+      >();
+
+  static Future<void> _requestNotifications() async {
+    await _android?.requestNotificationsPermission();
+    await _ios?.requestPermissions(alert: true, sound: true, badge: true);
+  }
+
+  static Future<bool?> _enabled() async {
+    if (isIphone) return (await _ios?.checkPermissions())?.isEnabled;
+    return _android?.areNotificationsEnabled();
   }
 
   /// État pour l'écran Notifications : autorisation, alarmes exactes,
@@ -201,7 +232,7 @@ class PrayerNotifications {
   static Future<NotificationStatus> status() async {
     await init();
     return NotificationStatus(
-      enabled: await _android?.areNotificationsEnabled(),
+      enabled: await _enabled(),
       exact: await _android?.canScheduleExactNotifications(),
       pending:
           (await _plugin.pendingNotificationRequests()).length +
@@ -216,6 +247,7 @@ class PrayerNotifications {
       importance: Importance.high,
       priority: Priority.high,
     ),
+    iOS: DarwinNotificationDetails(),
   );
 
   /// Notification de test, tout de suite.
@@ -267,13 +299,13 @@ class PrayerNotifications {
       await replaceAlarms(0, 69, const []);
       return;
     }
-    // Android 13+ : sans autorisation, rien ne s'affiche. On la redemande
+    // iPhone et Android 13+ : sans autorisation, rien ne s'affiche. On la redemande
     // une fois par lancement si des prières sont cochées.
     if (!_asked &&
         PrayerName.values.any(settings.notifies) &&
-        await _android?.areNotificationsEnabled() == false) {
+        await _enabled() == false) {
       _asked = true;
-      await _android?.requestNotificationsPermission();
+      await _requestNotifications();
     }
     final now = DateTime.now();
     final today = todayIn(city, now);

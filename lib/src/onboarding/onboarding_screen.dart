@@ -1,6 +1,7 @@
 import '../account/account_screen.dart';
 import '../account/account_service.dart';
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
@@ -132,83 +133,87 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     ];
     return Theme(
       data: buildDarkTheme().copyWith(scaffoldBackgroundColor: _C.background),
-      child: Scaffold(
-        body: SafeArea(
-          child: Column(
-            children: [
-              SizedBox(
-                height: 48,
-                child: Row(
-                  children: [
-                    if (!inSlides && !widget.replay)
-                      TextButton.icon(
-                        onPressed: () => _go(_index - 1),
-                        icon: const BackButtonIcon(),
-                        label: Text(l10n.onbBack),
-                      ),
-                    const Spacer(),
-                    if (!last)
-                      TextButton(
-                        onPressed: _skip,
-                        child: Text(
-                          l10n.onbSkip,
-                          style: const TextStyle(color: _C.muted),
+      // Heure et batterie en blanc sur ce fond toujours sombre.
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.light,
+        child: Scaffold(
+          body: SafeArea(
+            child: Column(
+              children: [
+                SizedBox(
+                  height: 48,
+                  child: Row(
+                    children: [
+                      if (!inSlides && !widget.replay)
+                        TextButton.icon(
+                          onPressed: () => _go(_index - 1),
+                          icon: const BackButtonIcon(),
+                          label: Text(l10n.onbBack),
                         ),
-                      ),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: PageView(
-                  controller: _controller,
-                  onPageChanged: (i) => setState(() => _index = i),
-                  children: pages,
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
-                child: Column(
-                  children: [
-                    _Dots(
-                      count: inSlides ? _slideCount : _setupCount,
-                      index: inSlides ? _index : _index - _slideCount,
-                    ),
-                    const SizedBox(height: 16),
-                    SizedBox(
-                      width: double.infinity,
-                      height: 52,
-                      child: FilledButton(
-                        style: FilledButton.styleFrom(
-                          backgroundColor: ImtidadColors.deepGold,
-                          foregroundColor: Colors.white,
-                          textStyle: const TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w600,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
+                      const Spacer(),
+                      if (!last)
+                        TextButton(
+                          onPressed: _skip,
+                          child: Text(
+                            l10n.onbSkip,
+                            style: const TextStyle(color: _C.muted),
                           ),
                         ),
-                        onPressed: _next,
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(last ? l10n.onbStart : l10n.onbNext),
-                            const SizedBox(width: 8),
-                            Icon(
-                              Directionality.of(context) == TextDirection.rtl
-                                  ? Icons.arrow_back
-                                  : Icons.arrow_forward,
-                              size: 20,
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: PageView(
+                    controller: _controller,
+                    onPageChanged: (i) => setState(() => _index = i),
+                    children: pages,
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
+                  child: Column(
+                    children: [
+                      _Dots(
+                        count: inSlides ? _slideCount : _setupCount,
+                        index: inSlides ? _index : _index - _slideCount,
+                      ),
+                      const SizedBox(height: 16),
+                      SizedBox(
+                        width: double.infinity,
+                        height: 52,
+                        child: FilledButton(
+                          style: FilledButton.styleFrom(
+                            backgroundColor: ImtidadColors.deepGold,
+                            foregroundColor: Colors.white,
+                            textStyle: const TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w600,
                             ),
-                          ],
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                          ),
+                          onPressed: _next,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(last ? l10n.onbStart : l10n.onbNext),
+                              const SizedBox(width: 8),
+                              Icon(
+                                Directionality.of(context) == TextDirection.rtl
+                                    ? Icons.arrow_back
+                                    : Icons.arrow_forward,
+                                size: 20,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -715,7 +720,7 @@ class _AccountStep extends StatelessWidget {
         ),
         const SizedBox(height: 20),
         if (account.available)
-          GoogleButton(
+          AccountButtons(
             onDone: onGuest,
             style: OutlinedButton.styleFrom(minimumSize: const Size(0, 50)),
           )

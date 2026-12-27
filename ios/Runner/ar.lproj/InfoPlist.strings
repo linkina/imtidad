@@ -1,0 +1,5 @@
+"CFBundleDisplayName" = "امتداد";
+"NSLocationWhenInUseUsageDescription" = "يُستخدم موقعك فقط لمعرفة مدينتك من أجل أوقات الصلاة والقبلة.";
+"NSMicrophoneUsageDescription" = "يُستخدم الميكروفون لتسجيل تلاوتك ومراجعتها (التسميع).";
+"NSMotionUsageDescription" = "تُستخدم مستشعرات الهاتف لإظهار اتجاه القبلة.";
+"NSSpeechRecognitionUsageDescription" = "يقارن التعرف الصوتي تلاوتك بنص القرآن.";

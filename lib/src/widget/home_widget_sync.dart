@@ -1,11 +1,11 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 import '../adhkar/adhkar_data.dart';
 import '../adhkar/adhkar_store.dart';
-import '../prayer/prayer_notifications.dart';
 import '../prayer/prayer_settings.dart';
 import '../prayer/prayer_times.dart';
 
@@ -243,7 +243,13 @@ List<(DateTime, AdhkarMoment)> adhkarSlots(
 abstract final class HomeWidgetSync {
   static String? _last;
 
-  static bool get supported => PrayerNotifications.supported;
+  /// Widgets : Android seulement (iPhone : plus tard, repensés).
+  static bool get supported =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+
+  /// Sur iPhone, on ne parle pas des widgets tant qu'ils n'existent pas.
+  static bool get hidden =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
 
   static Future<void> update(WidgetData data, {DateTime? now}) async {
     if (!supported) return;

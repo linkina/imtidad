@@ -18,7 +18,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     review = AppReview(
       channel: channel,
-      android: true,
+      supported: true,
       open: (_) async => true,
     );
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -75,7 +75,7 @@ void main() {
     String? url;
     review = AppReview(
       channel: channel,
-      android: true,
+      supported: true,
       open: (u) async {
         url = u;
         return true;
@@ -89,7 +89,7 @@ void main() {
   test('page Google Play pas ouverte : on pourra encore demander', () async {
     review = AppReview(
       channel: channel,
-      android: true,
+      supported: true,
       open: (_) async => false,
     );
     await review.openStore();
@@ -97,7 +97,7 @@ void main() {
   });
 
   test('rien hors d\'Android', () async {
-    review = AppReview(channel: channel, android: false);
+    review = AppReview(channel: channel, supported: false);
     expect(await open(days: 30), 0);
   });
 }

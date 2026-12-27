@@ -282,7 +282,7 @@ class _ContactScreenState extends State<ContactScreen> {
             ),
             onChanged: (_) => setState(() {}),
           ),
-          if (account.isGoogle && account.email != null)
+          if (account.isLinked && account.email != null)
             CheckboxListTile(
               contentPadding: EdgeInsets.zero,
               value: _attach,

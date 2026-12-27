@@ -23,5 +23,24 @@ const FirebaseOptions imtidadWebFirebaseOptions = FirebaseOptions(
   storageBucket: 'imtidad-e7f1e.firebasestorage.app',
 );
 
-FirebaseOptions get currentFirebaseOptions =>
-    kIsWeb ? imtidadWebFirebaseOptions : imtidadFirebaseOptions;
+/// App iPhone, reprise de GoogleService-Info.plist (valeurs publiques).
+/// [FirebaseOptions.iosClientId] sert à la connexion Google ; son adresse de
+/// retour est dans ios/Runner/Info.plist. Les options Android feraient
+/// planter l'app sur iPhone.
+const FirebaseOptions imtidadIosFirebaseOptions = FirebaseOptions(
+  apiKey: 'AIzaSyBCXEbkOSQUUWZdNQTK_P25QdpkwHFyM2s',
+  appId: '1:14681798231:ios:1590f96038b738d8e49512',
+  messagingSenderId: '14681798231',
+  projectId: 'imtidad-e7f1e',
+  storageBucket: 'imtidad-e7f1e.firebasestorage.app',
+  iosBundleId: 'com.imtidad.app',
+  iosClientId:
+      '14681798231-e6esmus32juhe1cu31drse567u4tjqkj.apps.googleusercontent.com',
+);
+
+/// Configuration de cette plateforme.
+FirebaseOptions get currentFirebaseOptions => kIsWeb
+    ? imtidadWebFirebaseOptions
+    : defaultTargetPlatform == TargetPlatform.iOS
+    ? imtidadIosFirebaseOptions
+    : imtidadFirebaseOptions;

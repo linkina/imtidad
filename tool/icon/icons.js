@@ -17,4 +17,8 @@ await shot('full',512,ROOT+'/web/icons/Icon-512.png');
 await shot('square',192,ROOT+'/web/icons/Icon-maskable-192.png');
 await shot('square',512,ROOT+'/web/icons/Icon-maskable-512.png');
 await shot('full',64,ROOT+'/web/favicon.png');
+// iPhone (carré plein, sans transparence : Apple arrondit les coins)
+const I=ROOT+'/ios/Runner/Assets.xcassets/';
+for(const [pt,scales] of [[20,[1,2,3]],[29,[1,2,3]],[40,[1,2,3]],[60,[2,3]],[76,[1,2]],[83.5,[2]],[1024,[1]]])
+ for(const x of scales) await shot('square',pt*x,`${I}AppIcon.appiconset/Icon-App-${pt}x${pt}@${x}x.png`);
 await b.close();})();

@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import 'firebase_config.dart';
 
-/// Démarre Firebase une seule fois (Android ou web), avec une connexion
+/// Démarre Firebase une seule fois (Android, iPhone ou web), avec une connexion
 /// anonyme. Renvoie false sans réseau.
 abstract final class FirebaseBoot {
   static Future<bool>? _ready;

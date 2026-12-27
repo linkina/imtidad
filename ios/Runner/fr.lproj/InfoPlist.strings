@@ -1,0 +1,5 @@
+"CFBundleDisplayName" = "Imtidad";
+"NSLocationWhenInUseUsageDescription" = "Ta position sert seulement à trouver ta ville, pour les heures de prière et la qibla.";
+"NSMicrophoneUsageDescription" = "Le micro sert à enregistrer ta récitation et à la vérifier (tasmi3).";
+"NSMotionUsageDescription" = "Les capteurs du téléphone montrent la direction de la qibla.";
+"NSSpeechRecognitionUsageDescription" = "La reconnaissance vocale compare ta récitation avec le texte du Coran.";

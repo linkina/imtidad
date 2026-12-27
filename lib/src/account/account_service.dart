@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 import '../firebase/firebase_boot.dart';
+import '../firebase/firebase_config.dart';
 import 'account_deletion.dart';
 
 /// « Web client ID » OAuth du projet Firebase (Authentication → Google →
@@ -34,7 +35,7 @@ enum LinkOutcome {
   failed,
 }
 
-/// Compte de la personne : invité (anonyme) ou relié à Google.
+/// Compte de la personne : invité (anonyme), ou relié à Google ou Apple.
 class AccountService extends ChangeNotifier {
   AccountService._();
 
@@ -62,6 +63,12 @@ class AccountService extends ChangeNotifier {
   bool get isGoogle =>
       _user?.providerData.any((p) => p.providerId == 'google.com') ?? false;
 
+  bool get isApple =>
+      _user?.providerData.any((p) => p.providerId == 'apple.com') ?? false;
+
+  /// Compte relié (Google ou Apple), et non invité.
+  bool get isLinked => isGoogle || isApple;
+
   String? get email => _user?.email;
   String? get displayName => _user?.displayName;
   String? get photoUrl => _user?.photoURL;
@@ -70,7 +77,15 @@ class AccountService extends ChangeNotifier {
   bool get available =>
       kIsWeb ||
       (defaultTargetPlatform == TargetPlatform.android &&
-          googleWebClientId.isNotEmpty);
+          googleWebClientId.isNotEmpty) ||
+      _iPhone;
+
+  /// « Se connecter avec Apple » : sur iPhone seulement (Apple le demande
+  /// aux apps qui proposent Google).
+  bool get appleAvailable => _iPhone;
+
+  static bool get _iPhone =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
 
   /// Suit l'état de connexion (après le démarrage de Firebase).
   Future<void> start() => _started ??= _start();
@@ -92,6 +107,33 @@ class AccountService extends ChangeNotifier {
   /// Relie le compte invité actuel à Google.
   Future<LinkOutcome> linkGoogle() async {
     if (!available) return LinkOutcome.unavailable;
+    return _link((current) async {
+      if (kIsWeb) {
+        await current.linkWithPopup(GoogleAuthProvider());
+        return true;
+      }
+      final credential = await _googleCredential();
+      if (credential == null) return false;
+      await current.linkWithCredential(credential);
+      return true;
+    });
+  }
+
+  /// Relie le compte invité actuel à Apple (fenêtre du système).
+  Future<LinkOutcome> linkApple() async {
+    if (!appleAvailable) return LinkOutcome.unavailable;
+    return _link((current) async {
+      await current.linkWithProvider(_appleProvider());
+      return true;
+    });
+  }
+
+  static AppleAuthProvider _appleProvider() => AppleAuthProvider()
+    ..addScope('email')
+    ..addScope('name');
+
+  /// [connect] renvoie false si la personne a annulé.
+  Future<LinkOutcome> _link(Future<bool> Function(User current) connect) async {
     if (!await FirebaseBoot.ensure()) return LinkOutcome.failed;
     await start();
     final auth = FirebaseAuth.instance;
@@ -99,13 +141,7 @@ class AccountService extends ChangeNotifier {
     lastError = null;
     if (current == null) return LinkOutcome.failed;
     try {
-      if (kIsWeb) {
-        await current.linkWithPopup(GoogleAuthProvider());
-      } else {
-        final credential = await _androidCredential();
-        if (credential == null) return LinkOutcome.cancelled;
-        await current.linkWithCredential(credential);
-      }
+      if (!await connect(current)) return LinkOutcome.cancelled;
       await auth.currentUser?.reload();
       _user = auth.currentUser;
       notifyListeners();
@@ -132,9 +168,10 @@ class AccountService extends ChangeNotifier {
         case 'popup-closed-by-user':
         case 'cancelled-popup-request':
         case 'web-context-cancelled':
+        case 'canceled':
           return LinkOutcome.cancelled;
       }
-      debugPrint('Google : ${e.code} ${e.message}');
+      debugPrint('Compte : ${e.code} ${e.message}');
       return LinkOutcome.failed;
     } catch (e) {
       lastError = '$e';
@@ -172,7 +209,7 @@ class AccountService extends ChangeNotifier {
   }
 
   /// Supprime le compte : données en ligne (cercles, fiche testeur) puis le
-  /// compte Firebase. Un compte Google doit d'abord confirmer son identité
+  /// compte Firebase. Un compte relié doit d'abord confirmer son identité
   /// (Firebase exige une connexion récente).
   Future<DeleteOutcome> deleteAccount() async {
     if (!await FirebaseBoot.ensure()) return DeleteOutcome.failed;
@@ -185,10 +222,17 @@ class AccountService extends ChangeNotifier {
         if (kIsWeb) {
           await current.reauthenticateWithPopup(GoogleAuthProvider());
         } else {
-          final credential = await _androidCredential();
+          final credential = await _googleCredential();
           if (credential == null) return DeleteOutcome.cancelled;
           await current.reauthenticateWithCredential(credential);
         }
+      } else if (isApple && appleAvailable) {
+        final again = await current.reauthenticateWithProvider(
+          _appleProvider(),
+        );
+        // Apple demande d'annuler aussi l'autorisation donnée à l'app.
+        final code = again.additionalUserInfo?.authorizationCode;
+        if (code != null) await auth.revokeTokenWithAuthorizationCode(code);
       }
       await AccountCloudData(current.uid).erase();
       await current.delete();
@@ -202,7 +246,8 @@ class AccountService extends ChangeNotifier {
     } on FirebaseAuthException catch (e) {
       if (e.code == 'popup-closed-by-user' ||
           e.code == 'cancelled-popup-request' ||
-          e.code == 'web-context-cancelled') {
+          e.code == 'web-context-cancelled' ||
+          e.code == 'canceled') {
         return DeleteOutcome.cancelled;
       }
       debugPrint('Suppression : ${e.code} ${e.message}');
@@ -226,10 +271,13 @@ class AccountService extends ChangeNotifier {
     return DeleteOutcome.deleted;
   }
 
-  Future<AuthCredential?> _androidCredential() async {
+  Future<AuthCredential?> _googleCredential() async {
     final google = GoogleSignIn.instance;
     if (!_googleReady) {
-      await google.initialize(serverClientId: googleWebClientId);
+      await google.initialize(
+        clientId: _iPhone ? currentFirebaseOptions.iosClientId : null,
+        serverClientId: googleWebClientId,
+      );
       _googleReady = true;
     }
     final account = await google.authenticate();

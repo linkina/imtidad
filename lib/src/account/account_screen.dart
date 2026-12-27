@@ -10,11 +10,21 @@ import 'account_service.dart';
 
 /// Relie le compte invité à Google, avec les messages et la question
 /// « passer sur ce compte » si besoin. Renvoie true une fois connecté.
-Future<bool> connectGoogle(BuildContext context) async {
+Future<bool> connectGoogle(BuildContext context) =>
+    _connect(context, account.linkGoogle);
+
+/// Pareil avec Apple (iPhone).
+Future<bool> connectApple(BuildContext context) =>
+    _connect(context, account.linkApple);
+
+Future<bool> _connect(
+  BuildContext context,
+  Future<LinkOutcome> Function() link,
+) async {
   final l10n = AppLocalizations.of(context);
   final messenger = ScaffoldMessenger.maybeOf(context);
   void say(String s) => messenger?.showSnackBar(SnackBar(content: Text(s)));
-  switch (await account.linkGoogle()) {
+  switch (await link()) {
     case LinkOutcome.linked:
       say(l10n.accountLinkedDone);
       if (context.mounted) await offerRestore(context);
@@ -54,30 +64,35 @@ Future<bool> connectGoogle(BuildContext context) async {
   }
 }
 
-/// Bouton « Continuer avec Google ».
-class GoogleButton extends StatefulWidget {
-  const GoogleButton({super.key, this.onDone, this.style});
+/// Boutons « Continuer avec Google » et, sur iPhone, « Continuer avec
+/// Apple ».
+class AccountButtons extends StatefulWidget {
+  const AccountButtons({super.key, this.onDone, this.style});
 
   final VoidCallback? onDone;
   final ButtonStyle? style;
 
   @override
-  State<GoogleButton> createState() => _GoogleButtonState();
+  State<AccountButtons> createState() => _AccountButtonsState();
 }
 
-class _GoogleButtonState extends State<GoogleButton> {
+class _AccountButtonsState extends State<AccountButtons> {
   bool _busy = false;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return OutlinedButton.icon(
+    Widget button(
+      String label,
+      IconData icon,
+      Future<bool> Function(BuildContext context) connect,
+    ) => OutlinedButton.icon(
       style: widget.style,
       onPressed: _busy
           ? null
           : () async {
               setState(() => _busy = true);
-              final ok = await connectGoogle(context);
+              final ok = await connect(context);
               if (mounted) setState(() => _busy = false);
               if (ok) widget.onDone?.call();
             },
@@ -86,8 +101,18 @@ class _GoogleButtonState extends State<GoogleButton> {
               dimension: 18,
               child: CircularProgressIndicator(strokeWidth: 2),
             )
-          : const Icon(Icons.login),
-      label: Text(l10n.setupGoogle),
+          : Icon(icon),
+      label: Text(label),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (account.appleAvailable) ...[
+          button(l10n.setupApple, Icons.apple, connectApple),
+          const SizedBox(height: 12),
+        ],
+        button(l10n.setupGoogle, Icons.login, connectGoogle),
+      ],
     );
   }
 }
@@ -118,7 +143,7 @@ class _AccountScreenState extends State<AccountScreen> {
       body: ListenableBuilder(
         listenable: account,
         builder: (context, _) {
-          final google = account.isGoogle;
+          final linked = account.isLinked;
           final photo = account.photoUrl;
           return ListView(
             padding: const EdgeInsets.all(16),
@@ -137,11 +162,11 @@ class _AccountScreenState extends State<AccountScreen> {
                             backgroundColor: SectionColors.groups.withValues(
                               alpha: 0.18,
                             ),
-                            foregroundImage: google && photo != null
+                            foregroundImage: linked && photo != null
                                 ? NetworkImage(photo)
                                 : null,
                             child: Icon(
-                              google
+                              linked
                                   ? Icons.verified_user
                                   : Icons.person_outline,
                             ),
@@ -152,7 +177,7 @@ class _AccountScreenState extends State<AccountScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  google
+                                  linked
                                       ? (account.displayName ??
                                             l10n.accountLinkedTitle)
                                       : l10n.accountGuest,
@@ -160,12 +185,12 @@ class _AccountScreenState extends State<AccountScreen> {
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
-                                if (google && account.email != null)
+                                if (linked && account.email != null)
                                   Text(
                                     account.email!,
                                     textDirection: TextDirection.ltr,
                                   ),
-                                if (google)
+                                if (linked)
                                   Text(
                                     l10n.accountLinkedTitle,
                                     style: theme.textTheme.bodySmall?.copyWith(
@@ -178,11 +203,11 @@ class _AccountScreenState extends State<AccountScreen> {
                         ],
                       ),
                       const SizedBox(height: 16),
-                      if (!google) ...[
+                      if (!linked) ...[
                         Text(l10n.accountGuestHelp),
                         const SizedBox(height: 16),
                         account.available
-                            ? const GoogleButton()
+                            ? const AccountButtons()
                             : OutlinedButton.icon(
                                 onPressed: null,
                                 icon: const Icon(Icons.login),
@@ -261,7 +286,7 @@ class _AccountScreenState extends State<AccountScreen> {
   Future<void> _delete(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
-    final google = account.isGoogle;
+    final linked = account.isLinked;
     final ok =
         await showDialog<bool>(
           context: context,
@@ -270,7 +295,7 @@ class _AccountScreenState extends State<AccountScreen> {
             danger: true,
             title: Text(l10n.accountDeleteTitle),
             content: Text(
-              google
+              linked
                   ? '${l10n.accountDeleteConfirm}\n\n${l10n.accountDeleteGoogleNote}'
                   : l10n.accountDeleteConfirm,
             ),
