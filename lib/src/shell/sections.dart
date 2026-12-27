@@ -5,6 +5,7 @@ import '../adhkar/adhkar_store.dart';
 import '../adhkar/adhkar_tab.dart';
 import '../app/settings.dart';
 import '../app/theme.dart';
+import '../app/usage_stats.dart';
 import '../hifz/hifz_store.dart';
 import '../hifz/hifz_tab.dart';
 import '../reader/mushaf_reader_screen.dart';
@@ -50,6 +51,15 @@ IconData sectionIcon(AppSection s, {bool selected = false}) => switch (s) {
   AppSection.siyam => selected ? Icons.nightlight : Icons.nightlight_outlined,
 };
 
+/// Nom de la section dans les statistiques d'utilisation.
+UsageScreen sectionUsage(AppSection s) => switch (s) {
+  AppSection.quran => UsageScreen.quran,
+  AppSection.wird => UsageScreen.wird,
+  AppSection.hifz => UsageScreen.hifz,
+  AppSection.adhkar => UsageScreen.adhkar,
+  AppSection.siyam => UsageScreen.siyam,
+};
+
 /// Contenu de l'onglet de la section.
 Widget sectionBody(AppSection s) => switch (s) {
   AppSection.quran => const QuranTab(),
@@ -77,7 +87,7 @@ Future<void> openSectionPage(BuildContext context, AppSection s) {
     MaterialPageRoute<void>(
       builder: (_) => Scaffold(
         appBar: AppBar(title: Text(sectionLabel(l10n, s))),
-        body: sectionBody(s),
+        body: UsageTracked(sectionUsage(s), child: sectionBody(s)),
       ),
     ),
   );

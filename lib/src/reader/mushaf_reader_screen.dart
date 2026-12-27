@@ -11,6 +11,7 @@ import '../hifz/learn_screen.dart';
 import '../reports/reports.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../app/settings.dart';
+import '../app/usage_stats.dart';
 import '../app/popup.dart';
 import '../app/theme.dart';
 import '../challenges/challenges.dart';
@@ -607,6 +608,19 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final screen = _buildScreen(context);
+    // Dans l'onglet, c'est la barre du bas qui dit quel écran est affiché.
+    if (widget.inTab) return screen;
+    return UsageTracked(switch (widget.mode) {
+      ReaderMode.free => UsageScreen.quran,
+      // Wird de Ramadan : mode challenge, sans défi.
+      ReaderMode.challenge when widget.challenge != null =>
+        UsageScreen.challenges,
+      _ => UsageScreen.wird,
+    }, child: screen);
+  }
+
+  Widget _buildScreen(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return FutureBuilder(
       future: _data,

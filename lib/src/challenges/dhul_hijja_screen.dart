@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../app/usage_stats.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../adhkar/adhkar_store.dart';
 import '../adhkar/adhkar_tab.dart';
@@ -17,7 +18,10 @@ class DhulHijjaScreen extends StatelessWidget {
   const DhulHijjaScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      UsageTracked(UsageScreen.challenges, child: _buildScreen(context));
+
+  Widget _buildScreen(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.challengeDhulHijja)),

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/usage_stats.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../app/popup.dart';
 import '../../app/theme.dart';
@@ -643,7 +644,10 @@ class _QuizPlayScreenState extends State<QuizPlayScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      UsageTracked(UsageScreen.quiz, child: _buildScreen(context));
+
+  Widget _buildScreen(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.quizTitle)),
@@ -1035,7 +1039,10 @@ class _QuizRankingScreenState extends State<QuizRankingScreen> {
   var _month = false;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      UsageTracked(UsageScreen.quiz, child: _buildScreen(context));
+
+  Widget _buildScreen(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final now = DateTime.now();

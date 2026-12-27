@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../app/usage_stats.dart';
 import 'load_error_view.dart';
 
 import '../quran/sura_names.dart';
@@ -237,7 +238,12 @@ class _VerseReaderScreenState extends State<VerseReaderScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => UsageTracked(
+    widget.challenge == null ? UsageScreen.wird : UsageScreen.challenges,
+    child: _buildScreen(context),
+  );
+
+  Widget _buildScreen(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return FutureBuilder(
       future: _data,
@@ -463,18 +469,21 @@ class _VerseCard extends StatelessWidget {
   Future<void> _showSimilar(BuildContext context) async {
     final target = await showPopupSheet<int>(
       context,
-      builder: (context) => SafeArea(
-        child: ListView(
-          shrinkWrap: true,
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          children: [
-            SimilarVersesList(
-              riwaya: riwaya,
-              text: text,
-              index: index,
-              onOpen: (i) => Navigator.pop(context, i),
-            ),
-          ],
+      builder: (context) => UsageTracked(
+        UsageScreen.similar,
+        child: SafeArea(
+          child: ListView(
+            shrinkWrap: true,
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            children: [
+              SimilarVersesList(
+                riwaya: riwaya,
+                text: text,
+                index: index,
+                onOpen: (i) => Navigator.pop(context, i),
+              ),
+            ],
+          ),
         ),
       ),
     );

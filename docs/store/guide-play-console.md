@@ -167,10 +167,15 @@ Cocher **uniquement** ceux-ci :
 | **Personal info → Name** | Yes | No | No | **Users can choose** | **App functionality**, **Account management** |
 | **Personal info → Email address** | Yes | No | No | **Users can choose** | **Account management**, **Developer communications** |
 | **Personal info → User IDs** | Yes | No | No | **Required** | **App functionality**, **Account management**, **Fraud prevention, security, and compliance** |
+| **App activity → App interactions** | Yes | No | No | **Users can choose** | **Analytics** |
+| **Device or other IDs → Device or other IDs** | Yes | No | No | **Users can choose** | **Analytics** |
 | **App activity → Other user-generated content** | Yes | No | No | **Users can choose** | **App functionality**, **Developer communications** |
 | **App activity → Other actions** | Yes | No | No | **Users can choose** | **App functionality** |
 
 Ce qui correspond à quoi :
+- **App interactions**, **Device or other IDs** : statistiques d'utilisation
+  (Google Analytics), seulement après un « oui » dans l'app. À déclarer avant
+  d'envoyer la première version qui les contient.
 - **Name** : nom affiché dans les cercles et le classement du quiz, nom du compte
   Google relié, prénom des testeurs sur les questions de la banque.
 - **Email address** : compte Google relié, adresse laissée dans « Nous contacter ».

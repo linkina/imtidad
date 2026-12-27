@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Repris de google-services.json (valeurs publiques, propres à l'app), les
+     mêmes que dans lib/src/firebase/firebase_config.dart. Google Analytics
+     lit google_app_id ici ; les autres doivent rester identiques au code
+     Dart, sinon Firebase refuse de démarrer. -->
+<resources>
+    <string name="google_app_id" translatable="false">1:14681798231:android:4c01dbfb143b4628e49512</string>
+    <string name="google_api_key" translatable="false">AIzaSyDIK-27ClDKEJhbe6KelTsX7Rmnd1_uUAI</string>
+    <string name="gcm_defaultSenderId" translatable="false">14681798231</string>
+    <string name="project_id" translatable="false">imtidad-e7f1e</string>
+    <string name="google_storage_bucket" translatable="false">imtidad-e7f1e.firebasestorage.app</string>
+</resources>

@@ -1,3 +1,4 @@
+import '../app/usage_stats.dart';
 import '../app/device.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -92,7 +93,10 @@ class _AdhkarSessionScreenState extends State<AdhkarSessionScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      UsageTracked(UsageScreen.adhkar, child: _buildScreen(context));
+
+  Widget _buildScreen(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     return ListenableBuilder(
