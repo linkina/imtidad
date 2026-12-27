@@ -82,6 +82,14 @@ https://github.com/linkina/imtidad/actions/workflows/ios.yml →
 **Internal Testing** → **+** : créer un groupe et s'y ajouter. Installer
 l'app **TestFlight** sur l'iPhone et ouvrir l'invitation reçue par e-mail.
 
+Si l'iPhone d'essai utilise un autre compte Apple que celui du compte
+développeur, deux possibilités :
+
+- **External Testing** avec un lien public (**Public Link**) : n'importe quel
+  iPhone peut l'ouvrir, après un premier examen rapide d'Apple ;
+- ou inviter ce compte dans **Users and Access**, puis l'ajouter au groupe de
+  test interne.
+
 ## 7. À vérifier sur l'iPhone
 
 - heures de prière, adhan court et rappels, téléphone verrouillé ;
