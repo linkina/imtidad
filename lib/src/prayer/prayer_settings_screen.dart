@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/gen/app_localizations.dart';
 import 'city_picker_screen.dart';
 import 'prayer_labels.dart';
-import 'prayer_notifications.dart';
 import 'prayer_settings.dart';
 
 class PrayerSettingsScreen extends StatelessWidget {
@@ -87,19 +86,6 @@ class PrayerSettingsScreen extends StatelessWidget {
               for (final p in PrayerName.values)
                 ListTile(
                   title: Text(prayerLabel(l10n, p)),
-                  subtitle: p == PrayerName.sunrise
-                      ? null
-                      : Row(
-                          children: [
-                            Text(l10n.prayerNotify),
-                            Switch(
-                              value: s.notifies(p),
-                              onChanged: PrayerNotifications.supported
-                                  ? (v) => s.setNotifies(p, v)
-                                  : null,
-                            ),
-                          ],
-                        ),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -121,14 +107,6 @@ class PrayerSettingsScreen extends StatelessWidget {
                             s.setAdjustment(p, s.adjustment(p) + 1),
                       ),
                     ],
-                  ),
-                ),
-              if (!PrayerNotifications.supported)
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Text(
-                    l10n.notificationsAndroidOnly,
-                    style: theme.textTheme.bodySmall,
                   ),
                 ),
             ],

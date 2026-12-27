@@ -651,8 +651,7 @@
   "madhabAsr": "Heure du Asr",
   "madhabStandard": "Majorité (Maliki, Shafi'i, Hanbali)",
   "madhabHanafi": "Hanafi",
-  "prayerAdjustments": "Ajustements et notifications",
-  "prayerNotify": "Notification",
+  "prayerAdjustments": "Ajustements",
   "minutesShort": "{m} min",
   "@minutesShort": {
     "placeholders": {
@@ -1280,16 +1279,7 @@
     }
   },
   "hifzReminder": "Rappel de révision",
-  "hifzReminderAt": "Chaque jour à {time}",
-  "@hifzReminderAt": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
   "hifzReminderBody": "Ton plan de hifz du jour t'attend.",
-  "hifzReminderChange": "Changer l'heure",
   "hifzReminderTitle": "Révision du hifz",
   "hifzReview": "Réviser",
   "hifzReviewPages": "{count, plural, one{Pages à réviser par jour : {count}} other{Pages à réviser par jour : {count}}}",
@@ -1304,7 +1294,7 @@
   "hifzSabaq": "Nouveau (sabaq)",
   "hifzSabqi": "Révision récente (sabqi)",
   "hifzSeeResult": "Voir le résultat",
-  "hifzSettings": "Rythme et rappel",
+  "hifzSettings": "Rythme",
   "hifzSetupIntro": "Indique ce que tu sais déjà et ton rythme : l'app te prépare chaque jour une nouvelle portion et tes révisions.",
   "hifzSetupStart": "Commencer",
   "hifzSetupTitle": "Configurer mon hifz",
@@ -1418,14 +1408,6 @@
   "wirdReminderTitle": "Ton wird du jour",
   "wirdReminderBody": "Prends un moment pour lire ton wird.",
   "streakReminder": "Série en danger",
-  "streakReminderSub": "Le soir à {time}, si tu n'as rien lu ce jour-là",
-  "@streakReminderSub": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
   "streakReminderTitle": "Ta série est en danger",
   "streakReminderBody": "Lis au moins un verset pour garder ta série aujourd'hui.",
   "notificationsTitle": "Notifications",
@@ -2366,10 +2348,6 @@
   "widgetGoalsEmpty": "Choisis tes objectifs dans Réglages, Widgets",
   "widgetGoalsMax": "Le widget montre les 6 premiers objectifs.",
   "widgetDoneToday": "Coché aujourd'hui",
-  "remindersTitle": "Rappels",
-  "@remindersTitle": {
-    "description": "Titre de section des rappels (même texte que onbSiyamChip1)."
-  },
   "startLabel": "Commencer",
   "@startLabel": {
     "description": "Bouton Commencer générique (même texte que hifzSetupStart)."

@@ -159,10 +159,6 @@ class WirdTab extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 16),
-            SectionTitle(l10n.remindersTitle, color: SectionColors.wird),
-            const SizedBox(height: 8),
-            const _WirdReminders(),
-            const SizedBox(height: 16),
             SectionTitle(l10n.challengesWird, color: SectionColors.wird),
             const SizedBox(height: 8),
             const ChallengesLink(tab: ChallengeTab.wird),
@@ -515,90 +511,6 @@ class _WirdHero extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-/// Rappel quotidien du wird et rappel du soir « série en danger ».
-class _WirdReminders extends StatelessWidget {
-  const _WirdReminders();
-
-  Future<int?> _pick(BuildContext context, int minutes) async {
-    final t = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60),
-    );
-    return t == null ? null : t.hour * 60 + t.minute;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    String at(int m) =>
-        TimeOfDay(hour: m ~/ 60, minute: m % 60).format(context);
-    Widget item({
-      required IconData icon,
-      required String title,
-      required String sub,
-      required bool on,
-      required int minutes,
-      required ValueChanged<bool> onChanged,
-      required ValueChanged<int> onTime,
-    }) => CompactBanner(
-      icon: icon,
-      color: SectionColors.wird,
-      title: title,
-      subtitle: sub,
-      subtitleLines: 2,
-      onTap: on
-          ? () async {
-              final m = await _pick(context, minutes);
-              if (m != null) onTime(m);
-            }
-          : () => onChanged(true),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (on)
-            IconButton(
-              tooltip: l10n.hifzReminderChange,
-              visualDensity: VisualDensity.compact,
-              icon: const Icon(Icons.schedule, size: 20),
-              onPressed: () async {
-                final m = await _pick(context, minutes);
-                if (m != null) onTime(m);
-              },
-            ),
-          Switch(
-            value: on,
-            activeThumbColor: SectionColors.wird,
-            onChanged: onChanged,
-          ),
-        ],
-      ),
-    );
-    return Column(
-      children: [
-        item(
-          icon: Icons.notifications_outlined,
-          title: l10n.wirdReminder,
-          sub: l10n.hifzReminderAt(at(wirdStore.remindMinutes)),
-          on: wirdStore.remind,
-          minutes: wirdStore.remindMinutes,
-          onChanged: (v) => wirdStore.setReminders(remind: v),
-          onTime: (m) => wirdStore.setReminders(remindMinutes: m),
-        ),
-        const SizedBox(height: 8),
-        item(
-          icon: Icons.local_fire_department_outlined,
-          title: l10n.streakReminder,
-          sub: l10n.streakReminderSub(at(wirdStore.streakMinutes)),
-          on: wirdStore.remindStreak,
-          minutes: wirdStore.streakMinutes,
-          onChanged: (v) => wirdStore.setReminders(remindStreak: v),
-          onTime: (m) => wirdStore.setReminders(streakMinutes: m),
-        ),
-      ],
     );
   }
 }
