@@ -73,9 +73,10 @@ jobs:
           xcrun simctl uninstall "$UDID" com.imtidad.app
           xcrun simctl install "$UDID" "$APP"
           lancer ouverture
+          # Captures aussi dans le journal (en base64), lisibles sans télécharger.
           for f in ouverture accueil; do
             sips -Z 900 -s format jpeg -s formatOptions 60 captures/$f.png --out /tmp/$f.jpg
-            echo "TMPSHOT $f $(base64 -i /tmp/$f.jpg)"
+            echo "CAPTURE $f $(base64 -i /tmp/$f.jpg)"
           done
       - uses: actions/upload-artifact@v4
         if: always()
