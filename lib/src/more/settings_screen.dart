@@ -7,6 +7,7 @@ import '../prayer/prayer_settings_screen.dart';
 import '../challenges/laylat_qadr.dart';
 import '../ramadan/ramadan_test_mode.dart';
 import '../ramadan/ramadan_wird.dart';
+import '../reminders/notifications_screen.dart';
 import '../review/review_progress.dart';
 import '../widget/widgets_screen.dart';
 import 'sections_screen.dart';
@@ -30,6 +31,16 @@ class SettingsScreen extends StatelessWidget {
               trailing: const Icon(Icons.chevron_right),
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(builder: (_) => const SectionsScreen()),
+              ),
+            ),
+            ListTile(
+              leading: const Icon(Icons.notifications_outlined),
+              title: Text(l10n.notificationsTitle),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const NotificationsScreen(),
+                ),
               ),
             ),
             ListTile(
