@@ -88,6 +88,7 @@ void main() {
     expect(find.text('Quelles notifications ?'), findsOneWidget);
     expect(prayerSettings.notifies(PrayerName.fajr), isFalse);
     expect(groupsStore.remind, isFalse);
+    expect(appSettings.remindEvents, isFalse);
     expect(find.text('Siyam'), findsNothing);
 
     await tester.tap(find.text('Suivant'));
@@ -161,6 +162,9 @@ void main() {
 
   test('installation existante : toutes les sections', () {
     expect(appSettings.sections, AppSection.values);
+    // Ses notifications ne changent pas.
+    expect(appSettings.remindEvents, isTrue);
+    expect(prayerSettings.notifies(PrayerName.fajr), isTrue);
   });
 
   test('sections choisies avant le Coran : il est ajouté une fois', () async {
