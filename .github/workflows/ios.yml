@@ -56,8 +56,16 @@ jobs:
           xcrun simctl io "$UDID" screenshot captures/ouverture.png
           # L'app tourne encore : elle n'a pas planté au lancement.
           xcrun simctl spawn "$UDID" launchctl list | grep com.imtidad.app
-          sips -Z 900 -s format jpeg -s formatOptions 60 captures/ouverture.png --out /tmp/o.jpg
-          echo "TMPSHOT $(base64 -i /tmp/o.jpg)"
+          # Deuxième lancement, configuration déjà faite : l'Accueil.
+          xcrun simctl terminate "$UDID" com.imtidad.app
+          xcrun simctl launch "$UDID" com.imtidad.app -AppleLanguages "(fr)" -AppleLocale fr_FR -flutter.settings.onboarded "<true/>"
+          sleep 30
+          xcrun simctl io "$UDID" screenshot captures/accueil.png
+          xcrun simctl spawn "$UDID" launchctl list | grep com.imtidad.app
+          for f in ouverture accueil; do
+            sips -Z 900 -s format jpeg -s formatOptions 60 captures/$f.png --out /tmp/$f.jpg
+            echo "TMPSHOT $f $(base64 -i /tmp/$f.jpg)"
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:

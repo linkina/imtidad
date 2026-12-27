@@ -230,7 +230,9 @@
       }
     }
   },
-  "passageVerses": "Versets",
+  "passageFrom": "De",
+  "passageTo": "À",
+  "passageVerses": "Sourate et versets",
   "hifzPassageSpan": "{from}, v. {a} → {to}, v. {b}",
   "@hifzPassageSpan": {
     "placeholders": {
@@ -248,8 +250,8 @@
       }
     }
   },
-  "hifzChooseHintThumn": "Par sourate, juz', hizb, thumn, page ou versets",
-  "hifzChooseHintQuarter": "Par sourate, juz', hizb, rub', page ou versets",
+  "hifzChooseHintThumn": "Par sourate et versets, juz', hizb, thumn ou page",
+  "hifzChooseHintQuarter": "Par sourate et versets, juz', hizb, rub' ou page",
   "goToPage": "Page",
   "goToVerse": "Verset",
   "pageRange": "Numéro de page (1 à {max})",
@@ -511,7 +513,7 @@
   "guideHifz7Body": "Sur l'Accueil, ouvre ta dernière récitation avec « {a} » et touche un verset en rouge. Révise-le seul, avec ceux autour ou avec sa page : il redevient vert une fois récité sans erreur.",
   "@guideHifz7Body": {"placeholders": {"a": {"type": "String"}}},
   "guideTasmi1Title": "Choisis les versets",
-  "guideTasmi1Body": "Ouvre le tasmi3 depuis Hifz, l'Accueil ou sous une page du Coran. Choisis une sourate, un juz', un hizb, un thumn (rub' en Hafs), une page ou des versets.",
+  "guideTasmi1Body": "Ouvre le tasmi3 depuis Hifz, l'Accueil ou sous une page du Coran. Choisis une sourate, entière ou de tel verset à tel verset, un juz', un hizb, un thumn (rub' en Hafs) ou une page.",
   "guideTasmi2Title": "Récite à voix haute",
   "guideTasmi2Body": "Touche le micro et récite de mémoire. Les mots apparaissent au fur et à mesure.",
   "guideTasmi3Title": "Corrige-toi",
@@ -1438,6 +1440,8 @@
       }
     }
   },
+  "notificationsEvents": "Événements",
+  "notificationsEventsRemind": "Mois sacrés, défis spéciaux et vœux de l'Aïd",
   "notificationsStreakSub": "Seulement si tu n'as rien lu aujourd'hui",
   "kahfReminder": "Sourate Al-Kahf, le vendredi",
   "kahfReminderTitle": "Vendredi : sourate Al-Kahf",

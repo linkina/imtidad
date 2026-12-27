@@ -141,6 +141,11 @@ class AppSettings extends ChangeNotifier {
   int get kahfMinutes => _prefs.getInt('remind.kahfMinutes') ?? 10 * 60;
   bool get remindMulk => _prefs.getBool('remind.mulk') ?? false;
 
+  /// Événements : annonces des mois sacrés et des défis, vœux de l'Aïd.
+  /// Éteint pour une nouvelle installation (voir [quietDefaultsApplied]) ;
+  /// resté allumé pour ceux qui avaient déjà l'app.
+  bool get remindEvents => _prefs.getBool('remind.events') ?? true;
+
   /// Heure fixe choisie pour le rappel d'Al-Mulk, ou null : le rappel suit
   /// alors l'Isha de la ville.
   int? get mulkMinutes => _prefs.getInt('remind.mulkMinutes');
@@ -158,6 +163,7 @@ class AppSettings extends ChangeNotifier {
     int? kahfMinutes,
     bool? mulk,
     int? mulkMinutes,
+    bool? events,
   }) async {
     if (calm != null) await _prefs.setBool('remind.calm', calm);
     if (calmMax != null) await _prefs.setInt('remind.calmMax', calmMax);
@@ -166,6 +172,7 @@ class AppSettings extends ChangeNotifier {
       await _prefs.setInt('remind.kahfMinutes', kahfMinutes);
     }
     if (mulk != null) await _prefs.setBool('remind.mulk', mulk);
+    if (events != null) await _prefs.setBool('remind.events', events);
     if (mulkMinutes != null) {
       await _prefs.setInt('remind.mulkMinutes', mulkMinutes);
     }

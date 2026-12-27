@@ -233,6 +233,12 @@ class NotificationsScreen extends StatelessWidget {
               onChanged: groupsStore.setRemind,
               onTime: groupsStore.setRemindMinutes,
             ),
+            section(l10n.notificationsEvents, ImtidadColors.gold),
+            SwitchListTile(
+              value: appSettings.remindEvents,
+              title: Text(l10n.notificationsEventsRemind),
+              onChanged: (v) => appSettings.setReminderPrefs(events: v),
+            ),
             if (appSettings.shows(AppSection.siyam)) ...[
               section(l10n.tabSiyam, SectionColors.siyam),
               const ReminderSoundTile(section: 'fasting'),
