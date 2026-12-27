@@ -31,10 +31,12 @@ env:
   FLUTTER_VERSION: "3.50.2"
 
 jobs:
-  simulator:
-    name: Simulateur iPhone
+  # Un seul job : les Mac gratuits de GitHub sont rares.
+  build:
+    name: Compilation et simulateur iPhone
+    if: github.event_name == 'pull_request' || !inputs.testflight
     runs-on: macos-26
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -43,25 +45,34 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
+      - run: flutter build ios --release --no-codesign
       - run: flutter build ios --simulator --debug
       - name: Lancer l'app
         run: |
           UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; print([d['udid'] for v in json.load(sys.stdin)['devices'].values() for d in v if d['name'].startswith('iPhone')][-1])")
           xcrun simctl boot "$UDID"
           xcrun simctl bootstatus "$UDID" -b
-          xcrun simctl install "$UDID" build/ios/iphonesimulator/Runner.app
+          APP=build/ios/iphonesimulator/Runner.app
           mkdir -p captures
-          xcrun simctl launch "$UDID" com.imtidad.app -AppleLanguages "(fr)" -AppleLocale fr_FR
-          sleep 45
-          xcrun simctl io "$UDID" screenshot captures/ouverture.png
-          # L'app tourne encore : elle n'a pas planté au lancement.
-          xcrun simctl spawn "$UDID" launchctl list | grep com.imtidad.app
-          # Deuxième lancement, configuration déjà faite : l'Accueil.
-          xcrun simctl terminate "$UDID" com.imtidad.app
-          xcrun simctl launch "$UDID" com.imtidad.app -AppleLanguages "(fr)" -AppleLocale fr_FR -flutter.settings.onboarded "<true/>"
-          sleep 30
-          xcrun simctl io "$UDID" screenshot captures/accueil.png
-          xcrun simctl spawn "$UDID" launchctl list | grep com.imtidad.app
+          lancer() {
+            xcrun simctl launch "$UDID" com.imtidad.app -AppleLanguages "(fr)" -AppleLocale fr_FR
+            sleep 45
+            xcrun simctl io "$UDID" screenshot "captures/$1.png"
+            # L'app tourne encore : elle n'a pas planté au lancement.
+            xcrun simctl spawn "$UDID" launchctl list | grep com.imtidad.app
+          }
+          # Configuration déjà faite : l'Accueil.
+          xcrun simctl install "$UDID" "$APP"
+          PREFS="$(xcrun simctl get_app_container "$UDID" com.imtidad.app data)/Library/Preferences"
+          mkdir -p "$PREFS"
+          plutil -create binary1 "$PREFS/com.imtidad.app.plist"
+          /usr/libexec/PlistBuddy -c "Add :flutter.settings.onboarded bool true" "$PREFS/com.imtidad.app.plist"
+          lancer accueil
+          xcrun simctl spawn "$UDID" log show --last 2m --predicate 'process == "Runner" AND eventMessage CONTAINS "flutter"' | tail -40
+          # Première ouverture.
+          xcrun simctl uninstall "$UDID" com.imtidad.app
+          xcrun simctl install "$UDID" "$APP"
+          lancer ouverture
           for f in ouverture accueil; do
             sips -Z 900 -s format jpeg -s formatOptions 60 captures/$f.png --out /tmp/$f.jpg
             echo "TMPSHOT $f $(base64 -i /tmp/$f.jpg)"
@@ -72,21 +83,6 @@ jobs:
           name: imtidad-ios-captures-${{ github.run_number }}
           path: captures
           if-no-files-found: ignore
-
-  device:
-    name: Compilation iPhone
-    if: github.event_name == 'pull_request' || !inputs.testflight
-    runs-on: macos-26
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
-        with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          channel: stable
-          cache: true
-      - run: flutter pub get
-      - run: flutter build ios --release --no-codesign
 
   # Signature par le compte Apple (certificat gardé par Apple, « cloud
   # signing ») : la clé App Store Connect suffit, sans Mac ni certificat.
