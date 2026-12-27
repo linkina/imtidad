@@ -54,7 +54,7 @@ Aucun texte coranique ni dhikr n'apparaît dans ces textes (règle du projet).
 • تحديات أسبوعية، وتذكيرات لطيفة مع وضع الهدوء، وأداة للشاشة الرئيسية.
 
 🔒 احترام خصوصيتك
-• لا إعلانات ولا إحصاءات استخدام.
+• لا إعلانات. وإحصاءات الاستخدام بموافقتك فقط.
 • وردك وحفظك وصيامك تبقى على هاتفك.
 • حساب ضيف افتراضيًا، وتسجيل الدخول بـ Google اختياري، وحذف الحساب من داخل التطبيق.
 
@@ -109,7 +109,7 @@ Imtidad (امتداد) t'aide à garder un lien quotidien avec le Coran, à ton 
 • Défis de la semaine, rappels doux avec mode calme, widget pour l'écran d'accueil.
 
 🔒 RESPECT DE TA VIE PRIVÉE
-• Pas de publicité, pas de statistiques d'usage.
+• Pas de publicité. Statistiques d'utilisation seulement avec ton accord.
 • Ton wird, ton hifz et ton jeûne restent sur ton téléphone.
 • Compte invité par défaut, connexion Google facultative, suppression du compte dans l'app.
 
@@ -164,7 +164,7 @@ Imtidad (امتداد) helps you keep a daily bond with the Quran, at your own p
 • Weekly challenges, gentle reminders with a quiet mode, home screen widget.
 
 🔒 YOUR PRIVACY
-• No ads, no usage analytics.
+• No ads. Usage statistics only with your consent.
 • Your wird, hifz and fasts stay on your phone.
 • Guest account by default, optional Google sign-in, account deletion in the app.
 

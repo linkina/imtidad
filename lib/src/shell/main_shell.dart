@@ -20,6 +20,7 @@ import '../app/app_review.dart';
 import '../app/app_update.dart';
 import '../app/hijri_date.dart';
 import '../app/settings.dart';
+import '../app/usage_stats.dart';
 import '../audio/recitation_player.dart';
 import '../wird/wird_store.dart';
 import '../hifz/hifz_store.dart';
@@ -141,7 +142,8 @@ class _MainShellState extends State<MainShell> {
   /// Sinon, du 12 au 15 du mois hégirien, la fenêtre des jours blancs (une
   /// fois par jour) ; sinon, le vendredi, celle d'Al-Kahf : jamais deux
   /// fenêtres à la suite. Sans aucune fenêtre, et seulement à l'ouverture
-  /// ([opening]), la demande d'avis Google Play si c'est le bon moment.
+  /// ([opening]), la question des statistiques (une seule fois), sinon la
+  /// demande d'avis Google Play si c'est le bon moment.
   Future<void> _announce({bool opening = false}) async {
     if (!mounted) return;
     if (await maybeShowEvent(context)) return;
@@ -156,7 +158,8 @@ class _MainShellState extends State<MainShell> {
     }
     if (!mounted) return;
     if (await maybeShowKahf(context, onTop: () => _onTop)) return;
-    if (!opening) return;
+    if (!opening || !mounted) return;
+    if (await maybeAskUsageConsent(context, onTop: () => _onTop)) return;
     // Laisse le temps à la page d'une notification touchée de s'ouvrir.
     await Future<void>.delayed(const Duration(milliseconds: 700));
     if (!_onTop) return;
@@ -527,18 +530,21 @@ class _MainShellState extends State<MainShell> {
           // Le Coran a sa propre barre (sourate, page, recherche) : le
           // bandeau du haut lui laisse la place.
           appBar: current == AppSection.quran ? null : buildTopBar(context),
-          body: IndexedStack(
-            index: index,
-            children: [
-              const HomeTab(),
-              for (final s in sections)
-                KeyedSubtree(
-                  key: ValueKey(s),
-                  child: s == AppSection.quran && !_quranOpened
-                      ? const SizedBox.shrink()
-                      : sectionBody(s),
-                ),
-            ],
+          body: UsageTracked(
+            current == null ? UsageScreen.home : sectionUsage(current),
+            child: IndexedStack(
+              index: index,
+              children: [
+                const HomeTab(),
+                for (final s in sections)
+                  KeyedSubtree(
+                    key: ValueKey(s),
+                    child: s == AppSection.quran && !_quranOpened
+                        ? const SizedBox.shrink()
+                        : sectionBody(s),
+                  ),
+              ],
+            ),
           ),
           // Le libellé de l'onglet actif prend la couleur de sa section.
           bottomNavigationBar: NavigationBarTheme(

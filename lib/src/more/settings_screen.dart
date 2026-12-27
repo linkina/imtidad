@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../app/official_hijri.dart';
 import '../app/settings.dart';
+import '../app/usage_stats.dart';
 import '../prayer/prayer_settings_screen.dart';
 import '../reminders/notifications_screen.dart';
 import '../widget/home_widget_sync.dart';
@@ -16,7 +17,7 @@ class SettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return ListenableBuilder(
-      listenable: appSettings,
+      listenable: Listenable.merge([appSettings, usageStats]),
       builder: (context, _) => Scaffold(
         appBar: AppBar(title: Text(l10n.settings)),
         body: ListView(
@@ -126,6 +127,13 @@ class SettingsScreen extends StatelessWidget {
               value: appSettings.keepScreenOn,
               onChanged: appSettings.setKeepScreenOn,
             ),
+            if (usageStats.supported)
+              SwitchListTile(
+                title: Text(l10n.usageStats),
+                subtitle: Text(l10n.usageStatsHelp),
+                value: usageStats.consent ?? false,
+                onChanged: usageStats.setConsent,
+              ),
             const Divider(),
             ListTile(
               title: Text(

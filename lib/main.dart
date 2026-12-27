@@ -10,6 +10,7 @@ import 'src/app/imtidad_app.dart';
 import 'src/app/official_hijri.dart';
 import 'src/app/device.dart';
 import 'src/app/settings.dart';
+import 'src/app/usage_stats.dart';
 import 'src/challenges/challenge_control.dart';
 import 'src/firebase/review_sync.dart';
 import 'src/prayer/prayer_settings.dart';
@@ -53,6 +54,8 @@ Future<void> main() async {
   await RecitationPlayer.init();
   // Sans attendre : sauvegarde en ligne automatique (compte Google).
   unawaited(startCloudBackup(localDatabase).catchError((_) {}));
+  // Statistiques d'utilisation : coupées tant que la personne n'a pas dit oui.
+  await usageStats.load();
   runApp(
     ValueListenableBuilder<int>(
       valueListenable: appGeneration,

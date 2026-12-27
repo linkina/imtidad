@@ -1,6 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../app/usage_stats.dart';
 import '../audio/listen_sheet.dart';
 import '../audio/recitation_player.dart';
 import '../audio/tasmi3_screen.dart';
@@ -138,7 +139,10 @@ class _HifzSessionScreenState extends State<HifzSessionScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      UsageTracked(UsageScreen.hifz, child: _buildScreen(context));
+
+  Widget _buildScreen(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     return Scaffold(

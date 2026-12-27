@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../app/usage_stats.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../app/popup.dart';
 import '../app/theme.dart';
@@ -26,7 +27,10 @@ class GroupScreen extends StatelessWidget {
   final String groupId;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      UsageTracked(UsageScreen.groups, child: _buildScreen(context));
+
+  Widget _buildScreen(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return StreamBuilder(
       stream: backend.group(groupId),

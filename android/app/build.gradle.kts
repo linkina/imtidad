@@ -95,4 +95,8 @@ dependencies {
     implementation("com.google.android.play:app-update:2.1.0")
     // Demande d'avis dans l'app (Play In-App Review, Google).
     implementation("com.google.android.play:review:2.0.2")
+    // Statistiques d'utilisation, avec accord (UsageAnalytics). Même version
+    // de Firebase que le plugin firebase_core.
+    implementation(platform("com.google.firebase:firebase-bom:35.2.0"))
+    implementation("com.google.firebase:firebase-analytics")
 }
