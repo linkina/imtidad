@@ -1439,6 +1439,8 @@
       }
     }
   },
+  "notificationsEvents": "Événements",
+  "notificationsEventsRemind": "Mois sacrés, défis spéciaux et vœux de l'Aïd",
   "notificationsStreakSub": "Seulement si tu n'as rien lu aujourd'hui",
   "kahfReminder": "Sourate Al-Kahf, le vendredi",
   "kahfReminderTitle": "Vendredi : sourate Al-Kahf",

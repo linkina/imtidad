@@ -94,6 +94,10 @@ void main() {
     expect(t.hour, eventReminderHour);
     expect(hijriOf(t, 0).hMonth, 7);
     expect(monthTasbihOpen(t.subtract(const Duration(days: 1)), 0), isFalse);
+    // Événements éteints dans Notifications : aucune notification.
+    await app.setReminderPrefs(events: false);
+    expect(eventReminderTimes(app, casa, before), isEmpty);
+    await app.setReminderPrefs(events: true);
     // Déjà vue cette période : plus de notification.
     await app.markEventsSeen(seenKeysFor(e, t, 0));
     expect(eventReminderTimes(app, casa, before), isEmpty);

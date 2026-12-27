@@ -111,7 +111,13 @@ abstract final class EidWatch {
     await prefs.setString(_langKey, lang);
     await PrayerNotifications.init();
     await _notify(prefs, appSettings, prayerSettings);
-    await _arm(prefs, appSettings.hijriAdjust);
+    if (appSettings.remindEvents) {
+      await _arm(prefs, appSettings.hijriAdjust);
+    } else if (prefs.getString(_armedKey) != null) {
+      // Événements éteints dans Notifications : plus rien à chercher.
+      await Workmanager().cancelByUniqueName(task);
+      await prefs.remove(_armedKey);
+    }
   }
 
   static Future<void> _arm(SharedPreferences prefs, int adjust) async {
@@ -150,8 +156,8 @@ abstract final class EidWatch {
       app.hijriAdjust,
       now,
     );
-    if (n == null || app.seenEvents.contains(n.key)) {
-      // Date retirée, ou vœux déjà vus dans l'app.
+    if (!app.remindEvents || n == null || app.seenEvents.contains(n.key)) {
+      // Événements éteints, date retirée, ou vœux déjà vus dans l'app.
       if (pending) {
         await plugin.cancel(id: notificationId);
         await prefs.remove(_sentKey);
@@ -207,6 +213,7 @@ abstract final class EidWatch {
     await prefs.reload();
     tzdata.initializeTimeZones();
     final app = await AppSettings.open();
+    if (!app.remindEvents) return;
     final prayers = await PrayerSettings.open();
     officialHijri
       ..countryOf = (() => hijriCountry(prayers.city?.country))
