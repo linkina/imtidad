@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../app/usage_stats.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../app/popup.dart';
 import '../adhkar/adhkar_data.dart';
@@ -84,7 +85,10 @@ class TasbihChallengeScreen extends StatelessWidget {
   final String notNow;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      UsageTracked(UsageScreen.challenges, child: _buildScreen(context));
+
+  Widget _buildScreen(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     return Scaffold(
@@ -251,7 +255,10 @@ class MonthTasbihCounterScreen extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      UsageTracked(UsageScreen.challenges, child: _buildScreen(context));
+
+  Widget _buildScreen(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     return Scaffold(

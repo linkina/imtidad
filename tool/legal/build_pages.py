@@ -28,10 +28,10 @@ PRIVACY = {
         ),
         "sections": [
             ("En bref", [[
-                "Pas de publicité, pas de statistiques d'usage, pas de suivi publicitaire.",
+                "Pas de publicité, pas de suivi publicitaire. Statistiques d'utilisation seulement si tu les acceptes.",
                 "Aucune donnée n'est vendue ni partagée à des fins commerciales.",
                 "Ton wird, ton hifz, ton jeûne et tes statistiques restent sur ton téléphone, sauf la copie de sauvegarde en ligne faite avec un compte Google ou Apple.",
-                "Seules les fonctions en ligne (compte, sauvegarde, cercles, signalements, messages) envoient des données, sur des serveurs Google Firebase.",
+                "Seules les fonctions en ligne (compte, sauvegarde, cercles, signalements, messages) et les statistiques, si tu les acceptes, envoient des données, sur des serveurs Google Firebase.",
                 "Tu peux supprimer ton compte à tout moment dans l'application.",
             ]]),
             ("Données qui restent sur ton téléphone", [
@@ -81,6 +81,22 @@ PRIVACY = {
                 "récitations téléchargées n'y sont pas.",
                 "Testeurs uniquement : prénom choisi et versets vérifiés pendant la relecture.",
             ]]),
+            ("Statistiques d'utilisation (avec ton accord)", [
+                "Sur Android, l'application te demande une fois si tu acceptes les statistiques "
+                "d'utilisation. Sans ton accord, rien n'est envoyé et l'application marche "
+                "exactement pareil.",
+                "Si tu acceptes, Google Analytics (Google) reçoit le nom des sections ouvertes "
+                "(par exemple « Hifz » ou « Adhkar ») et le temps passé, avec un identifiant "
+                "technique propre à l'application et des informations générales : modèle du "
+                "téléphone, version, langue, pays ou région approximatifs. Comme l'application est religieuse, "
+                "ces informations peuvent révéler une conviction : c'est pourquoi nous demandons ton accord.",
+                "Nous n'envoyons jamais à Google Analytics ton nom, ton e-mail, les sourates ou "
+                "versets lus, tes jours de jeûne, tes erreurs de tasmi3 ni ta ville choisie. Ces statistiques servent "
+                "seulement à améliorer l'application, jamais à la publicité.",
+                "Tu peux retirer ton accord à tout moment dans Réglages → « Statistiques "
+                "d'utilisation » : l'envoi s'arrête et l'identifiant est effacé du téléphone. Les "
+                "données liées à cet identifiant sont gardées au plus 14 mois par Google Analytics.",
+            ]),
             ("Autorisations du téléphone", [[
                 "Localisation : sert à calculer les heures de prière et la direction de la "
                 "qibla, directement sur le téléphone. Ta position n'est jamais envoyée. "
@@ -142,10 +158,10 @@ PRIVACY = {
         ),
         "sections": [
             ("In short", [[
-                "No ads, no usage analytics, no ad tracking.",
+                "No ads, no ad tracking. Usage statistics only if you accept them.",
                 "No data is sold or shared for commercial purposes.",
                 "Your wird, hifz, fasts and statistics stay on your phone, except the online backup copy made with a Google or Apple account.",
-                "Only online features (account, backup, circles, reports, messages) send data, to Google Firebase servers.",
+                "Only online features (account, backup, circles, reports, messages) and usage statistics, if you accept them, send data, to Google Firebase servers.",
                 "You can delete your account at any time in the app.",
             ]]),
             ("Data that stays on your phone", [
@@ -190,6 +206,21 @@ PRIVACY = {
                 "included.",
                 "Testers only: chosen first name and verses checked during proofreading.",
             ]]),
+            ("Usage statistics (with your consent)", [
+                "On Android, the app asks you once whether you accept usage statistics. Without "
+                "your consent, nothing is sent and the app works exactly the same.",
+                "If you accept, Google Analytics (Google) receives the names of the sections you "
+                "open (for example \"Hifz\" or \"Adhkar\") and the time spent, with a technical "
+                "identifier specific to the app and general information: phone model, version, "
+                "language, approximate country or region. As the app is religious, this information may reveal a "
+                "belief: this is why we ask for your consent.",
+                "We never send Google Analytics your name, e-mail, the surahs or verses you read, "
+                "your fasting days, your tasmi3 mistakes or your chosen city. These statistics are only used to "
+                "improve the app, never for advertising.",
+                "You can withdraw your consent at any time in Settings → \"Usage statistics\": "
+                "sending stops and the identifier is erased from the phone. Data linked to this "
+                "identifier is kept for at most 14 months by Google Analytics.",
+            ]),
             ("Phone permissions", [[
                 "Location: used to compute prayer times and the qibla direction, on the phone "
                 "itself. Your location is never sent. You can also pick a city manually.",
@@ -249,10 +280,10 @@ PRIVACY = {
         ),
         "sections": [
             ("باختصار", [[
-                "لا إعلانات، ولا إحصاءات استخدام، ولا تتبّع إعلاني.",
+                "لا إعلانات، ولا تتبّع إعلاني. وإحصاءات الاستخدام لا تُرسل إلا بموافقتك.",
                 "لا تُباع أي بيانات ولا تُشارك لأغراض تجارية.",
                 "وردك وحفظك وصيامك وإحصاءاتك تبقى على هاتفك، إلا النسخة الاحتياطية التي تُحفظ على الإنترنت مع حساب Google أو Apple.",
-                "الميزات المتصلة بالإنترنت فقط (الحساب، النسخ الاحتياطي، الحلقات، البلاغات، الرسائل) ترسل بيانات إلى خوادم Google Firebase.",
+                "الميزات المتصلة بالإنترنت فقط (الحساب، النسخ الاحتياطي، الحلقات، البلاغات، الرسائل) وإحصاءات الاستخدام، إذا وافقت عليها، ترسل بيانات إلى خوادم Google Firebase.",
                 "يمكنك حذف حسابك في أي وقت من داخل التطبيق.",
             ]]),
             ("بيانات تبقى على هاتفك", [
@@ -292,6 +323,20 @@ PRIVACY = {
                 "والمدينة وتسجيلات التسميع والتلاوات المحمّلة.",
                 "للمختبِرين فقط: الاسم المختار والآيات التي تمت مراجعتها.",
             ]]),
+            ("إحصاءات الاستخدام (بموافقتك)", [
+                "على أندرويد، يسألك التطبيق مرة واحدة إن كنت توافق على إحصاءات الاستخدام. بدون "
+                "موافقتك لا يُرسل شيء، ويعمل التطبيق بالطريقة نفسها تمامًا.",
+                "إذا وافقت، تتلقّى Google Analytics (من Google) أسماء الأقسام التي تفتحها (مثل "
+                "«الحفظ» أو «الأذكار») والوقت المقضي فيها، مع معرّف تقني خاص بالتطبيق ومعلومات عامة: "
+                "طراز الهاتف، والإصدار، واللغة، والبلد أو المنطقة تقريبًا. ولأن التطبيق ديني، قد تكشف "
+                "هذه المعلومات عن معتقد، ولهذا نطلب موافقتك.",
+                "لا نرسل أبدًا إلى Google Analytics اسمك ولا بريدك ولا السور أو الآيات التي تقرؤها "
+                "ولا أيام صيامك ولا أخطاءك في التسميع ولا مدينتك المختارة. وتُستعمل هذه الإحصاءات لتحسين "
+                "التطبيق فقط، لا للإعلانات أبدًا.",
+                "يمكنك سحب موافقتك في أي وقت من الإعدادات ← «إحصاءات الاستخدام»: يتوقف الإرسال "
+                "ويُمحى المعرّف من الهاتف. وتحتفظ Google Analytics بالبيانات المرتبطة بهذا المعرّف "
+                "14 شهرًا على الأكثر.",
+            ]),
             ("أذونات الهاتف", [[
                 "الموقع: لحساب مواقيت الصلاة واتجاه القبلة على الهاتف نفسه. لا يُرسل موقعك أبدًا. "
                 "ويمكنك أيضًا اختيار مدينة يدويًا.",

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../app/usage_stats.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../app/popup.dart';
 import '../app/theme.dart';
@@ -184,18 +185,21 @@ class _LearnScreenState extends State<LearnScreen> {
   void _showSimilar(int index) => _whilePaused(
     () => showPopupSheet<void>(
       context,
-      builder: (context) => SafeArea(
-        child: ListView(
-          shrinkWrap: true,
-          padding: const EdgeInsets.only(bottom: 12),
-          children: [
-            // Sans lien vers la lecture : la séance reste ouverte.
-            SimilarVersesList(
-              riwaya: widget.riwaya,
-              text: widget.text,
-              index: index,
-            ),
-          ],
+      builder: (context) => UsageTracked(
+        UsageScreen.similar,
+        child: SafeArea(
+          child: ListView(
+            shrinkWrap: true,
+            padding: const EdgeInsets.only(bottom: 12),
+            children: [
+              // Sans lien vers la lecture : la séance reste ouverte.
+              SimilarVersesList(
+                riwaya: widget.riwaya,
+                text: widget.text,
+                index: index,
+              ),
+            ],
+          ),
         ),
       ),
     ),
@@ -455,7 +459,10 @@ class _LearnScreenState extends State<LearnScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      UsageTracked(UsageScreen.hifz, child: _buildScreen(context));
+
+  Widget _buildScreen(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final playing = _player.active && _player.playing;

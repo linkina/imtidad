@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../app/usage_stats.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../app/popup.dart';
 import '../app/hijri_date.dart' show latinDigits;
@@ -109,7 +110,10 @@ class _TafsirViewState extends State<TafsirView> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      UsageTracked(UsageScreen.tafsir, child: _buildScreen(context));
+
+  Widget _buildScreen(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final v = widget.text.allVerses[_index];
@@ -246,7 +250,10 @@ class NuzulView extends StatelessWidget {
   final ScrollController? controller;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      UsageTracked(UsageScreen.tafsir, child: _buildScreen(context));
+
+  Widget _buildScreen(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final nuzul = tafsirRepository.nuzulOrNull;

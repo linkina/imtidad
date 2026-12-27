@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
+import '../app/usage_stats.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../app/compact_ui.dart';
 import '../app/hijri_date.dart' show latinDigits;
@@ -253,7 +254,10 @@ class LastRecitationScreen extends StatelessWidget {
   final QuranText text;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      UsageTracked(UsageScreen.tasmi3, child: _buildScreen(context));
+
+  Widget _buildScreen(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     return ListenableBuilder(

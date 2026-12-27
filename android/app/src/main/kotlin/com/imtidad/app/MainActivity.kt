@@ -24,6 +24,7 @@ class MainActivity : AudioServiceActivity() {
         updates?.dispose()
         updates = InAppUpdates(this, flutterEngine.dartExecutor.binaryMessenger)
         InAppReview(this, flutterEngine.dartExecutor.binaryMessenger)
+        UsageAnalytics(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "imtidad/adhan")
             .setMethodCallHandler { call, result ->
                 try {
