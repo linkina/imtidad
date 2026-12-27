@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../app/usage_stats.dart';
 import '../account/account_screen.dart';
 import '../account/account_service.dart';
 import '../contact/contact_screen.dart';
@@ -37,7 +38,10 @@ class MoreScreen extends StatelessWidget {
   final bool asSheet;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      UsageTracked(UsageScreen.more, child: _buildScreen(context));
+
+  Widget _buildScreen(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     void open(Widget page) =>
         Navigator.of(context)

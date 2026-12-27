@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 
+import '../app/usage_stats.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../app/theme.dart';
 import 'city_picker_screen.dart';
@@ -91,7 +92,10 @@ class _QiblaScreenState extends State<QiblaScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      UsageTracked(UsageScreen.qibla, child: _buildScreen(context));
+
+  Widget _buildScreen(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final lang = Localizations.localeOf(context).languageCode;
