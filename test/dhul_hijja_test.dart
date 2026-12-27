@@ -3,7 +3,6 @@ import 'package:imtidad/src/adhkar/adhkar_data.dart';
 import 'package:imtidad/src/adhkar/adhkar_store.dart';
 import 'package:imtidad/src/challenges/challenges.dart';
 import 'package:imtidad/src/challenges/dhul_hijja.dart';
-import 'package:imtidad/src/ramadan/ramadan_test_mode.dart';
 import 'package:imtidad/src/siyam/siyam_store.dart';
 import 'package:sembast/sembast_memory.dart';
 
@@ -18,8 +17,6 @@ DateTime firstOfDhulHijja(DateTime from) {
 }
 
 void main() {
-  tearDown(() => hijriTestShiftDays = 0);
-
   test('ouvert du 1 au 10 Dhul-Hijja seulement', () {
     final day1 = firstOfDhulHijja(DateTime(2027, 1, 1));
     final dates = dhulHijjaDates(day1, 0)!;
@@ -84,20 +81,5 @@ void main() {
     expect(again.myFreeOn(dates[1]), isTrue);
     expect(dhulHijjaProgress(again, dates).read, 2);
     expect(dhulHijjaProgress(again, dates).total, 10);
-  });
-
-  test('le mode test peut simuler un jour de Dhul-Hijja', () {
-    final today = DateTime(2026, 12, 13);
-    for (final day in dhulHijjaTestDays) {
-      final shift = ramadanTestShift(day, today, (d) {
-        final h = realHijriOf(d, 0);
-        return (hMonth: h.hMonth, hDay: h.hDay);
-      }, month: 12);
-      expect(shift, isNotNull);
-      hijriTestShiftDays = shift!;
-      final h = hijriOf(today, 0);
-      expect((h.hMonth, h.hDay), (12, day));
-      expect(dhulHijjaDates(today, 0), isNotNull);
-    }
   });
 }

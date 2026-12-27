@@ -1,24 +1,19 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:timezone/timezone.dart' as tz;
 
-import '../events/eid_flyer.dart';
-import '../events/event_dialog.dart' show showEid;
 import '../../l10n/gen/app_localizations.dart';
 import '../adhkar/adhkar_store.dart';
 import '../app/device.dart';
 import '../app/settings.dart';
 import '../app/theme.dart';
 import '../challenges/challenges.dart' show mulkMinutesAfterIsha;
-import '../challenges/kahf_popup.dart';
 import '../groups/groups_store.dart';
 import '../hifz/hifz_store.dart';
 import '../prayer/prayer_labels.dart';
 import '../prayer/prayer_notifications.dart';
 import '../prayer/prayer_settings.dart';
 import '../prayer/prayer_times.dart';
-import '../review/review_progress.dart';
 import '../siyam/siyam_store.dart';
-import '../siyam/white_days.dart';
 import '../wird/wird_store.dart';
 import 'reminders.dart';
 import 'sounds.dart';
@@ -154,20 +149,6 @@ class NotificationsScreen extends StatelessWidget {
               subtitle: Text(l10n.kahfPopupSettingSub),
               onChanged: appSettings.setKahfPopup,
             ),
-            // Aperçu réservé aux testeurs, pour voir la fenêtre hors du
-            // vendredi.
-            if (reviewProgress.isTester)
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: OutlinedButton.icon(
-                    icon: const Icon(Icons.auto_stories),
-                    label: Text(l10n.kahfPopupPreview),
-                    onPressed: () => showKahfDialog(context),
-                  ),
-                ),
-              ),
             _TimedSwitch(
               title: l10n.mulkReminder,
               subtitle:
@@ -258,37 +239,6 @@ class NotificationsScreen extends StatelessWidget {
                 subtitle: Text(l10n.whiteDaysPopupSettingSub),
                 onChanged: appSettings.setWhiteDaysPopup,
               ),
-              // Aperçu réservé aux testeurs, pour voir la fenêtre hors des
-              // jours 12 à 15.
-              if (reviewProgress.isTester)
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Wrap(
-                    spacing: 8,
-                    children: [
-                      for (final d in const [12, 13])
-                        OutlinedButton.icon(
-                          icon: const Icon(Icons.nightlight_round),
-                          label: Text('${l10n.whiteDaysPreview} ($d)'),
-                          onPressed: () => showWhiteDaysDialog(
-                            context,
-                            openSiyam: () {},
-                            previewDay: d,
-                          ),
-                        ),
-                      for (final e in Eid.values)
-                        OutlinedButton.icon(
-                          icon: const Icon(Icons.celebration_outlined),
-                          label: Text(
-                            e == Eid.fitr
-                                ? l10n.eidFitrTitle
-                                : l10n.eidAdhaTitle,
-                          ),
-                          onPressed: () => showEid(context, e, preview: true),
-                        ),
-                    ],
-                  ),
-                ),
               if (siyamStore.remindMondayThursday || siyamStore.remindWhiteDays)
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -541,24 +491,6 @@ class _NotificationCheckState extends State<_NotificationCheck>
                       await _refresh();
                     },
                   ),
-                  // Test différé : réservé aux testeurs.
-                  if (reviewProgress.isTester)
-                    OutlinedButton.icon(
-                      icon: const Icon(Icons.schedule),
-                      label: Text(l10n.notifTestLater),
-                      onPressed: () async {
-                        final messenger = ScaffoldMessenger.of(context);
-                        final text = l10n.notifTestLaterDone;
-                        await PrayerNotifications.scheduleTest(
-                          l10n.notifTestTitle,
-                          l10n.notifTestBody,
-                          settings: prayerSettings,
-                          stopLabel: l10n.soundStop,
-                        );
-                        messenger.showSnackBar(SnackBar(content: Text(text)));
-                        await _refresh();
-                      },
-                    ),
                 ],
               ),
             ),

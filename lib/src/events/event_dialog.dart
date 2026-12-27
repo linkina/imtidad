@@ -120,27 +120,19 @@ Future<bool> _maybeShowEid(BuildContext context, DateTime at) async {
 
 bool _showingEid = false;
 
-/// Ouvre les vœux de [eid] et les note comme vus. [preview] : aperçu pour
-/// les testeurs, sans rien noter.
-Future<void> showEid(
-  BuildContext context,
-  Eid eid, {
-  DateTime? day,
-  bool preview = false,
-}) async {
+/// Ouvre les vœux de [eid] et les note comme vus.
+Future<void> showEid(BuildContext context, Eid eid, {DateTime? day}) async {
   if (_showingEid) return;
   _showingEid = true;
   _showing = true;
   try {
     final adj = appSettings.hijriAdjust;
     final d = day ?? nextEidDay(eid, DateTime.now(), adj);
-    if (!preview) {
-      await appSettings.markEventsSeen([
-        eidSeenKey(eid, hijriOf(d, adj).hYear),
-        // Les dix jours s'achèvent : on ne les annonce plus après la fête.
-        if (eid == Eid.adha) eventSeenKey(AppEvent.dhulHijja, d, adj),
-      ]);
-    }
+    await appSettings.markEventsSeen([
+      eidSeenKey(eid, hijriOf(d, adj).hYear),
+      // Les dix jours s'achèvent : on ne les annonce plus après la fête.
+      if (eid == Eid.adha) eventSeenKey(AppEvent.dhulHijja, d, adj),
+    ]);
     if (!context.mounted) return;
     final riwaya = appSettings.riwaya;
     await showDialog<void>(

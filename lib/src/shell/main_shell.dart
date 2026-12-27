@@ -137,7 +137,7 @@ class _MainShellState extends State<MainShell> {
   StreamSubscription<Uri>? _taps;
 
   /// Fenêtre d'annonce d'un grand événement (une fois par an), à
-  /// l'ouverture ou quand le jour simulé du mode test change.
+  /// l'ouverture ou quand les réglages changent.
   /// Sinon, du 12 au 15 du mois hégirien, la fenêtre des jours blancs (une
   /// fois par jour) ; sinon, le vendredi, celle d'Al-Kahf : jamais deux
   /// fenêtres à la suite. Sans aucune fenêtre, et seulement à l'ouverture

@@ -5,8 +5,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../quran/quran_repository.dart';
 import 'device.dart';
 import 'official_hijri.dart';
-import '../ramadan/ramadan_test_mode.dart';
-import '../siyam/siyam_store.dart' show realHijriOf;
 import '../tafsir/tafsir_repository.dart';
 
 /// Sections qui peuvent avoir leur onglet en bas de l'écran. L'Accueil et
@@ -22,7 +20,7 @@ class AppSettings extends ChangeNotifier {
 
   static Future<AppSettings> open() async {
     final settings = AppSettings(await SharedPreferences.getInstance());
-    hijriTestShiftDays = settings._prefs.getInt(_testShiftKey) ?? 0;
+    await settings._removeOldEventTest();
     return settings;
   }
 
@@ -187,42 +185,17 @@ class AppSettings extends ChangeNotifier {
     notifyListeners();
   }
 
-  // TEMPORAIRE : jour de Ramadan simulé pour le test (null : arrêté).
-  static const _testDayKey = 'settings.testRamadanDay';
-  static const _testShiftKey = 'settings.testRamadanShift';
-  static const _testMonthKey = 'settings.testHijriMonth';
-
-  int? get testRamadanDay => _prefs.getInt(_testDayKey);
-
-  /// Mois hégirien du jour simulé : 9 (Ramadan) ou 12 (Dhul-Hijja).
-  int get testHijriMonth => _prefs.getInt(_testMonthKey) ?? 9;
-
-  Future<void> setTestRamadanDay(
-    int? day, {
-    int month = 9,
-    DateTime? today,
-  }) async {
-    final shift = day == null
-        ? null
-        : ramadanTestShift(day, today ?? DateTime.now(), (d) {
-            final h = realHijriOf(d, hijriAdjust);
-            return (hMonth: h.hMonth, hDay: h.hDay);
-          }, month: month);
-    // Chaque jour simulé peut montrer sa fenêtre d'annonce.
+  /// Les versions jusqu'à 0.1.0 (475) permettaient aux testeurs de simuler
+  /// un jour hégirien. Un test resté allumé est effacé, avec les fenêtres
+  /// notées comme vues pendant le test : elles doivent revenir le vrai jour.
+  Future<void> _removeOldEventTest() async {
+    if (!_prefs.containsKey('settings.testRamadanShift')) return;
+    await _prefs.remove('settings.testRamadanDay');
+    await _prefs.remove('settings.testHijriMonth');
     await _prefs.remove(_seenEventsKey);
     await _prefs.remove(_whiteDaysShownKey);
-    if (shift == null) {
-      await _prefs.remove(_testDayKey);
-      await _prefs.remove(_testShiftKey);
-      await _prefs.remove(_testMonthKey);
-      hijriTestShiftDays = 0;
-    } else {
-      await _prefs.setInt(_testDayKey, day!);
-      await _prefs.setInt(_testShiftKey, shift);
-      await _prefs.setInt(_testMonthKey, month);
-      hijriTestShiftDays = shift;
-    }
-    notifyListeners();
+    // En dernier : si l'app est coupée avant, on recommence.
+    await _prefs.remove('settings.testRamadanShift');
   }
 
   static const _seenEventsKey = 'settings.seenEvents';

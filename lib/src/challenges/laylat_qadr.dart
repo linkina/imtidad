@@ -92,13 +92,14 @@ class QadrStore extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// TEMPORAIRE : efface les nuits cochées de l'année [hYear] quand le test
-  /// de Ramadan s'arrête, pour que le vrai Ramadan reparte de zéro.
-  Future<void> clearTest(int hYear) async {
+  /// Efface les nuits des Ramadans que [toCome] dit encore à venir (cochées
+  /// pendant l'ancien mode test).
+  Future<void> clearYearsToCome(bool Function(int hYear) toCome) async {
     final keys = [
       for (final k in _nights.keys)
-        if (k.startsWith('$hYear-')) k,
+        if (toCome(int.parse(k.split('-').first))) k,
     ];
+    if (keys.isEmpty) return;
     for (final k in keys) {
       _nights.remove(k);
       await _store.record(k).delete(_db);
