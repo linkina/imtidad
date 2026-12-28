@@ -1095,6 +1095,8 @@
   "notifTestBody": "Notifications are working.",
   "notifAppLaunchTitle": "On Honor and Huawei, one more setting",
   "notifAppLaunchBody": "In the phone's Settings, search for “App launch”. For Imtidad, turn off automatic management, then enable everything, especially “Run in background”.",
+  "notifBatteryHonor": "What should you choose on Honor and Huawei? In the list, show all apps, tap Imtidad and choose “Don't allow”. Here, “Allow” means letting the phone restrict the app to save battery.",
+  "notifBatteryHonorOpen": "Open the setting",
   "notifCheckHelp": "If the 1-minute test doesn't arrive, fix the battery setting: choose “Unrestricted” or “Don't optimise” for Imtidad.",
   "soundAdhanVoice": "Adhan",
   "soundFajrVoice": "Fajr adhan",
