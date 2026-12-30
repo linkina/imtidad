@@ -2272,6 +2272,8 @@
   "notifTestBody": "Les notifications fonctionnent.",
   "notifAppLaunchTitle": "Sur Honor et Huawei, un réglage de plus",
   "notifAppLaunchBody": "Dans les Paramètres du téléphone, cherche « Lancement ». Pour Imtidad, désactive la gestion automatique, puis active tout, surtout « Exécution en arrière-plan ».",
+  "notifBatteryHonor": "Quel choix faire sur Honor et Huawei ? Dans la liste, affiche toutes les applications, touche Imtidad et choisis « Ne pas autoriser ». Ici, « Autoriser » veut dire laisser le téléphone limiter l'app pour économiser la batterie.",
+  "notifBatteryHonorOpen": "Ouvrir le réglage",
   "notifCheckHelp": "Si le test dans 1 minute n'arrive pas, corrige la batterie : choisis « Sans restriction » ou « Ne pas optimiser » pour Imtidad.",
   "soundAdhanVoice": "Adhan",
   "soundFajrVoice": "Adhan du Fajr",

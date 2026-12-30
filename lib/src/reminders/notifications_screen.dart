@@ -6,6 +6,7 @@ import '../events/event_dialog.dart' show showEid;
 import '../../l10n/gen/app_localizations.dart';
 import '../adhkar/adhkar_store.dart';
 import '../app/device.dart';
+import '../app/popup.dart';
 import '../app/settings.dart';
 import '../app/theme.dart';
 import '../challenges/challenges.dart' show mulkMinutesAfterIsha;
@@ -495,6 +496,17 @@ class _NotificationCheckState extends State<_NotificationCheck>
                 l10n.notifCheckBattery,
                 l10n.notifCheckFix,
                 () async {
+                  // Chez Honor et Huawei, « Autoriser » veut dire laisser le
+                  // téléphone limiter l'app : on prévient avant d'ouvrir.
+                  if (_appLaunch &&
+                      !await showPopupConfirm(
+                        context,
+                        icon: Icons.battery_alert_outlined,
+                        text: l10n.notifBatteryHonor,
+                        action: l10n.notifBatteryHonorOpen,
+                      )) {
+                    return;
+                  }
                   await Device.openBatterySettings();
                 },
               ),
