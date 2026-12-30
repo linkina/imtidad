@@ -24,23 +24,23 @@ PRIVACY = {
             "Imtidad (امتداد) est une application de lecture du Coran, de wird, "
             "de hifz, d'adhkar et de suivi du jeûne. Cette page explique quelles "
             "données l'application utilise, pourquoi, et comment les supprimer. "
-            "Elle s'applique à l'application Android et au site web d'Imtidad."
+            "Elle s'applique aux applications Android et iPhone et au site web d'Imtidad."
         ),
         "sections": [
             ("En bref", [[
                 "Pas de publicité, pas de suivi publicitaire. Statistiques d'utilisation seulement si tu les acceptes.",
                 "Aucune donnée n'est vendue ni partagée à des fins commerciales.",
-                "Ton wird, ton hifz, ton jeûne et tes statistiques restent sur ton téléphone, sauf la copie de sauvegarde en ligne faite avec un compte Google.",
+                "Ton wird, ton hifz, ton jeûne et tes statistiques restent sur ton téléphone, sauf la copie de sauvegarde en ligne faite avec un compte Google ou Apple.",
                 "Seules les fonctions en ligne (compte, sauvegarde, cercles, signalements, messages) et les statistiques, si tu les acceptes, envoient des données, sur des serveurs Google Firebase.",
                 "Tu peux supprimer ton compte à tout moment dans l'application.",
             ]]),
             ("Données qui restent sur ton téléphone", [
-                "Sans compte Google, ces données ne sont jamais envoyées : progression de lecture et de wird, "
+                "Sans compte Google ou Apple, ces données ne sont jamais envoyées : progression de lecture et de wird, "
                 "marque-pages et versets aimés, hifz et révisions, jours de jeûne, "
                 "compteurs d'adhkar, statistiques et défis, réglages, ville choisie, "
                 "enregistrements de tasmi3 et récitations téléchargées. Elles sont "
                 "effacées si tu désinstalles l'application ou si tu effaces ses données "
-                "dans les réglages Android. Avec un compte Google, une copie d'une partie "
+                "dans les réglages Android. Avec un compte Google ou Apple, une copie d'une partie "
                 "d'entre elles est sauvegardée en ligne (voir « Sauvegarde en ligne » plus bas).",
             ]),
             ("Compte", [
@@ -50,6 +50,9 @@ PRIVACY = {
                 "ton adresse e-mail, ta photo de profil et l'identifiant de ton compte Google. "
                 "Ils servent uniquement à retrouver ton compte, tes cercles et ta sauvegarde sur un autre "
                 "appareil ou sur le web.",
+                "Si tu choisis « Continuer avec Apple » (iPhone), nous recevons d'Apple l'identifiant "
+                "de ton compte, ton adresse e-mail (ou une adresse masquée, si tu préfères) et ton nom "
+                "si tu acceptes de le partager. Ils ont le même usage.",
                 "Pour la sécurité et la lutte contre les abus, Firebase traite aussi "
                 "l'adresse IP et des informations techniques (système, version de "
                 "l'application) lors de la connexion.",
@@ -66,10 +69,10 @@ PRIVACY = {
                 "Signalements : le contenu signalé (par exemple un verset), la raison, ton "
                 "commentaire et l'identifiant de ton compte. Seule l'administratrice les lit.",
                 "Messages « Nous contacter » : sujet, message, adresse e-mail si tu la donnes, "
-                "nom de ton compte Google si tu coches « Joindre mon nom et mon e-mail », "
+                "nom et e-mail de ton compte Google ou Apple si tu coches « Joindre mon nom et mon e-mail », "
                 "langue et version de l'application, et la réponse de l'administratrice. "
                 "Seuls toi et l'administratrice les lisez.",
-                "Sauvegarde en ligne (compte Google uniquement) : progression de lecture et de "
+                "Sauvegarde en ligne (compte Google ou Apple uniquement) : progression de lecture et de "
                 "wird, plan de khatma, hifz et révisions, compteurs d'adhkar et de tasbih (y "
                 "compris les dhikr que tu ajoutes), jours de jeûne, marque-pages et versets "
                 "aimés. Elle est envoyée automatiquement une fois par jour quand l'application "
@@ -100,7 +103,7 @@ PRIVACY = {
                 "Tu peux aussi choisir une ville à la main.",
                 "Micro : sert au tasmi3. L'enregistrement reste sur ton téléphone. Le mode "
                 "« reconnaissance vocale » utilise le service de reconnaissance vocale de ton "
-                "téléphone (par exemple Google), selon les règles de ce service.",
+                "téléphone (par exemple Google, ou Apple sur iPhone), selon les règles de ce service.",
                 "Notifications, alarmes exactes et démarrage : servent aux rappels (prières, "
                 "wird, défis) que tu actives.",
             ]]),
@@ -108,6 +111,7 @@ PRIVACY = {
                 "Google Firebase (Authentication, Cloud Firestore, Hosting), fourni par Google : "
                 "https://policies.google.com/privacy",
                 "Connexion Google (Google Sign-In), si tu la choisis.",
+                "Connexion avec Apple, si tu la choisis : https://www.apple.com/legal/privacy/",
                 "Récitations audio : les fichiers sont téléchargés depuis les serveurs de Quran "
                 "Foundation (quran.foundation) et de MP3Quran.net (mp3quran.net, sourates et "
                 "minutages des versets) pour Hafs et Warsh, et d'EveryAyah (everyayah.com) et "
@@ -149,23 +153,23 @@ PRIVACY = {
         "intro": (
             "Imtidad (امتداد) is an app for reading the Quran, keeping a daily wird, "
             "memorising (hifz), adhkar and tracking fasts. This page explains which data "
-            "the app uses, why, and how to delete it. It applies to the Android app and "
+            "the app uses, why, and how to delete it. It applies to the Android and iPhone apps and "
             "to the Imtidad website."
         ),
         "sections": [
             ("In short", [[
                 "No ads, no ad tracking. Usage statistics only if you accept them.",
                 "No data is sold or shared for commercial purposes.",
-                "Your wird, hifz, fasts and statistics stay on your phone, except the online backup copy made with a Google account.",
+                "Your wird, hifz, fasts and statistics stay on your phone, except the online backup copy made with a Google or Apple account.",
                 "Only online features (account, backup, circles, reports, messages) and usage statistics, if you accept them, send data, to Google Firebase servers.",
                 "You can delete your account at any time in the app.",
             ]]),
             ("Data that stays on your phone", [
-                "Without a Google account, this data is never sent: reading and wird progress, bookmarks and liked "
+                "Without a Google or Apple account, this data is never sent: reading and wird progress, bookmarks and liked "
                 "verses, hifz and reviews, fasting days, adhkar counters, statistics and "
                 "challenges, settings, chosen city, tasmi3 recordings and downloaded "
                 "recitations. It is erased if you uninstall the app or clear its data in "
-                "Android settings. With a Google account, a copy of part of it is backed up "
+                "Android settings. With a Google or Apple account, a copy of part of it is backed up "
                 "online (see \"Online backup\" below).",
             ]),
             ("Account", [
@@ -174,6 +178,9 @@ PRIVACY = {
                 "If you choose \"Continue with Google\", we receive from Google your name, "
                 "e-mail address, profile photo and Google account identifier. They are only "
                 "used to find your account, circles and backup on another device or on the web.",
+                "If you choose \"Continue with Apple\" (iPhone), we receive from Apple your account "
+                "identifier, your e-mail address (or a hidden address, if you prefer) and your name if "
+                "you agree to share it. They are used for the same purpose.",
                 "For security and abuse prevention, Firebase also processes your IP address "
                 "and technical information (system, app version) when you sign in.",
             ]),
@@ -188,10 +195,10 @@ PRIVACY = {
                 "Reports: the reported content (for example a verse), the reason, your comment "
                 "and your account identifier. Only the administrator reads them.",
                 "\"Contact us\" messages: topic, message, your e-mail if you give it, your "
-                "Google account name if you tick \"Include my name and email\", app language "
+                "Google or Apple account name and e-mail if you tick \"Include my name and email\", app language "
                 "and version, and the administrator's reply. Only you and the administrator "
                 "read them.",
-                "Online backup (Google account only): reading and wird progress, khatma plan, "
+                "Online backup (Google or Apple account only): reading and wird progress, khatma plan, "
                 "hifz and reviews, adhkar and tasbih counters (including the dhikr you add), "
                 "fasting days, bookmarks and liked verses. It is sent automatically once a day "
                 "when the app is open, or when you tap \"Back up now\". Only your account can "
@@ -219,7 +226,7 @@ PRIVACY = {
                 "itself. Your location is never sent. You can also pick a city manually.",
                 "Microphone: used for tasmi3. The recording stays on your phone. The \"speech "
                 "recognition\" mode uses your phone's speech recognition service (for example "
-                "Google), under that service's terms.",
+                "Google, or Apple on iPhone), under that service's terms.",
                 "Notifications, exact alarms and start-up: used for the reminders (prayers, "
                 "wird, challenges) you turn on.",
             ]]),
@@ -227,6 +234,7 @@ PRIVACY = {
                 "Google Firebase (Authentication, Cloud Firestore, Hosting), provided by Google: "
                 "https://policies.google.com/privacy",
                 "Google Sign-In, if you choose it.",
+                "Sign in with Apple, if you choose it: https://www.apple.com/legal/privacy/",
                 "Audio recitations: files are downloaded from Quran Foundation servers "
                 "(quran.foundation) and MP3Quran.net (mp3quran.net, surahs and verse timings) "
                 "for Hafs and Warsh, and from EveryAyah (everyayah.com) and Internet Archive "
@@ -268,21 +276,21 @@ PRIVACY = {
         "intro": (
             "امتداد (Imtidad) تطبيق لقراءة القرآن والورد اليومي والحفظ والأذكار ومتابعة "
             "الصيام. توضّح هذه الصفحة البيانات التي يستعملها التطبيق، ولماذا، وكيف تحذفها. "
-            "وتنطبق على تطبيق أندرويد وعلى موقع امتداد."
+            "وتنطبق على تطبيقي أندرويد وآيفون وعلى موقع امتداد."
         ),
         "sections": [
             ("باختصار", [[
                 "لا إعلانات، ولا تتبّع إعلاني. وإحصاءات الاستخدام لا تُرسل إلا بموافقتك.",
                 "لا تُباع أي بيانات ولا تُشارك لأغراض تجارية.",
-                "وردك وحفظك وصيامك وإحصاءاتك تبقى على هاتفك، إلا النسخة الاحتياطية التي تُحفظ على الإنترنت مع حساب Google.",
+                "وردك وحفظك وصيامك وإحصاءاتك تبقى على هاتفك، إلا النسخة الاحتياطية التي تُحفظ على الإنترنت مع حساب Google أو Apple.",
                 "الميزات المتصلة بالإنترنت فقط (الحساب، النسخ الاحتياطي، الحلقات، البلاغات، الرسائل) وإحصاءات الاستخدام، إذا وافقت عليها، ترسل بيانات إلى خوادم Google Firebase.",
                 "يمكنك حذف حسابك في أي وقت من داخل التطبيق.",
             ]]),
             ("بيانات تبقى على هاتفك", [
-                "بدون حساب Google لا تُرسل هذه البيانات أبدًا: تقدّم القراءة والورد، والعلامات والآيات المفضلة، "
+                "بدون حساب Google أو Apple لا تُرسل هذه البيانات أبدًا: تقدّم القراءة والورد، والعلامات والآيات المفضلة، "
                 "والحفظ والمراجعة، وأيام الصيام، وعدّادات الأذكار، والإحصاءات والتحديات، "
                 "والإعدادات، والمدينة المختارة، وتسجيلات التسميع، والتلاوات المحمّلة. "
-                "وتُحذف إذا أزلت التطبيق أو مسحت بياناته من إعدادات أندرويد. ومع حساب Google "
+                "وتُحذف إذا أزلت التطبيق أو مسحت بياناته من إعدادات أندرويد. ومع حساب Google أو Apple "
                 "تُحفظ نسخة من جزء منها على الإنترنت (انظر «النسخ الاحتياطي» أدناه).",
             ]),
             ("الحساب", [
@@ -291,6 +299,9 @@ PRIVACY = {
                 "إذا اخترت «المتابعة بحساب Google»، نتلقّى من Google اسمك وبريدك الإلكتروني "
                 "وصورة ملفك ومعرّف حسابك. ولا تُستعمل إلا لاسترجاع حسابك وحلقاتك ونسختك الاحتياطية على جهاز آخر "
                 "أو على الموقع.",
+                "إذا اخترت المتابعة بحساب Apple (على آيفون)، نتلقّى من Apple معرّف حسابك وبريدك "
+                "الإلكتروني (أو عنوانًا مخفيًا إن فضّلت ذلك) واسمك إن وافقت على مشاركته. وتُستعمل "
+                "للغرض نفسه.",
                 "لأغراض الأمان ومنع إساءة الاستخدام، تعالج Firebase أيضًا عنوان IP ومعلومات "
                 "تقنية (النظام، إصدار التطبيق) عند تسجيل الدخول.",
             ]),
@@ -302,10 +313,10 @@ PRIVACY = {
                 "والموضوع، واسم كاتب السؤال. يُستعمل السؤال المعتمد في الحلقات دون اسم كاتبه.",
                 "البلاغات: المحتوى المُبلّغ عنه (آية مثلًا)، والسبب، وتعليقك، ومعرّف حسابك. "
                 "لا تطّلع عليها إلا المشرفة.",
-                "رسائل «تواصل معنا»: الموضوع، والرسالة، وبريدك إن ذكرته، واسم حسابك في Google "
+                "رسائل «تواصل معنا»: الموضوع، والرسالة، وبريدك إن ذكرته، واسم حسابك في Google أو Apple وبريده "
                 "إن اخترت «إرفاق اسمي وبريدي الإلكتروني»، ولغة التطبيق وإصداره، وردّ المشرفة. "
                 "لا يطّلع عليها إلا أنت والمشرفة.",
-                "النسخ الاحتياطي (مع حساب Google فقط): تقدّم القراءة والورد، وخطة الختمة، "
+                "النسخ الاحتياطي (مع حساب Google أو Apple فقط): تقدّم القراءة والورد، وخطة الختمة، "
                 "والحفظ والمراجعة، وعدّادات الأذكار والتسبيح (ومنها الأذكار التي تضيفها)، "
                 "وأيام الصيام، والعلامات والآيات المفضلة. تُرسل تلقائيًا مرة في اليوم عند فتح "
                 "التطبيق، أو حين تضغط «احفظ الآن». لا يقرؤها إلا حسابك. ولا تشمل الإعدادات "
@@ -330,7 +341,7 @@ PRIVACY = {
                 "الموقع: لحساب مواقيت الصلاة واتجاه القبلة على الهاتف نفسه. لا يُرسل موقعك أبدًا. "
                 "ويمكنك أيضًا اختيار مدينة يدويًا.",
                 "الميكروفون: للتسميع. يبقى التسجيل على هاتفك. ويستعمل وضع «التعرّف على الكلام» "
-                "خدمة التعرّف على الكلام في هاتفك (مثل Google) وفق شروط تلك الخدمة.",
+                "خدمة التعرّف على الكلام في هاتفك (مثل Google، أو Apple على آيفون) وفق شروط تلك الخدمة.",
                 "الإشعارات والمنبّهات الدقيقة والتشغيل عند الإقلاع: للتذكيرات التي تفعّلها "
                 "(الصلاة، الورد، التحديات).",
             ]]),
@@ -338,6 +349,7 @@ PRIVACY = {
                 "Google Firebase (Authentication وCloud Firestore وHosting) من Google: "
                 "https://policies.google.com/privacy",
                 "تسجيل الدخول بحساب Google، إن اخترته.",
+                "تسجيل الدخول بحساب Apple، إن اخترته: https://www.apple.com/legal/privacy/",
                 "التلاوات الصوتية: تُحمّل الملفات من خوادم Quran Foundation (quran.foundation) "
                 "ومن MP3Quran.net (mp3quran.net، السور وتوقيت الآيات) لروايتي حفص وورش، "
                 "ومن EveryAyah (everyayah.com) وInternet Archive (archive.org) لرواية ورش، "
@@ -375,22 +387,22 @@ DELETE = {
     "fr": {
         "title": "Supprimer ton compte Imtidad",
         "intro": (
-            "Imtidad est publiée sur Google Play. Tu peux supprimer ton compte et tes "
+            "Imtidad existe pour Android, pour iPhone et sur le web. Tu peux supprimer ton compte et tes "
             "données en ligne de deux façons."
         ),
         "sections": [
             ("1. Dans l'application", [[
                 "Ouvre le menu ☰, puis « Compte ».",
                 "Touche « Supprimer mon compte », puis confirme.",
-                "Si ton compte est relié à Google, choisis à nouveau ton compte Google pour confirmer.",
+                "Si ton compte est relié à Google ou à Apple, connecte-toi à nouveau pour confirmer.",
             ]]),
             ("2. Par e-mail", [
-                f"Écris à {CONTACT} depuis l'adresse de ton compte Google (ou indique le nom "
+                f"Écris à {CONTACT} depuis l'adresse de ton compte Google ou Apple (ou indique le nom "
                 "affiché dans tes cercles) avec l'objet « Supprimer mon compte ». La "
                 "suppression est faite sous 30 jours et nous te le confirmons.",
             ]),
             ("Ce qui est supprimé", [[
-                "Ton compte (identifiant, et nom, e-mail et photo du compte Google s'il est relié).",
+                "Ton compte (identifiant, et nom, e-mail et photo du compte Google ou Apple s'il est relié).",
                 "Ta présence dans les cercles : tu en sors, tes jours lus et tes résultats de quiz sont effacés, et un cercle que tu as créé passe au membre suivant (ou est supprimé si tu es seul ou seule).",
                 "Tes questions en brouillon dans la banque de questions (testeurs).",
                 "Ta sauvegarde en ligne, si tu en as une.",
@@ -403,8 +415,8 @@ DELETE = {
                 "(ton prénom en est retiré sur demande). "
                 "Les signalements et messages sont gardés au plus 12 mois s'ils ne sont pas "
                 "supprimés sur demande. Les données enregistrées sur ton téléphone (wird, hifz, "
-                "jeûne…) restent sur le téléphone : désinstalle l'application ou efface ses "
-                "données dans les réglages Android pour les effacer.",
+                "jeûne…) restent sur le téléphone : désinstalle l'application (ou efface ses "
+                "données dans les réglages Android) pour les effacer.",
             ]),
         ],
         "privacy_link": "Politique de confidentialité",
@@ -412,22 +424,22 @@ DELETE = {
     "en": {
         "title": "Delete your Imtidad account",
         "intro": (
-            "Imtidad is published on Google Play. You can delete your account and your "
+            "Imtidad is available for Android, iPhone and the web. You can delete your account and your "
             "online data in two ways."
         ),
         "sections": [
             ("1. In the app", [[
                 "Open the ☰ menu, then \"Account\".",
                 "Tap \"Delete my account\", then confirm.",
-                "If your account is linked to Google, choose your Google account again to confirm.",
+                "If your account is linked to Google or Apple, sign in again to confirm.",
             ]]),
             ("2. By e-mail", [
-                f"Write to {CONTACT} from your Google account address (or give the name you "
+                f"Write to {CONTACT} from your Google or Apple account address (or give the name you "
                 "display in your circles) with the subject \"Delete my account\". Deletion is "
                 "done within 30 days and we confirm it to you.",
             ]),
             ("What is deleted", [[
-                "Your account (identifier, and the name, e-mail and photo of your Google account if linked).",
+                "Your account (identifier, and the name, e-mail and photo of your Google or Apple account if linked).",
                 "Your presence in circles: you leave them, your days read and quiz results are erased, and a circle you created is handed to the next member (or deleted if you are alone).",
                 "Your draft questions in the question bank (testers).",
                 "Your online backup, if you have one.",
@@ -440,7 +452,7 @@ DELETE = {
                 "removed on request). "
                 "Reports and messages are kept at most 12 months unless deleted on request. "
                 "Data saved on your phone (wird, hifz, fasts…) stays there: uninstall the app "
-                "or clear its data in Android settings to erase it.",
+                "(or clear its data in Android settings) to erase it.",
             ]),
         ],
         "privacy_link": "Privacy policy",
@@ -448,21 +460,21 @@ DELETE = {
     "ar": {
         "title": "حذف حسابك في امتداد",
         "intro": (
-            "تطبيق امتداد منشور على Google Play. يمكنك حذف حسابك وبياناتك على الإنترنت "
+            "تطبيق امتداد متوفر على أندرويد وآيفون والويب. يمكنك حذف حسابك وبياناتك على الإنترنت "
             "بطريقتين."
         ),
         "sections": [
             ("1. من داخل التطبيق", [[
                 "افتح القائمة ☰ ثم «الحساب».",
                 "اضغط «حذف حسابي» ثم أكّد.",
-                "إذا كان حسابك مرتبطًا بـ Google، اختر حسابك من جديد للتأكيد.",
+                "إذا كان حسابك مرتبطًا بـ Google أو Apple، سجّل الدخول من جديد للتأكيد.",
             ]]),
             ("2. بالبريد الإلكتروني", [
-                f"راسلنا على {CONTACT} من عنوان حسابك في Google (أو اذكر الاسم الذي تعرضه في "
+                f"راسلنا على {CONTACT} من عنوان حسابك في Google أو Apple (أو اذكر الاسم الذي تعرضه في "
                 "حلقاتك) بعنوان «حذف حسابي». يتم الحذف خلال 30 يومًا ونؤكّده لك.",
             ]),
             ("ما الذي يُحذف", [[
-                "حسابك (المعرّف، واسم حساب Google وبريده وصورته إن كان مرتبطًا).",
+                "حسابك (المعرّف، واسم حساب Google أو Apple وبريده وصورته إن كان مرتبطًا).",
                 "وجودك في الحلقات: تخرج منها، وتُمحى أيامك المقروءة ونتائجك في المسابقة، وتنتقل الحلقة التي أنشأتها إلى العضو التالي (أو تُحذف إن كنت وحدك).",
                 "أسئلتك غير المعتمدة في بنك الأسئلة (للمختبِرين).",
                 "نسختك الاحتياطية على الإنترنت إن وُجدت.",
@@ -510,8 +522,11 @@ footer { opacity: .7; font-size: .85rem; padding: 24px 16px; text-align: center;
 def linkify(text: str) -> str:
     out = html.escape(text)
     out = out.replace(CONTACT, f'<a href="mailto:{CONTACT}">{CONTACT}</a>')
-    url = "https://policies.google.com/privacy"
-    out = out.replace(url, f'<a href="{url}">{url}</a>')
+    for url in (
+        "https://policies.google.com/privacy",
+        "https://www.apple.com/legal/privacy/",
+    ):
+        out = out.replace(url, f'<a href="{url}">{url}</a>')
     return out
 
 

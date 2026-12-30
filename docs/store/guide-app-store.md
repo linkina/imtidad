@@ -98,9 +98,9 @@ développeur, deux possibilités :
 
 ## 8. Avant l'envoi à Apple
 
-- textes et captures iPhone (ar, fr, en) ;
-- **App Privacy** : mêmes réponses que Data safety (guide-play-console.md) ;
-- **Age Rating** : questionnaire (échanges entre membres d'un cercle : oui) ;
+- textes à copier : [fiche-app-store.md](fiche-app-store.md) ; captures iPhone (ar, fr, en) ;
+- **App Privacy** : réponses dans fiche-app-store.md ;
+- **Age Rating** : réponses dans fiche-app-store.md ;
 - **Digital Services Act** : statut **trader** ou non, demandé pour l'Europe ;
 - autorisations des contenus : Apple peut demander une preuve des droits
   (texte et polices du Complexe du Roi Fahd, récitations, tafsirs).
