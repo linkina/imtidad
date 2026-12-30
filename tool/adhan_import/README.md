@@ -15,4 +15,6 @@ les dit « domaine public », les droits restant aux muezzins.
 - a3 (« Karl Jenkins' Mass for Peace ») est exclu : extrait d'une œuvre
   commerciale.
 - Les sons `rappel_*` (cloche, goutte, bip) sont créés pour Imtidad
-  (synthèse, aucun droit tiers).
+  (synthèse, aucun droit tiers) par `tool/sons/make_sounds.py`. Garder leurs
+  noms : le son d'un canal Android est fixé à sa création, mais le contenu
+  du fichier, lui, peut changer.
