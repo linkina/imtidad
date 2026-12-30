@@ -38,6 +38,14 @@ RamadanPeriod? ramadanPeriod(DateTime now, int hijriAdjust) {
   return RamadanPeriod(h.hYear, h.hDay, start, end);
 }
 
+/// Le Ramadan de l'année [hYear] est-il encore à venir ? Quelques jours de
+/// marge : si la date officielle recule au début du mois, un vrai Ramadan
+/// déjà commencé n'est pas pris pour un Ramadan à venir.
+bool ramadanToCome(int hYear, DateTime now, int hijriAdjust) {
+  final h = hijriOf(DateTime(now.year, now.month, now.day + 5), hijriAdjust);
+  return hYear > h.hYear || (hYear == h.hYear && h.hMonth < 9);
+}
+
 /// Wird de Ramadan : un second wird, sous le wird habituel, avec sa propre
 /// position depuis le début du Coran et un nombre de khatmas visé pour le
 /// mois. Ce qui est lu compte dans l'objectif du jour (même journal que le
@@ -181,9 +189,11 @@ class RamadanWird extends ChangeNotifier {
     end: period.end,
   );
 
-  /// TEMPORAIRE : efface le wird de Ramadan quand le test s'arrête, pour
-  /// que le vrai Ramadan reparte de zéro.
-  Future<void> clearTest() async {
+  /// Efface le wird d'un Ramadan que [toCome] dit encore à venir (commencé
+  /// pendant l'ancien mode test).
+  Future<void> clearIfToCome(bool Function(int hYear) toCome) async {
+    final year = season;
+    if (year == null || !toCome(year)) return;
     _state.clear();
     await _save();
   }

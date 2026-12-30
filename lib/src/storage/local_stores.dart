@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:sembast/sembast.dart';
 
 import '../adhkar/adhkar_store.dart';
+import '../app/settings.dart';
 import '../challenges/laylat_qadr.dart';
 import '../challenges/dhikr_challenges.dart';
 import '../groups/groups_store.dart';
@@ -30,6 +31,11 @@ Future<void> openLocalStores(Database db) async {
   groupsStore = await GroupsStore.open(db);
   ramadanWird = await RamadanWird.open(db);
   qadrStore = await QadrStore.open(db);
+  // Restes de l'ancien mode test (aussi dans une sauvegarde restaurée).
+  bool toCome(int hYear) =>
+      ramadanToCome(hYear, DateTime.now(), appSettings.hijriAdjust);
+  await ramadanWird.clearIfToCome(toCome);
+  await qadrStore.clearYearsToCome(toCome);
   dhikrChallengeStore = await DhikrChallengeStore.open(db);
 }
 

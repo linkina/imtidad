@@ -93,21 +93,15 @@ Future<bool> maybeShowWhiteDays(
   }
 }
 
-/// Ouvre la fenêtre pour le jour de [now] (ou, pour l'aperçu des testeurs,
-/// pour le jour [previewDay] du mois en cours).
+/// Ouvre la fenêtre pour le jour de [now].
 Future<void> showWhiteDaysDialog(
   BuildContext context, {
   required VoidCallback openSiyam,
   DateTime? now,
-  int? previewDay,
 }) async {
   final adj = appSettings.hijriAdjust;
-  var today = adhkarDay(now ?? DateTime.now());
-  var h = hijriOf(today, adj);
-  if (previewDay != null) {
-    today = DateTime(today.year, today.month, today.day + previewDay - h.hDay);
-    h = hijriOf(today, adj);
-  }
+  final today = adhkarDay(now ?? DateTime.now());
+  final h = hijriOf(today, adj);
   final riwaya = appSettings.riwaya;
   final action = await showDialog<WhiteDaysAction>(
     context: context,
@@ -121,8 +115,6 @@ Future<void> showWhiteDaysDialog(
         ],
         riwaya: riwaya,
         quran: quranRepository.load(riwaya),
-        // L'aperçu ne note rien dans Siyam.
-        canRecord: previewDay == null,
       ),
     ),
   );
@@ -147,7 +139,6 @@ class WhiteDaysDialog extends StatelessWidget {
     required this.fasted,
     this.riwaya = Riwaya.hafs,
     this.quran,
-    this.canRecord = true,
   });
 
   final DateTime today;
@@ -157,7 +148,6 @@ class WhiteDaysDialog extends StatelessWidget {
   final List<bool> fasted;
   final Riwaya riwaya;
   final Future<QuranText>? quran;
-  final bool canRecord;
 
   @override
   Widget build(BuildContext context) {
@@ -199,7 +189,7 @@ class WhiteDaysDialog extends StatelessWidget {
         framed: false,
       ),
       body: isWhiteDay ? l10n.whiteDaysBodyDay : l10n.whiteDaysBodyEve,
-      primary: isWhiteDay && canRecord
+      primary: isWhiteDay
           ? EventFlyerAction(
               fastedToday ? l10n.whiteDaysFastedDone : l10n.whiteDaysFasted,
               fastedToday

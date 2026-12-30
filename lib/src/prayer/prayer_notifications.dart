@@ -91,9 +91,6 @@ class PrayerNotifications {
   /// joue l'adhan elle-même et n'affiche pas une notification périmée.
   static const _alarms = MethodChannel('imtidad/adhan');
 
-  /// Numéro de la notification d'essai (celui des prières va de 0 à 69).
-  static const _testId = 98;
-
   /// Programme [entries] à la place des notifications numérotées de [from]
   /// à [to].
   static Future<void> replaceAlarms(
@@ -259,29 +256,6 @@ class PrayerNotifications {
       body: body,
       notificationDetails: _testDetails,
     );
-  }
-
-  /// Notification de test programmée dans une minute, comme une vraie
-  /// prière : avec le son du Dhuhr et le bouton « Arrêter », pour essayer
-  /// téléphone verrouillé.
-  static Future<void> scheduleTest(
-    String title,
-    String body, {
-    required PrayerSettings settings,
-    required String stopLabel,
-  }) async {
-    await init();
-    await replaceAlarms(_testId, _testId, [
-      prayerEntry(
-        id: _testId,
-        at: DateTime.now().add(const Duration(minutes: 1)),
-        raw: settings.soundFile(PrayerName.dhuhr),
-        silent: settings.sound(PrayerName.dhuhr) == PrayerSound.silent,
-        title: title,
-        body: body,
-        stopLabel: stopLabel,
-      ),
-    ]);
   }
 
   /// Reprogramme les notifications des 7 prochains jours.
